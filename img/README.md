@@ -7,3 +7,10 @@ dashboard's sidebar. Show it on navy or another dark surface, never on white or 
 
 The older versions (`logo.svg`, `logo.png` and the script that traced one from the other) were removed so
 nobody reaches for the wrong one. The CMS (LSH CaseWorX) and LSH CommX keep their own logos.
+
+## Track emblems (`img/tracks/`)
+
+The LSH Academy Index draws each track's emblem from these pictures (programs.html `TRACK_IMG`), not from the
+computer's emoji font, so every trainee sees the same icons on Windows 10, Windows 11, a Mac or a phone. They are
+Microsoft's Fluent Emoji (Color), https://github.com/microsoft/fluentui-emoji, MIT License, Copyright (c) Microsoft
+Corporation. Family Law uses "People hugging" (the set has no plain Family picture).

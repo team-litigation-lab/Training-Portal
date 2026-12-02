@@ -845,6 +845,13 @@
                     <p style="font-size:11px; color:#334155; margin-bottom:14px; line-height:1.6;">Pause and Lock now live on a dedicated, server-gated page rather than here in the main dashboard — the session check happens before that page is ever sent to your browser, so this content can't be revealed by anyone without a valid admin session, even via browser dev tools.</p>
                     <a href="/access-control" class="btn-primary" style="display:inline-block;text-decoration:none;border-radius:6px;padding:10px 16px;font-size:11px;">🔒 Open Access Control &rarr;</a>
                 </div>
+                <!-- 🔄 Refresh everyone's Portal (refresh-all.js): every open Portal page reloads the latest version -->
+                <div class="admin-tile" id="refresh-all" style="margin-top:16px;">
+                    <div class="mc-section-sub">🔄 Refresh everyone's Portal</div>
+                    <p style="font-size:13px; color:#334155; margin:6px 0 12px; line-height:1.6;">Someone seeing an older Portal? This reloads the latest version on every open Portal page, trainees' and trainers', within about 20 seconds. A copy opened from an old bookmark moves to the live Portal. Nobody is signed out and nothing is lost.</p>
+                    <button type="button" class="btn-primary" id="refresh-all-btn" style="border-radius:6px;padding:10px 16px;font-size:12px;" onclick="refreshEveryone()">🔄 Refresh everyone's Portal now</button>
+                    <span id="refresh-all-at" style="display:block;font-size:12px;color:#166534;font-weight:700;margin-top:8px;"></span>
+                </div>
                     <!-- 🔐 Admin password check (pw-check.js): does every platform accept the admin password? It was a page of its own (/api/admin-password-check, still there). -->
                 <div class="admin-tile" id="pw-check" style="margin-top:16px;">
                     <div class="mc-section-sub">🔐 Admin password check: does every platform accept it?</div>
@@ -1123,6 +1130,7 @@
     <script src="/online-activity.js"></script>
     <script src="/grades-report.js"></script>
     <script src="/pw-check.js"></script>
+    <script src="/refresh-all.js"></script>
 <script>
 // /core.html#master, #registrations, #users, #access, #access-requests, #people, #monitoring, #announce and #site-lock (🔒 Site Lock & Admin Password) (📢 Broadcast & Ping) open Master Control (the admin screen, not the trainee workspace) on that tab:
 // the admin bar's System Management menu (portal-nav.js) uses them.
