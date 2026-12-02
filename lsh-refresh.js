@@ -41,9 +41,9 @@
         showBar();
         if (!waiting) waiting = setInterval(() => { if (!busy()) { clearInterval(waiting); reloadLatest(); } }, 5000);
     }
-    let seen, asking = false;
+    let seen, asking = false, lastAt = 0;
     async function check() {
-        if (asking || document.hidden) return; asking = true;
+        if (asking || document.hidden) return; asking = true; lastAt = Date.now();
         try {
             const res = await fetch(SIGNAL, { cache: 'no-store', credentials: 'omit' });
             const data = await res.json(), at = (data && data.refreshAll) || null;
@@ -52,5 +52,6 @@
         } catch (e) { /* the Portal can't be reached just now: try again next time */ } finally { asking = false; }
     }
     check(); setInterval(check, 30000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    // back on the tab: ask now only if the last ask was a while ago (a quick look at another tab and back asks nothing)
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastAt >= 30000) check(); });
 })();
