@@ -17,5 +17,6 @@ export const COURSE_PROGRAMS = [
     { topic: 'LIEN NEGOTIATION', id: 'ln', label: 'Lien Negotiator Training', prefix: 'ln:' },
     { topic: 'SETTLEMENTS CLOSING', id: 'cs', label: 'Closing Specialist Training', prefix: 'cs:' },
     { topic: 'HEALTH SUBRO', id: 'hs', label: 'Health Subrogation Training', prefix: 'hs:' },
-    { topic: 'LIEN VERIFICATION', id: 'lv', label: 'Lien Verification Training', prefix: 'lv:' }
+    { topic: 'LIEN VERIFICATION', id: 'lv', label: 'Lien Verification Training', prefix: 'lv:' },
+    { topic: 'IMMIGRATION LAW', id: 'il', label: 'Immigration Law Training', prefix: 'il:' }
 ];
