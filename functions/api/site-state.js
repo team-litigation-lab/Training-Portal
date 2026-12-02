@@ -12,12 +12,13 @@ export async function onRequestGet({ env }) {
         // itself is on the accounts DB (env.DB), a separate database that
         // can't be joined with this in one query, so this is a second,
         // independent read combined here in JS.
-        let pausedMessage = null;
+        let pausedMessage = null, refreshAll = null;
         try {
-            const row = await env.TRAINING_DB.prepare("SELECT value FROM site_settings WHERE key = 'pause_message'").first();
-            pausedMessage = (row && row.value) || null;
+            // (🔄 refresh_all: when an admin last pressed "Refresh everyone's Portal"; each open page reloads once it sees it change)
+            const { results } = await env.TRAINING_DB.prepare("SELECT key, value FROM site_settings WHERE key IN ('pause_message', 'refresh_all')").all();
+            for (const r of results || []) { if (r.key === 'pause_message') pausedMessage = r.value || null; else refreshAll = r.value || null; }
         } catch (e) { /* site_settings may not exist yet — pause still works, just without a custom message */ }
-        return json({ success: true, ...state, pausedMessage });
+        return json({ success: true, ...state, pausedMessage, refreshAll });
     } catch (err) {
         return json({ success: false, error: err.message }, 500);
     }
@@ -56,7 +57,7 @@ export async function onRequestPost({ request, env }) {
             return json({ success: true });
         }
 
-        // LOCK, PAUSE, and RESUME all require an already-valid admin session.
+        // LOCK, PAUSE, RESUME and REFRESH_ALL all require an already-valid admin session.
         const auth = await requireSession(request, env, { adminOnly: true });
         if (!auth.ok) return auth.response;
         const { session } = auth;
@@ -113,6 +114,19 @@ export async function onRequestPost({ request, env }) {
 
             await logActivity(db, session.username, session.batchId, 'site-pause', { message: pauseMessage || null });
             return json({ success: true });
+        }
+
+        // 🔄 Refresh everyone's Portal: every open Portal page (trainees' and trainers') reloads the latest version within
+        // about 20 seconds (portal.js asks /api/live that often), and one opened from an old bookmarked copy moves to the live
+        // Portal. Nobody is signed out and nothing is lost.
+        if (action === 'REFRESH_ALL') {
+            const at = new Date().toISOString();
+            await env.TRAINING_DB.prepare(
+                `INSERT INTO site_settings (key, value, updated_by, updated_at) VALUES ('refresh_all', ?, ?, datetime('now'))
+                 ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = excluded.updated_at`
+            ).bind(at, session.username).run();
+            await logActivity(db, session.username, session.batchId, 'site-refresh-all', { at });
+            return json({ success: true, refreshAll: at });
         }
 
         if (action === 'RESUME') {

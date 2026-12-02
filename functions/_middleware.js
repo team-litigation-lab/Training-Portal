@@ -53,7 +53,30 @@ export function sameSitePath(next, base) {
     } catch (e) { return ''; }
 }
 
+// 🔁 One Portal for everyone: Cloudflare keeps every past deployment at its own address (<id>.cm-training-activity.pages.dev,
+// and a branch's at <branch>.cm-training-activity.pages.dev), each a frozen copy of the site as it was. A trainee who
+// bookmarked one kept seeing that old Portal. Those addresses now send the visitor to the live Portal, same page. A
+// developer checking a preview opens it with ?preview=1 once (a cookie keeps it for that browser).
+export const LIVE_HOST = 'cm-training-activity.pages.dev';
+export function snapshotRedirect(request) {
+    const url = new URL(request.url);
+    if (!url.hostname.endsWith('.' + LIVE_HOST)) return null;
+    if (url.searchParams.get('preview') === '1') return null;
+    if (/(?:^|;\s*)lsh_preview=1/.test(request.headers.get('Cookie') || '')) return null;
+    return new Response(null, { status: 302, headers: { Location: 'https://' + LIVE_HOST + url.pathname + url.search, 'Cache-Control': 'no-store' } });
+}
+
 export async function onRequest(context) {
+    const away = snapshotRedirect(context.request);
+    if (away) return away;
+    const res = await gate(context);
+    if (new URL(context.request.url).searchParams.get('preview') !== '1') return res;
+    const out = new Response(res.body, res);
+    out.headers.append('Set-Cookie', 'lsh_preview=1; Path=/; Secure; SameSite=Lax; Max-Age=86400');
+    return out;
+}
+
+async function gate(context) {
     const { request, env, next } = context;
     // The path every gate below matches: percent-decoded and with repeated slashes collapsed, so /%61ttendance-sync.gs,
     // /attendance-sync%2egs and //attendance-sync.gs are the same page as /attendance-sync.gs (the host serves them all).

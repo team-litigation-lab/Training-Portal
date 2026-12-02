@@ -224,6 +224,15 @@ check(!/\.auth-(submit|msg|switch)\s*\{/.test(fs.readFileSync('styles.css', 'utf
     }
 }
 
+// 🔁 an old deployment's own address (a bookmarked frozen copy) goes to the live Portal, same page; ?preview=1 keeps a preview
+{
+    const r = mw.snapshotRedirect(new Request('https://1a2b3c4d.cm-training-activity.pages.dev/programs.html?tab=x'));
+    check(r && r.status === 302 && r.headers.get('Location') === 'https://cm-training-activity.pages.dev/programs.html?tab=x', 'a past deployment\'s address sends the visitor to the live Portal, same page');
+    check(mw.snapshotRedirect(new Request('https://cm-training-activity.pages.dev/programs.html')) === null, 'the live Portal is not redirected');
+    check(mw.snapshotRedirect(new Request('https://my-branch.cm-training-activity.pages.dev/?preview=1')) === null, 'a preview opened with ?preview=1 stays');
+    check(mw.snapshotRedirect(new Request('https://my-branch.cm-training-activity.pages.dev/x', { headers: { Cookie: 'a=1; lsh_preview=1' } })) === null, 'the preview cookie keeps a preview');
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(failures.length ? `\n${failures.length} failed` : '\nall passed');
 process.exit(failures.length ? 1 : 0);
