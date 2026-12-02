@@ -71,8 +71,8 @@
         function placeHat() {
             const logo = [...document.querySelectorAll('img[src*="lsh-logo"], img.idx-logo, .lsh-hero-logo')].find(e => e.offsetWidth > 20 && e.offsetHeight > 20);
             if (!logo) { hat.style.display = 'none'; return; }
-            const r = logo.getBoundingClientRect(), w = Math.max(22, Math.min(60, r.width * .42));
-            hat.style.cssText = `display:block;width:${w}px;height:${w * 44 / 60}px;left:${r.left + window.scrollX - w * .18}px;top:${Math.max(4, r.top + window.scrollY - w * .5)}px`;   // (never off the top of the page)
+            const r = logo.getBoundingClientRect(), w = Math.max(34, Math.min(84, r.width * .62));
+            hat.style.cssText = `display:block;width:${w}px;height:${w * 44 / 60}px;left:${r.left + window.scrollX + w * .1}px;top:${Math.max(4, r.top + window.scrollY - w * .5)}px`;   // (never off the top of the page)
         }
         placeHat(); window.addEventListener('resize', placeHat); window.addEventListener('load', placeHat); setTimeout(placeHat, 1500);
     }
