@@ -1,5 +1,5 @@
 // 🎄 A Christmas look for the Portal, temporary: falling snow, a green tinsel garland with twinkling lights along the very
-// top of every Portal page, a Santa hat on the LSH logo, and a Christmas stocking at each end of the footer. It takes itself off on 5 January 2027 (midnight, Manila time) with no deploy needed: after then this file
+// top of every Portal page, and a Christmas stocking at each end of the footer. It takes itself off on 5 January 2027 (midnight, Manila time) with no deploy needed: after then this file
 // does nothing, and it can be deleted with its line in portal-nav.js. Nothing here takes a click or moves the page:
 // both layers sit over it with pointer-events off. No snow for anyone whose computer asks for less motion; none inside a
 // simulator opened in a frame, and none when printing.
@@ -22,8 +22,6 @@
         #xmas-lights i::before { content: ""; position: absolute; top: -3px; left: 1.5px; width: 5px; height: 4px; border-radius: 1px; background: #2f3b33; }
         @keyframes xmasTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .4; box-shadow: 0 0 3px 0 var(--c); } }
         @keyframes xmasSway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-        /* the Santa hat on the LSH logo: placed over the logo's top-left corner (placeHat) */
-        #xmas-hat { position: absolute; z-index: 9991; pointer-events: none; transform: rotate(-22deg); transform-origin: bottom center; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
         /* the stockings, one at each end of the footer (its text is centred, so the ends are empty) */
         .xmas-sock { position: fixed; bottom: 1px; width: 42px; height: 62px; z-index: 9990; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35));
             transform-origin: top center; animation: xmasSway 5s ease-in-out infinite; }
@@ -35,7 +33,7 @@
             box-shadow: 0 0 4px rgba(255,255,255,.8); animation: xmasFall var(--t) linear infinite; animation-delay: var(--d); }
         @keyframes xmasFall { 0% { transform: translate3d(0, -12px, 0); } 50% { transform: translate3d(var(--w), 50vh, 0); } 100% { transform: translate3d(0, 102vh, 0); } }
         @media (prefers-reduced-motion: reduce) { #xmas-snow { display: none; } #xmas-lights i, .xmas-sock { animation: none; } }
-        @media print { #xmas-snow, #xmas-lights, .xmas-sock, #xmas-hat { display: none !important; } }`;
+        @media print { #xmas-snow, #xmas-lights, .xmas-sock { display: none !important; } }`;
         document.head.appendChild(st);
         const COLORS = ['#ef4444', '#f5c451', '#22c55e', '#3b82f6', '#f97316'];
         const lights = document.createElement('div'); lights.id = 'xmas-lights'; lights.setAttribute('aria-hidden', 'true');
@@ -63,18 +61,6 @@
             snow.appendChild(f);
         }
         document.body.appendChild(snow); document.body.appendChild(lights); document.body.appendChild(sock('l')); document.body.appendChild(sock('r'));
-        // the Santa hat, on the first LSH logo showing (the top bar's, or the hero card's); moved with the logo on a resize
-        const hat = document.createElement('div'); hat.id = 'xmas-hat'; hat.setAttribute('aria-hidden', 'true');
-        hat.innerHTML = '<svg viewBox="0 0 60 44" width="100%" height="100%"><path d="M6 36 Q14 6 38 4 Q52 4 56 18 Q50 12 42 14 Q34 18 32 36 Z" fill="#d62828"/>'
-            + '<circle cx="55" cy="20" r="5" fill="#f8fafc"/><rect x="2" y="32" width="36" height="10" rx="5" fill="#f8fafc"/></svg>';
-        document.body.appendChild(hat);
-        function placeHat() {
-            const logo = [...document.querySelectorAll('img[src*="lsh-logo"], img.idx-logo, .lsh-hero-logo')].find(e => e.offsetWidth > 20 && e.offsetHeight > 20);
-            if (!logo) { hat.style.display = 'none'; return; }
-            const r = logo.getBoundingClientRect(), w = Math.max(34, Math.min(84, r.width * .62));
-            hat.style.cssText = `display:block;width:${w}px;height:${w * 44 / 60}px;left:${r.left + window.scrollX + w * .1}px;top:${Math.max(4, r.top + window.scrollY - w * .5)}px`;   // (never off the top of the page)
-        }
-        placeHat(); window.addEventListener('resize', placeHat); window.addEventListener('load', placeHat); setTimeout(placeHat, 1500);
     }
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
