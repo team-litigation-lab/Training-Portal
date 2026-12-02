@@ -43,7 +43,7 @@
     }
     let seen, asking = false, lastAt = 0;
     async function check() {
-        if (asking || document.hidden) return; asking = true; lastAt = Date.now();
+        if (asking || document.visibilityState === 'hidden') return; asking = true; lastAt = Date.now();
         try {
             const res = await fetch(SIGNAL, { cache: 'no-store', credentials: 'omit' });
             const data = await res.json(), at = (data && data.refreshAll) || null;
@@ -53,5 +53,5 @@
     }
     check(); setInterval(check, 30000);
     // back on the tab: ask now only if the last ask was a while ago (a quick look at another tab and back asks nothing)
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastAt >= 30000) check(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden' && Date.now() - lastAt >= 30000) check(); });
 })();
