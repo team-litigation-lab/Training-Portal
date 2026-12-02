@@ -25,9 +25,9 @@
         /* the Santa hat on the LSH logo: placed over the logo's top-left corner (placeHat) */
         #xmas-hat { position: absolute; z-index: 9991; pointer-events: none; transform: rotate(-22deg); transform-origin: bottom center; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
         /* the stockings, one at each end of the footer (its text is centred, so the ends are empty) */
-        .xmas-sock { position: fixed; bottom: 1px; width: 21px; height: 31px; z-index: 9990; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35));
+        .xmas-sock { position: fixed; bottom: 1px; width: 42px; height: 62px; z-index: 9990; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35));
             transform-origin: top center; animation: xmasSway 5s ease-in-out infinite; }
-        .xmas-sock.l { left: 22px; } .xmas-sock.r { right: 22px; transform: scaleX(-1); animation-name: xmasSwayR; }
+        .xmas-sock.l { left: 4px; } .xmas-sock.r { right: 4px; transform: scaleX(-1); animation-name: xmasSwayR; }
         @keyframes xmasSwayR { 0%, 100% { transform: scaleX(-1) rotate(-5deg); } 50% { transform: scaleX(-1) rotate(5deg); } }
         @media (max-width: 700px) { .xmas-sock { display: none; } }
         #xmas-snow { position: fixed; inset: 0; z-index: 9989; pointer-events: none; overflow: hidden; }
@@ -49,7 +49,7 @@
         }
         // a Christmas stocking: red with a white furry cuff and a heel and toe patch
         const sock = (side) => { const d = document.createElement('div'); d.className = 'xmas-sock ' + side; d.setAttribute('aria-hidden', 'true');
-            d.innerHTML = '<svg viewBox="0 0 34 50" width="21" height="31"><path d="M7 10 H25 V30 Q25 34 28 36 Q34 40 31 46 Q28 50 20 49 L12 47 Q4 45 5 37 Q6 32 7 28 Z" fill="#c81e1e"/>'
+            d.innerHTML = '<svg viewBox="0 0 34 50" width="42" height="62"><path d="M7 10 H25 V30 Q25 34 28 36 Q34 40 31 46 Q28 50 20 49 L12 47 Q4 45 5 37 Q6 32 7 28 Z" fill="#c81e1e"/>'
                 + '<path d="M20 49 Q28 50 31 46 Q34 40 28 36 Q25 41 20 42 Z" fill="#f8fafc" opacity=".9"/><path d="M5 37 Q4 45 12 47 L13 40 Q8 39 5 37 Z" fill="#f8fafc" opacity=".9"/>'
                 + '<rect x="4" y="2" width="24" height="10" rx="4" fill="#f8fafc"/><circle cx="9" cy="7" r="1.3" fill="#e2e8f0"/><circle cx="16" cy="6" r="1.3" fill="#e2e8f0"/><circle cx="23" cy="8" r="1.3" fill="#e2e8f0"/>'
                 + '<path d="M11 20 l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#f5c451"/></svg>';
@@ -71,8 +71,8 @@
         function placeHat() {
             const logo = [...document.querySelectorAll('img[src*="lsh-logo"], img.idx-logo, .lsh-hero-logo')].find(e => e.offsetWidth > 20 && e.offsetHeight > 20);
             if (!logo) { hat.style.display = 'none'; return; }
-            const r = logo.getBoundingClientRect(), w = Math.max(22, Math.min(60, r.width * .42));
-            hat.style.cssText = `display:block;width:${w}px;height:${w * 44 / 60}px;left:${r.left + window.scrollX - w * .18}px;top:${Math.max(4, r.top + window.scrollY - w * .5)}px`;   // (never off the top of the page)
+            const r = logo.getBoundingClientRect(), w = Math.max(34, Math.min(84, r.width * .62));
+            hat.style.cssText = `display:block;width:${w}px;height:${w * 44 / 60}px;left:${r.left + window.scrollX + w * .1}px;top:${Math.max(4, r.top + window.scrollY - w * .5)}px`;   // (never off the top of the page)
         }
         placeHat(); window.addEventListener('resize', placeHat); window.addEventListener('load', placeHat); setTimeout(placeHat, 1500);
     }
