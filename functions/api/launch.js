@@ -40,6 +40,8 @@ export const SSO_PROGRAMS = {
     'INTELLECTUAL PROPERTY LAW': 'https://intellectualpropertylawtraining.legalsupporthelp.workers.dev/',
     // (five days on the standard LSH course engine: Portal sign-in, records in the shared course KV under bl:)
     'BUSINESS LAW': 'https://businesslawtraining.legalsupporthelp.workers.dev/',
+    // (five days on the standard LSH course engine: Portal sign-in, records in the shared course KV under re:)
+    'REAL ESTATE LAW': 'https://realestatelawtraining.legalsupporthelp.workers.dev/',
     // (five days on the standard LSH course engine, with QuickBooks Online lessons: Portal sign-in, records in the shared course KV under bk:)
     'BOOKKEEPING': 'https://bookkeepingtraining.legalsupporthelp.workers.dev/'
 };
