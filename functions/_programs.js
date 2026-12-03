@@ -18,5 +18,6 @@ export const COURSE_PROGRAMS = [
     { topic: 'SETTLEMENTS CLOSING', id: 'cs', label: 'Closing Specialist Training', prefix: 'cs:' },
     { topic: 'HEALTH SUBRO', id: 'hs', label: 'Health Subrogation Training', prefix: 'hs:' },
     { topic: 'LIEN VERIFICATION', id: 'lv', label: 'Lien Verification Training', prefix: 'lv:' },
-    { topic: 'IMMIGRATION LAW', id: 'il', label: 'Immigration Law Training', prefix: 'il:' }
+    { topic: 'IMMIGRATION LAW', id: 'il', label: 'Immigration Law Training', prefix: 'il:' },
+    { topic: 'FAMILY LAW', id: 'fl', label: 'Family Law Training', prefix: 'fl:' }
 ];

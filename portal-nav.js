@@ -69,6 +69,7 @@ const PortalNav = {
         ['Health Subro Track', '/api/launch?program=HEALTH%20SUBRO&to=blueprint'],
         ['Lien Verification Track', '/api/launch?program=LIEN%20VERIFICATION&to=blueprint'],
         ['Immigration Law Track', '/api/launch?program=IMMIGRATION%20LAW&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
+        ['Family Law Track', '/api/launch?program=FAMILY%20LAW&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
         ['🗂 LSH CaseWorX', '/api/launch?tool=cms&to=blueprint'],
         ['☎️ LSH CommX', '/api/launch?tool=ringchannel&to=blueprint'],
         ['📚 LSH Atlas', '/api/launch?tool=kb&to=blueprint']
