@@ -47,7 +47,10 @@ export const PROGRAMS = [
             'Specialized Areas of Family Law', 'Ethics, Changing Family Law, Roles and Common Documents'] },
     { id: 'bl', label: 'Business Law Training', prefix: 'bl:',
         days: ['Business Law Foundations and Legal Assistant Responsibilities', 'Entity Formation, Governance & Intellectual Property',
-            'Contracts, Transactions & Bankruptcy', 'Business Litigation, Compliance & Mergers', 'Legal Tech, Case Management & Certification'] }
+            'Contracts, Transactions & Bankruptcy', 'Business Litigation, Compliance & Mergers', 'Legal Tech, Case Management & Certification'] },
+    { id: 're', label: 'Real Estate Law Training', prefix: 're:',
+        days: ['Introduction to Real Estate Law & Client Intake', 'Title Search, Due Diligence, and Property Research', 'Drafting & Managing Real Estate Contracts',
+            'Closing Preparation & Filing', 'Post-Closing Tasks & Real Estate Disputes'] }
 ];
 // The attendance sheet's statuses (attendance.html has them with their colors; keep the two in step).
 export const STATUSES = ['Present', 'Late', 'Late with Notif', 'Early Out - POC Approved', 'Undertime - POC Approved', 'Undertime - No Approval',

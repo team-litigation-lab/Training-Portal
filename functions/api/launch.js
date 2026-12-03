@@ -39,7 +39,9 @@ export const SSO_PROGRAMS = {
     // (a static five-day course like Immigration Law: it opens from here once an admin approves access, progress in the browser)
     'INTELLECTUAL PROPERTY LAW': 'https://intellectualpropertylawtraining.legalsupporthelp.workers.dev/',
     // (five days on the standard LSH course engine: Portal sign-in, records in the shared course KV under bl:)
-    'BUSINESS LAW': 'https://businesslawtraining.legalsupporthelp.workers.dev/'
+    'BUSINESS LAW': 'https://businesslawtraining.legalsupporthelp.workers.dev/',
+    // (five days on the standard LSH course engine: Portal sign-in, records in the shared course KV under re:)
+    'REAL ESTATE LAW': 'https://realestatelawtraining.legalsupporthelp.workers.dev/'
 };
 // Shared tools that aren't programs: any signed-in, approved person opens them (no program access to request).
 // ringchannel is LSH Ring Channel (the lshringchannel repo), the VOIP phone for trainer-led mock calls and the home of the
