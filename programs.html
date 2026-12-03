@@ -659,7 +659,7 @@
     const TRACK_IMG_DIR = '/img/tracks/';
     const emblem = (e) => TRACK_IMG[e] ? `<img src="${TRACK_IMG_DIR + TRACK_IMG[e]}.svg" alt="" width="32" height="32" decoding="async">` : e;
     // Tracks taken off the Index (the trainer: "remove this"), even while the topics table still lists them.
-    const HIDDEN_TRACKS = ['LEAD GENERATION OUTREACH', 'AUTOMATION UPSKILL'];
+    const HIDDEN_TRACKS = ['LEAD GENERATION OUTREACH', 'AUTOMATION UPSKILL', 'LIEN NEGOTIATION'];   // (Lien Negotiator: the trainer, 3 Dec 2026)
 
     // Programs shown on the index that aren't in the live topics table yet.
     // Added to the list only when the database doesn't already have the key,
@@ -972,7 +972,7 @@
     ];
     // How many across, so a group's last row is not a stub. Four is the default
     // and the widest the cards look right at; three when the count divides by
-    // three and not by four. Personal Injury Playbooks' eight reads 4 + 4;
+    // three and not by four. Personal Injury Playbooks' seven reads 4 + 3;
     // Cross-Practice Playbooks' eight stays 4 + 4; Beyond-Legal Skills' seven reads 4 + 3. A group of more than eight
     // takes two rows, five + four, so the directory still fits one screen.
     const columnsFor = (n) => (n > 8 ? Math.ceil(n / 2) : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4);
