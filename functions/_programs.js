@@ -22,5 +22,6 @@ export const COURSE_PROGRAMS = [
     { topic: 'FAMILY LAW', id: 'fl', label: 'Family Law Training', prefix: 'fl:' },
     { topic: 'INTELLECTUAL PROPERTY LAW', id: 'ip', label: 'Intellectual Property Law Training', prefix: 'ip:' },
     { topic: 'BUSINESS LAW', id: 'bl', label: 'Business Law Training', prefix: 'bl:' },
-    { topic: 'REAL ESTATE LAW', id: 're', label: 'Real Estate Law Training', prefix: 're:' }
+    { topic: 'REAL ESTATE LAW', id: 're', label: 'Real Estate Law Training', prefix: 're:' },
+    { topic: 'BOOKKEEPING', id: 'bk', label: 'Bookkeeping Training', prefix: 'bk:' }
 ];
