@@ -47,7 +47,11 @@ export const PROGRAMS = [
             'Specialized Areas of Family Law', 'Ethics, Changing Family Law, Roles and Common Documents'] },
     { id: 'bl', label: 'Business Law Training', prefix: 'bl:',
         days: ['Business Law Foundations and Legal Assistant Responsibilities', 'Entity Formation, Governance & Intellectual Property',
-            'Contracts, Transactions & Bankruptcy', 'Business Litigation, Compliance & Mergers', 'Legal Tech, Case Management & Certification'] }
+            'Contracts, Transactions & Bankruptcy', 'Business Litigation, Compliance & Mergers', 'Legal Tech, Case Management & Certification'] },
+    { id: 'bk', label: 'Bookkeeping Training', prefix: 'bk:',
+        days: ['Bookkeeping Foundations & Setting Up QuickBooks Online', 'Daily Transactions, Bank Feeds & Sales in QuickBooks Online',
+            'Accounts Payable, Accounts Receivable & 1099 Contractors', 'Reconciliations, Payroll, Sales Tax & Month-End Close',
+            'Financial Reports, Year-End & Law Firm Trust Accounting'] }
 ];
 // The attendance sheet's statuses (attendance.html has them with their colors; keep the two in step).
 export const STATUSES = ['Present', 'Late', 'Late with Notif', 'Early Out - POC Approved', 'Undertime - POC Approved', 'Undertime - No Approval',
