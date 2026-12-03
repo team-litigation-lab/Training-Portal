@@ -71,6 +71,7 @@ const PortalNav = {
         ['Immigration Law Track', '/api/launch?program=IMMIGRATION%20LAW&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
         ['Family Law Track', '/api/launch?program=FAMILY%20LAW&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
         ['Intellectual Property Law Track', '/api/launch?program=INTELLECTUAL%20PROPERTY%20LAW&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
+        ['Business Law Track', '/api/launch?program=BUSINESS%20LAW&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
         ['🗂 LSH CaseWorX', '/api/launch?tool=cms&to=blueprint'],
         ['☎️ LSH CommX', '/api/launch?tool=ringchannel&to=blueprint'],
         ['📚 LSH Atlas', '/api/launch?tool=kb&to=blueprint']

@@ -44,7 +44,10 @@ export const PROGRAMS = [
         days: ['Lien Balance Verification Overview', 'The Lien Balance Verification Request', 'Entities, Duplicate Liens & ChartSwap'] },
     { id: 'fl', label: 'Family Law Training', prefix: 'fl:',
         days: ['Introduction to Family Law', 'Sources of Family Law and Handling Family Law Cases', 'Divorce, Support and Other Family Court Proceedings',
-            'Specialized Areas of Family Law', 'Ethics, Changing Family Law, Roles and Common Documents'] }
+            'Specialized Areas of Family Law', 'Ethics, Changing Family Law, Roles and Common Documents'] },
+    { id: 'bl', label: 'Business Law Training', prefix: 'bl:',
+        days: ['Business Law Foundations and Legal Assistant Responsibilities', 'Entity Formation, Governance & Intellectual Property',
+            'Contracts, Transactions & Bankruptcy', 'Business Litigation, Compliance & Mergers', 'Legal Tech, Case Management & Certification'] }
 ];
 // The attendance sheet's statuses (attendance.html has them with their colors; keep the two in step).
 export const STATUSES = ['Present', 'Late', 'Late with Notif', 'Early Out - POC Approved', 'Undertime - POC Approved', 'Undertime - No Approval',
