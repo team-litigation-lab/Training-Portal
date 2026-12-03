@@ -212,6 +212,10 @@
         background-size: 100% 100% !important; background-position: 0 0 !important; -webkit-background-clip: text !important; background-clip: text !important;
         color: transparent !important; -webkit-text-fill-color: transparent !important; animation: none !important;
         filter: none !important; }   /* no emboss shadow behind the gradient: it showed through the letters as a faded double */
+    /* 🔵 Executive/Personal Assistant Track: the name bolder and in blue (the trainer, 3 Dec 2026), in place of the track's gold */
+    #idx-topics .topic-card.tk-eapa .tk-name { background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 45%, #1e3a8a 100%) !important;
+        -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important;
+        font-weight: 900 !important; -webkit-text-stroke: .5px #1d4ed8; }
     /* ▪ The track-name pill, simplified: a plain black frame on white, no coloured border, sheen or glow (the name keeps its colour) */
     .topic-card h3, .topic-card.tk h3, .topic-card.soon h3, .topic-card.tk.soon h3 { border: 2px solid #111827; background: #fff; box-shadow: none; animation: none; }
     /* ▬ No pill inside the card: the track's name sits straight on the card, whose outer frame is the only border, with one
@@ -891,7 +895,7 @@
         const isAdmin = session.userType === 'Admin';
 
         // 🎨 Each track's own identity on its card: an emblem and a colour, with the name in that colour (TRACK_LOOK).
-        const tkOpen = (t, live) => { const k = TRACK_LOOK[t.key], free = (PINNED_PROGRAMS.includes(t.key) ? ' has-free' : '') + (STILL_TRACKS.includes(t.key) ? ' still' : ''); return k ? `<div class="topic-card tk${live ? ' live' : ' soon'}${free}${t.key === 'STANDARD TRAINING' ? ' tk-ft' : ''}" style="--tk:${k[1]};--tkd:${(t.key.length * 0.37) % 3}s">` : `<div class="topic-card${live ? '' : ' soon'}${free}">`; };
+        const tkOpen = (t, live) => { const k = TRACK_LOOK[t.key], free = (PINNED_PROGRAMS.includes(t.key) ? ' has-free' : '') + (STILL_TRACKS.includes(t.key) ? ' still' : ''); return k ? `<div class="topic-card tk${live ? ' live' : ' soon'}${free}${t.key === 'STANDARD TRAINING' ? ' tk-ft' : ''}${t.key === 'EA  PA TRAINING-OUTSOURCED MANP' ? ' tk-eapa' : ''}" style="--tk:${k[1]};--tkd:${(t.key.length * 0.37) % 3}s">` : `<div class="topic-card${live ? '' : ' soon'}${free}">`; };
         const tkTitle = (t) => { const k = TRACK_LOOK[t.key];
             // the track's emblem is a big tile on the card's left, the full height of the card (.tk-big); the name sits beside it
             const big = k ? `<span class="tk-big" aria-hidden="true">${emblem(k[0])}</span>` : '';
