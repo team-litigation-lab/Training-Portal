@@ -45,6 +45,9 @@ export const PROGRAMS = [
     { id: 'fl', label: 'Family Law Training', prefix: 'fl:',
         days: ['Introduction to Family Law', 'Sources of Family Law and Handling Family Law Cases', 'Divorce, Support and Other Family Court Proceedings',
             'Specialized Areas of Family Law', 'Ethics, Changing Family Law, Roles and Common Documents'] },
+    { id: 'bl', label: 'Business Law Training', prefix: 'bl:',
+        days: ['Business Law Foundations and Legal Assistant Responsibilities', 'Entity Formation, Governance & Intellectual Property',
+            'Contracts, Transactions & Bankruptcy', 'Business Litigation, Compliance & Mergers', 'Legal Tech, Case Management & Certification'] },
     { id: 're', label: 'Real Estate Law Training', prefix: 're:',
         days: ['Introduction to Real Estate Law & Client Intake', 'Title Search, Due Diligence, and Property Research', 'Drafting & Managing Real Estate Contracts',
             'Closing Preparation & Filing', 'Post-Closing Tasks & Real Estate Disputes'] }

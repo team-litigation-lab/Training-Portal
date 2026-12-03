@@ -20,5 +20,7 @@ export const COURSE_PROGRAMS = [
     { topic: 'LIEN VERIFICATION', id: 'lv', label: 'Lien Verification Training', prefix: 'lv:' },
     { topic: 'IMMIGRATION LAW', id: 'il', label: 'Immigration Law Training', prefix: 'il:' },
     { topic: 'FAMILY LAW', id: 'fl', label: 'Family Law Training', prefix: 'fl:' },
+    { topic: 'INTELLECTUAL PROPERTY LAW', id: 'ip', label: 'Intellectual Property Law Training', prefix: 'ip:' },
+    { topic: 'BUSINESS LAW', id: 'bl', label: 'Business Law Training', prefix: 'bl:' },
     { topic: 'REAL ESTATE LAW', id: 're', label: 'Real Estate Law Training', prefix: 're:' }
 ];
