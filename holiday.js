@@ -1,4 +1,4 @@
-// 🎄 A Christmas look for the Portal, temporary: falling snow, a green tinsel garland with twinkling lights along the very
+// 🎄 A Christmas look for the Portal, temporary: falling snow with spinning snowflakes, a green tinsel garland with twinkling lights along the very
 // top of every Portal page, and a Christmas stocking at each end of the footer. It takes itself off on 5 January 2027 (midnight, Manila time) with no deploy needed: after then this file
 // does nothing, and it can be deleted with its line in portal-nav.js. Nothing here takes a click or moves the page:
 // both layers sit over it with pointer-events off. No snow for anyone whose computer asks for less motion; none inside a
@@ -32,6 +32,8 @@
         #xmas-snow b { position: absolute; top: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: var(--o);
             box-shadow: 0 0 4px rgba(255,255,255,.8); animation: xmasFall var(--t) linear infinite; animation-delay: var(--d); }
         @keyframes xmasFall { 0% { transform: translate3d(0, -12px, 0); } 50% { transform: translate3d(var(--w), 50vh, 0); } 100% { transform: translate3d(0, 102vh, 0); } }
+        #xmas-snow b.fl { border-radius: 0; background: var(--flake) center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 0 3px rgba(255,255,255,.7)); animation-name: xmasFlake; }
+        @keyframes xmasFlake { 0% { transform: translate3d(0, -24px, 0) rotate(0deg); } 50% { transform: translate3d(var(--w), 50vh, 0) rotate(180deg); } 100% { transform: translate3d(0, 102vh, 0) rotate(360deg); } }
         @media (prefers-reduced-motion: reduce) { #xmas-snow { display: none; } #xmas-lights i, .xmas-sock { animation: none; } }
         @media print { #xmas-snow, #xmas-lights, .xmas-sock { display: none !important; } }`;
         document.head.appendChild(st);
@@ -53,11 +55,18 @@
                 + '<path d="M11 20 l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#f5c451"/></svg>';
             return d; };
         const snow = document.createElement('div'); snow.id = 'xmas-snow'; snow.setAttribute('aria-hidden', 'true');
-        const flakes = window.innerWidth < 700 ? 22 : 45;
+        // a six-pointed snowflake, drawn (not a text character) so it never reads aloud or counts as page text
+        const arm = '<path d="M12 12V2M12 5l-2.5-2.5M12 5l2.5-2.5M12 8.5l-2-2M12 8.5l2-2"/>';
+        const FLAKE = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round">'
+            + [0, 60, 120, 180, 240, 300].map(a => '<g transform="rotate(' + a + ' 12 12)">' + arm + '</g>').join('') + '</svg>') + '")';
+        snow.style.setProperty('--flake', FLAKE);
+        const flakes = window.innerWidth < 700 ? 45 : 95;   // snow dots, and every fourth one a spinning snowflake
         for (let i = 0; i < flakes; i++) {
             const f = document.createElement('b');
             const r = (k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
-            f.style.cssText = `--x:${(r(1) * 100).toFixed(1)}%;--s:${(2 + r(2) * 4).toFixed(1)}px;--o:${(.45 + r(3) * .5).toFixed(2)};--t:${(9 + r(4) * 11).toFixed(1)}s;--d:-${(r(5) * 20).toFixed(1)}s;--w:${((r(6) - .5) * 60).toFixed(0)}px`;
+            const big = i % 4 === 0;
+            if (big) f.className = 'fl';
+            f.style.cssText = `--x:${(r(1) * 100).toFixed(1)}%;--s:${(big ? 12 + r(2) * 12 : 2 + r(2) * 4).toFixed(1)}px;--o:${(.45 + r(3) * .5).toFixed(2)};--t:${(9 + r(4) * 11 + (big ? 4 : 0)).toFixed(1)}s;--d:-${(r(5) * 20).toFixed(1)}s;--w:${((r(6) - .5) * 60).toFixed(0)}px`;
             snow.appendChild(f);
         }
         document.body.appendChild(snow); document.body.appendChild(lights); document.body.appendChild(sock('l')); document.body.appendChild(sock('r'));
