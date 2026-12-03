@@ -225,7 +225,7 @@
     /* the line under the name, clearer: 2px LSH navy (it was gold, and a faint 1px grey before that) */
     #idx-topics .topic-card h3 { border-bottom: 2px solid #1E2340 !important; }
     /* 🎨 The emblem, big, on the card's left the full height of the card (in a soft tile of the set's colour); the name beside it,
-       left-aligned; Available / Coming Soon moved aside to the right, beside Enter Program (Free Upskill just before them). */
+       centred over its line (the trainer, 3 Dec 2026); Available / Coming Soon moved aside to the right, beside Enter Program (Free Upskill just before them). */
     #idx-topics .topic-card.tk { grid-template-columns: auto minmax(0, 1fr) auto auto auto !important; grid-template-rows: minmax(0, 1fr) auto !important;
         grid-template-areas: "icon title title title title" "icon . free status action" !important; column-gap: 10px !important; }
     #idx-topics .topic-card.tk .tk-big { grid-area: icon; align-self: stretch; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1;
@@ -233,7 +233,7 @@
         background: linear-gradient(160deg, #fff, color-mix(in srgb, var(--tk, #1E2340) 12%, #fff)); border: 1.5px solid color-mix(in srgb, var(--tk, #1E2340) 30%, #fff);
         box-shadow: inset 0 1px 0 #fff, 0 4px 10px -6px color-mix(in srgb, var(--tk, #1E2340) 50%, transparent); }
     #idx-topics .topic-card.tk .tk-big img { display: block; width: 1.1em; height: 1.1em; }
-    #idx-topics .topic-card.tk h3 { justify-content: flex-start !important; text-align: left; padding-left: 2px !important; }
+    #idx-topics .topic-card.tk h3 { justify-content: center !important; text-align: center; padding-left: 4px !important; }
     #idx-topics .topic-card.tk .topic-status { grid-area: status; justify-self: end; }
     #idx-topics .topic-card.tk .topic-action-btn { grid-area: action; justify-self: end; }
     #idx-topics .topic-card.tk .topic-free { grid-area: free; justify-self: end; }
