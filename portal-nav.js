@@ -65,7 +65,7 @@ const PortalNav = {
         ['Property Damage Claims Track', '/api/launch?program=PROPERTY%20DAMAGE&to=blueprint'],
         ['Medsum & Demand Track', '/api/launch?program=MEDSUM%20AND%20DEMAND&to=blueprint'],
         ['Lien Negotiator Track', '/api/launch?program=LIEN%20NEGOTIATION&to=blueprint'],
-        ['Closing Specialist Track', '/api/launch?program=SETTLEMENTS%20CLOSING&to=blueprint'],
+        ['Settlement and Liens Specialist Track', '/api/launch?program=SETTLEMENTS%20CLOSING&to=blueprint'],
         ['Health Subro Track', '/api/launch?program=HEALTH%20SUBRO&to=blueprint'],
         ['Lien Verification Track', '/api/launch?program=LIEN%20VERIFICATION&to=blueprint'],
         ['Immigration Law Track', '/api/launch?program=IMMIGRATION%20LAW&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
