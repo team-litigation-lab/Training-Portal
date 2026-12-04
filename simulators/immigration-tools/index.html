@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Immigration Tools Lab</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700;800;900&family=Merriweather:wght@700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: LSH Elev8 practice lab for the US Immigration Law program
+   IDEA the six government tools the course uses, as practice copies laid out like the real ones, each with a graded exercise beside it
+   PICTURE the live tool on the left (case status card, bulletin chart, fee table, form page, processing-time result, CEAC status)
+   COLOUR LSH Nexus: midnight navy #1A2238, slate #2B3654, gold #E8B84B to #D49A2A, canvas #F4F6F9, white cards
+   TYPE League Spartan for content (the LSH standard), Merriweather for titles, JetBrains Mono for receipt and case numbers
+   LAYOUT top bar with the six tools; tool frame left, graded exercise right; one screen on laptops, stacked on phones */
+:root{color-scheme:light;--navy:#1A2238;--navy2:#1E2742;--slate:#2B3654;--gold:#E8B84B;--goldg:linear-gradient(135deg,#E8B84B 0%,#D49A2A 100%);
+  --page:#F4F6F9;--ink:#1E293B;--soft:#64748B;--line:#E2E8F0;--tile:#F8FAFC;--cream:#FFFBEB;--cream-l:#FDE68A;--ice:#EFF6FF;--ice-l:#BFDBFE;
+  --g:#15803D;--gf:#DCFCE7;--a:#B45309;--af:#FEF3C7;--r:#B42318;--rf:#FEF3F2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:500 15.5px/1.55 "League Spartan",-apple-system,"Segoe UI",sans-serif;letter-spacing:.015em;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:#B45309}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.bar{flex:none;background:var(--navy);color:#fff;padding:8px max(2vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:inset 0 -1px 0 rgba(255,255,255,.12)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;background:linear-gradient(135deg,#F3D27E,#E8B84B 45%,#D49A2A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand img{width:46px;height:auto}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;padding:4px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.tabs a{color:#fff;text-decoration:none;padding:7px 13px;border-radius:9999px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.tabs a:hover{background:rgba(255,255,255,.1)}
+.tabs a[aria-current=page]{background:var(--goldg);color:var(--navy)}
+.tabs a .ok{margin-left:4px}
+.tabs a.back-link{border:1px solid rgba(255,255,255,.35)}
+main{flex:1;min-height:0;padding:14px max(2vw,16px);display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:14px;max-width:1760px;width:100%;margin:0 auto}
+.frame,.ex{background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 12px 30px -24px rgba(26,34,56,.5);display:flex;flex-direction:column;min-height:0}
+.rib{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--tile);border-radius:14px 14px 0 0;font-size:13px;font-weight:700;color:var(--soft)}
+.rib b{color:var(--navy)}.rib .pr{padding:2px 10px;border-radius:9999px;background:var(--af);color:var(--a);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.rib a{margin-left:auto;font-weight:800}
+.tool{flex:1;min-height:0;overflow:auto;padding:18px 22px}
+.tool h1{font:700 26px/1.25 Merriweather,Georgia,serif;color:var(--navy);margin:0 0 12px}
+.tool h2{font-size:21px;font-weight:800;color:var(--navy);margin:0 0 8px}
+.tool h3{font-size:15px;font-weight:800;color:var(--navy);margin:16px 0 6px;letter-spacing:.02em}
+.box{border:1px solid #CBD5E1;border-radius:8px;padding:16px 18px;margin:0 0 14px}
+.alert{border-left:6px solid #0EA5E9;background:var(--ice);border-radius:0 8px 8px 0;padding:12px 16px;margin:0 0 14px;font-size:14.5px}
+.alert b{display:block;font-size:16px}
+.rule{font-style:italic;font-size:14px;color:#334155}
+label.f{display:block;font-weight:700;margin:8px 0 5px}
+.in{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.in input,.in select,.sel{padding:10px 12px;border:1.5px solid #8A90A6;border-radius:8px;background:#fff;font-size:15.5px;min-width:0}
+.in input.mono{text-transform:uppercase;letter-spacing:.06em;width:260px;max-width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 20px;border-radius:9999px;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:14px;font-weight:800;text-decoration:none}
+.btn.pri{background:var(--goldg);border-color:transparent;color:var(--navy);box-shadow:0 4px 12px -6px rgba(212,154,42,.9)}
+.btn.nv{background:var(--navy);border-color:var(--navy);color:var(--gold)}
+.btn:disabled{background:#CFD2DA;border-color:#CFD2DA;color:#4B5064;box-shadow:none;cursor:not-allowed}
+.err{padding:12px 16px;border-left:5px solid var(--r);background:var(--rf);border-radius:0 8px 8px 0;font-weight:600;margin-top:12px}
+.res{margin-top:14px}.res h2{margin-top:4px}
+.hist{list-style:none;margin:8px 0 0;padding:0;border-left:3px solid var(--gold)}.hist li{padding:3px 0 3px 14px;font-size:14.5px}.hist li span{display:inline-block;min-width:100px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.k{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--a)}
+.tw{overflow-x:auto;border:1px solid #CBD5E1;border-radius:8px;margin:0 0 12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{background:var(--navy);color:#fff;font-size:12.5px;font-weight:800;text-align:left;padding:7px 10px;vertical-align:bottom}
+td{border-top:1px solid var(--line);padding:6px 10px;vertical-align:top}
+td.c,th.c{text-align:center}td.d{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;text-align:center;white-space:nowrap}
+tr:nth-child(even) td{background:#FAFBFD}
+.seg{display:inline-flex;border:1px solid #CBD5E1;border-radius:9999px;overflow:hidden;margin:0 0 12px}
+.seg button{border:0;background:#fff;padding:7px 16px;font-weight:800;font-size:13.5px;color:var(--navy)}.seg button.on{background:var(--navy);color:var(--gold)}
+.note{background:var(--cream);border:1px solid var(--cream-l);border-radius:8px;padding:10px 14px;font-size:14.5px;margin:0 0 12px}
+.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.flist button{text-align:left;border:1px solid var(--line);background:var(--tile);border-radius:10px;padding:9px 12px}
+.flist button:hover{border-color:var(--gold);background:var(--cream)}
+.flist b{display:block;color:var(--navy);font-size:16px}
+.ptabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:8px 0 10px;flex-wrap:wrap}
+.ptabs button{border:0;background:none;padding:8px 12px;font-weight:800;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-2px}.ptabs button.on{color:var(--navy);border-bottom-color:var(--gold)}
+.big{font:800 30px/1.1 "League Spartan",sans-serif;color:var(--navy)}
+.stat{border:1px solid #CBD5E1;border-radius:8px;overflow:hidden}
+.stat .hd{background:var(--slate);color:#fff;padding:10px 16px;font-weight:800;border-bottom:3px solid var(--gold)}
+.stat .bd{padding:14px 16px;display:grid;gap:6px}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;font-size:14.5px}.kv dt{font-weight:800;color:var(--navy)}.kv dd{margin:0}
+/* graded exercise */
+.ex-h{flex:none;padding:12px 16px;background:var(--navy);color:#fff;border-radius:14px 14px 0 0}
+.ex-h .k{color:var(--gold)}.ex-h h2{margin:2px 0 0;font:700 19px/1.3 Merriweather,Georgia,serif}
+.ex-b{flex:1;min-height:0;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.brief{background:var(--ice);border:1px solid var(--ice-l);border-radius:8px;padding:10px 14px;font-size:14.5px}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.q p{margin:0 0 8px;font-weight:700;color:var(--navy);font-size:15px;line-height:1.35}
+.q .n{color:#D49A2A;font-weight:800;margin-right:4px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:5px 8px;border-radius:8px;font-size:14.5px;cursor:pointer}.opt:hover{background:var(--tile)}
+.opt input{margin-top:4px;accent-color:#D49A2A}
+.q input[type=text]{width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px}
+.q.ok{border-color:#86EFAC;background:#F0FDF4}.q.no{border-color:#FCA5A5;background:#FEF2F2}
+.q .fb{margin-top:6px;font-size:13.5px;font-weight:700}.q.ok .fb{color:var(--g)}.q.no .fb{color:var(--r)}
+textarea{width:100%;min-height:110px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;font:500 15px/1.5 "League Spartan",sans-serif;resize:vertical}
+.score{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:var(--tile);border:1px solid var(--line)}
+.score .big{font-size:28px}
+.chip{display:inline-block;padding:3px 10px;border-radius:9999px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
+.chip.g{background:var(--gf);color:var(--g)}.chip.a{background:var(--af);color:var(--a)}.chip.r{background:var(--rf);color:var(--r)}
+.rev{background:var(--cream);border:1px solid var(--cream-l);border-radius:8px;padding:10px 14px;font-size:14.5px}
+.rev ul{margin:4px 0 0;padding-left:18px}
+.foot{flex:none;background:var(--navy);border-top:3px solid var(--gold);color:#CBD5E1;font-size:12.5px;text-align:center;padding:6px 16px;font-weight:600}.foot b{color:#fff}
+@media(max-width:1000px){html,body{height:auto}main{display:flex;flex-direction:column}.frame,.ex{min-height:auto}.tool,.ex-b{overflow:visible}.tabs{margin-left:0}}
+@media(max-width:600px){.tool{padding:14px}.kv{grid-template-columns:minmax(0,1fr)}.tool h1{font-size:22px}}
+</style>
+
+<header class="bar">
+  <a class="brand" href="#case-status"><img src="lsh-logo.png" alt="Legal Support Help">LSH Elev8 · Immigration Tools</a>
+  <nav class="tabs" id="tabs" aria-label="Tools"></nav>
+</header>
+<main>
+  <section class="frame" aria-label="Practice tool"><div class="rib" id="rib"></div><div class="tool" id="tool"></div></section>
+  <section class="ex" aria-label="Graded exercise"><div class="ex-h"><span class="k">Graded exercise</span><h2 id="exT"></h2></div><div class="ex-b" id="ex"></div></section>
+</main>
+<footer class="foot lsh-footer" role="contentinfo"><b>© 2026 Legal Support Help. All Rights Reserved.</b> · LSH Elev8 · Practice copies of public government tools with fictional records, for training only.</footer>
+
+<!-- LSH Training Portal (LSH Elev8): sign-in, heartbeat, the grader (Sim.ai) and trainer results (Sim.saveResult) -->
+<script src="/app.js"></script>
+<script src="/portal-nav.js"></script>
+<script src="/portal.js"></script>
+<script src="/simulators/sim.js"></script>
+<script>try { Sim.label("Immigration Tools Lab"); } catch (e) {}</script>
+<script src="data.js"></script>
+<script>
+{
+const T = window.IMMTOOLS, $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const PS = () => (typeof Sim !== 'undefined' ? Sim : null);
+const money = n => '$' + Number(n).toLocaleString('en-US');
+const TOOLS = [
+  {id: 'case-status', icon: '🔎', name: 'Case Status Online', real: 'USCIS Case Status Online', url: 'https://egov.uscis.gov/'},
+  {id: 'visa-bulletin', icon: '📅', name: 'Visa Bulletin', real: 'the State Department’s Visa Bulletin', url: 'https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html'},
+  {id: 'fees', icon: '💵', name: 'Fee Schedule (G-1055)', real: 'the USCIS Fee Schedule, Form G-1055', url: 'https://www.uscis.gov/g-1055'},
+  {id: 'forms', icon: '📋', name: 'USCIS Forms', real: 'USCIS Forms', url: 'https://www.uscis.gov/forms/all-forms'},
+  {id: 'processing', icon: '⏱', name: 'Processing Times', real: 'USCIS Case Processing Times', url: 'https://egov.uscis.gov/processing-times/'},
+  {id: 'ceac', icon: '🌐', name: 'CEAC Visa Status', real: 'the State Department’s CEAC', url: 'https://ceac.state.gov/ceac/'},
+];
+// progress in this browser (the trainer's copy goes through Sim.saveResult)
+const KEY = 'lsh_immtools_v1';
+let ST = {}; try { ST = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { ST = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
+const cur = () => { const h = (location.hash || '').slice(1); return TOOLS.find(t => t.id === h) || TOOLS[0]; };
+const tint = n => n >= 85 ? 'g' : n >= 70 ? 'a' : 'r';
+
+/* ---------- 🔎 Case Status Online ---------- */
+function caseStatus(el, q) {
+  el.innerHTML = `<div class="alert"><b>ALERT:</b>If you filed Form I-130 or Form I-751 and your receipt number does not start with IOE, your case may have been assigned a <u>new</u> receipt number that starts with IOE. When acting on your case, use the new IOE receipt number.</div>
+    <h1>Case Status Online</h1>
+    <div class="box"><h2>Check Case Status</h2><p>Use this tool to track the status of an immigration application, petition, or request.</p>
+    <p class="rule">The receipt number is a unique 13-character identifier that consists of three letters and 10 numbers. Omit dashes ("-") when entering a receipt number. However, you can include all other characters, including asterisks ("*"), if they are listed on your notice as part of the receipt number. <b>When a receipt number is entered, the "Check Status" button will be enabled and you can check the status.</b></p>
+    <form id="csf" autocomplete="off"><label class="f" for="csr">Enter a Receipt Number</label><div class="in"><input id="csr" class="mono" maxlength="20" placeholder="EAC1234567890" spellcheck="false"><button class="btn pri" id="csb" type="submit" disabled>Check Status</button></div></form>
+    <div id="cso" aria-live="polite"></div></div>`;
+  const inp = $('csr'), b = $('csb'), out = $('cso');
+  const show = raw => {
+    const v = raw.trim().toUpperCase().replace(/\s/g, ''); let c;
+    if (/-/.test(v)) out.innerHTML = '<div class="err">Omit dashes ("-") when entering a receipt number.</div>';
+    else if (!/^[A-Z]{3}[0-9*]{10}$/.test(v)) out.innerHTML = '<div class="err">The receipt number entered is invalid. Please check your receipt number and try again.</div>';
+    else if (!(c = T.CASES.find(x => x.r === v))) out.innerHTML = `<div class="err">No case was found for ${esc(v)}. Check every character against the Form I-797C (the letter O and zero, I and one).</div>`;
+    else out.innerHTML = `<div class="res"><p class="k">${esc(c.form)}</p><h2>${esc(c.status)}</h2><p>${esc(c.text)}</p><b>Case history</b><ol class="hist">${c.hist.map(([d, t]) => `<li><span>${d}</span>${esc(t)}</li>`).join('')}</ol></div>`;
+  };
+  inp.oninput = () => { b.disabled = !inp.value.trim(); };
+  $('csf').onsubmit = e => { e.preventDefault(); show(inp.value); };
+  if (q) { inp.value = q; b.disabled = false; show(q); }
+}
+
+/* ---------- 📅 Visa Bulletin ---------- */
+let vbKind = 'family';
+function visaBulletin(el) {
+  const V = T.VB, fam = vbKind === 'family', src = fam ? V.family : V.employment;
+  const tbl = (title, rows) => `<h3>${title}</h3><div class="tw"><table><thead><tr><th>${fam ? 'Family-Sponsored' : 'Employment-based'}</th>${V.cols.map(c => `<th class="c">${esc(c)}</th>`).join('')}</tr></thead><tbody>${Object.entries(rows).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td>${v.map(d => `<td class="d">${d}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  el.innerHTML = `<h1>Visa Bulletin For ${V.month}</h1>
+    <p class="rule">Practice edition. Dates are shown as DDMMMYY; "C" means current. An applicant whose priority date is earlier than the date listed for their category and country may be reached.</p>
+    <div class="seg" role="tablist"><button class="${fam ? 'on' : ''}" data-k="family">Family-sponsored</button><button class="${fam ? '' : 'on'}" data-k="employment">Employment-based</button></div>
+    ${tbl(`A. FINAL ACTION DATES FOR ${fam ? 'FAMILY-SPONSORED' : 'EMPLOYMENT-BASED'} PREFERENCE CASES`, src.final)}
+    ${tbl(`B. DATES FOR FILING ${fam ? 'FAMILY-SPONSORED' : 'EMPLOYMENT-BASED'} VISA APPLICATIONS`, src.filing)}
+    <div class="note"><b>USCIS chart for ${V.month}:</b> ${esc(V.uscis)}</div>
+    ${fam ? '<p class="rule">F1: unmarried sons and daughters of U.S. citizens · F2A: spouses and children of permanent residents · F2B: unmarried sons and daughters (21+) of permanent residents · F3: married sons and daughters of U.S. citizens · F4: brothers and sisters of adult U.S. citizens.</p>' : '<p class="rule">3rd: skilled workers, professionals · Other Workers: unskilled · 4th: certain special immigrants.</p>'}`;
+  el.querySelectorAll('.seg button').forEach(b => b.onclick = () => { vbKind = b.dataset.k; visaBulletin(el); });
+}
+
+/* ---------- 💵 Fee Schedule ---------- */
+function fees(el) {
+  el.innerHTML = `<h1>G-1055, Fee Schedule</h1>
+    <div class="note"><b>How to pay:</b> ${esc(T.PAY)}</div>
+    <div class="in" style="margin-bottom:10px"><input id="fq" class="sel" type="search" placeholder="Search by form number or name" aria-label="Search fees" style="flex:1 1 260px"></div>
+    <div class="tw"><table><thead><tr><th>Form</th><th>Title</th><th class="c">Paper filing</th><th class="c">Online filing</th><th>Notes</th></tr></thead><tbody id="ft"></tbody></table></div>
+    <h3>Fee Calculator</h3><p class="rule">Tick each form in the package to total the fees for a paper filing.</p>
+    <div class="flist" id="fc">${T.FEES.map((x, i) => `<label class="opt" style="border:1px solid var(--line)"><input type="checkbox" value="${i}"><span><b>${x.f}</b> ${money(x.paper)}${x.f === 'I-765' ? ' (or $260 with a pending I-485: tick the box below)' : ''}</span></label>`).join('')}</div>
+    <label class="opt"><input type="checkbox" id="fc765"><span>Form I-765 is filed with a pending Form I-485 ($260)</span></label>
+    <p class="big" id="ftot">$0</p>`;
+  const draw = () => { const q = $('fq').value.trim().toLowerCase();
+    $('ft').innerHTML = T.FEES.filter(x => !q || (x.f + ' ' + x.t).toLowerCase().includes(q)).map(x => `<tr><td><b>${x.f}</b></td><td>${esc(x.t)}</td><td class="d">${money(x.paper)}</td><td class="d">${x.online == null ? 'Paper only' : money(x.online)}</td><td>${esc(x.note || '')}</td></tr>`).join('') || '<tr><td colspan="5">No form matches.</td></tr>'; };
+  const tot = () => { let s = 0; el.querySelectorAll('#fc input:checked').forEach(c => { const x = T.FEES[+c.value]; s += x.f === 'I-765' && $('fc765').checked ? 260 : x.paper; }); $('ftot').textContent = 'Total: ' + money(s); };
+  $('fq').oninput = draw; el.querySelectorAll('#fc input, #fc765').forEach(c => c.onchange = tot); draw(); tot();
+}
+
+/* ---------- 📋 USCIS Forms ---------- */
+let formSel = null, formTab = 'dl';
+function forms(el) {
+  if (formSel) {
+    const x = T.FORMS.find(f => f.f === formSel), fee = T.FEES.find(f => f.f === formSel);
+    el.innerHTML = `<p><button class="btn" id="fback">← All Forms</button></p><h1>${x.f}, ${esc(x.t)}</h1>
+      <div class="ptabs">${[['dl', 'Forms and Document Downloads'], ['where', 'Where to File'], ['fee', 'Filing Fee']].map(([k, t]) => `<button class="${formTab === k ? 'on' : ''}" data-t="${k}">${t}</button>`).join('')}</div>
+      ${formTab === 'dl' ? `<div class="box"><dl class="kv"><dt>Edition date</dt><dd class="mono">${x.ed}</dd><dt>Prior editions</dt><dd>${esc(x.prior || 'You can find the edition date at the bottom of the page on the form and instructions.')}</dd><dt>Length</dt><dd>${esc(x.pages)}</dd></dl></div><p class="rule">Practice copy: no file downloads. On the real page, download the form and instructions and check the edition date at the bottom of each page.</p>`
+        : formTab === 'where' ? `<div class="box">${esc(x.where)}</div>` : `<div class="box">${fee ? `<dl class="kv"><dt>Paper filing</dt><dd>${money(fee.paper)}</dd><dt>Online filing</dt><dd>${fee.online == null ? 'Not available online' : money(fee.online)}</dd>${fee.note ? `<dt>Note</dt><dd>${esc(fee.note)}</dd>` : ''}</dl>` : 'No filing fee.'}<p class="rule" style="margin:8px 0 0">${esc(T.PAY)}</p></div>`}`;
+    $('fback').onclick = () => { formSel = null; forms(el); };
+    el.querySelectorAll('.ptabs button').forEach(b => b.onclick = () => { formTab = b.dataset.t; forms(el); });
+    return;
+  }
+  el.innerHTML = `<h1>All Forms</h1><div class="in" style="margin-bottom:12px"><input id="fs" class="sel" type="search" placeholder="Search forms by number or title" aria-label="Search forms" style="flex:1 1 260px"></div><div class="flist" id="fl"></div>`;
+  const draw = () => { const q = $('fs').value.trim().toLowerCase();
+    $('fl').innerHTML = T.FORMS.filter(x => !q || (x.f + ' ' + x.t).toLowerCase().includes(q)).map(x => `<button data-f="${x.f}"><b>${x.f}</b>${esc(x.t)}</button>`).join('') || '<p>No form matches.</p>';
+    $('fl').querySelectorAll('button').forEach(b => b.onclick = () => { formSel = b.dataset.f; formTab = 'dl'; forms(el); }); };
+  $('fs').oninput = draw; draw();
+}
+
+/* ---------- ⏱ Processing Times ---------- */
+function processing(el) {
+  const formsList = [...new Set(T.PT.map(p => p.f))];
+  el.innerHTML = `<h1>Check Case Processing Times</h1>
+    <div class="box"><p class="rule">Select your form, form category, and the office that is processing your case. The time shown is how long it is taking to complete 80% of cases. Practice figures.</p>
+    <label class="f" for="pf">Form</label><select id="pf" class="sel"><option value="">Select…</option>${formsList.map(f => `<option>${f}</option>`).join('')}</select>
+    <label class="f" for="pc">Form category</label><select id="pc" class="sel" disabled><option value="">Select…</option></select>
+    <label class="f" for="po">Field office or service center</label><select id="po" class="sel" disabled><option value="">Select…</option></select>
+    <p style="margin:12px 0 0"><button class="btn pri" id="pg" disabled>Get processing time</button></p></div><div id="pout" aria-live="polite"></div>`;
+  const f = $('pf'), c = $('pc'), o = $('po'), g = $('pg');
+  const opts = (sel, list) => { sel.innerHTML = '<option value="">Select…</option>' + list.map(v => `<option>${esc(v)}</option>`).join(''); sel.disabled = !list.length; };
+  f.onchange = () => { opts(c, [...new Set(T.PT.filter(p => p.f === f.value).map(p => p.cat))]); opts(o, []); g.disabled = true; $('pout').innerHTML = ''; };
+  c.onchange = () => { opts(o, T.PT.filter(p => p.f === f.value && p.cat === c.value).map(p => p.office)); g.disabled = true; };
+  o.onchange = () => { g.disabled = !o.value; };
+  g.onclick = () => { const p = T.PT.find(x => x.f === f.value && x.cat === c.value && x.office === o.value); if (!p) return;
+    $('pout').innerHTML = `<div class="stat"><div class="hd">${esc(p.f)} · ${esc(p.cat)} · ${esc(p.office)}</div><div class="bd"><span class="k">Estimated time to complete</span><span class="big">${esc(p.time)}</span><span>80% of cases are completed within this time.</span><dl class="kv" style="margin-top:6px"><dt>Receipt date for a case inquiry</dt><dd><b>${esc(p.inquiry)}</b>: you can submit an outside-normal-processing-times inquiry if your receipt date is before this date.</dd></dl></div></div>`; };
+}
+
+/* ---------- 🌐 CEAC ---------- */
+let ceacTab = 'status';
+function ceac(el) {
+  el.innerHTML = `<h1>Consular Electronic Application Center</h1>
+    <div class="ptabs">${[['status', 'Visa Status Check'], ['nvc', 'NVC Immigrant Visa Case']].map(([k, t]) => `<button class="${ceacTab === k ? 'on' : ''}" data-t="${k}">${t}</button>`).join('')}</div>
+    ${ceacTab === 'status' ? `<div class="box"><label class="f" for="vt">Visa application type</label><select id="vt" class="sel"><option>IMMIGRANT VISA (IV)</option></select>
+      <label class="f" for="cn">Enter your Case Number</label><div class="in"><input id="cn" class="mono" maxlength="15" placeholder="ABC2026123456" spellcheck="false"><button class="btn pri" id="cb">Submit</button></div></div><div id="cout" aria-live="polite"></div>`
+    : `<div class="box"><p class="rule">Sign in with the NVC case number and the invoice ID from the Welcome Letter. Every NVC step happens in the client’s own CEAC account: never share log-ins by email.</p>
+      <label class="f" for="nc">Case Number</label><input id="nc" class="sel mono" maxlength="15" placeholder="ABC2026123456" style="width:260px;max-width:100%">
+      <label class="f" for="ni">Invoice ID Number</label><div class="in"><input id="ni" class="sel mono" maxlength="15" placeholder="000-000-0000" style="width:200px"><button class="btn pri" id="nb">Sign in</button></div></div><div id="nout" aria-live="polite"></div>`}`;
+  el.querySelectorAll('.ptabs button').forEach(b => b.onclick = () => { ceacTab = b.dataset.t; ceac(el); });
+  const find = v => T.CEAC.find(x => x.c === v.trim().toUpperCase());
+  if (ceacTab === 'status') $('cb').onclick = () => { const x = find($('cn').value);
+    $('cout').innerHTML = !x ? '<div class="err">Your search did not return any data. Check the case number and try again.</div>'
+      : `<div class="stat"><div class="hd">Immigrant Visa Application</div><div class="bd"><span class="big">${esc(x.status)}</span><dl class="kv"><dt>Case Number</dt><dd class="mono">${x.c}</dd><dt>Case Created</dt><dd>${x.created}</dd><dt>Case Last Updated</dt><dd>${x.updated}</dd></dl><p style="margin:6px 0 0">${esc(x.text)}</p></div></div>`; };
+  else $('nb').onclick = () => { const x = find($('nc').value);
+    $('nout').innerHTML = !x || x.inv !== $('ni').value.trim() ? '<div class="err">The case number or invoice ID number you entered is not valid.</div>'
+      : `<div class="stat"><div class="hd">${esc(x.who)} · <span class="mono">${x.c}</span></div><div class="bd"><dl class="kv"><dt>Status</dt><dd><b>${esc(x.status)}</b> (updated ${x.updated})</dd>${x.docs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div>`; };
+}
+
+/* ---------- graded exercise (the autograder) ---------- */
+function exercise(t) {
+  const E = T.EX[t.id], last = ST[t.id];
+  $('exT').textContent = `${t.icon} ${t.name}`;
+  const qh = (q, i) => {
+    const nm = `${t.id}-${i}`, body = q.type === 'mc' ? q.o.map((o, j) => `<label class="opt"><input type="radio" name="${nm}" value="${j}"><span>${esc(o)}</span></label>`).join('')
+      : q.type === 'multi' ? q.o.map((o, j) => `<label class="opt"><input type="checkbox" name="${nm}" value="${j}"><span>${esc(o)}</span></label>`).join('')
+      : `<input type="text" name="${nm}" ${q.type === 'num' ? 'inputmode="decimal"' : ''} placeholder="Your answer" autocomplete="off">`;
+    return `<div class="q" data-i="${i}"><p><span class="n">${String(i + 1).padStart(2, '0')}</span>${esc(q.q)}</p>${body}<div class="fb"></div></div>`;
+  };
+  $('ex').innerHTML = `<div class="brief"><b>Brief.</b> ${esc(E.brief)} Use the tool on the left; then submit for grading.</div>
+    ${E.tasks.map(qh).join('')}
+    <div class="q"><p><span class="n">${String(E.tasks.length + 1).padStart(2, '0')}</span>Work note. ${esc(E.note)}</p><textarea id="note" placeholder="Write it as you would send it, in complete sentences.">${esc(last?.note || '')}</textarea></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="go">Submit for grading</button>${last ? `<span>Last score <span class="chip ${tint(last.score)}">${last.score}%</span> · ${last.tries} attempt${last.tries > 1 ? 's' : ''}</span>` : ''}</div>
+    <div id="out" aria-live="polite"></div>`;
+  $('go').onclick = () => grade(t, E);
+}
+function checkTask(q, box) {
+  if (q.type === 'mc') { const c = box.querySelector('input:checked'); return c != null && +c.value === q.a; }
+  if (q.type === 'multi') { const v = [...box.querySelectorAll('input:checked')].map(c => +c.value).sort().join(); return v === q.a.slice().sort().join(); }
+  const v = box.querySelector('input').value.trim();
+  if (q.type === 'num') return Number(v.replace(/[$,\s]/g, '')) === q.a;
+  return q.a.some(a => a.toLowerCase() === v.toLowerCase());
+}
+const answerText = q => q.type === 'mc' ? q.o[q.a] : q.type === 'multi' ? q.a.map(j => q.o[j]).join('; ') : q.type === 'num' ? money(q.a) : q.a[0];
+async function grade(t, E) {
+  const boxes = [...$('ex').querySelectorAll('.q[data-i]')], note = $('note').value.trim(), go = $('go');
+  let right = 0;
+  boxes.forEach((b, i) => { const ok = checkTask(E.tasks[i], b); right += ok; b.classList.toggle('ok', ok); b.classList.toggle('no', !ok); b.querySelector('.fb').textContent = ok ? '✓ Correct' : `✗ Answer: ${answerText(E.tasks[i])}`; });
+  const taskPct = Math.round(100 * right / E.tasks.length);
+  let rev = null;
+  if (note.length >= 30 && PS()?.ai) {
+    go.disabled = true; go.textContent = 'Grading your note…';
+    try {
+      rev = await PS().ai({json: true, maxTokens: 700,
+        system: 'You grade a work note written by a trainee immigration legal assistant at a U.S. law firm. Grade only against the answer key and the brief. Legal assistants report facts and route every legal judgment to the attorney; giving legal advice or promising outcomes is out of scope. Reply with JSON only: {"accuracy":0-100,"completeness":0-100,"scope":0-100,"writing":0-100,"summary":"one sentence","strengths":["..."],"gaps":["..."],"next":"one concrete thing to do better"}.',
+        messages: [{role: 'user', text: `Tool: ${t.name}\nBrief: ${E.brief}\nWhat the note must do: ${E.note}\nAnswer key: ${E.key}\n\nTrainee's note:\n"""${note.slice(0, 3000)}"""`}]});
+    } catch (e) { rev = null; }
+    go.disabled = false; go.textContent = 'Submit for grading';
+  }
+  const dims = rev ? ['accuracy', 'completeness', 'scope', 'writing'].map(k => Math.max(0, Math.min(100, Math.round(+rev[k] || 0)))) : null;
+  const notePct = dims ? Math.round(dims.reduce((a, b) => a + b, 0) / 4) : null;
+  const score = notePct == null ? taskPct : Math.round(.6 * taskPct + .4 * notePct);
+  const prev = ST[t.id]; ST[t.id] = {score, taskPct, notePct, note, tries: (prev?.tries || 0) + 1, at: new Date().toISOString()}; save();
+  $('out').innerHTML = `<div class="score"><span class="big">${score}%</span><span>Tasks <span class="chip ${tint(taskPct)}">${right}/${E.tasks.length}</span>${notePct != null ? ` · Work note <span class="chip ${tint(notePct)}">${notePct}%</span>` : ''}</span></div>
+    ${rev ? `<div class="rev"><b>Work note review.</b> ${esc(rev.summary || '')}${(rev.strengths || []).length ? `<ul>${rev.strengths.slice(0, 3).map(s => `<li>✓ ${esc(s)}</li>`).join('')}</ul>` : ''}${(rev.gaps || []).length ? `<ul>${rev.gaps.slice(0, 3).map(s => `<li>✗ ${esc(typeof s === 'string' ? s : s.what || '')}</li>`).join('')}</ul>` : ''}${rev.next ? `<p style="margin:6px 0 0"><b>Next:</b> ${esc(rev.next)}</p>` : ''}</div>`
+      : `<div class="rev">${note.length < 30 ? 'Write the work note (a few sentences) to have it graded too.' : 'The note could not be graded right now: your task score is saved, and your trainer sees the note.'}</div>`}`;
+  try { await PS()?.saveResult?.({simulator: 'immigration-tools', scenario: t.name, score, summary: `Tasks ${right}/${E.tasks.length}${notePct != null ? ` · note ${notePct}%` : ''}`, details: {tool: t.id, taskPct, notePct, dims, note: note.slice(0, 2000)}}); } catch (e) {}
+  drawTabs();
+}
+
+/* ---------- shell ---------- */
+function drawTabs() {
+  const c = cur();
+  $('tabs').innerHTML = TOOLS.map(t => `<a href="#${t.id}" ${t === c ? 'aria-current="page"' : ''}>${t.icon} ${esc(t.name)}${ST[t.id] ? `<span class="ok" title="Last score ${ST[t.id].score}%">✓</span>` : ''}</a>`).join('') + '<a class="back-link" href="/simulators.html">← LSH Elev8</a>';
+}
+function render() {
+  const t = cur(), el = $('tool'), q = new URLSearchParams(location.search).get('receipt');
+  drawTabs();
+  $('rib').innerHTML = `<span class="pr">Practice copy</span><span>Laid out like <b>${esc(t.real)}</b>, with the course’s fictional client records.</span><a href="${t.url}" target="_blank" rel="noopener">Open the real tool ↗</a>`;
+  ({'case-status': () => caseStatus(el, q), 'visa-bulletin': () => visaBulletin(el), fees: () => fees(el), forms: () => forms(el), processing: () => processing(el), ceac: () => ceac(el)})[t.id]();
+  el.scrollTop = 0; exercise(t);
+  try { PS()?.label?.(`Immigration Tools Lab · ${t.name}`); } catch (e) {}
+}
+addEventListener('hashchange', render);
+render();
+}
+</script>
