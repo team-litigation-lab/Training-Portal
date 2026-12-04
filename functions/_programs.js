@@ -23,5 +23,6 @@ export const COURSE_PROGRAMS = [
     { topic: 'INTELLECTUAL PROPERTY LAW', id: 'ip', label: 'Intellectual Property Law Training', prefix: 'ip:' },
     { topic: 'BUSINESS LAW', id: 'bl', label: 'Business Law Training', prefix: 'bl:' },
     { topic: 'REAL ESTATE LAW', id: 're', label: 'Real Estate Law Training', prefix: 're:' },
-    { topic: 'BOOKKEEPING', id: 'bk', label: 'Bookkeeping Training', prefix: 'bk:' }
+    { topic: 'BOOKKEEPING', id: 'bk', label: 'Bookkeeping Training', prefix: 'bk:' },
+    { topic: 'MASS TORT', id: 'mt', label: 'Mass Tort Training', prefix: 'mt:' }
 ];

@@ -54,7 +54,10 @@ export const PROGRAMS = [
     { id: 'bk', label: 'Bookkeeping Training', prefix: 'bk:',
         days: ['Bookkeeping Foundations & Setting Up QuickBooks Online', 'Daily Transactions, Bank Feeds & Sales in QuickBooks Online',
             'Accounts Payable, Accounts Receivable & 1099 Contractors', 'Reconciliations, Payroll, Sales Tax & Month-End Close',
-            'Financial Reports, Year-End & Law Firm Trust Accounting'] }
+            'Financial Reports, Year-End & Law Firm Trust Accounting'] },
+    { id: 'mt', label: 'Mass Tort Training', prefix: 'mt:',
+        days: ['Mass Tort Foundations, Case Types and Funding', 'Mass Tort Characteristics, Documents That Matter, the Plaintiff Fact Sheet, Bellwether Trials and MDL',
+            'Mass Tort Case Structure, Progression and Court Proceedings', 'Resolution, CMO40, Finance and Costing', 'Cases Involving Death, Lost Cases, Appeals and Sample Mass Torts'] }
 ];
 // The attendance sheet's statuses (attendance.html has them with their colors; keep the two in step).
 export const STATUSES = ['Present', 'Late', 'Late with Notif', 'Early Out - POC Approved', 'Undertime - POC Approved', 'Undertime - No Approval',

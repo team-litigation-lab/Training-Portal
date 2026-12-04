@@ -48,7 +48,8 @@ const PROGRAMS = [
     { id: 'fl', label: 'Family Law Training', prefix: 'fl:', days: 5, url: 'https://familylawtraining.legalsupporthelp.workers.dev/' },
     { id: 'bl', label: 'Business Law Training', prefix: 'bl:', days: 5, url: 'https://businesslawtraining.legalsupporthelp.workers.dev/' },
     { id: 're', label: 'Real Estate Law Training', prefix: 're:', days: 5, url: 'https://realestatelawtraining.legalsupporthelp.workers.dev/' },
-    { id: 'bk', label: 'Bookkeeping Training', prefix: 'bk:', days: 5, url: 'https://bookkeepingtraining.legalsupporthelp.workers.dev/' }
+    { id: 'bk', label: 'Bookkeeping Training', prefix: 'bk:', days: 5, url: 'https://bookkeepingtraining.legalsupporthelp.workers.dev/' },
+    { id: 'mt', label: 'Mass Tort Training', prefix: 'mt:', days: 5, url: 'https://masstorttraining.legalsupporthelp.workers.dev/' }
 ];
 
 // Workers KV allows 1,000 operations per request. Stay under it; if a very
