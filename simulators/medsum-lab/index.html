@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Med Sum & Demand Practice Lab</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Merriweather:wght@700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lsh.css">
+<style>
+/* Med Sum & Demand Practice Lab: the LSH course sheet (lsh.css) plus the work tools the Demand Specialist uses */
+.dexh .dl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.dexh .dl button{font:inherit;font-size:13.5px;font-weight:800;padding:5px 12px;border-radius:8px;border:1px solid var(--cream-line);background:#fff;color:var(--navy-deep);cursor:pointer}
+.dexh.mail{background:#EEF2FB;border-color:#C9D3EA}.dexh.mail b{color:var(--navy)}
+.dexh pre{max-height:320px;overflow:auto}
+.pg{border-top:1px dashed var(--cream-line);padding-top:6px;margin-top:6px}.pg:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.bates{display:inline-block;font:800 12px/1.6 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:#fff;background:#0F2148;border-radius:6px;padding:0 8px;margin-bottom:4px}
+/* work tools */
+.wt{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.wt table{border-collapse:collapse;width:100%;font-size:15.5px;font-weight:600;color:var(--ink)}
+.wt th{background:#0F2148;color:#FDBA74;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;text-align:left;padding:8px 10px;white-space:nowrap}
+.wt td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
+.wt tfoot td{background:var(--cream);font-weight:900;color:var(--navy-deep)}
+.wt input,.wt select,.wt textarea{width:100%;min-width:0;font:600 15px/1.35 "League Spartan",sans-serif;padding:7px 9px;border:1px solid #C5CBD8;border-radius:8px;background:#fff;color:var(--ink)}
+.wt textarea{min-height:58px;resize:vertical}
+.wt input.money{text-align:right;font-variant-numeric:tabular-nums;min-width:92px}
+.wt .doclink{all:unset;cursor:pointer;color:var(--orange-deep);font-weight:800;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.wt .x{all:unset;cursor:pointer;color:#94A3B8;font-size:20px;padding:4px 6px}.wt .x:hover{color:var(--r)}
+.wt tr.ex td{background:#F8FAFC;color:#64748B}
+.wt .rng{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--navy-deep);white-space:nowrap}
+.secw{display:grid;gap:10px}.secw label{display:grid;gap:4px;font-weight:900;color:var(--navy-deep)}
+.secw textarea{min-height:110px}
+textarea.big{min-height:460px;font-size:16px;line-height:1.55}
+.checks{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.checks li{display:flex;gap:8px;align-items:flex-start;font-size:15px;font-weight:600;padding:5px 10px;border-radius:8px}
+.checks li.ok{background:var(--gf);color:#14532D}.checks li.no{background:var(--rf);color:#7F1D1D}
+.checks li::before{flex:none;font-weight:900}.checks li.ok::before{content:"✓"}.checks li.no::before{content:"✗"}
+.markup{border-left:5px solid var(--r);background:#FFF5F4;border-radius:0 12px 12px 0;padding:10px 14px;margin-top:8px}
+.markup b{display:block;color:#7F1D1D;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.markup li{margin:4px 0;font-weight:700;color:#3F1D1D}
+/* live call */
+.call{display:flex;flex-direction:column;gap:10px}
+.call .who{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#1E2340,#343C66);color:#fff}
+.call .who .av{font-size:30px}.call .who b{display:block;font-size:18px}.call .who small{color:#C9CDE3;font-weight:600}
+.call .who .live{margin-left:auto;font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#4ADE80}
+.bub{max-width:88%;padding:11px 14px;border-radius:14px;font-size:16.5px;font-weight:600;line-height:1.45}
+.bub.them{background:#F1F5F9;border:1px solid #E2E8F0;border-top-left-radius:4px;color:var(--ink)}
+.bub.me{align-self:flex-end;background:#0F2148;color:#fff;border-top-right-radius:4px}
+.bub.me.ok{box-shadow:0 0 0 3px #86EFAC}.bub.me.no{box-shadow:0 0 0 3px #FCA5A5}
+.call .why{align-self:flex-end;max-width:88%;font-size:14px;font-weight:700;color:var(--ink-soft)}
+.num{display:flex;align-items:center;gap:8px}.num input{font:800 20px "League Spartan",sans-serif;padding:9px 12px;border:1px solid #C5CBD8;border-radius:10px;width:220px;max-width:100%;font-variant-numeric:tabular-nums}
+.num .u{font-size:20px;font-weight:900;color:var(--navy)}
+/* case file */
+.ftree{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.fold{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fold h3{margin:0;padding:10px 14px;background:#0F2148;color:#FDBA74;font-size:15px;font-weight:900;letter-spacing:.04em;display:flex;justify-content:space-between;gap:8px}
+.fold h3 em{font-style:normal;color:#fff;opacity:.8}
+.fold ul{list-style:none;margin:0;padding:6px}
+.fold li button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:7px 10px;border-radius:8px;font-size:15px;font-weight:700;color:var(--navy-deep);overflow-wrap:anywhere}
+.fold li button:hover{background:var(--cream)}.fold li small{display:block;font-weight:600;color:var(--ink-soft);font-size:12.5px}
+.fold.in h3{background:var(--orange-deep);color:#fff}
+.fold .empty{padding:8px 12px;color:#94A3B8;font-weight:600;font-size:14px}
+/* document viewer */
+.dv-b{flex:1;min-height:0;overflow:auto;padding:16px 20px;background:#E5E7EB;display:flex;flex-direction:column;gap:14px;align-items:center}
+.dv-pg{width:min(820px,100%);background:#fff;border-radius:6px;box-shadow:0 6px 18px -10px rgba(0,0,0,.4);padding:22px 28px 26px;position:relative}
+.dv-pg pre{margin:0;white-space:pre-wrap;font:600 15.5px/1.55 "League Spartan",sans-serif;color:#111;overflow-wrap:anywhere}
+.dv-pg .stamp{position:absolute;right:14px;bottom:8px;font:800 12px ui-monospace,Menlo,Consolas,monospace;color:#B91C1C;letter-spacing:.06em}
+.dv-pg .pl{font:800 12px ui-monospace,Menlo,Consolas,monospace;color:#64748B;margin-bottom:8px}
+.rm-c.dv{width:min(980px,100%)}
+@media(max-width:700px){.dv-pg{padding:16px}.ftree{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<header class="bar">
+  <div class="in">
+    <a class="brand" href="#overview" aria-label="Legal Support Help · Med Sum &amp; Demand Track"><span class="lsh-mark" aria-hidden="true"><span class="lsh-mono"><i>L</i><i>SH</i></span><small>LEGAL SUPPORT HELP</small></span><span class="trk">Med Sum &amp; Demand Track</span></a>
+    <nav class="days" id="nav" aria-label="Course"></nav>
+  </div>
+</header>
+<main id="app"><section class="band"><div class="wrap"><p class="eyebrow">Loading the Practice Lab</p></div></section></main>
+<footer class="band foot"><div class="wrap fnav" id="fnav"></div><div class="wrap"><b>© 2026 Legal Support Help. All Rights Reserved.</b> · LSH Med Sum &amp; Demand Practice Lab · The Whitfield file is fictional, for practice.</div></footer>
+
+<!-- LSH Training Portal (LSH Elev8): sign-in, heartbeat, the grader (Sim.ai) and trainer results (Sim.saveResult). The page keeps its own LSH Nexus styling. -->
+<script src="/app.js"></script>
+<script src="/portal-nav.js"></script>
+<script src="/portal.js"></script>
+<script src="/simulators/sim.js"></script>
+<script>try { Sim.module = "medsum"; Sim.label("Med Sum & Demand Practice Lab"); } catch (e) {}</script>
+<script src="data/case.js"></script>
+<script src="data/lab.js"></script>
+<script src="grading.js"></script>
+<script>
+{
+const C = window.MDCASE, L = window.MDLAB, GR = window.MD_GRADING, D = L.DAYS, DIMS = GR.DIMS;
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const two = n => String(n).padStart(2, '0');
+const $ = id => document.getElementById(id);
+const ATTY = L.attorney, MAX_TRIES = 3, READY = 80;
+const fmt$ = v => '$' + (+v || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const DOC = Object.fromEntries(C.DOCS.map(d => [d.id, d]));
+const FOLDER = Object.fromEntries(C.FOLDERS);
+
+/* ---------- state: this trainee's record ---------- */
+const KEY = 'lsh-md-practice-v1';
+let P = null;
+try { P = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+if (!P || typeof P !== 'object') P = {rev: 0, days: {}, work: {}};
+P.days ||= {}; P.work ||= {};
+const dp = n => { const x = (P.days[n] ||= {}); x.act ||= {}; x.aig ||= {}; return x; };
+const W = () => { const w = P.work; w.files ||= {}; w.audit ||= []; w.chrono ||= []; w.medsum ||= []; w.items ||= {lines: {}, liens: {}}; w.items.lines ||= {}; w.items.liens ||= {}; w.demand ||= ''; w.exhibits ||= {}; w.reply ||= []; return w; };
+let syncT = null;
+const save = () => { P.rev = (P.rev || 0) + 1; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} clearTimeout(syncT); syncT = setTimeout(sync, 1200); };
+let quietT = null; const saveQuiet = () => { clearTimeout(quietT); quietT = setTimeout(save, 600); };
+
+/* ---------- grading systems (the EA/PA and CM model: each system averages, the overall averages the systems) ---------- */
+const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null;
+const fin = v => typeof v === 'number' && isFinite(v);
+const tint = v => v == null ? '' : v >= 85 ? 't-g' : v >= 70 ? 't-a' : 't-r';
+const chip = (v, txt) => `<span class="chip ${tint(v)}">${v == null ? '–' : esc(txt ?? v + '%')}</span>`;
+const SYS = [
+  ['act', 'Skill Activities', "Every activity's tasks and work products (file room, chronology, itemization, demand), latest attempt"],
+  ['comm', 'Calls & Correspondence', 'Every client, adjuster, provider and lienholder call or email decision'],
+  ['aig', 'AI Grader', "Each activity's work note or work product, on four weighted dimensions; latest of 3 attempts"],
+  ['tr', 'Trainer Review', "Your trainer's score on each day's work, with their note"],
+];
+const NACT = D.reduce((a, d) => a + d.activities.length, 0);
+function systems(S, R) {
+  if (R === undefined && S === P) R = RT.myRev;
+  const days = D.map(d => S.days?.[d.day] || {});
+  const act = days.flatMap(x => Object.values(x.act || {}).map(a => a.score)).filter(fin);
+  const comm = days.flatMap(x => Object.values(x.act || {}).map(a => a.comm)).filter(fin);
+  const aig = days.flatMap(x => Object.values(x.aig || {}).map(a => a.score)).filter(fin);
+  const tr = D.map(d => R?.days?.[d.day]?.score).filter(fin);
+  const s = {act: avg(act), comm: avg(comm), aig: avg(aig), tr: avg(tr)};
+  s.overall = avg(SYS.map(([k]) => s[k]).filter(fin));
+  s.done = act.length;
+  s.daysDone = D.filter(d => d.activities.every(a => S.days?.[d.day]?.act?.[a.id])).length;
+  s.complete = s.daysDone === D.length;
+  s.result = s.overall == null ? 'Not started' : s.complete && s.overall >= READY ? 'Ready' : s.complete ? 'Below standard' : 'In progress';
+  return s;
+}
+const resChip = r => `<span class="res ${r === 'Ready' ? 'ok' : r === 'Below standard' ? 'mid' : 'no'}">${esc(r)}</span>`;
+
+/* ---------- runtime: identity, shared scorecards, AI grading ---------- */
+const RT = {user: null, db: null, uid: null, trainer: false, rows: [], names: {}, rev: {}, myRev: null};
+let chain = Promise.resolve();
+function sync() {
+  if (!RT.db || !RT.uid) return;
+  const s = systems(P);
+  const body = {rev: P.rev, state: JSON.parse(JSON.stringify(P)), summary: {...s, days: D.map(d => avg(d.activities.map(a => P.days[d.day]?.act?.[a.id]?.score).filter(fin)))}, updatedAt: new Date().toISOString()};
+  chain = chain.then(() => RT.db.doc('scorecards/' + RT.uid).set(body)).catch(() => {});
+}
+async function boot() {
+  const cl = window.claude;
+  if (!cl?.use) return;
+  try {
+    RT.user = await cl.use('user');
+    if (RT.user) { RT.trainer = !!((await RT.user.isOwner()) || (await RT.user.canEdit())); RT.uid = await RT.user.id(); }
+    RT.db = await cl.use('db');
+    if (RT.db && RT.uid) {
+      const snap = await RT.db.doc('scorecards/' + RT.uid).get();
+      const r = snap.exists ? snap.data() : null;
+      if (r?.state && (r.rev || 0) > (P.rev || 0)) { P = JSON.parse(JSON.stringify(r.state)); P.days ||= {}; P.work ||= {}; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
+      else if (P.rev) sync();
+      try { const rv = await RT.db.doc('reviews/' + RT.uid).get(); RT.myRev = rv.exists ? rv.data() : null; } catch (e) {}
+    }
+    if (RT.db && RT.trainer) {
+      RT.db.collection('scorecards').onSnapshot(q => { RT.rows = q.docs.map(x => ({id: x.id, ...x.data()})); if (/^#admin(-rank)?$/.test(location.hash)) adminPage(); }, () => {});
+      RT.db.collection('reviews').onSnapshot(q => { RT.rev = {}; q.docs.forEach(x => RT.rev[x.id] = x.data()); if (/^#admin(-rank)?$/.test(location.hash)) adminPage(); }, () => {});
+    }
+  } catch (e) {}
+  route();
+}
+
+/* ---------- gating: a day opens when every Skill Activity of the day before is submitted ---------- */
+const dayDone = n => D[n - 1].activities.every(a => dp(n).act[a.id]);
+const unlocked = day => day === 1 || RT.trainer || dayDone(day - 1);
+const dayPct = d => avg(d.activities.map(a => dp(d.day).act[a.id]?.score).filter(fin));
+const nDone = d => d.activities.filter(a => dp(d.day).act[a.id]).length;
+const firstOpen = d => d.activities.findIndex(a => !dp(d.day).act[a.id]) + 1;
+const resumeTarget = () => D.find(d => unlocked(d.day) && !dayDone(d.day)) || null;
+// which received files exist yet: Wednesday's fax once Day 3 is open, Keystone's letters once Day 5 is open
+const visibleDoc = d => d.in === 'incoming' || (d.in === 'wednesday' && unlocked(3)) || (d.in === 'later' && unlocked(5));
+
+/* ---------- top bar: the LSH course pattern ---------- */
+const PORTAL_URL = 'https://cm-training-activity.pages.dev/programs.html';
+function nav(h) {
+  const r = resumeTarget() || D[0];
+  const on = k => ({practice: h === 'practice' || /^day-\d/.test(h), admin: /^admin/.test(h)})[k] ?? h === k;
+  const items = [['overview', '📚 Dashboard', '#overview'], ['practice', '🧪 Practice Lab', '#practice'], ['file', '🗂 Case File', '#file'], ['scorecards', '🏅 Scorecard', '#scorecards'], ['admin', '🛡 Admin', '#admin-control']];
+  $('nav').innerHTML = items.map(([k, t, href]) => `<a href="${href}" ${on(k) ? 'aria-current="page"' : ''}>${t}</a>`).join('') + (PSim() ? `<a class="portal back-link" href="/simulators.html">← LSH Elev8</a>` : `<a class="portal" href="${PORTAL_URL}">🎓 LSH Academy Index</a>`);
+}
+
+/* ---------- shared pieces: logo, completion seal, page header ---------- */
+const LOGO = '<span class="lsh-mark lg" role="img" aria-label="Legal Support Help"><span class="lsh-mono"><i>L</i><i>SH</i></span><small>LEGAL SUPPORT HELP</small></span>';
+function seal() {
+  const s = systems(P), pct = Math.round(100 * s.done / NACT);
+  const n = 14, r1 = 48, r2 = 41, cx = 60, cy = 52; let path = '';
+  for (let i = 0; i < n * 2; i++) { const a = Math.PI * 2 * i / (n * 2) - Math.PI / 2, r = i % 2 ? r2 : r1; path += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(2) + ',' + (cy + r * Math.sin(a)).toFixed(2) + ' '; }
+  return `<svg class="seal" viewBox="0 0 120 160" role="img" aria-label="${pct}% of the Practice Lab complete">
+    <defs><linearGradient id="sgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7E08A"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#A8841F"/></linearGradient>
+    <radialGradient id="sgF" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFF4C4"/><stop offset=".55" stop-color="#E7C458"/><stop offset="1" stop-color="#B8911F"/></radialGradient></defs>
+    <path d="M38,82 L22,152 L40,140 L50,158 L62,92 Z" fill="#D9B748"/><path d="M82,82 L98,152 L80,140 L70,158 L58,92 Z" fill="#A8841F"/>
+    <path d="${path}Z" fill="url(#sgS)" stroke="#8A6A12" stroke-width="1.2"/><circle cx="60" cy="52" r="35" fill="url(#sgF)" stroke="#8A6A12"/>
+    <text x="60" y="56" text-anchor="middle" font-family="League Spartan,sans-serif" font-weight="800" font-size="${String(pct).length > 2 ? 20 : 24}" fill="#3A2A05">${pct}%</text>
+    <text x="60" y="68" text-anchor="middle" font-family="League Spartan,sans-serif" font-weight="700" font-size="7.5" letter-spacing=".6" fill="#3A2A05">${pct >= 100 ? 'DONE' : 'COMPLETE'}</text></svg>`;
+}
+function backTo() {
+  const h = location.hash.slice(1);
+  return /^admin-t-/.test(h) ? ['#admin', 'Back to Scorecards'] : /^admin/.test(h) && h !== 'admin-control' ? ['#admin-control', 'Back to Admin'] : ['#overview', 'Back to Dashboard'];
+}
+const backPill = () => { if (/^#day-\d/.test(location.hash)) return ''; const [href, t] = backTo(); return `<a class="backp" href="${href}">← ${t}</a>`; };
+const TRACK = 'LSH Med Sum & Demand Track';
+const pageHead = (title, eyebrow) => `${backPill()}<div class="lc-h">${LOGO}<div class="t"><span class="track">${esc(eyebrow || TRACK)}</span><h1>${title}</h1></div>${seal()}</div>`;
+
+/* ---------- dashboard and the Practice Lab hub: day cards, as in CM / EA-PA ---------- */
+function dayCards() {
+  return D.map(d => { const u = unlocked(d.day), n = nDone(d), lp = dayPct(d), k = firstOpen(d);
+    const word = !u ? 'Locked' : n === d.activities.length ? 'Review' : n ? 'Continue' : 'Start';
+    return `<div class="dcard" aria-label="Day ${d.day}"><div class="kick">Day ${d.day} · ${esc(d.date.split(' ')[0])}</div><span class="icon" aria-hidden="true">${d.icon}</span>
+      <div class="theme">${esc(d.title)}</div>
+      <div class="kcl">${!u ? `🔒 Finish the Day ${d.day - 1} Skill Activities to open` : `Skill Activities <b>${n}/${d.activities.length}</b> done${lp != null ? ` · <b>${lp}%</b>` : ''}`}</div>
+      <a class="main ${u ? '' : 'off'}" href="#day-${d.day}-lab${n && k ? '-' + k : n ? '' : '-1'}" ${u ? '' : 'aria-disabled="true" tabindex="-1"'}>${word}</a>
+      <div class="two"><a class="${u ? '' : 'off'}" href="#day-${d.day}-lab-1">01 First activity</a><a class="${u ? '' : 'off'}" href="#day-${d.day}-lab">🧪 All activities</a></div>
+      <a class="vid ${u ? '' : 'off'}" href="#file">🗂 Case File</a></div>`; }).join('');
+}
+function statBand() {
+  const s = systems(P);
+  return `<div class="statband">
+    <div class="st"><span class="num">${Math.round(100 * s.done / NACT)}%</span><span class="lbl">Practice Lab complete</span></div>
+    <div class="st"><span class="num">${s.done} / ${NACT}</span><span class="lbl">Skill Activities done</span></div>
+    <div class="st"><span class="num">${s.act ?? 0}%</span><span class="lbl">Skill Activities average</span></div>
+    <div class="st"><span class="num">${s.comm ?? 0}%</span><span class="lbl">Calls &amp; Correspondence</span></div>
+    <div class="st"><span class="num">${s.aig ?? 0}%</span><span class="lbl">AI Grader average</span></div>
+    <a class="st hot" href="#scorecards"><span class="num">${s.overall ?? 0}%</span><span class="lbl">My Scorecard<em>${esc(s.result)}</em></span></a></div>`;
+}
+function homeBar() {
+  const r = resumeTarget(), k = r ? firstOpen(r) || 1 : 0;
+  return `<div class="dk-nav home-nav">
+    <a class="btn lt" href="#file">🗂 Case File</a>
+    <div class="dots fdots">${D.map(d => `<a href="#day-${d.day}-lab" class="${r && d.day === r.day ? 'on' : dayDone(d.day) ? 'past' : ''}" title="Day ${d.day}: ${esc(d.title)}" aria-label="Day ${d.day}"></a>`).join('')}</div>
+    <span class="count">${D.filter(d => dayDone(d.day)).length} of ${D.length} days done</span>
+    <div class="nextup"><small>Next up</small><b>${r ? `Day ${r.day} · ${esc(r.activities[k - 1].title)}` : 'Your Scorecard'}</b></div>
+    ${r ? `<a class="btn pri" href="#day-${r.day}-lab-${k}">▶ ${nDone(r) || r.day > 1 ? 'Continue' : 'Start'} Day ${r.day}</a>` : '<a class="btn pri" href="#scorecards">🏅 My Scorecard</a>'}
+  </div>`;
+}
+function overview() {
+  app.innerHTML = `<section class="band"><div class="wrap stack">
+    <div class="hero">${LOGO}${seal()}
+      <div><span class="track">${TRACK}</span>
+      <h1><span class="spark" aria-hidden="true">✦</span>Med Sum &amp; Demand Practice Lab<span class="spark" aria-hidden="true">✦</span></h1>
+      <p>One real file, one real week. Twenty-five Skill Activities as a Demand Specialist works them: the file, the records, the bills, the demand, and the calls and mail in between.</p></div>
+    </div>
+    <div class="tools"><span class="ic" aria-hidden="true">🗂</span><div class="tx"><b>Know Your Case File</b><span>Whitfield v. Mercer: every document you'll work, in the folders you build. Open any record from any activity.</span></div><a class="btn ${systems(P).done ? '' : 'pri'}" href="#file">Open the Case File</a></div>
+    <div class="daygrid">${dayCards()}</div>
+    ${statBand()}
+    ${homeBar()}
+  </div></section>`;
+}
+function hub() {
+  app.innerHTML = `<section class="band"><div class="wrap stack">
+    ${pageHead('Practice Lab', 'Skill Activities on a live client file · latest attempt counts')}
+    <div class="daygrid">${dayCards()}</div>
+    ${statBand()}
+    ${homeBar()}
+  </div></section>`;
+}
+
+/* ---------- a day: the flow bar and the shell ---------- */
+function daySteps(d) {
+  const st = [{h: `day-${d.day}-lab`, t: `Day ${d.day} Practice Lab`}];
+  d.activities.forEach((a, i) => st.push({h: `day-${d.day}-lab-${i + 1}`, t: `Skill Activity ${two(i + 1)} · ${a.title}`}));
+  const nx = D.find(x => x.day === d.day + 1);
+  st.push(nx ? {h: `day-${nx.day}-lab`, t: `Day ${nx.day}: ${nx.title}`, lock: !unlocked(nx.day)} : {h: 'scorecards', t: 'My Scorecard'});
+  return st;
+}
+function flowBar(d) {
+  const st = daySteps(d), m = location.hash.match(/-lab-(\d)$/), at = m ? +m[1] : 0, last = d.activities.length;
+  const prev = st[Math.max(0, at - 1)], next = st[at + 1];
+  return `<div class="dk-nav fb-nav">
+    ${at ? `<a class="btn lt" href="#${prev.h}">← ${at === 1 ? 'All activities' : 'Previous'}</a>` : `<a class="btn lt" href="#practice">← Practice Lab</a>`}
+    <a class="btn lt" href="#file">🗂 <span class="nph">Case </span>File</a>
+    <div class="dots fdots">${st.slice(0, -1).map((x, i) => `<a href="#${x.h}" class="${i === at ? 'on' : i < at ? 'past' : ''}" title="${esc(x.t)}" aria-label="${esc(x.t)}"></a>`).join('')}</div>
+    <span class="count">${at ? `Activity ${at} of ${last}` : `Day ${d.day}`}</span>
+    <div class="nextup"><small>Next up</small><b>${esc(next.t)}</b></div>
+    ${next.lock ? `<span class="btn pri off" aria-disabled="true" title="Finish every Day ${d.day} Skill Activity to open">🔒 Day ${d.day + 1}</span>` : `<a class="btn pri" href="#${next.h}">${at === last ? (next.h === 'scorecards' ? 'My Scorecard →' : `Day ${d.day + 1} →`) : 'Next →'}</a>`}
+  </div>`;
+}
+function dayShell(d, bandHTML, bodyHTML, bodyClass = '') {
+  return `<section class="band"><div class="wrap"><div class="lc">
+    ${pageHead(esc(d.title), `Med Sum & Demand Day ${d.day} · ${d.date}`)}
+    ${bandHTML ? `<div class="lc-b">${bandHTML}</div>` : ''}
+    <div class="lc-body ${bodyClass}">${bodyHTML}</div>
+    ${flowBar(d)}
+  </div></div></section>`;
+}
+function lockedPage(d) {
+  app.innerHTML = `<section class="band"><div class="wrap"><div class="lc lockc">
+    ${pageHead(esc(d.title), `Med Sum & Demand Day ${d.day} · Locked`)}
+    <div class="wp"><div class="lbl">How to open this day</div><div class="focus"><span>Submit every Day ${d.day - 1} Skill Activity.</span></div>
+    <p>Day ${d.day - 1}: ${nDone(D[d.day - 2])} of ${D[d.day - 2].activities.length} done.</p>
+    <div class="ctl" style="margin-top:6px"><a class="btn pri" href="#day-${d.day - 1}-lab-${firstOpen(D[d.day - 2]) || 1}">Continue Day ${d.day - 1}</a></div></div></div></div></section>`;
+}
+
+/* ---------- the day's Practice Lab: Skill Activities list + Case File panel (CM / EA-PA layout) ---------- */
+function labHome(d) {
+  const p = dp(d.day), lp = dayPct(d);
+  app.innerHTML = dayShell(d,
+    `<div class="x"><b>${esc(d.lab)}</b><span>Five graded Skill Activities on the Whitfield file, each with an AI-graded work note. Latest attempt counts; all feed your Scorecard.</span></div>${lp == null ? '' : chip(lp, 'Day ' + lp + '%')}`,
+    `<div class="col"><div class="lbl">Skill Activities</div>
+      ${d.activities.map((a, i) => { const r = p.act[a.id], ai = p.aig[a.id]; return `<a class="row" href="#day-${d.day}-lab-${i + 1}"><span class="n">${two(i + 1)}</span><span class="tt">${esc(a.title)}<small>${a.minutes} min · ${a.tasks.length} task${a.tasks.length > 1 ? 's' : ''}${a.tasks.some(t => t.type === 'call') ? ' · 📞 live call' : ''}${a.tasks.some(t => t.type === 'tool') ? ' · 🛠 work product' : ''}${r ? ` · ${r.attempts} attempt${r.attempts > 1 ? 's' : ''}` : ''}${ai?.score != null ? ` · AI Grader ${ai.score}%` : ''}</small></span>${r ? chip(r.score) : '<span class="pill">Skill Activity</span>'}</a>`; }).join('')}
+      <a class="row" href="#scorecards"><span class="n">${two(d.activities.length + 1)}</span><span class="tt">Day ${d.day} Scorecard<small>Your scores, the AI Grader's notes and your trainer's review</small></span><span class="pill hot">Scores</span></a></div>
+    <div class="wp"><div><div class="lbl k">Case File</div><div class="focus"><span>${esc(L.caseFile.client)}: ${esc(L.caseFile.matter)}</span></div></div><hr>
+      <div><div class="lbl">Situation</div><p>${esc(L.caseFile.summary)}</p><p><b>${esc(d.date)}.</b> ${esc(d.theme)}.</p></div>
+      <div><div class="lbl">Your Role</div><p>${esc(L.role)}. ${esc(ATTY)} supervises the file and makes every legal call.</p></div>
+      <div style="margin-top:auto"><div class="lbl">Scoring</div><ul><li>Each Skill Activity is scored on its latest attempt: the share of its tasks you get right. Work products are checked item by item against the file.</li><li>Calls and email decisions also count toward <b>Calls &amp; Correspondence</b>.</li><li>Then the AI Grader scores your written work against the file: accuracy, completeness, scope and writing. Three attempts; the latest counts.</li><li>Green at 85% and up, amber 70 to 84%, red under 70%.</li></ul></div></div>`);
+}
+
+/* ---------- exhibits: emails, standards and the case file's own pages ---------- */
+const pageLabel = p => typeof p.p === 'number' ? `WHITFIELD ${String(p.p).padStart(4, '0')}` : (/^\d+[–-]\d+$/.test(String(p.p)) && +String(p.p).split(/[–-]/)[0] > 0 && String(p.p).length <= 5 ? `WHITFIELD ${String(p.p).split(/[–-]/).map(n => n.padStart(4, '0')).join('–')}` : 'Page ' + p.p);
+function exhibitHTML(x) {
+  if (!x.doc) return `<div class="dexh ${x.kind === 'mail' ? 'mail' : ''}"><b>${esc(x.label)}</b><pre>${esc(x.content)}</pre></div>`;
+  const d = DOC[x.doc], pp = x.pages ? x.pages.map(i => d.pages[i]) : d.pages;
+  return `<div class="dexh"><div class="dl"><b>📄 ${esc(d.arrived)}</b><button type="button" data-doc="${d.id}">Open full document</button></div>
+    ${pp.map(p => `<div class="pg">${d.bates ? `<span class="bates">${esc(pageLabel(p))}</span>` : ''}<pre>${esc(p.t)}</pre></div>`).join('')}</div>`;
+}
+function openDoc(id) {
+  const d = DOC[id]; if (!d) return;
+  const f = W().files[id] || {}, name = f.name?.trim() || d.arrived;
+  const w = document.createElement('div'); w.className = 'rm'; w.id = 'dv'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', name);
+  w.innerHTML = `<div class="rm-c dv"><div class="rm-h"><div><div class="eyebrow" style="margin:0 0 4px">${esc(f.folder ? FOLDER[f.folder] : '01 Incoming — unsorted')}</div><h2 style="font-size:22px">${esc(name)}</h2></div><button class="btn lt" id="dvx">Close ✕</button></div>
+    <div class="dv-b">${d.pages.map(p => `<div class="dv-pg"><div class="pl">${esc(d.arrived)} · ${esc(typeof p.p === 'number' || !d.bates ? (typeof p.p === 'number' ? 'p. ' + p.p : p.p) : p.p)}</div><pre>${esc(p.t)}</pre>${d.bates ? `<span class="stamp">${esc(pageLabel(p))}</span>` : ''}</div>`).join('')}</div></div>`;
+  const close = () => { w.remove(); removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  w.onclick = e => { if (e.target === w || e.target.id === 'dvx') close(); };
+  addEventListener('keydown', key); document.body.appendChild(w); $('dvx').focus();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-doc]'); if (b) { e.preventDefault(); openDoc(b.dataset.doc); } });
+
+/* ---------- tasks: choice, order, amount, live call ---------- */
+const optList = (name, q, multi) => q.options.map((o, i) => `<label class="opt" data-i="${i}"><input type="${multi ? 'checkbox' : 'radio'}" name="${name}" value="${i}"><span>${esc(o)}</span></label>`).join('');
+function shuffle(a, seed) { a = a.slice(); let s = seed || (Date.now() % 2147483646) + 1; for (let i = a.length - 1; i > 0; i--) { s = s * 16807 % 2147483647; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function orderWidget(box, items, seed, keep) {
+  let ord = keep?.length === items.length ? keep.slice() : items.map((_, i) => i); let tries = 0;
+  if (!keep) do { ord = shuffle(ord, seed + tries++); } while (ord.every((v, i) => v === i) && tries < 9);
+  const ul = box.querySelector('.ordl');
+  const draw = focus => { ul.innerHTML = ord.map((k, pos) => `<li data-k="${k}"><span class="ix">${pos + 1}</span><span>${esc(items[k])}</span><span class="mv"><button type="button" data-u="${pos}" aria-label="Move up" ${pos === 0 ? 'disabled' : ''}>&#8593;</button><button type="button" data-d="${pos}" aria-label="Move down" ${pos === ord.length - 1 ? 'disabled' : ''}>&#8595;</button></span></li>`).join(''); if (focus) ul.querySelector(focus)?.focus(); };
+  ul.onclick = e => { const b = e.target.closest('button'); if (!b || ul.dataset.done) return; const up = b.dataset.u != null; const i = +(up ? b.dataset.u : b.dataset.d), j = up ? i - 1 : i + 1; [ord[i], ord[j]] = [ord[j], ord[i]]; draw(`[data-${up ? 'u' : 'd'}="${j}"]:not([disabled])`); box.dispatchEvent(new CustomEvent('reorder', {detail: ord.slice()})); };
+  draw();
+  return {order: () => ord.slice(), grade: () => { ul.dataset.done = 1; let right = 0; ul.querySelectorAll('li').forEach((li, pos) => { const ok = +li.dataset.k === pos; if (ok) right++; li.classList.add(ok ? 'right' : 'wrong'); if (!ok) li.children[1].insertAdjacentHTML('beforeend', `<small>Belongs in position ${+li.dataset.k + 1}</small>`); li.querySelectorAll('button').forEach(b => b.disabled = true); }); return right / items.length; }};
+}
+function gradeChoice(box, q, multi) {
+  const picked = [...box.querySelectorAll('input:checked')].map(i => +i.value);
+  const ans = multi ? q.answer : [q.answer];
+  if (!picked.length) return null;
+  box.querySelectorAll('.opt').forEach(o => { const i = +o.dataset.i; o.classList.toggle('right', ans.includes(i)); o.classList.toggle('wrong', picked.includes(i) && !ans.includes(i)); });
+  box.querySelectorAll('input').forEach(i => i.disabled = true);
+  return picked.length === ans.length && ans.every(a => picked.includes(a)) ? 1 : 0;
+}
+// a live call: the other side speaks, you pick what you say, and the call goes on
+function callWidget(box, t) {
+  const who = C.PEOPLE[t.who] || {name: 'Caller', ic: '📞', role: ''};
+  const st = {i: 0, picks: []};
+  const el = box.querySelector('.call');
+  const draw = () => {
+    el.innerHTML = `<div class="who"><span class="av" aria-hidden="true">${who.ic}</span><div><b>${esc(who.name)}</b><small>${esc(who.role)} · ${esc(who.ext)}</small></div><span class="live">${st.i < t.steps.length ? '● On the line' : 'Call ended'}</span></div>` +
+      t.steps.slice(0, st.i + 1).map((s, i) => `<div class="bub them">${esc(s.say)}</div>${st.picks[i] != null ? `<div class="bub me" data-step="${i}">${esc(s.opts[st.picks[i]].t)}</div>` : ''}`).join('') +
+      (st.i < t.steps.length ? `<div class="lbl" style="margin-top:4px">What do you say?</div>${t.steps[st.i].opts.map((o, j) => `<label class="opt" data-j="${j}"><input type="radio" name="c${box.dataset.i}s${st.i}" value="${j}"><span>${esc(o.t)}</span></label>`).join('')}<div class="ctl"><button type="button" class="btn nv" data-say>Say it</button></div>` : '');
+    const sayBtn = el.querySelector('[data-say]');
+    if (sayBtn) sayBtn.onclick = () => { const c = el.querySelector('input:checked'); if (!c) return; st.picks[st.i] = +c.value; st.i++; draw(); };
+  };
+  draw();
+  return {done: () => st.i >= t.steps.length, grade: () => {
+    el.querySelectorAll('.bub.me').forEach(b => { const i = +b.dataset.step, o = t.steps[i].opts[st.picks[i]]; b.classList.add(o.s >= 100 ? 'ok' : 'no'); b.insertAdjacentHTML('afterend', `<div class="why">${o.s >= 100 ? '✓' : '✗'} ${esc(o.why)}${o.s < 100 ? ` <b>Best:</b> ${esc(t.steps[i].opts.find(x => x.s === 100).t)}` : ''}</div>`); });
+    return st.picks.reduce((a, j, i) => a + t.steps[i].opts[j].s, 0) / t.steps.length / 100;
+  }};
+}
+
+/* ---------- work tools: the products a Demand Specialist actually builds, saved as you type ---------- */
+const ROUTES = [['', 'Owner…'], ['bennett', 'Attorney Bennett'], ['webb', 'Marcus Webb'], ['me', 'Me (I\'ll do it)'], ['records', 'Records request']];
+const opt = (v, t, cur) => `<option value="${esc(v)}" ${String(cur ?? '') === String(v) ? 'selected' : ''}>${esc(t)}</option>`;
+const TOOLS = {
+  fileroom(box, t) {
+    const w = W(), ids = t.docs.filter(id => visibleDoc(DOC[id]));
+    box.innerHTML = `<div class="wt"><table><thead><tr><th>Arrived as</th><th>Folder</th><th>LSH name</th></tr></thead><tbody>${ids.map(id => { const d = DOC[id], f = w.files[id] || {}; return `<tr><td style="min-width:200px"><button type="button" class="doclink" data-doc="${id}">${esc(d.arrived)}</button></td>
+      <td style="min-width:200px"><select data-id="${id}" data-f="folder">${opt('', d.in === 'incoming' ? '01 Incoming — unsorted' : d.in === 'wednesday' ? '04 Received Wednesday' : '05 Received after the demand', f.folder)}${C.FOLDERS.map(([k, n]) => opt(k, n, f.folder)).join('')}</select></td>
+      <td style="min-width:320px"><input data-id="${id}" data-f="name" value="${esc(f.name || '')}" placeholder="${d.bates ? 'WHITFIELD 0000-0000 ' : ''}YYYY-MM-DD Source – Document"></td></tr>`; }).join('')}</tbody></table></div>
+      <p class="muted" style="margin:6px 0 0;font-size:14.5px">Open each file to read it. Use the document's own date. <b>${ids.length}</b> file${ids.length > 1 ? 's' : ''} to file.</p>`;
+    box.oninput = box.onchange = e => { const x = e.target; if (!x.dataset.id) return; (w.files[x.dataset.id] ||= {})[x.dataset.f] = x.value; saveQuiet(); };
+    return () => GR.fileroom(Object.fromEntries(ids.map(id => [id, w.files[id] || {}])), ids);
+  },
+  audit(box) {
+    const w = W(); if (!w.audit.length) w.audit = [{}, {}, {}];
+    const draw = () => { box.innerHTML = `<div class="wt"><table><thead><tr><th style="width:44%">Issue found (with where you found it)</th><th>What happens next</th><th style="width:190px">Owner</th><th></th></tr></thead><tbody>${w.audit.map((r, i) => `<tr>
+      <td><textarea data-i="${i}" data-f="issue" placeholder="e.g. what the file says vs what the record says, with the cite">${esc(r.issue || '')}</textarea></td>
+      <td><textarea data-i="${i}" data-f="action">${esc(r.action || '')}</textarea></td>
+      <td><select data-i="${i}" data-f="to">${ROUTES.map(([v, t]) => opt(v, t, r.to)).join('')}</select></td>
+      <td><button type="button" class="x" data-del="${i}" aria-label="Remove row">✕</button></td></tr>`).join('')}</tbody></table></div>
+      <div class="ctl" style="margin-top:6px"><button type="button" class="btn lt" data-add>+ Add an issue</button><span class="muted">${w.audit.filter(r => r.issue?.trim()).length} issues logged</span></div>`; };
+    draw();
+    box.oninput = box.onchange = e => { const x = e.target; if (x.dataset.i == null) return; w.audit[+x.dataset.i][x.dataset.f] = x.value; saveQuiet(); };
+    box.onclick = e => { if (e.target.closest('[data-add]')) { w.audit.push({}); draw(); save(); } const del = e.target.closest('[data-del]'); if (del) { w.audit.splice(+del.dataset.del, 1); draw(); save(); } };
+    return () => GR.audit(w.audit.filter(r => (r.issue || '').trim()));
+  },
+  chrono(box) {
+    const w = W(); if (!w.chrono.length) w.chrono = [{}, {}, {}, {}];
+    const draw = () => { box.innerHTML = `<div class="wt"><table><thead><tr><th style="width:120px">Date</th><th style="width:180px">Provider</th><th>Encounter, in the provider's words</th><th style="width:130px">Bates</th><th style="width:170px">Flag</th><th></th></tr></thead><tbody>${w.chrono.map((r, i) => `<tr>
+      <td><input data-i="${i}" data-f="date" value="${esc(r.date || '')}" placeholder="MM/DD/YYYY"></td>
+      <td><input data-i="${i}" data-f="provider" value="${esc(r.provider || '')}"></td>
+      <td><textarea data-i="${i}" data-f="event">${esc(r.event || '')}</textarea></td>
+      <td><input data-i="${i}" data-f="bates" value="${esc(r.bates || '')}" placeholder="0012-0015"></td>
+      <td><select data-i="${i}" data-f="flag">${C.FLAGS.map(([v, t]) => opt(v, t, r.flag)).join('')}</select></td>
+      <td><button type="button" class="x" data-del="${i}" aria-label="Remove row">✕</button></td></tr>`).join('')}</tbody></table></div>
+      <div class="ctl" style="margin-top:6px"><button type="button" class="btn lt" data-add>+ Add a row</button><button type="button" class="btn lt" data-sort>Sort by date</button><span class="muted">${w.chrono.length} rows</span></div>`; };
+    draw();
+    box.oninput = box.onchange = e => { const x = e.target; if (x.dataset.i == null) return; w.chrono[+x.dataset.i][x.dataset.f] = x.value; saveQuiet(); };
+    box.onclick = e => {
+      if (e.target.closest('[data-add]')) { w.chrono.push({}); draw(); save(); }
+      if (e.target.closest('[data-sort]')) { const k = r => { const d = GR.normDate(r.date); return d ? d.slice(6) + d.slice(0, 2) + d.slice(3, 5) : '9'; }; w.chrono.sort((a, b) => k(a).localeCompare(k(b))); draw(); save(); }
+      const del = e.target.closest('[data-del]'); if (del) { w.chrono.splice(+del.dataset.del, 1); draw(); save(); }
+    };
+    return () => GR.chrono(w.chrono.filter(r => (r.date || r.event || '').trim()));
+  },
+  medsum(box) {
+    const w = W();
+    box.innerHTML = `<div class="secw">${GR.MS_SECTIONS.map((s, i) => `<label>${i + 1}. ${esc(s)}<textarea data-i="${i}" placeholder="Neutral, factual, a Bates cite (e.g. WHITFIELD 0041) on every statement">${esc(w.medsum[i] || '')}</textarea></label>`).join('')}</div>`;
+    box.oninput = e => { const x = e.target; if (x.dataset.i == null) return; w.medsum[+x.dataset.i] = x.value; saveQuiet(); };
+    return () => GR.medsum(w.medsum);
+  },
+  items(box) {
+    const w = W(), I = w.items, cols = [['billed', 'Billed'], ['adj', 'Adjustments'], ['bh', 'BlueHarbor paid'], ['pip', 'PIP paid'], ['client', 'Client paid'], ['bal', 'Balance']];
+    const INC = [['', 'Decide…'], ['in', 'Include'], ['before', 'Exclude: before the DOI'], ['duplicate', 'Exclude: duplicate'], ['unrelated', 'Exclude: unrelated']];
+    const totals = () => cols.map(([c]) => C.ITEM_LINES.filter(x => I.lines[x.k]?.inc === true).reduce((a, x) => a + GR.money(I.lines[x.k][c]), 0) / 100);
+    const draw = () => { const T = totals(); box.innerHTML = `<div class="wt"><table><thead><tr><th>Provider · service</th><th>DOS</th><th>Source</th><th style="width:190px">Include?</th>${cols.map(([, t]) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${C.ITEM_LINES.map(x => { const s = I.lines[x.k] || {}, sel = s.inc === true ? 'in' : s.inc === false ? s.why : ''; return `<tr class="${s.inc === false ? 'ex' : ''}">
+      <td style="min-width:210px"><b>${esc(x.prov)}</b><br><small>${esc(x.svc)}</small></td><td class="rng">${esc(x.dos)}</td><td style="min-width:130px"><small>${esc(x.src)}</small></td>
+      <td><select data-k="${x.k}" data-f="inc">${INC.map(([v, t]) => opt(v, t, sel)).join('')}</select></td>
+      ${cols.map(([c]) => `<td><input class="money" inputmode="decimal" data-k="${x.k}" data-f="${c}" value="${esc(s[c] ?? '')}" ${s.inc === false && c !== 'billed' ? 'disabled' : ''} placeholder="0.00"></td>`).join('')}</tr>`; }).join('')}</tbody>
+      <tfoot><tr><td colspan="4">Totals, included lines only</td>${T.map(v => `<td style="text-align:right">${fmt$(v)}</td>`).join('')}</tr></tfoot></table></div>
+      <div class="lbl" style="margin-top:12px">Balances and liens</div>
+      <div class="wt"><table><thead><tr><th>Item</th><th style="width:200px">Amount</th></tr></thead><tbody>${C.LIENS.map(([k, t]) => `<tr><td><b>${esc(t)}</b></td><td><input class="money" inputmode="decimal" data-lien="${k}" value="${esc(I.liens[k] ?? '')}" placeholder="0.00"></td></tr>`).join('')}</tbody></table></div>`; };
+    draw();
+    box.onchange = e => { const x = e.target; if (x.dataset.f === 'inc') { const s = (I.lines[x.dataset.k] ||= {}); if (x.value === 'in') { s.inc = true; delete s.why; } else if (x.value) { s.inc = false; s.why = x.value; } else { delete s.inc; delete s.why; } save(); draw(); } };
+    box.oninput = e => { const x = e.target; if (x.dataset.lien) { I.liens[x.dataset.lien] = x.value; saveQuiet(); return; } if (x.dataset.k && x.dataset.f !== 'inc') { (I.lines[x.dataset.k] ||= {})[x.dataset.f] = x.value; saveQuiet(); const T = totals(); box.querySelectorAll('tfoot td[style]').forEach((td, i) => td.textContent = fmt$(T[i])); } };
+    return () => GR.items(I.lines, I.liens);
+  },
+  demand(box) {
+    const w = W();
+    const OUTLINE = `[Firm letterhead]\n\n[Date]\n\nVIA EMAIL\nTom Reyes, Senior Claims Adjuster\nKeystone Mutual Insurance Co.\n\nRe:  Our client: \n     Your insured: \n     Claim No.: \n     Date of loss: \n\nDear Mr. Reyes:\n\nLIABILITY\n\nINJURIES AND TREATMENT\n\nPRIOR HISTORY AND TREATMENT GAP\n\nDAMAGES\n\nDEMAND\n\nSincerely,\n\n\nEXHIBITS\nExhibit A – \nExhibit B – \nExhibit C – \nExhibit D – \nExhibit E – \nExhibit F – \nExhibit G – \n`;
+    box.innerHTML = `<textarea class="big" id="dmd" aria-label="Demand letter" placeholder="Write the demand letter here, or start from the LSH outline.">${esc(w.demand)}</textarea>
+      <div class="ctl" style="margin-top:6px"><button type="button" class="btn lt" id="dmdo">Insert the LSH outline</button><span class="muted" id="dmdc"></span></div>`;
+    const ta = $('dmd'), cnt = () => $('dmdc').textContent = `${(ta.value.match(/\S+/g) || []).length} words`; cnt();
+    ta.oninput = () => { w.demand = ta.value; cnt(); saveQuiet(); };
+    $('dmdo').onclick = () => { if (!ta.value.trim() || confirm('Replace what you have with the outline?')) { ta.value = OUTLINE; w.demand = OUTLINE; cnt(); save(); ta.focus(); } };
+    return () => GR.demand(w.demand);
+  },
+  exhibits(box) {
+    const w = W(), items = C.EXHIBITS.map(e => e[1]);
+    box.innerHTML = `<div class="lbl k">Order the exhibits, A at the top</div><ul class="ordl"></ul>
+      <label style="display:grid;gap:4px;margin-top:10px;font-weight:900;color:var(--navy-deep)">Exhibit E: Bates range of the records<input id="exE" value="${esc(w.exhibits.E || '')}" placeholder="WHITFIELD 0000–0000" style="font:700 16px 'League Spartan',sans-serif;padding:9px 12px;border:1px solid #C5CBD8;border-radius:10px;max-width:340px"></label>`;
+    const ow = orderWidget(box, items, 4242, w.exhibits.order);
+    box.addEventListener('reorder', e => { w.exhibits.order = e.detail; saveQuiet(); });
+    $('exE').oninput = e => { w.exhibits.E = e.target.value; saveQuiet(); };
+    return () => { const ord = ow.order(); w.exhibits.order = ord; const r = GR.exhibits(ord.map(k => C.EXHIBITS[k][0]), {E: w.exhibits.E}); ow.grade(); return r; };
+  },
+  reply(box) {
+    const w = W(), Q = ['1. "Gap in treatment": stopped 05/14, back 06/26', '2. "Prior injury": the January 2025 Harbor Spine visits', '3. "Excessive chiropractic": 24 visits', '4. "Paid, not billed"', '5. "Speculative future care"', 'For Attorney Bennett to decide (with the facts she needs)'];
+    box.innerHTML = `<div class="secw">${Q.map((q, i) => `<label>${esc(q)}<textarea data-i="${i}" placeholder="${i < 5 ? 'Answer from the record, with Bates cites' : 'The offer, any counter, the records request: what she decides, and what she needs from you'}">${esc(w.reply[i] || '')}</textarea></label>`).join('')}</div>`;
+    box.oninput = e => { const x = e.target; if (x.dataset.i == null) return; w.reply[+x.dataset.i] = x.value; saveQuiet(); };
+    return () => GR.reply(w.reply);
+  },
+};
+// the text of a work product, as the AI Grader reads it
+function productText(kind) {
+  const w = W();
+  if (kind === 'audit') return w.audit.filter(r => (r.issue || '').trim()).map((r, i) => `${i + 1}. ${r.issue}\n   Next: ${r.action || '—'}\n   Owner: ${(ROUTES.find(x => x[0] === r.to) || ['', 'none'])[1]}`).join('\n');
+  if (kind === 'medsum') return GR.MS_SECTIONS.map((s, i) => `${s.toUpperCase()}\n${w.medsum[i] || ''}`).join('\n\n');
+  if (kind === 'demand') return w.demand;
+  if (kind === 'reply') return ['Gap', 'Prior injury', 'Excessive chiropractic', 'Paid, not billed', 'Future care', 'For Attorney Bennett'].map((s, i) => `${s}: ${w.reply[i] || ''}`).join('\n\n');
+  return '';
+}
+const PRODUCT_NAME = {audit: 'audit memo', medsum: 'medical summary', demand: 'demand letter', reply: 'reply draft'};
+// Attorney Bennett marks up the demand from what the auto-checks found
+const MARKUP = {
+  'Date of loss 03/14/2026 (never 03/15)': 'DOL is 03/14/2026. The intake was wrong; fix every instance.',
+  'MRI: 3 mm central disc protrusion at C5-6, never herniated': 'Use the radiologist\'s words: "3 mm central disc protrusion at C5-6" (0041). Never "herniated".',
+  'Past medical $19,516.40': 'Past meds don\'t match your itemization. Should be the related billed total.',
+  'Total economic $30,452.40': 'Economic total doesn\'t tie out: past meds + future care + wages.',
+  'No "never had neck or back problems"': 'Strike "never had neck or back problems". They have the 2025 records.',
+  '2025 low back strain addressed truthfully': 'Address the Jan 2025 low back strain head-on: resolved, different body part, Dr. Patel 0055.',
+  '43-day gap addressed with its reasons': 'You didn\'t deal with the May–June gap. Childcare (0038), symptoms continued (0060).',
+  '$85,000.00 with 30 days to respond': 'Where\'s the demand? $85,000.00, 30 days.',
+  'Causation quoted with WHITFIELD 0055': 'Quote Dr. Patel\'s causation opinion with the cite (0055).',
+};
+
+function activity(d, k) {
+  const a = d.activities[k - 1];
+  if (!a) return labHome(d);
+  const p = dp(d.day), r = p.act[a.id];
+  app.innerHTML = dayShell(d,
+    `<div class="x"><b>Skill Activity ${two(k)} · ${esc(a.title)}</b><span>${esc(L.caseFile.client)} · ${esc(d.date)}</span></div><span class="pill">${a.minutes} min</span>${r ? chip(r.score, 'Last ' + r.score + '%') : ''}`,
+    `<div class="col"><div class="lbl">Brief</div><div class="brief">${esc(a.brief)}</div>
+      ${(a.exhibits || []).map(exhibitHTML).join('')}
+      <div class="ctl"><a class="btn" href="#day-${d.day}-lab">All activities</a><a class="btn" href="#file">🗂 Case File</a></div></div>
+    <div class="wp" id="act"><div class="lbl k">Tasks · answer all, then submit</div>
+      ${a.tasks.map((t, i) => `<div class="q" data-i="${i}"><div class="qn"><span>Task ${i + 1} of ${a.tasks.length}</span><span>${{one: 'Choose one', multi: 'Select all that apply', order: 'Put in order', num: 'Enter the amount', call: '📞 Live call', tool: '🛠 Work product'}[t.type]}</span></div>
+        ${t.type === 'call' ? '' : `<div class="p">${esc(t.prompt)}</div>`}
+        ${t.type === 'order' ? '<ul class="ordl"></ul>' : t.type === 'num' ? `<div class="num">${t.unit === '$' ? '<span class="u">$</span>' : ''}<input inputmode="decimal" aria-label="Amount" placeholder="0">${t.unit && t.unit !== '$' ? `<span class="u">${esc(t.unit)}</span>` : ''}</div>` : t.type === 'call' ? '<div class="call"></div>' : t.type === 'tool' ? '<div class="tool"></div>' : optList(`t${i}`, t, t.type === 'multi')}
+        <div class="out"></div></div>`).join('')}
+      <div class="aig" id="aig"></div>
+      <div class="ctl" id="actctl"><button class="btn pri" id="sub">Submit activity</button><span id="msg" class="muted"></span></div></div>`);
+  const box = $('act'), graders = {};
+  a.tasks.forEach((t, i) => {
+    const q = box.querySelector(`.q[data-i="${i}"]`);
+    if (t.type === 'order') graders[i] = orderWidget(q, t.items, 97 + i * 13 + k + d.day * 7);
+    if (t.type === 'call') graders[i] = callWidget(q, t);
+    if (t.type === 'tool') graders[i] = TOOLS[t.tool](q.querySelector('.tool'), t);
+  });
+  drawGrader(d, a);
+  $('sub').onclick = () => {
+    const un = a.tasks.findIndex((t, i) => { const q = box.querySelector(`.q[data-i="${i}"]`);
+      return (t.type === 'one' || t.type === 'multi') ? !q.querySelector('input:checked') : t.type === 'num' ? !q.querySelector('.num input').value.trim() : t.type === 'call' ? !graders[i].done() : false; });
+    const aigR = dp(d.day).aig[a.id], aigOpen = !(aigR?.done || (aigR?.tries || 0) >= MAX_TRIES);
+    const noteText = a.product ? productText(a.product) : ($('aigta')?.value || '').trim();
+    if (un < 0 && aigOpen && !a.product && words(noteText) < 25) { $('msg').textContent = 'Write your work note (25 words or more) before you submit.'; $('aigta')?.focus(); $('aig').scrollIntoView({block: 'center'}); return; }
+    if (un >= 0) { $('msg').textContent = a.tasks[un].type === 'call' ? `Finish the call in task ${un + 1} first.` : `Answer task ${un + 1} first.`; box.querySelector(`.q[data-i="${un}"]`).scrollIntoView({block: 'center'}); return; }
+    let sum = 0, comm = [];
+    a.tasks.forEach((t, i) => {
+      const q = box.querySelector(`.q[data-i="${i}"]`); let v, extra = '';
+      if (t.type === 'order') v = graders[i].grade();
+      else if (t.type === 'call') v = graders[i].grade();
+      else if (t.type === 'num') { const inp = q.querySelector('.num input'); v = GR.near(inp.value, t.answer) ? 1 : 0; inp.disabled = true; inp.style.borderColor = v ? 'var(--g)' : 'var(--r)'; }
+      else if (t.type === 'tool') { const res = graders[i](); v = (res.score ?? 0) / 100;
+        const miss = res.checks.filter(c => !c.ok);
+        extra = `<ul class="checks">${res.checks.map(c => `<li class="${c.ok ? 'ok' : 'no'}">${esc(c.item)}</li>`).join('')}</ul>` +
+          (t.tool === 'demand' && miss.some(c => MARKUP[c.item]) ? `<div class="markup"><b>✍ Attorney Bennett's markup</b><ul>${miss.filter(c => MARKUP[c.item]).map(c => `<li>${esc(MARKUP[c.item])}</li>`).join('')}</ul><span class="muted">Revise above and resubmit; the latest attempt counts.</span></div>` : ''); }
+      else v = gradeChoice(q, t, t.type === 'multi');
+      sum += v; if (t.comm) comm.push(v);
+      const word = v === 1 ? 'Correct.' : t.type === 'tool' ? `${Math.round(v * 100)}% of the checks met.` : t.type === 'order' || t.type === 'call' ? `${Math.round(v * 100)}%.` : 'Not quite.';
+      q.querySelector('.out').innerHTML = `<div class="fb ${v === 1 ? 'ok' : 'no'}"><b>${word}</b> ${t.type === 'num' && v !== 1 ? `The answer is <b>${esc(GR.keyAnswer(t))}</b>. ` : ''}${esc(t.explanation)}${extra}</div>`;
+    });
+    const sc = Math.round(100 * sum / a.tasks.length);
+    p.act[a.id] = {score: sc, attempts: (r?.attempts || 0) + 1, at: new Date().toISOString(), ...(comm.length ? {comm: Math.round(100 * comm.reduce((x, y) => x + y, 0) / comm.length)} : {})}; save();
+    const nx = k < d.activities.length ? `<a class="btn pri" href="#day-${d.day}-lab-${k + 1}">Next activity</a>` : d.day < D.length ? `<a class="btn pri" href="#day-${d.day + 1}-lab">Day ${d.day + 1} →</a>` : `<a class="btn pri" href="#scorecards">My Scorecard</a>`;
+    $('actctl').innerHTML = `<span class="chip ${tint(sc)}">${sc}%</span><button class="btn lt" id="again">Retry activity</button>${nx}<span class="muted">Saved to your Scorecard.${aigOpen ? ' The AI Grader is scoring your ' + (a.product ? PRODUCT_NAME[a.product] : 'work note') + ' above.' : ''}</span>`;
+    $('again').onclick = () => { activity(d, k); $('app').scrollTo?.(0, 0); window.scrollTo(0, 0); };
+    if (aigOpen) gradeNote(d, a, noteText); else drawGrader(d, a);
+  };
+}
+
+/* ---------- the AI Grader: Claude inside the published page (the sample capability), the CM / EA-PA way ---------- */
+/* On the training site (medsumanddemandtraining) the grader is the site's own signed-in AI endpoint, /api/ai:
+   the same Worker, Gemini key pool and session token as the rest of the course. Read-only use of the session. */
+// The LSH Training Portal's simulator kit (simulators/sim.js declares `const Sim`, a global binding that isn't on window)
+const PSim = () => { try { return typeof Sim !== 'undefined' ? Sim : null; } catch (e) { return null; } };
+const SITE_TOKEN = /^[at]\.[^.]+\.\d{12,14}\.[A-Za-z0-9_-]{20,}$/;
+function siteToken() {
+  const found = [];
+  for (const get of [() => sessionStorage, () => localStorage]) { try { const st = get(); for (let i = 0; i < st.length; i++) { const v = st.getItem(st.key(i)); if (v && SITE_TOKEN.test(v) && Number(v.split('.')[2]) > Date.now()) found.push(v); } } catch (e) {} }
+  return found.find(t => t[0] === 't') || found[0] || '';
+}
+async function siteGrade(prompt) {
+  const r = await fetch('/api/ai', {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + siteToken()},
+    body: JSON.stringify({model: 'gemini', feature: 'grading', max_tokens: 1500, messages: [{role: 'user', content: prompt + '\n\nReply with the JSON object only: no code fences, no other text.'}]})});
+  if (!r.ok) throw {code: r.status === 401 || r.status === 403 ? 'not_granted' : 'retry'};
+  const data = await r.json(), t = (data.content || []).map(b => b.text || '').join('').replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+  return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+}
+async function aiGrade(d, a, text) {
+  let sample = null; try { sample = await window.claude?.use?.('sample'); } catch (e) {}
+  const auto = dp(d.day).act[a.id];
+  const prompt = a.product ? GR.prompt(a.product, text, auto ? `${auto.score}% of the auto-checks met` : '') : GR.notePrompt(L, a, text, auto?.score ?? null);
+  if (!sample?.json && PSim()?.ai) {   // on the LSH Training Portal (LSH Elev8): its own signed-in grader, Claude first
+    try { const r = GR.clean(await PSim().ai({messages: [{role: 'user', text: prompt}], json: true, maxTokens: 1500, module: 'medsum'})); return r ? {ok: true, result: r} : {ok: false, code: 'retry'}; }
+    catch (e) { return {ok: false, code: /401|403|sign/i.test(String(e?.message)) ? 'unavailable' : 'retry'}; }
+  }
+  if (!sample?.json) {
+    if (!siteToken()) return {ok: false, code: 'unavailable'};
+    try { const r = GR.clean(await siteGrade(prompt)); return r ? {ok: true, result: r} : {ok: false, code: 'retry'}; }
+    catch (e) { return {ok: false, code: e?.code === 'not_granted' ? 'unavailable' : 'retry'}; }
+  }
+  try { const g = await sample.json(prompt, {modelTier: 'default', cache: false}); const r = GR.clean(g); return r ? {ok: true, result: r} : {ok: false, code: 'retry'}; }
+  catch (e) { return {ok: false, code: e?.code === 'not_granted' ? 'unavailable' : 'retry'}; }
+}
+const tierOf = v => v >= 85 ? 'Strong work' : v >= 70 ? 'Meets the standard' : 'Needs another pass';
+const aigBusy = {};
+function answerKeyHTML(a) {
+  const items = a.product ? GR.KEY[a.product].items : a.tasks.map(t => `${GR.keyAnswer(t)}: ${t.explanation}`);
+  return `<div class="key"><div class="lbl k">Answer key</div><ol>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
+}
+function resultHTML(r) {
+  if (r.by === 'auto') return `<div class="aig-r"><div class="aig-top"><span class="big ${tint(r.score)}">${r.score}%</span><div><b>Auto-graded estimate</b><span>Attempt ${r.tries} of ${MAX_TRIES} · scored from the auto-checks; your trainer reviews it</span></div></div>
+    <div class="dims">${DIMS.map(([k, l, w]) => `<div class="dim">${l} · ${r.dims?.[k] ?? '–'}%<small style="font-weight:500;color:var(--ink-soft)"> (${w}%)</small><i><b style="width:${r.dims?.[k] || 0}%"></b></i></div>`).join('')}</div></div>`;
+  if (r.by === 'self') return `<div class="aig-r"><div class="aig-top"><span class="big ${tint(r.score)}">${r.score}%</span><div><b>Self-assessed</b><span>${esc(r.summary || '')}</span></div></div></div>`;
+  return `<div class="aig-r"><div class="aig-top"><span class="big ${tint(r.score)}">${r.score}%</span><div><b>${tierOf(r.score)}</b><span>Attempt ${r.tries} of ${MAX_TRIES} · your latest attempt counts</span></div></div>
+    <div class="dims">${DIMS.map(([k, l, w]) => `<div class="dim">${l} · ${r.dims?.[k] ?? '–'}%<small style="font-weight:500;color:var(--ink-soft)"> (${w}%)</small><i><b style="width:${r.dims?.[k] || 0}%"></b></i></div>`).join('')}</div>
+    ${r.summary ? `<div><div class="lbl">Coach's note</div><p style="margin:2px 0 0">${esc(r.summary)}</p></div>` : ''}
+    <div class="two" style="gap:14px">${r.strengths?.length ? `<div><div class="lbl">What went well</div><ul>${r.strengths.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    ${r.gaps?.length ? `<div><div class="lbl">Challenges</div>${r.gaps.map(g => `<div class="gap"><b>${esc(g.what)}</b><span><i>Why it matters:</i> ${esc(g.why)}</span><span><i>How to fix it:</i> ${esc(g.fix)}</span></div>`).join('')}</div>` : ''}</div>
+    ${r.next ? `<div><div class="lbl">Next time</div><p style="margin:2px 0 0">${esc(r.next)}</p></div>` : ''}</div>`;
+}
+function drawGrader(d, a) {
+  const box = $('aig'); if (!box) return;
+  const p = dp(d.day), r = p.aig[a.id] || {tries: 0};
+  const left = MAX_TRIES - (r.tries || 0), closed = r.done || left <= 0, taskDone = !!p.act[a.id], busy = aigBusy[a.id];
+  box.innerHTML = `<div class="aig-h"><b>AI Grader · ${a.product ? esc(PRODUCT_NAME[a.product][0].toUpperCase() + PRODUCT_NAME[a.product].slice(1)) : 'Work Note'}</b>${r.score != null ? chip(r.score) : ''}<span class="pill">${closed ? 'Closed' : `${left} of ${MAX_TRIES} attempts left`}</span></div>
+    <p style="margin:0">${esc(a.note)}${a.product ? '' : ' 4 to 10 sentences.'} ${closed ? 'Grading is closed for this activity.' : `Grades automatically when you submit the activity: accuracy, completeness, scope and writing. Each submit uses one attempt.`}</p>
+    ${a.product ? '' : `<textarea id="aigta" aria-label="Your work note" placeholder="Work note: ..." ${closed || busy ? 'disabled' : ''}>${esc(r.draft || '')}</textarea>`}
+    <div class="ctl">${busy ? '<span class="pill">Grading…</span>' : ''}${!closed && !busy && r.score != null ? `<button class="btn lt" id="aigdone">I'm done · show the answer key</button>` : ''}<span id="aigmsg" class="muted"></span></div>
+    ${r.score != null ? resultHTML(r) : ''}${closed ? answerKeyHTML(a) : ''}`;
+  const ta = $('aigta'); let t;
+  if (ta) ta.oninput = () => { clearTimeout(t); t = setTimeout(() => { (p.aig[a.id] ||= {tries: 0}).draft = ta.value; save(); }, 700); };
+  const done = $('aigdone'); if (done) done.onclick = () => { p.aig[a.id].done = true; save(); drawGrader(d, a); };
+}
+const words = t => String(t || '').split(/\s+/).filter(Boolean).length;
+async function gradeNote(d, a, text) {
+  const p = dp(d.day), rec = (p.aig[a.id] ||= {tries: 0});
+  if (a.product && words(text) < 25) { drawGrader(d, a); const m = $('aigmsg'); if (m) m.textContent = `Your ${PRODUCT_NAME[a.product]} is too short to grade yet. Finish it and submit again: no attempt was used.`; return; }
+  if (!a.product) rec.draft = text; save();
+  aigBusy[a.id] = true; drawGrader(d, a);
+  let g = await aiGrade(d, a, text);
+  if (!g.ok && g.code === 'retry') { await new Promise(r => setTimeout(r, 4000)); g = await aiGrade(d, a, text); }
+  aigBusy[a.id] = false;
+  const stamp = {tries: (rec.tries || 0) + 1, at: new Date().toISOString(), text: String(text).slice(0, 8000)};
+  if (g.ok) Object.assign(rec, g.result, {by: 'ai'}, stamp);
+  else Object.assign(rec, {strengths: [], gaps: [], next: ''}, GR.offline(p.act[a.id]?.score, text), {by: 'auto'}, stamp);
+  save(); if ($('aig')) drawGrader(d, a);
+  // on the Portal the trainer sees every graded activity with the other simulators' results (/api/sim-results)
+  if (PSim()?.saveResult) { const t = p.act[a.id]; try { PSim().saveResult({simulator: 'medsum-lab', scenario: `Day ${d.day} · ${a.title}`.slice(0, 160), score: rec.score, summary: String(rec.summary || '').slice(0, 600), details: {day: d.day, activity: a.id, tasks: t?.score ?? null, comm: t?.comm ?? null, dims: rec.dims || null, by: rec.by, attempt: rec.tries}}); } catch (e) {} }
+}
+
+/* ---------- 🗂 Case File: the folders as the trainee has organized them ---------- */
+
+/* ---------- Case Profile dossier: one source of truth for all five days (same facts as the file and the answer key) ---------- */
+const DZ_BADGE = '<svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#E8B84B" stroke-width="2.4" stroke-linecap="round"><path d="M30 8v42M18 50h24M12 16h36"/><path d="M12 16 5 32h14zM48 16l-7 16h14z"/><path d="M5 32a7 4 0 0 0 14 0M41 32a7 4 0 0 0 14 0"/></g><circle cx="30" cy="8" r="3" fill="#D97724"/></svg>';
+const usd = n => '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const DZ = [
+  ['Read This First', 'Read This First', 'One file, one week, one demand', () => `<p>You are the <strong>Demand Specialist</strong> on <strong>${esc(L.caseFile.matter)}</strong>. ${esc(L.caseFile.summary)}</p><p>Every activity in the Practice Lab, every call and every email uses this file. When an exhibit and this profile seem to disagree, <strong>the record wins</strong>: cite the WHITFIELD Bates page and flag it to ${esc(ATTY)}.</p>`],
+  ['Case Snapshot', 'Case Snapshot', 'The matter at a glance', () => dzTable([['Client', `${C.client}, 34, instructional aide, Lakeside Unified School District`], ['Defendant / insured', C.insured], ['Carrier · claim', `Keystone Mutual Insurance Co. · ${C.claim}`], ['Date of loss', `${C.doi} · rear-end collision, stopped at a red light`], ['Liability', 'Accepted by Keystone 04/02/2026'], ['Policy limits', '$100,000 per person / $300,000 per occurrence · no umbrella'], ['Demand', `${C.demand} · 30 days to respond`], ['Supervising attorney', ATTY]])],
+  ['Non-Negotiables & Deadlines', 'Non-Negotiables & Deadlines', 'Rules that never bend on this file', () => `<ul><li>Date of loss is <strong>03/14/2026</strong>. The intake says 03/15: wrong everywhere it appears.</li><li>The MRI shows a <strong>3 mm central disc protrusion at C5-6</strong>. Never write "herniated".</li><li>Every fact in the demand carries a <strong>WHITFIELD Bates cite</strong> (0001–0066).</li><li>The demand goes out <strong>Thursday 10/08/2026</strong>: <strong>${C.demand}</strong>, 30 days to respond.</li><li>Never tell the client what the case is worth or whether to settle. That is ${esc(ATTY)}'s call.</li></ul>`],
+  ['Why This Case Is Complex', 'Why This Case Is Complex', 'Where the adjuster will push back', () => `<ul><li><strong>Prior injury:</strong> a January 2025 low back strain, resolved, different body part (Dr. Patel, 0055). Address it truthfully; never claim "no prior problems".</li><li><strong>43-day treatment gap</strong> between Harbor Spine discharge (05/14) and Bayside (06/26): childcare (0038), symptoms continued (0060).</li><li><strong>Duplicate and unrelated records</strong> in the file: a second MRI copy, a pre-accident bill and an unrelated visit stay out of the specials.</li><li><strong>Liens on both sides:</strong> two LOPs, a health plan reimbursement claim and a PIP carrier.</li></ul>`],
+  ['Parties & Counsel Directory', 'Parties & Counsel Directory', 'Who you call, and who calls you', () => dzTable(Object.values(C.PEOPLE).map(x => [x.name, `${x.role} · ${x.ext}`]), ['Name', 'Role · contact'])],
+  ['Standing Case Instructions', 'Standing Case Instructions', 'How this file is run', () => `<ul><li>Name every record <strong>WHITFIELD 0001–0066 YYYY-MM-DD Provider – Type</strong> and file it in its numbered folder.</li><li>Log every call and email in the work note the same day.</li><li>Questions of judgment go to ${esc(ATTY)}; records and billing questions go to the provider; scheduling and status go to ${esc(C.PEOPLE.webb.name)}.</li><li>Your latest attempt counts on every activity; the AI Grader reads your work as ${esc(ATTY)} would.</li></ul>`],
+  ['Liability & Facts Summary', 'Liability & Facts Summary', 'How it happened', () => `<p>On <strong>${C.doi}</strong>, ${esc(C.client)} was stopped at a red light when <strong>${esc(C.insured)}</strong> rear-ended her vehicle. She went to Riverside Medical Center ED the same day. Keystone Mutual <strong>accepted liability on 04/02/2026</strong>, so the demand is about damages: the treatment, the bills, the liens and the impact on her life and work.</p>`],
+  ['Injuries & Treatment Timeline', 'Injuries & Treatment Timeline', 'Seven months of care', () => dzTable(C.CHRONO.map(x => [x.date, x.what + (x.bates ? ` (${x.bates.map(b => String(b).padStart(4, '0')).join('–')})` : '')]), ['Date', 'Event · WHITFIELD'])],
+  ['Insurance & Coverage Limits', 'Insurance & Coverage Limits', 'Who pays, and up to what', () => dzTable([['Keystone Mutual (Mercer)', 'Bodily injury $100,000 per person / $300,000 per occurrence; no umbrella (limits letter 07/15/2026)'], ['Summit Ridge (client PIP)', `Paid ${usd(C.ITEM_TOTALS.pip)}; reimbursement claim $0.00`], ['BlueHarbor Health (client plan)', `Paid ${usd(C.ITEM_TOTALS.bh)}; reimbursement claim to date`]])],
+  ['Damages & Liens Breakdown', 'Damages & Liens Breakdown', 'The numbers the demand must tie to', () => dzTable([['Past medical (related, billed)', usd(C.ITEM_TOTALS.billed)], ['Future medical: up to 2 ESIs × $3,900.00 (0057)', usd(7800)], ['Lost wages: 14 days × $224.00', usd(3136)], ['Total economic damages', usd(30452.40)], ...C.LIENS.map(([, n, v]) => ['Lien · ' + n, usd(v)])], ['Item', 'Amount'], true)],
+  ['Key Documents & Evidence', 'Key Documents & Evidence', 'The pages that carry the demand', () => `<ul><li><strong>0041</strong> Clearview MRI: 3 mm central disc protrusion at C5-6.</li><li><strong>0055</strong> Dr. Patel: causation opinion and the 2025 prior strain.</li><li><strong>0057</strong> Dr. Patel: MMI 08/21/2026 and future care.</li><li><strong>0038 · 0060</strong> the reasons for the 43-day gap.</li><li><strong>0064–0066</strong> the ESI: pain 6/10 → 2/10.</li></ul><p>Open any of them in the folders below.</p>`],
+  ['Quick Reference: Do\'s and Don\'ts', 'Quick Reference', 'Do\'s and Don\'ts', () => `<div class="dd"><div class="do"><b>Do</b><ul><li>Cite the Bates page for every fact.</li><li>Use the radiologist's own words.</li><li>Tie every total to the itemization.</li><li>Address the prior injury and the gap head-on.</li></ul></div><div class="dont"><b>Don't</b><ul><li>Write 03/15 or "herniated".</li><li>Include duplicate, pre-accident or unrelated bills.</li><li>Give the client a value or settlement advice.</li><li>Promise the adjuster anything ${esc(ATTY)} hasn't approved.</li></ul></div></div>`],
+];
+function dzTable(rows, head, num) { return `<div class="tbl"><table>${head ? `<thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>${rows.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td${num ? ' class="n"' : ''}>${esc(b)}</td></tr>`).join('')}</tbody></table></div>`; }
+let dzTab = 0;
+function dossierHTML() {
+  return `<div class="dz-hero"><div class="dz-badge">${DZ_BADGE}</div><div><span class="track">Case Profile</span><h1>Whitfield v. Mercer</h1><span class="rl">Personal Injury · Motor Vehicle Collision · Keystone claim ${esc(C.claim)}</span><span class="ep">"Liability Accepted · Prior Injury and Gap to Explain · ${esc(C.demand)} Demand"</span></div>
+    <div class="kp"><div><b>${esc(C.doi)}</b><small>Date of loss</small></div><div><b>${usd(30452.40)}</b><small>Economic damages</small></div><div><b>${esc(C.demand)}</b><small>Demand</small></div></div></div>
+    <div class="dz-tabs" role="tablist" aria-label="Case Profile sections">${DZ.map(([t], i) => `<button type="button" role="tab" id="dz-${i}" aria-selected="${i === dzTab}" data-dz="${i}">${i === dzTab ? '📌 ' : ''}${esc(t)}</button>`).join('')}</div>
+`;
+}
+function dzBody() { const [, k, h, f] = DZ[dzTab]; return `<div class="kk">📌 ${esc(k)}</div><h2>${esc(h)}</h2>${f()}`; }
+function wireDossier() {
+  document.querySelectorAll('[data-dz]').forEach(b => b.onclick = () => { dzTab = +b.dataset.dz;
+    document.querySelectorAll('[data-dz]').forEach((x, i) => { x.setAttribute('aria-selected', i === dzTab); x.textContent = (i === dzTab ? '📌 ' : '') + DZ[i][0]; });
+    $('dzp').innerHTML = dzBody(); $('dzp').setAttribute('aria-labelledby', 'dz-' + dzTab); });
+}
+function casePage() {
+  const w = W(), docs = C.DOCS.filter(visibleDoc);
+  const where = d => w.files[d.id]?.folder || '';
+  const inbox = [['', '01 Incoming — unsorted', 'incoming'], ['', '04 Received Wednesday', 'wednesday'], ['', '05 Received after the demand', 'later']];
+  const li = d => { const f = w.files[d.id] || {}; return `<li><button type="button" data-doc="${d.id}">${esc(f.name?.trim() || d.arrived)}${f.name?.trim() ? `<small>arrived as ${esc(d.arrived)}</small>` : ''}</button></li>`; };
+  const filed = docs.filter(d => where(d)).length;
+  app.innerHTML = `<section class="band"><div class="wrap stack">
+    ${backPill()}${dossierHTML()}
+    <div class="dz-split fit-scroll"><div class="dz-l">${'<div class="dz-card" role="tabpanel" id="dzp" aria-labelledby="dz-' + dzTab + '">' + dzBody() + '</div>'}</div><div class="dz-r">
+    <h2 class="dz-files">Case folders</h2>
+    <div class="lc-b"><div class="x"><b>${filed} of ${docs.length} documents filed</b><span>Your folders, as you've organized them in the File Room activities. Click any document to read it.</span></div><a class="btn pri" href="#day-1-lab-2">🛠 Open the File Room</a></div>
+    <div class="ftree">
+      ${inbox.map(([, n, k]) => { const xs = docs.filter(d => d.in === k && !where(d)); return xs.length ? `<div class="fold in"><h3>${esc(n)}<em>${xs.length}</em></h3><ul>${xs.map(li).join('')}</ul></div>` : ''; }).join('')}
+      ${C.FOLDERS.map(([k, n]) => { const xs = docs.filter(d => where(d) === k).sort((a, b) => (a.bates?.[0] || 999) - (b.bates?.[0] || 999) || (w.files[a.id].name || '').localeCompare(w.files[b.id].name || '')); return `<div class="fold"><h3>${esc(n)}<em>${xs.length}</em></h3>${xs.length ? `<ul>${xs.map(li).join('')}</ul>` : '<div class="empty">Empty</div>'}</div>`; }).join('')}
+    </div>
+  </div></div></div></section>`;
+  wireDossier();
+}
+
+/* ---------- 🏅 Scorecard ---------- */
+function systemsHTML(s) {
+  return `<div class="systems">${SYS.map(([k, t, x]) => `<div class="sys"><span class="k">${esc(t)}</span><span class="v ${tint(s[k])}">${s[k] == null ? '–' : s[k] + '%'}</span><small>${esc(x)}</small></div>`).join('')}<div class="sys ov"><span class="k">Overall</span><span class="v">${s.overall == null ? '–' : s.overall + '%'}</span><small>${resChip(s.result)} · ${s.done}/${NACT} activities</small></div></div>`;
+}
+function personDetail(S, R, editId) {
+  return D.map(d => { const x = S.days?.[d.day] || {}, rv = R?.days?.[d.day];
+    return `<div class="adm-card"><div class="h">Day ${d.day} · ${esc(d.title)}<small>${d.activities.filter(a => x.act?.[a.id]).length}/${d.activities.length} done</small></div><div class="b">
+      <div class="tbl"><table><thead><tr><th>Skill Activity</th><th class="c">Tasks</th><th class="c">Calls &amp; mail</th><th class="c">AI Grader</th><th class="c">Attempts</th></tr></thead><tbody>${d.activities.map((a, i) => { const r = x.act?.[a.id], g = x.aig?.[a.id]; return `<tr><td><b>${two(i + 1)}</b> ${esc(a.title)}</td><td class="c">${chip(r?.score)}</td><td class="c">${r?.comm != null ? chip(r.comm) : '–'}</td><td class="c">${chip(g?.score)}${g?.by === 'self' ? ' <small>self</small>' : g?.by === 'auto' ? ' <small>est.</small>' : ''}</td><td class="c">${r?.attempts || 0}</td></tr>`; }).join('')}</tbody></table></div>
+      ${d.activities.filter(a => x.aig?.[a.id]?.summary || x.aig?.[a.id]?.draft || x.aig?.[a.id]?.text).map(a => { const g = x.aig[a.id]; return `<details class="wk"><summary>${esc(a.title)} · ${g.score != null ? g.score + '%' : 'not graded'}</summary>${g.summary ? `<p><b>Coach:</b> ${esc(g.summary)}</p>` : ''}${g.text || g.draft ? `<p>${esc(g.text || g.draft)}</p>` : ''}</details>`; }).join('')}
+      ${editId ? `<div class="trv" data-day="${d.day}"><input type="number" min="0" max="100" placeholder="Trainer score 0–100" value="${rv?.score ?? ''}" aria-label="Trainer score for Day ${d.day}"><button class="btn pri" type="button" data-save="${d.day}">Save review</button><textarea placeholder="Note to the trainee" aria-label="Trainer note for Day ${d.day}">${esc(rv?.note || '')}</textarea></div>`
+        : rv ? `<div class="fbox"><b>Trainer review: ${rv.score ?? '–'}%</b>${rv.note ? ` · ${esc(rv.note)}` : ''}</div>` : ''}
+    </div></div>`; }).join('');
+}
+function scorecards() {
+  const s = systems(P);
+  app.innerHTML = `<section class="band"><div class="wrap stack">
+    ${pageHead('🏅 My Scorecard', 'Four grading systems · the latest attempt counts')}
+    ${systemsHTML(s)}
+    <div class="legend"><span class="chip t-g">85%+</span><span class="chip t-a">70–84%</span><span class="chip t-r">Under 70%</span><span>You're <b>Ready</b> at ${READY}% overall with all ${NACT} Skill Activities done.</span></div>
+    <div class="fit-scroll stack">${personDetail(P, RT.myRev)}
+    ${homeBar()}</div>
+  </div></section>`;
+}
+
+/* ---------- 🛡 Admin: as in CM / EA-PA (Scorecard: Scorecards · Rankings · Feedback Rubric; Admin Master Control) ---------- */
+const SC_SUBS = [['admin', '🏅 Scorecards'], ['admin-rank', '🏆 Rankings & Progress Report'], ['admin-rubric', '📐 Feedback Rubric']];
+const scoredRows = () => RT.rows.filter(r => r.summary).map(r => ({...r, sys: systems(r.state || {days: {}}, RT.rev[r.id] || null)}));
+const trName = r => RT.names[r.id] || (r.id === RT.uid ? 'You' : 'Trainee ' + r.id.slice(-4));
+function adminShell(h, inner) {
+  const tab = h === 'admin-control' ? 'admin-control' : 'admin';
+  return `<section class="band"><div class="wrap stack">${backPill()}<div class="adm">
+    <div class="adm-tabs" role="tablist"><a href="#admin" ${tab === 'admin' ? 'aria-current="page"' : ''}>🏅 Scorecard<em>${RT.trainer ? scoredRows().length : 0}</em></a><a href="#admin-control" ${tab !== 'admin' ? 'aria-current="page"' : ''}>🛡 Admin Master Control<em>3</em></a></div>
+    ${tab === 'admin' ? `<nav class="adm-sub" aria-label="Scorecard">${SC_SUBS.map(([k, t]) => `<a href="#${k}" ${h.startsWith(k) && (k !== 'admin' || !/^admin-(rank|rubric)/.test(h)) ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>` : ''}
+    ${inner}</div></div></section>`;
+}
+const admHead = (title, subtitle, pills, tb) => `<div class="adm-hd"><div><div class="ey">Legal Support Help · Med Sum &amp; Demand Practice Lab</div><h2>${title}</h2><div class="sb">${subtitle}</div></div><div class="pills">${pills}</div>${tb ? `<div class="tb">${tb}</div>` : ''}</div>`;
+const admCard = (title, small, body) => `<div class="adm-card"><div class="h">${title}<small>${small}</small></div><div class="b">${body}</div></div>`;
+const LEGEND = `<div class="legend"><span class="chip t-g">85%+</span><span class="chip t-a">70–84%</span><span class="chip t-r">Under 70%</span><span>The overall is the average of the grading systems that have a score, so each counts the same.</span></div>`;
+const trainersOnly = `<p style="margin:0">Trainers see every trainee here. Open the Practice Lab with Editor access to see the sheet. Your own scores are on <a href="#scorecards">🏅 My Scorecard</a>.</p>`;
+async function adminPage() {
+  const h = location.hash.slice(1);
+  if (h === 'admin-control') return adminControl(h);
+  if (h === 'admin-rubric') return adminRubric(h);
+  if (!RT.trainer) { app.innerHTML = adminShell(h, admHead('🏅 Scorecards', 'Every trainee, every grading system', '') + admCard('🏅 Scores', '', trainersOnly)); return; }
+  const rows = scoredRows(), ids = rows.map(r => r.id).filter(id => !(id in RT.names));
+  if (ids.length && RT.user?.profiles) { try { const ps = await RT.user.profiles(ids); ids.forEach(id => RT.names[id] = ps[id]?.name || ''); } catch (e) {} }
+  if (location.hash.slice(1) !== h) return;
+  if (h.startsWith('admin-t-')) return adminTrainee(h, rows.find(r => r.id === h.slice(8)));
+  return h === 'admin-rank' ? adminRank(h, rows) : adminSheet(h, rows);
+}
+async function graderStatus() { try { const s = await window.claude?.use?.('sample'); if (s) return {on: true, txt: 'Claude grades inside this page'}; } catch (e) {} if (PSim()?.ai) return {on: true, txt: 'The LSH Training Portal\'s AI grader (signed in)'}; if (siteToken()) return {on: true, txt: 'The training site\'s AI grader (signed in)'}; return {on: false, txt: 'Claude not reachable in this view: submissions get an auto-graded estimate from the checks'}; }
+function adminControl(h) {
+  const n = scoredRows().length;
+  const row = (icon, title, sub, links, btn) => `<div class="kt-card"><span class="ic" aria-hidden="true">${icon}</span><div class="tx"><b>${title}</b><small>${sub}</small></div><div class="lk">${links}</div>${btn}</div>`;
+  app.innerHTML = adminShell(h, `<div class="adm-rows">
+      ${row('🏅', 'Trainee Scorecards', RT.trainer ? `Every trainee in one sheet: Skill Activities, Calls &amp; Correspondence, AI Grader, Trainer Review and Result · <b>${n}</b> so far` : 'Trainers see every trainee here.', RT.trainer ? `<a href="#admin-rank">🏆 Rankings</a><a href="#admin-rubric">📐 Rubric</a>` : `<a href="#scorecards">🏅 My Scorecard</a>`, `<a class="go" href="#admin">Open</a>`)}
+      ${row('🤖', 'AI Grader', `<span id="gstat">Checking the grader…</span>`, `<a href="#day-1-lab-1">🧪 Day 1</a><a href="#day-4-lab-4">✉️ Demand</a>`, `<span class="go" id="gbtn">Checking…</span>`)}
+      ${row('🗂', 'Case File & Answer Key', 'The Whitfield file, the expected results for every work product, and what each auto-check looks for.', `<a href="#file">🗂 Case File</a>`, `<a class="go" href="#admin-rubric">Open</a>`)}
+    </div>
+    <div class="statband"><a class="st" href="#admin"><span class="num">${RT.trainer ? n : '–'}</span><span class="lbl">Trainees with scores</span></a><div class="st"><span class="num">${SYS.length}</span><span class="lbl">Grading systems</span></div><div class="st"><span class="num">${NACT}</span><span class="lbl">Skill Activities</span></div><div class="st"><span class="num">${D.reduce((a, d) => a + d.activities.reduce((b, x) => b + x.tasks.filter(t => t.type === 'call').length, 0), 0)}</span><span class="lbl">Live calls</span></div><div class="st"><span class="num">${C.DOCS.length}</span><span class="lbl">Case documents</span></div></div>`);
+  graderStatus().then(g => { const a = $('gstat'), b = $('gbtn'); if (!a) return; a.textContent = g.txt; b.textContent = g.on ? '● Live' : '○ Not connected'; b.classList.add(g.on ? 'live' : 'off'); });
+}
+function adminRubric(h) {
+  app.innerHTML = adminShell(h, admHead('📐 Feedback Rubric', 'How each grading system scores a trainee', `<span>${SYS.length} systems</span><span>Ready at ${READY}%</span>`) +
+    admCard('🏅 Grading systems', 'what each counts', `<div class="tbl"><table><thead><tr><th>Grading system</th><th>What it counts</th></tr></thead><tbody>${SYS.map(([, t, x]) => `<tr><td><b>${t}</b></td><td style="white-space:normal">${x}</td></tr>`).join('')}</tbody></table></div>${LEGEND}`) +
+    admCard('🤖 AI Grader rubric', 'work notes and work products', `<div class="tbl"><table><thead><tr><th>Dimension</th><th class="c">Weight</th><th>What it checks</th></tr></thead><tbody>${DIMS.map(([, l, w, x]) => `<tr><td><b>${l}</b></td><td class="c">${w}%</td><td style="white-space:normal">${x}</td></tr>`).join('')}</tbody></table></div>`) +
+    Object.entries(GR.KEY).map(([k, v]) => admCard(`🔑 ${esc(v.title)}`, `Day ${v.day} · expected results`, `<ol style="margin:0;padding-left:22px">${v.items.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`)).join(''));
+}
+function sheetRow(r) { const s = r.sys; return `<tr class="rw" data-id="${esc(r.id)}"><td><b>${esc(trName(r))}</b></td>${SYS.map(([k]) => `<td class="c">${chip(s[k])}</td>`).join('')}<td class="c">${chip(s.overall)}</td><td class="c">${s.done}/${NACT}</td><td class="c">${resChip(s.result)}</td><td>${esc((r.updatedAt || '').slice(0, 10))}</td></tr>`; }
+function adminSheet(h, rows) {
+  app.innerHTML = adminShell(h, admHead('🏅 Scorecards', 'Every trainee, every grading system · click a row to review', `<span>${rows.length} trainee${rows.length === 1 ? '' : 's'}</span><span>${rows.filter(r => r.sys.result === 'Ready').length} ready</span>`, `<button type="button" id="csv">⬇ Download .csv</button>`) +
+    admCard('🏅 Scores', 'latest attempt counts', `<div class="tbl"><table><thead><tr><th>Trainee</th>${SYS.map(([, t]) => `<th class="c">${t}</th>`).join('')}<th class="c">Overall</th><th class="c">Activities</th><th class="c">Result</th><th>Updated</th></tr></thead><tbody>${rows.map(sheetRow).join('') || `<tr><td colspan="${SYS.length + 5}">No trainee scores yet.</td></tr>`}</tbody></table></div>${LEGEND}`));
+  app.querySelectorAll('tr.rw').forEach(tr => tr.onclick = () => location.hash = 'admin-t-' + tr.dataset.id);
+  $('csv').onclick = async () => {
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [['Trainee', ...SYS.map(x => x[1]), 'Overall', 'Activities done', 'Result', 'Updated'].map(q).join(',')].concat(rows.map(r => [trName(r), ...SYS.map(([k]) => r.sys[k] ?? ''), r.sys.overall ?? '', r.sys.done, r.sys.result, r.updatedAt || ''].map(q).join(',')));
+    try { const dl = await window.claude?.use?.('downloads'); if (!dl) throw 0; await dl.save({filename: 'medsum-demand-scorecards.csv', data: lines.join('\n')}); } catch (e) { $('csv').textContent = 'Download not available here'; }
+  };
+}
+function adminRank(h, rows) {
+  const list = rows.slice().sort((a, b) => (b.sys.overall ?? -1) - (a.sys.overall ?? -1) || b.sys.done - a.sys.done);
+  const done = d => rows.filter(r => d.activities.every(a => r.state?.days?.[d.day]?.act?.[a.id])).length;
+  app.innerHTML = adminShell(h, admHead('🏆 Rankings & Progress Report', 'Ranked by overall score', `<span>${rows.length} trainee${rows.length === 1 ? '' : 's'}</span><span>${rows.filter(r => r.sys.result === 'Ready').length} ready</span>`) +
+    admCard('🏆 Rankings', `${list.length} trainees`, `<div class="tbl"><table><thead><tr><th class="c">#</th><th>Trainee</th><th class="c">Overall</th><th class="c">Activities</th><th class="c">Result</th></tr></thead><tbody>${list.map((r, i) => `<tr><td class="c"><b>${i + 1}</b></td><td><b>${esc(trName(r))}</b></td><td class="c">${chip(r.sys.overall)}</td><td class="c">${r.sys.done}/${NACT}</td><td class="c">${resChip(r.sys.result)}</td></tr>`).join('') || `<tr><td colspan="5">No trainee scores yet.</td></tr>`}</tbody></table></div>`) +
+    admCard('📈 Progress by day', 'trainees who finished each day', `<div class="tbl"><table><thead><tr>${D.map(d => `<th class="c">Day ${d.day}</th>`).join('')}</tr></thead><tbody><tr>${D.map(d => `<td class="c"><b>${done(d)}</b> / ${rows.length}</td>`).join('')}</tr></tbody></table></div>`));
+}
+function adminTrainee(h, r) {
+  if (!r) { app.innerHTML = adminShell(h, admHead('Trainee', 'Not found', '') + admCard('🏅', '', '<p>No scores for this trainee yet.</p>')); return; }
+  const R = RT.rev[r.id] || null;
+  app.innerHTML = adminShell(h, admHead(`📐 ${esc(trName(r))}`, 'Trainer Review · score each day and leave a note', resChip(r.sys.result)) + systemsHTML(r.sys) + personDetail(r.state || {days: {}}, R, r.id));
+  app.querySelectorAll('[data-save]').forEach(b => b.onclick = async () => {
+    const day = +b.dataset.save, box = b.closest('.trv'), v = box.querySelector('input').value, note = box.querySelector('textarea').value.trim();
+    const cur = JSON.parse(JSON.stringify(RT.rev[r.id] || {days: {}})); cur.days ||= {};
+    cur.days[day] = {score: v === '' ? null : Math.max(0, Math.min(100, Math.round(+v))), note, at: new Date().toISOString()};
+    b.textContent = 'Saving…';
+    try { await RT.db.doc('reviews/' + r.id).set(cur); RT.rev[r.id] = cur; b.textContent = 'Saved'; } catch (e) { b.textContent = 'Not saved: try again'; }
+  });
+}
+
+/* ---------- routing: hash routes, the LSH standard (#overview, #practice, #day-N-lab, #day-N-lab-K, #file, #scorecards, #admin…) ---------- */
+function route() {
+  const h = location.hash.slice(1) || 'overview';
+  nav(h);
+  document.querySelectorAll('#dv').forEach(x => x.remove());
+  const m = h.match(/^day-(\d)(?:-lab(?:-(\d))?)?$/);
+  if (m) { const d = D.find(x => x.day === +m[1]); if (!d) return overview(); if (!unlocked(d.day)) lockedPage(d); else if (m[2]) activity(d, +m[2]); else labHome(d); }
+  else if (h === 'practice') hub();
+  else if (h === 'file') casePage();
+  else if (h === 'scorecards') scorecards();
+  else if (/^admin/.test(h)) adminPage();
+  else overview();
+  const fnav = $('fnav'), n = app.querySelector('.dk-nav'); if (n) { fnav.replaceChildren(n); document.body.classList.add('has-fnav'); } else { fnav.replaceChildren(); document.body.classList.remove('has-fnav'); }
+  app.classList.add('fit');
+  app.scrollTop = 0; window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+route();
+boot();
+}
+</script>
