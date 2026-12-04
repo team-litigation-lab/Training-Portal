@@ -54,7 +54,11 @@ export const PROGRAMS = [
     { id: 'bk', label: 'Bookkeeping Training', prefix: 'bk:',
         days: ['Bookkeeping Foundations & Setting Up QuickBooks Online', 'Daily Transactions, Bank Feeds & Sales in QuickBooks Online',
             'Accounts Payable, Accounts Receivable & 1099 Contractors', 'Reconciliations, Payroll, Sales Tax & Month-End Close',
-            'Financial Reports, Year-End & Law Firm Trust Accounting'] }
+            'Financial Reports, Year-End & Law Firm Trust Accounting'] },
+    { id: 'ep', label: 'Estate Planning Law Training', prefix: 'ep:',
+        days: ["Foundations of Estate Planning and the Legal Assistant's Role", 'Probate, Intestacy, Wills, Trusts and Incapacity Documents',
+            'Succession Planning, Diverse Families, Retirement Accounts, Elder Law and Trust Funding', 'Wills, Trusts, Execution Formalities and Guardianship',
+            'Client Intake, Matter Management and Client Coordination'] }
 ];
 // The attendance sheet's statuses (attendance.html has them with their colors; keep the two in step).
 export const STATUSES = ['Present', 'Late', 'Late with Notif', 'Early Out - POC Approved', 'Undertime - POC Approved', 'Undertime - No Approval',
