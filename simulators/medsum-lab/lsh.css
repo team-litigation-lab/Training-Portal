@@ -717,3 +717,11 @@ textarea,input[type=text],input[inputmode],select{border-radius:8px;border-color
   main.fit .dz-r .ftree{grid-template-columns:minmax(0,1fr)}
   main.fit .dz-files{margin:0}
 }
+
+/* LESSON CONTENT FONT: League Spartan, the LSH standard for lesson and activity content (briefs, exhibits, tasks,
+   work notes, grader feedback, the Case Profile, scorecards, the footer bar). The top bar keeps Plus Jakarta Sans and the
+   hero / dossier titles keep Merriweather. */
+:root{--lesson:"League Spartan",-apple-system,"Segoe UI",Roboto,sans-serif}
+main#app,main#app button,main#app input,main#app textarea,main#app select,.foot,.foot button,#dv{font-family:var(--lesson);letter-spacing:.01em}
+main#app .lc-h h1,main#app .lc-h h2,main#app .dz-tabs button,main#app .dz-hero .kp b{font-family:var(--lesson)}
+main#app .brief,main#app .wp p,main#app .wp li,main#app .dz-card p,main#app .dz-card li{font-size:16px;line-height:1.55}
