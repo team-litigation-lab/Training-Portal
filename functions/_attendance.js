@@ -58,7 +58,10 @@ export const PROGRAMS = [
     { id: 'ep', label: 'Estate Planning Law Training', prefix: 'ep:',
         days: ["Foundations of Estate Planning and the Legal Assistant's Role", 'Probate, Intestacy, Wills, Trusts and Incapacity Documents',
             'Succession Planning, Diverse Families, Retirement Accounts, Elder Law and Trust Funding', 'Wills, Trusts, Execution Formalities and Guardianship',
-            'Client Intake, Matter Management and Client Coordination'] }
+            'Client Intake, Matter Management and Client Coordination'] },
+    { id: 'mt', label: 'Mass Tort Training', prefix: 'mt:',
+        days: ['Mass Tort Foundations, Case Types and Funding', 'Mass Tort Characteristics, Documents That Matter, the Plaintiff Fact Sheet, Bellwether Trials and MDL',
+            'Mass Tort Case Structure, Progression and Court Proceedings', 'Resolution, CMO40, Finance and Costing', 'Cases Involving Death, Lost Cases, Appeals and Sample Mass Torts'] }
 ];
 // The attendance sheet's statuses (attendance.html has them with their colors; keep the two in step).
 export const STATUSES = ['Present', 'Late', 'Late with Notif', 'Early Out - POC Approved', 'Undertime - POC Approved', 'Undertime - No Approval',
