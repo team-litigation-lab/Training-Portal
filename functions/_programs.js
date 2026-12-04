@@ -24,5 +24,6 @@ export const COURSE_PROGRAMS = [
     { topic: 'BUSINESS LAW', id: 'bl', label: 'Business Law Training', prefix: 'bl:' },
     { topic: 'REAL ESTATE LAW', id: 're', label: 'Real Estate Law Training', prefix: 're:' },
     { topic: 'BOOKKEEPING', id: 'bk', label: 'Bookkeeping Training', prefix: 'bk:' },
+    { topic: 'ESTATE PLANNING', id: 'ep', label: 'Estate Planning Law Training', prefix: 'ep:' },
     { topic: 'MASS TORT', id: 'mt', label: 'Mass Tort Training', prefix: 'mt:' }
 ];

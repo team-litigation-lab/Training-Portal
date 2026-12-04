@@ -44,6 +44,8 @@ export const SSO_PROGRAMS = {
     'REAL ESTATE LAW': 'https://realestatelawtraining.legalsupporthelp.workers.dev/',
     // (five days on the standard LSH course engine, with QuickBooks Online lessons: Portal sign-in, records in the shared course KV under bk:)
     'BOOKKEEPING': 'https://bookkeepingtraining.legalsupporthelp.workers.dev/',
+    // (five days on the standard LSH course engine, with the Practice Lab desk and the Case Profile: Portal sign-in, records in the shared course KV under ep:)
+    'ESTATE PLANNING': 'https://estateplanninglawtraining.legalsupporthelp.workers.dev/',
     // (five days on the standard LSH course engine, with the Case Digest Library: Portal sign-in, records in the shared course KV under mt:)
     'MASS TORT': 'https://masstorttraining.legalsupporthelp.workers.dev/'
 };

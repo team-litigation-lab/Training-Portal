@@ -49,6 +49,7 @@ const PROGRAMS = [
     { id: 'bl', label: 'Business Law Training', prefix: 'bl:', days: 5, url: 'https://businesslawtraining.legalsupporthelp.workers.dev/' },
     { id: 're', label: 'Real Estate Law Training', prefix: 're:', days: 5, url: 'https://realestatelawtraining.legalsupporthelp.workers.dev/' },
     { id: 'bk', label: 'Bookkeeping Training', prefix: 'bk:', days: 5, url: 'https://bookkeepingtraining.legalsupporthelp.workers.dev/' },
+    { id: 'ep', label: 'Estate Planning Law Training', prefix: 'ep:', days: 5, url: 'https://estateplanninglawtraining.legalsupporthelp.workers.dev/' },
     { id: 'mt', label: 'Mass Tort Training', prefix: 'mt:', days: 5, url: 'https://masstorttraining.legalsupporthelp.workers.dev/' }
 ];
 

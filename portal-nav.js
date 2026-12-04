@@ -74,6 +74,7 @@ const PortalNav = {
         ['Business Law Track', '/api/launch?program=BUSINESS%20LAW&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
         ['Real Estate Law Track', '/api/launch?program=REAL%20ESTATE%20LAW&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
         ['Bookkeeping Track', '/api/launch?program=BOOKKEEPING&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
+        ['Estate Planning Law Track', '/api/launch?program=ESTATE%20PLANNING&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
         ['Mass Tort Track', '/api/launch?program=MASS%20TORT&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
         ['🗂 LSH CaseWorX', '/api/launch?tool=cms&to=blueprint'],
         ['☎️ LSH CommX', '/api/launch?tool=ringchannel&to=blueprint'],
