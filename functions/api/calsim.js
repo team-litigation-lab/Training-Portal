@@ -21,16 +21,15 @@ const MAX_BYTES = 400000;
 export const halfPoint = (v) => Math.max(0, Math.min(5, Math.round(Number(v) * 2) / 2));
 // The scorecard's metrics, in the sheet's order (simulators/cal-scorecard.js has the same list; the checks keep them equal).
 export const SCORECARD_TITLE = 'CALENDAR MANAGEMENT MOCK CALL';
-// As the Foundational Training sets it up (its js/ft-rubrics.js, 🧑‍🏫 Graders): the seven call metrics and 🛠 Tools Utilization,
+// As the Foundational Training sets it up (its js/ft-rubrics.js, 🧑‍🏫 Graders): the seven call metrics (🛠 Tools Utilization retired: an eighth row an older sender adds is left out),
 // which ends every scorecard there; each weighs 1; the weighted average is of the metrics scored; Passed at 3/5 (60%).
 export const SCORECARD_METRICS = ['Professional Introduction & Call Control', 'Client Comprehension & Flow Control', 'Information Verification & Accuracy',
-    'Slot Identification & Scheduling Rule Compliance', 'Alternative Time Offering', 'Calendar Creation & Attorney Reminder Setup', 'Notes, Recap & Call Closing',
-    'Tools Utilization'];
+    'Slot Identification & Scheduling Rule Compliance', 'Alternative Time Offering', 'Calendar Creation & Attorney Reminder Setup', 'Notes, Recap & Call Closing'];
 export const SCORECARD_PASS_PCT = 60;
 // The rows of a scorecard as kept, or { error }. `need`: how many metrics must come (every one from the Portal's sheet; the first
-// seven at least from the Foundational Training, whose older Worker sends those only: Tools Utilization is then left unscored).
+// seven from the Foundational Training; an older sender's eighth row, Tools Utilization, retired, is left out).
 export function scorecardRows(input, need) {
-    if (!Array.isArray(input) || input.length < need || input.length > SCORECARD_METRICS.length) return { error: `All ${need === SCORECARD_METRICS.length ? SCORECARD_METRICS.length : need + ' to ' + SCORECARD_METRICS.length} scores are required.` };
+    if (!Array.isArray(input) || input.length < need || input.length > SCORECARD_METRICS.length + 1) return { error: `All ${need === SCORECARD_METRICS.length ? SCORECARD_METRICS.length : need + ' to ' + SCORECARD_METRICS.length} scores are required.` };
     const rows = [];
     for (let i = 0; i < SCORECARD_METRICS.length; i++) {
         if (i >= input.length) { rows.push({ metric: SCORECARD_METRICS[i], weight: 1, score: null, feedback: '' }); continue; }

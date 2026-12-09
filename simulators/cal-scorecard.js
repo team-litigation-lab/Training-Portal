@@ -5,7 +5,7 @@
    read only). The trainee sees it there and on the Calendaring Sims page (calsim.html). The server keeps it in the
    trainee's /api/calsim record (scorecards: { <track>: [card, …] }) and checks the metrics against its own list
    (functions/api/calsim.js SCORECARD_METRICS, which the checks keep the same as this one).
-   The sheet is set up as the Foundational Training's (js/ft-rubrics.js): the seven call metrics and 🛠 Tools Utilization, 0 to 5
+   The sheet is set up as the Foundational Training's (js/ft-rubrics.js): the seven call metrics (🛠 Tools Utilization retired), 0 to 5
    in half points, the weighted average of the metrics scored, Passed at 3/5 (60%).
    One scorecard, two scorers: the simulator's automated check (Check my calendar, gcal.js) marks each of its items under one of
    these metrics (item.m), so fromCheck() turns a check into the same 7 rows. The calendar shows four of them (AUTO); the other
@@ -21,9 +21,9 @@
         { name: 'Slot Identification & Scheduling Rule Compliance', weight: 1, about: 'Finds only real open slots and follows the attorney’s scheduling rules: no double-booking, the buffers, office hours, Eastern time; never moves a court date or deposition on their own.' },
         { name: 'Alternative Time Offering', weight: 1, about: 'When the requested time doesn’t work, offers specific real alternatives (day, date, time and time zone) and checks them against the caller’s limits.' },
         { name: 'Calendar Creation & Attorney Reminder Setup', weight: 1, about: 'The calendar entry: the right calendar, a specific title, the day, date, time, time zone, place or video link, who attends, the description, and the reminder for the attorney.' },
-        { name: 'Notes, Recap & Call Closing', weight: 1, about: 'Reads the booking back and gets the caller’s OK; closes politely with what happens next; the notes are accurate and complete.' },
-        // 🛠 ends every scorecard on the Foundational Training (js/ft-rubrics.js WRITING): how the trainee used the systems and tools
-        { name: 'Tools Utilization', weight: 1, about: 'How the trainee used the systems and tools for the call: the phone’s keys on LSH CommX, 🔎 Case lookup and LSH CaseWorX, and the Google Calendar Sim.' }
+        { name: 'Notes, Recap & Call Closing', weight: 1, about: 'Reads the booking back and gets the caller’s OK; closes politely with what happens next; the notes are accurate and complete.' }
+        // (🛠 Tools Utilization is retired, as on the Foundational Training's Graders (js/ft-rubrics.js WRITING): not on the sheet,
+        // not scored, not averaged; an older card's eighth row is left out)
     ];
     // As on the Foundational Training: Passed at 3/5 (60%) or more, Failed below.
     const PASS_PCT = 60;
