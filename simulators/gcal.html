@@ -334,6 +334,10 @@
         .gc { flex: 1 1 auto; height: auto; min-height: max(440px, 62vh); }
         /* 📊 the scores below the calendar (a trainer's forms; a trainee's with the sidebar hidden), past the first screen: the page scrolls to them */
         #app > .gc-scores { flex: none; margin-bottom: 16px; }
+        /* (with the scores under the calendar the page is taller than the window: it grows to hold them, the calendar keeping its
+           screen's height, so the footer ends the page under the scores instead of sitting on top of them at the window's height) */
+        .sim-wrap:has(#app > .gc-scores:not(:empty)) { height: auto; min-height: calc(100vh - var(--gc-top, 62px)); }
+        .sim-wrap:has(#app > .gc-scores:not(:empty)) .gc { flex: none; height: max(440px, 62vh); }
     }
     @media (min-width: 1400px) {
         .sim-wrap { flex-direction: row; align-items: stretch; gap: 18px; padding: 16px; }
@@ -345,6 +349,9 @@
         .sim-hero { display: flex; flex-direction: column; min-height: 0; }
         .sim-hero .eyebrow { align-self: flex-start; }
         .sim-hero .hero-rules-wrap { flex: 1 1 auto; min-height: 80px; max-height: none; margin-right: -8px; padding-right: 8px; }
+        /* (the page grown to hold the scores: the calendar keeps the screen's height beside the blue card, which stays in view) */
+        .sim-wrap:has(#app > .gc-scores:not(:empty)) .gc { height: calc(100vh - var(--gc-top, 62px) - 32px); }
+        .sim-wrap:has(#app > .gc-scores:not(:empty)) .sim-hero { align-self: flex-start; position: sticky; top: 16px; height: calc(100vh - var(--gc-top, 62px) - 32px); box-sizing: border-box; }
     }
     @media (max-width: 1100px) { .gc-panel { position: absolute; right: 0; top: 0; bottom: 0; z-index: 30; box-shadow: -4px 0 12px rgba(0,0,0,.12); } .ed-cols { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 900px) { .gc-side { position: absolute; left: 0; top: 0; bottom: 0; z-index: 30; background: #fff; box-shadow: 4px 0 12px rgba(0,0,0,.12); } .gc-logo span, .gc-logo small { display: none; } }

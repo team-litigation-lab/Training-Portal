@@ -12,8 +12,8 @@ import { ensure, SCORECARD_TITLE, scorecardRows, scorecardResult } from './calsi
 //        calendar, gcal_reviews track 'activity': { id, submittedAt, checkScore (the automated check, %), status ('submitted' |
 //        'final'), trainerScore (the trainer's, % — only once finalized), finalizedAt, finalizedBy }, or null), for its scoresheet
 //        on 🧑‍🏫 Graders → 📝 Assessments (the Foundational Training's worker.js syncSimScores fills it from this)
-//   POST /api/calsim-scorecard { name, batch, rows: [{ score 0-5 in half points, feedback }] (the seven call metrics, and Tools Utilization
-//        when sent: the Foundational Training's eighth), by }  → { success, card }  (a scorecard saved on
+//   POST /api/calsim-scorecard { name, batch, rows: [{ score 0-5 in half points, feedback }] (the seven call metrics; an eighth, Tools Utilization,
+//        retired, left out when an older sender adds it), by }  → { success, card }  (a scorecard saved on
 //        the Foundational Training: kept with the Portal's own under scorecards.standard, so the trainee and the trainers see it
 //        on the Google Calendar Simulator too)
 //
@@ -82,7 +82,7 @@ export async function onRequestPost({ request, env }) {
     try { body = await request.json(); } catch (e) { return json({ success: false, error: 'Invalid request body.' }, 400); }
     const db = env.TRAINING_DB, username = await findUser(env, body.name, body.batch);
     if (!username) return json({ success: false, error: 'No Portal account for that trainee in that batch.' }, 404);
-    // (the seven call metrics at least; Tools Utilization too when Graders sends it, as the Foundational Training scores it)
+    // (the seven call metrics; Tools Utilization, retired, is left out when an older Graders still sends it)
     const got = scorecardRows(body.rows, 7); if (got.error) return json({ success: false, error: got.error }, 400);
     const rows = got.rows;
     const card = Object.assign({ title: SCORECARD_TITLE, rows }, scorecardResult(rows), { by: clean(body.by, 80) || 'Trainer',
