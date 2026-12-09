@@ -410,7 +410,7 @@ function checkAct(st) {
         items: x.checks.map(c => ({ ok: c.ok, t: c.ok ? c.label : `${c.label}: ${c.why}` })) }));
     if (r.extras.length) results.push({ id: 'extras', head: 'Not one of the activity’s entries', when: '', pts: 0, max: 0, perfect: false,
         items: r.extras.map(x => ({ ok: false, t: `“${x.title || '(no title)'}” (${x.when})` })) });
-    return { score: r.score, results, extra: [], changed: [], penalty: 0, right: r.right, entries: r.entries, open: true, activity: true, met: r.met, total: r.total, passed: r.passed,
+    return { score: r.score, results, extra: [], changed: [], penalty: 0, right: r.right, entries: r.entries, open: true, activity: true, of5: r.of5, met: r.met, total: r.total, passed: r.passed,
         anchor: r.anchor, span: r.span, key: r.key, batchAnchor: r.batchAnchor };
 }
 function checkPlan(st, reqs, today) {
@@ -1205,7 +1205,7 @@ async function doCheck() {
     setTimeout(() => toScores(true), 60);
     // (the Calendaring Activity is Standard Training's, scored there under its own name: the Foundational Training's Scorecard)
     Sim.saveResult({ simulator: BLANK ? 'Calendaring Activity' : 'Google Calendar', program: BLANK ? 'FT' : undefined, scenario: OPEN ? `${CFG.scenario} · ${r.results.length} appointments` : `${CFG.scenario} · ${S.reqs.length} requests`, score: r.score,
-        summary: BLANK ? `${r.right}/${r.entries} entries fully right` : `${r.right}/${r.results.length} ${OPEN ? 'appointments' : 'requests'} fully right${r.penalty ? `; −${r.penalty} for unasked changes` : ''}`,
+        summary: BLANK ? `${r.right}/${r.entries} items fully right${r.of5 != null ? ` (${Number(r.of5).toFixed(2)}/5)` : ''}` : `${r.right}/${r.results.length} ${OPEN ? 'appointments' : 'requests'} fully right${r.penalty ? `; −${r.penalty} for unasked changes` : ''}`,
         details: BLANK ? { entries: r.entries, right: r.right } : { results: r.results.map(x => ({ request: x.head, points: Math.round(x.pts * 10) / 10, max: x.max, missed: x.items.filter(i => !i.ok).map(i => i.t) })), extra: r.extra } });
 }
 
@@ -1216,14 +1216,14 @@ function checkSection(r, rm, head) {
     const col = r.score >= 85 ? '#188038' : r.score >= 70 ? '#e37400' : '#d93025';
     return `<div id="gc-check" style="margin-top:14px;padding-top:12px;border-top:1px solid #dadce0">${head ? `<h3 style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5f6368;font-weight:500">${esc(head)}</h3>` : ''}
         <div class="res-top"><div class="res-ring" style="border-color:${col};color:${col}">${r.score}%</div>
-            <div class="lead" style="margin:0">${r.activity ? `${r.right} of ${r.entries || 0} entries fully right · ${r.met || 0} of ${r.total || 0} fields met${r.span ? `<br>The activity’s dates: ${esc(r.span)}` : ''}${r.error ? `<br><b style="color:#d93025">${esc(r.error)}</b>` : ''}` : `${r.right} of ${r.results.length}`} ${r.activity ? '' : `${r.open ? `appointment${r.results.length === 1 ? '' : 's'}` : 'requests'} fully right.`}${r.penalty ? ` −${r.penalty} for changing appointments no one asked about.` : ''}<br><span style="color:#70757a">Checked ${esc(Sim.fmtDate(r.at))}</span></div></div>
+            <div class="lead" style="margin:0">${r.activity ? `${r.right} of ${r.entries || 0} items fully right${r.of5 != null ? ` · ${Number(r.of5).toFixed(2)}/5` : ''} (all or nothing per item) · ${r.met || 0} of ${r.total || 0} fields met${r.span ? `<br>The activity’s dates: ${esc(r.span)}` : ''}${r.error ? `<br><b style="color:#d93025">${esc(r.error)}</b>` : ''}` : `${r.right} of ${r.results.length}`} ${r.activity ? '' : `${r.open ? `appointment${r.results.length === 1 ? '' : 's'}` : 'requests'} fully right.`}${r.penalty ? ` −${r.penalty} for changing appointments no one asked about.` : ''}<br><span style="color:#70757a">Checked ${esc(Sim.fmtDate(r.at))}</span></div></div>
         ${head && r.open && !r.results.length ? '<p class="lead">There are no appointments on the calendar to check yet.</p>' : ''}
         ${resRows(r, rm)}</div>`;
 }
 // 📝 The trainee's own check of the Calendaring Activity: the score, and nothing that tells them what to fix (no fields, no answers)
 const actScoreOnly = (r) => { const col = r.score >= 85 ? '#188038' : r.score >= 70 ? '#e37400' : '#d93025';
     return `<div id="gc-check" style="margin-top:14px;padding-top:12px;border-top:1px solid #dadce0"><div class="res-top"><div class="res-ring" style="border-color:${col};color:${col}">${r.score}%</div>
-        <div class="lead" style="margin:0">${r.error ? `<b style="color:#d93025">${esc(r.error)}</b>` : `${r.right} of ${r.entries || 0} entries fully right`}<br><span style="color:#70757a">Checked ${esc(Sim.fmtDate(r.at))}</span></div></div></div>`; };
+        <div class="lead" style="margin:0">${r.error ? `<b style="color:#d93025">${esc(r.error)}</b>` : `${r.right} of ${r.entries || 0} items fully right`}<br><span style="color:#70757a">Checked ${esc(Sim.fmtDate(r.at))}</span></div></div></div>`; };
 const resRows = (r, rm) => r.results.map(x => `<div class="res-r"><h5><span>${esc(x.head)}</span><span>${x.max ? Math.round(x.pts * 10) / 10 + '/' + x.max : ''}${rm && x.id ? ` <button class="txt" data-a="tv-skip" data-id="${esc(x.id)}" title="Take this appointment out of this review and its score">✕ Remove</button>` : ''}</span></h5>${x.when ? `<div style="color:#70757a;margin-bottom:4px">${esc(x.when)}</div>` : ''}<ul>${x.items.map(i => `<li class="${i.ok ? 'ok' : 'no'}"><span>${esc(i.t)}</span></li>`).join('')}</ul></div>`).join('')
     + (r.extra && r.extra.length ? `<div class="res-r"><h5><span>Changed without a request</span><span>−${r.penalty}</span></h5><ul>${r.extra.map(t => `<li class="no"><span>${esc(t)}</span></li>`).join('')}</ul></div>` : '');
 async function recFetch(user) {
@@ -1566,7 +1566,7 @@ function actPayload(r) {
         activity: { dates: r.span || '', instructions: A.steps, colorCoding: A.colors.map(([c, n, t]) => `${n} (${colorName(c)}) – ${t}`), guests: A.guests.map(([n, m]) => `${n} – ${m}`),
             answerKey: r.key || [] },
         appointments,
-        automatedCheck: { score: r.score, requestsFullyRight: `${r.right} of ${r.entries || 0} entries`, fieldsMet: `${r.met || 0} of ${r.total || 0}`, changedWithoutARequest: [], attorneyAppointmentsChanged: [],
+        automatedCheck: { score: r.score, requestsFullyRight: `${r.right} of ${r.entries || 0} items (all or nothing per item${r.of5 != null ? `: ${Number(r.of5).toFixed(2)}/5` : ''})`, fieldsMet: `${r.met || 0} of ${r.total || 0}`, changedWithoutARequest: [], attorneyAppointmentsChanged: [],
             results: r.results.map(x => ({ request: x.head, points: x.max ? `${x.pts}/${x.max}` : '', when: x.when || '', met: x.items.filter(i => i.ok && !i.info).map(i => i.t),
                 missed: x.items.filter(i => !i.ok).map(i => i.t), notes: x.items.filter(i => i.info).map(i => i.t) })) } } };
 }

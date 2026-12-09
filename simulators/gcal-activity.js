@@ -16,8 +16,11 @@
      • Color: changed from the calendar's default to its category's (Green client meetings, Blue internal meetings, Red court-related
        tasks, Purple external events, Yellow internal tasks, Orange personal wellness, Pink personal events);
      • Attorney's Calendar: on the Attorney's Calendar, not the default LSH Calendar.
-   The whole calendar: the travel buffers (each travel block right against its appointment), no overlapping events, no duplicates.
-   An entry not on the calendar misses every one of its checks. The score is the share of checks met (100% only when all are); 80% passes.
+   A travel block's buffer (right against its appointment) is one of that block's own checks.
+   The whole calendar, the 19th item: every entry plotted, no overlapping events, no duplicates.
+   Scored as the facilitators score it, all or nothing per item: an item is right only when every one of its checks is (one wrong or
+   missing component and the item is incorrect). The score is the items right of 19 (n/19 as a %, and n/19 × 5 out of 5, e.g. 9/19 =
+   47%, 2.37/5); 80% passes. An entry not on the calendar misses every one of its checks.
 
    The activity's dates: its own are July 6–15, 2026, moved by whole weeks to the trainee's batch: the first Monday on or after their
    Day 5 (the Batch ID is B + the start date, MMDDYY), as the Foundational Training gives them on the slides. A calendar built on other
@@ -25,7 +28,7 @@
 
      GcalActivity.review(events, { batch, zone })   events: the calendar's own ({title, cal, color, location, meet, desc (text), guests[],
                                                      notifs[{m, v, u}], allDay, tz, date, start, end}, dates and times on the calendar's
-                                                     clock `zone`) → { score, met, total, passed, right, entries, results[], extras[], key[], anchor, span }
+                                                     clock `zone`) → { score, of5, met, total, passed, right, entries, results[], extras[], key[], anchor, span }
      GcalActivity.KEY, GcalActivity.anchorForBatch(batch)
 */
 const GcalActivity = (function () {
@@ -228,24 +231,28 @@ const GcalActivity = (function () {
         const results = K.map(k => { const x = M[k.n];
             const checks = x ? entryChecks(k, x, K, M) : entryChecks(k, blankEvent, K, M).map(c => ({ label: c.label, ok: false, why: 'not on the calendar' }));
             return { id: k.n, head: `${k.n} ${k.name}`, when: x ? evWhen(x) : 'Not on the calendar', found: !!x, checks }; });
-        // the whole calendar: the travel buffers, overlaps, duplicates
-        const buf = BUFFERS.map(([t, rel, a]) => { const kt = K.find(o => o.n === t), ka = K.find(o => o.n === a), x = M[t], y = M[a], name = `${t} ${kt.name}`;
-            if (!x) return { label: name, ok: false, why: `not on the calendar: the attorney has no travel time ${rel === 'after' ? 'after' : 'before'} ${a} ${ka.name}.` };
-            if (!y || x.allDay || y.allDay) return { label: name, ok: true, why: '' };
+        // the travel buffers: each travel block right against its appointment, a check of the travel block's own item
+        BUFFERS.forEach(([t, rel, a]) => { const kt = K.find(o => o.n === t), ka = K.find(o => o.n === a), x = M[t], y = M[a], r = results.find(o => o.id === t);
+            if (!x || !r) return;
+            const label = `Travel buffer: ${rel === 'after' ? 'right after' : rel === 'before' ? 'right before' : 'before'} ${a} ${ka.name}`;
+            if (!y || x.allDay || y.allDay) { r.checks.push({ label, ok: true, why: '' }); return; }
             const ok = rel === 'before' ? x.e === y.s : rel === 'after' ? x.s === y.e : x.e <= y.s;
-            return { label: name, ok, why: ok ? '' : `it should ${rel === 'after' ? 'start when' : rel === 'before' ? 'end when' : 'end before'} ${a} ${ka.name} ${rel === 'after' ? 'ends' : 'starts'} (${keyWhen(kt)}). Yours: ${evWhen(x)}.` }; });
-        results.push({ id: 'buffers', head: 'Travel buffers', when: '', found: true, checks: buf });
+            r.checks.push({ label, ok, why: ok ? '' : `it should ${rel === 'after' ? 'start when' : rel === 'before' ? 'end when' : 'end before'} ${a} ${ka.name} ${rel === 'after' ? 'ends' : 'starts'} (${keyWhen(kt)}). Yours: ${evWhen(x)}.` }); });
+        // the whole calendar (the 19th item): every entry plotted, no overlapping events, no duplicates
         const stay = M['8.5'] ? M['8.5'].id : null, timed = events.filter(x => !x.allDay && x.id !== stay), clashes = [];
         timed.forEach((a, i) => timed.slice(i + 1).forEach(b => { if (a.s < b.e && b.s < a.e) clashes.push(`“${a.title}” (${evWhen(a)}) overlaps “${b.title}” (${evWhen(b)}).`); }));
-        const rest = events.filter(x => !used[x.id]), dupes = [], extras = [];
+        const rest = events.filter(x => !used[x.id]), dupes = [], extras = [], missing = K.filter(k => !M[k.n]);
         rest.forEach(x => { const t = words(x.title), k = K.find(o => M[o.n] && groupsIn(t, o.title).length === o.title.length && !wrongWay(o, t)); (k ? dupes : extras).push({ x, k }); });
         results.push({ id: 'calendar', head: 'Whole calendar', when: '', found: true, checks: [
+            { label: 'Every entry plotted', ok: !missing.length, why: missing.length ? 'not on the calendar: ' + missing.map(k => `${k.n} ${k.name}`).join(', ') + '.' : '' },
             { label: 'No overlapping events', ok: events.length > 0 && !clashes.length, why: events.length ? clashes.slice(0, 6).join(' ') : 'nothing on the calendar' },
             { label: 'No duplicate events', ok: events.length > 0 && !dupes.length, why: events.length ? dupes.map(d => `“${d.x.title}” (${evWhen(d.x)}) repeats ${d.k.n} ${d.k.name}: keep one event per entry.`).join(' ') : 'nothing on the calendar' }] });
+        // all or nothing per item, as the facilitators score it: an item is right only when every one of its checks is (one wrong or
+        // missing component and the whole item is incorrect); the score is the items right of 19, as a % and out of 5
         results.forEach(r => { r.max = r.checks.length; r.pts = r.checks.filter(c => c.ok).length; r.perfect = r.found && r.pts === r.max; });
-        const met = results.reduce((n, r) => n + r.pts, 0), total = results.reduce((n, r) => n + r.max, 0);
-        const score = met === total && !extras.length ? 100 : Math.min(99, Math.round(met / total * 100));
-        return { anchor, score, met, total, passed: score >= 80, right: results.filter(r => r.perfect).length, entries: results.length, results,
+        const met = results.reduce((n, r) => n + r.pts, 0), total = results.reduce((n, r) => n + r.max, 0), right = results.filter(r => r.perfect).length;
+        const score = Math.round(right / results.length * 100), of5 = Math.round(right / results.length * 500) / 100;
+        return { anchor, score, of5, met, total, passed: score >= 80, right, entries: results.length, results,
             extras: extras.map(d => ({ title: d.x.title, when: evWhen(d.x) })),
             span: `${dText(K[0].date)} to ${dText(K[K.length - 1].date)}, ${K[0].date.slice(0, 4)}`,
             key: K.map(k => ({ n: k.n, title: `${k.n} ${k.name}`, expect: expectText(k) })) };

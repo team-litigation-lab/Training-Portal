@@ -555,7 +555,7 @@ const server = http.createServer(async (req, res) => {
         await build(false);
         let rr = await checked();
         const bad = (r) => (r.results || []).filter(x => !x.perfect).map(x => x.head + ': ' + x.items.filter(i => !i.ok).map(i => i.t).join(' | ')).join('; ');
-        if (!rr || rr.score !== 100 || rr.right !== 20 || rr.entries !== 20 || rr.met !== rr.total || !rr.total) fail(`activity: a calendar built from the answer key should score 100% (${rr && rr.score}%, ${rr && rr.right}/${rr && rr.entries}): ${rr ? bad(rr) : 'no result'}`);
+        if (!rr || rr.score !== 100 || rr.of5 !== 5 || rr.right !== 19 || rr.entries !== 19 || rr.met !== rr.total || !rr.total) fail(`activity: a calendar built from the answer key should score 100% (${rr && rr.score}%, ${rr && rr.right}/${rr && rr.entries}): ${rr ? bad(rr) : 'no result'}`);
         { const last = results[results.length - 1] || {};   // its score is Standard Training's, under its own name (the Foundational Training's Scorecard)
           if (last.simulator !== 'Calendaring Activity' || !last.who || last.who.program !== 'FT' || last.score !== 100) fail(`activity: Check my calendar should save "Calendaring Activity" for FT: ${JSON.stringify(last).slice(0, 300)}`); }
         await build(true);
@@ -564,9 +564,11 @@ const server = http.createServer(async (req, res) => {
         for (const [n, re] of [['1', /^Color: changed to its category: Green/], ['1', /^Title: with the client’s name/], ['2', /^Guests: .*Missing: team-litigation/], ['4', /^On the Attorney’s Calendar: .*LSH Calendar/],
                 ['5', /^Notification: the item’s reminder: Email 1 day before/], ['6.2', /^Location: departure → destination/], ['8.3', /^Notes: complete: missing “business cards”, “attire”/], ['8.2', /^Notes: complete: missing/],
                 ['8.4', /^Notes: this entry has no notes/], ['8.4', /^Notification: set/], ['9', /^Time zone: CST is Central Time - Chicago/], ['9', /^Guests: this item has no guests/], ['10', /^Title: not on the calendar/],
-                ['buffers', /^6\.3 Travel Block: return travel: it should start when 6\.1 Court Appearance ends/]])
+                ['6.3', /^Travel buffer: right after 6\.1 Court Appearance: it should start when 6\.1 Court Appearance ends/]])
             if (!miss(n, re)) fail(`activity: the check should catch ${n} ${re}: ${JSON.stringify((rr.results.find(y => y.id === n) || {}).items)}`);
-        if (rr.score >= 100 || rr.right > 9) fail(`activity: 11 entries and the buffers are wrong, so at most 9 of 20 can be fully right (${rr.right}, ${rr.score}%): ${bad(rr)}`);
+        if (rr.score >= 100 || rr.right > 9) fail(`activity: 11 entries and a buffer are wrong, so at most 9 of 19 can be fully right (${rr.right}, ${rr.score}%): ${bad(rr)}`);
+        // (all or nothing per item, as the facilitators score it: the score is the items fully right of 19, as a % and out of 5)
+        if (rr.score !== Math.round(rr.right / 19 * 100) || rr.of5 !== Math.round(rr.right / 19 * 500) / 100) fail(`activity: the score isn't the items fully right of 19 (${rr.right} → ${rr.score}%, ${rr.of5}/5)`);
         await shot(bp, 'gcal-activity-check');
         // the trainee gets no guide: their check is the score alone (no fields, no fixes), and the event's fields have no placeholders
         const tv = await bp.evaluate(() => { const c = document.getElementById('gc-check'); return { rows: c ? c.querySelectorAll('.res-r, li').length : -1, text: c ? c.textContent : '' }; });
