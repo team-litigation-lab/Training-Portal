@@ -802,12 +802,11 @@ async function revokeUser(id, name) {
             // No Drive configured: this browser is where the only copy comes from,
             // so it is saved before the account is touched.
             const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ').replace(':', '');
-            const file = `${String(first.name || name).replace(/[\\/:*?"<>|]/g, '')} — records ${stamp}.json`;
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([JSON.stringify(first.records, null, 1)], { type: 'application/json' }));
-            a.download = file;
-            document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+            // (a Word document, records-word.js: the account and every record laid out to be read, nothing secret in it)
+            const who = String(first.name || name).replace(/[\\/:*?"<>|]/g, '');
+            const file = LSHRecordsWord.download({ title: `${who}: training records`,
+                subtitle: `Saved ${new Date().toLocaleString()} before the account was revoked${first.batch ? ' · Batch ' + first.batch : ''}${first.username ? ' · Username ' + first.username : ''}. This is the only copy once the delete goes ahead.`,
+                people: [{ name: who, records: first.records }] }, `${who} — records ${stamp}.docx`);
             if (!confirm(`Their records were downloaded as "${file}".\n\nKeep that file in ${first.batch ? 'Batch ' + first.batch + "'s" : 'their batch'} folder \u2014 it is the only copy once this goes ahead.\n\nDelete everything now?`)) {
                 showToast('Nothing was deleted.', 'error');
                 return;
@@ -3209,11 +3208,11 @@ async function usersRevokedSweep() {
     try {
         let r = await postJson('/api/revoked-sweep', {});
         if (r.needsBackup) {
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([JSON.stringify({ revokedTrainees: r.people, savedAt: new Date().toISOString() }, null, 1)], { type: 'application/json' }));
-            a.download = `revoked-trainees-${new Date().toISOString().slice(0, 10)}.json`;
-            document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+            // (a Word document, records-word.js: one section per person, their account and each program's records)
+            LSHRecordsWord.download({ title: 'Revoked trainees: training records', subtitle: `Saved ${new Date().toLocaleString()} before they were wiped from every training program.`,
+                people: (r.people || []).map(p => ({ name: p.full_name || p.name || p.username,
+                    records: { account: { username: p.username, full_name: p.full_name, batch_id: p.batch_id, deleted_at: p.deleted_at }, course: p.course } })) },
+                `revoked-trainees-${new Date().toISOString().slice(0, 10)}.docx`);
             r = await postJson('/api/revoked-sweep', { backupSaved: true });
         }
         const people = r.people || [];
