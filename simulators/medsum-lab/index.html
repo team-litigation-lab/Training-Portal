@@ -296,6 +296,39 @@ function dayShell(d, bandHTML, bodyHTML, bodyClass = '') {
     ${flowBar(d)}
   </div></div></section>`;
 }
+/* ---------- an activity, laid out like the LSH simulators: crumb row, the day's activities on the left, then the case file beside the platform window ---------- */
+const TT = {one: 'Choose one', multi: 'Select all that apply', order: 'Put in order', num: 'Enter the amount', call: '📞 Live call', tool: '🛠 Work product'};
+function simShell(d, k, a, fileHTML, appHTML) {
+  const p = dp(d.day), r = p.act[a.id], n = d.activities.length;
+  const next = k < n ? {h: `day-${d.day}-lab-${k + 1}`, t: 'Next activity →'} : d.day < D.length ? (unlocked(d.day + 1) ? {h: `day-${d.day + 1}-lab`, t: `Day ${d.day + 1} →`} : null) : {h: 'scorecards', t: 'My Scorecard →'};
+  return `<section class="band sxb"><div class="wrap"><div class="sx">
+    <div class="sx-crumb"><a class="sx-back" href="#practice">← Back to the Practice Lab</a>
+      <span class="sx-path"><span>Practice Lab</span><i>·</i><span>Day ${d.day}</span><i>·</i><span>Activity ${k} of ${n}</span><i>·</i><b>${esc(a.title)}</b></span>
+      <span class="sx-r"><a class="sx-ret" href="#day-${d.day}-lab">Return to Day ${d.day}</a>${next ? `<a class="sx-ret nx" href="#${next.h}">${next.t}</a>` : `<span class="sx-ret off" title="Finish every Day ${d.day} Skill Activity to open">🔒 Day ${d.day + 1}</span>`}</span></div>
+    <div class="sx-grid">
+      <aside class="sx-side" aria-label="Day ${d.day}'s activities"><div class="sx-h">Day ${d.day}'s activities</div>
+        <div class="sx-list">${d.activities.map((x, i) => { const rr = p.act[x.id]; return `<a class="sx-act${i + 1 === k ? ' on' : ''}${rr ? ' done' : ''}" href="#day-${d.day}-lab-${i + 1}"${i + 1 === k ? ' aria-current="page"' : ''}><span class="n">${rr && i + 1 !== k ? '✓' : i + 1}</span><span class="t">${esc(x.title)}<small>${rr ? `Done · ${rr.score}%` : 'Not started'}</small></span></a>`; }).join('')}</div>
+        <a class="sx-all" href="#day-${d.day}-lab">🧪 Every activity</a></aside>
+      <div class="sx-main">
+        <div class="sx-title"><h1>Skill Activity ${two(k)} · ${esc(a.title)}</h1>
+          <div class="sx-chips"><span class="sx-chip">🎯 Activity ${k} of ${n} <i class="dots">${d.activities.map((x, i) => `<b class="${i + 1 === k ? 'on' : p.act[x.id] ? 'past' : ''}"></b>`).join('')}</i> ${a.tasks.length} task${a.tasks.length > 1 ? 's' : ''} · ${a.minutes} min</span><span class="sx-chip">Score so far: ${r ? `<b class="${tint(r.score)}">${r.score}%</b>` : '<b>—</b>'}</span></div></div>
+        <div class="sx-split">
+          <div class="sx-file"><div class="sx-fh"><b>📁 Case file</b><span>${esc(L.caseFile.client)} · ${esc(d.date)}</span></div><div class="sx-fb">${fileHTML}</div></div>
+          <div class="sx-app"><div class="sx-chrome"><i></i><i></i><i></i><span class="url">🔒 https://caseworks.lsh-training.example/whitfield/day-${d.day}/activity-${two(k)}</span></div>
+            <div class="sx-warn">✓ Training simulation · The Whitfield file is fictional, for practice</div>
+            <div class="sx-apph"><span class="lg">LSH</span><div><b>CASEWORKS</b><small>Med Sum &amp; Demand · organize, summarize, demand · LSH training replica</small></div><span class="acct">👤 LSH Law Firm · training account</span></div>
+            <div class="sx-appb"><nav class="sx-appnav" aria-label="Tasks">${a.tasks.map((t, i) => `<button type="button" data-go="${i}"${i ? '' : ' class="on"'}><small>Task ${i + 1}</small>${TT[t.type]}</button>`).join('')}<button type="button" data-go="aig"><small>Write-up</small>AI Grader</button><button type="button" data-go="actctl"><small>Finish</small>Submit</button></nav>${appHTML}</div></div>
+        </div>
+      </div>
+    </div>
+  </div></div></section>`;
+}
+function wireSim() {
+  const nv = app.querySelector('.sx-appnav'); if (!nv) return;
+  nv.onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; const g = b.dataset.go;
+    const el = /^\d+$/.test(g) ? app.querySelector(`#act .q[data-i="${g}"]`) : $(g);
+    nv.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); el?.scrollIntoView({block: 'start', behavior: 'smooth'}); };
+}
 function lockedPage(d) {
   app.innerHTML = `<section class="band"><div class="wrap"><div class="lc lockc">
     ${pageHead(esc(d.title), `Med Sum & Demand Day ${d.day} · Locked`)}
@@ -498,18 +531,18 @@ function activity(d, k) {
   const a = d.activities[k - 1];
   if (!a) return labHome(d);
   const p = dp(d.day), r = p.act[a.id];
-  app.innerHTML = dayShell(d,
-    `<div class="x"><b>Skill Activity ${two(k)} · ${esc(a.title)}</b><span>${esc(L.caseFile.client)} · ${esc(d.date)}</span></div><span class="pill">${a.minutes} min</span>${r ? chip(r.score, 'Last ' + r.score + '%') : ''}`,
+  app.innerHTML = simShell(d, k, a,
     `<div class="col"><div class="lbl">Brief</div><div class="brief">${esc(a.brief)}</div>
       ${(a.exhibits || []).map(exhibitHTML).join('')}
-      <div class="ctl"><a class="btn" href="#day-${d.day}-lab">All activities</a><a class="btn" href="#file">🗂 Case File</a></div></div>
-    <div class="wp" id="act"><div class="lbl k">Tasks · answer all, then submit</div>
-      ${a.tasks.map((t, i) => `<div class="q" data-i="${i}"><div class="qn"><span>Task ${i + 1} of ${a.tasks.length}</span><span>${{one: 'Choose one', multi: 'Select all that apply', order: 'Put in order', num: 'Enter the amount', call: '📞 Live call', tool: '🛠 Work product'}[t.type]}</span></div>
+      <div class="ctl"><a class="btn" href="#day-${d.day}-lab">All activities</a><a class="btn" href="#file">🗂 Case File</a></div></div>`,
+    `<div class="wp" id="act"><div class="lbl k">Tasks · answer all, then submit</div>
+      ${a.tasks.map((t, i) => `<div class="q" data-i="${i}"><div class="qn"><span>Task ${i + 1} of ${a.tasks.length}</span><span>${TT[t.type]}</span></div>
         ${t.type === 'call' ? '' : `<div class="p">${esc(t.prompt)}</div>`}
         ${t.type === 'order' ? '<ul class="ordl"></ul>' : t.type === 'num' ? `<div class="num">${t.unit === '$' ? '<span class="u">$</span>' : ''}<input inputmode="decimal" aria-label="Amount" placeholder="0">${t.unit && t.unit !== '$' ? `<span class="u">${esc(t.unit)}</span>` : ''}</div>` : t.type === 'call' ? '<div class="call"></div>' : t.type === 'tool' ? '<div class="tool"></div>' : optList(`t${i}`, t, t.type === 'multi')}
         <div class="out"></div></div>`).join('')}
       <div class="aig" id="aig"></div>
       <div class="ctl" id="actctl"><button class="btn pri" id="sub">Submit activity</button><span id="msg" class="muted"></span></div></div>`);
+  wireSim();
   const box = $('act'), graders = {};
   a.tasks.forEach((t, i) => {
     const q = box.querySelector(`.q[data-i="${i}"]`);
@@ -542,6 +575,7 @@ function activity(d, k) {
     });
     const sc = Math.round(100 * sum / a.tasks.length);
     p.act[a.id] = {score: sc, attempts: (r?.attempts || 0) + 1, at: new Date().toISOString(), ...(comm.length ? {comm: Math.round(100 * comm.reduce((x, y) => x + y, 0) / comm.length)} : {})}; save();
+    { const c = app.querySelector('.sx-chip:last-child b'); if (c) { c.className = tint(sc); c.textContent = sc + '%'; } const sm = app.querySelector('.sx-act.on small'); if (sm) sm.textContent = `Done · ${sc}%`; }
     const nx = k < d.activities.length ? `<a class="btn pri" href="#day-${d.day}-lab-${k + 1}">Next activity</a>` : d.day < D.length ? `<a class="btn pri" href="#day-${d.day + 1}-lab">Day ${d.day + 1} →</a>` : `<a class="btn pri" href="#scorecards">My Scorecard</a>`;
     $('actctl').innerHTML = `<span class="chip ${tint(sc)}">${sc}%</span><button class="btn lt" id="again">Retry activity</button>${nx}<span class="muted">Saved to your Scorecard.${aigOpen ? ' The AI Grader is scoring your ' + (a.product ? PRODUCT_NAME[a.product] : 'work note') + ' above.' : ''}</span>`;
     $('again').onclick = () => { activity(d, k); $('app').scrollTo?.(0, 0); window.scrollTo(0, 0); };
