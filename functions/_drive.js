@@ -9,6 +9,8 @@
 //   GDRIVE_SA_KEY          its private key, the "private_key" value from the JSON key file
 //   GDRIVE_ARCHIVE_FOLDER  id of the Shared Drive (or a folder in it) that holds the archives;
 //                          the service account must be a Content manager there
+//   GDRIVE_RECORDS_FOLDER  (optional) id of the Shared Drive folder a revoked trainee's PDF goes to;
+//                          not set: the top of GDRIVE_ARCHIVE_FOLDER
 // Layout: <root>/LSH Training Archives/<Program>/Batch <batch>/ with a CSV and a JSON per archive.
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -62,6 +64,34 @@ async function upload(token, name, mime, content, parent) {
     return call(token, `${UPLOAD}?uploadType=multipart&fields=id,webViewLink&supportsAllDrives=true`, {
         method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body
     });
+}
+
+// A binary file (a PDF): the same multipart upload, with the bytes as they are.
+async function uploadBytes(token, name, mime, bytes, parent) {
+    const boundary = 'lsh' + crypto.randomUUID().replace(/-/g, '');
+    const enc = new TextEncoder();
+    const head = enc.encode(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: [parent] })}\r\n` +
+        `--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`);
+    const tail = enc.encode(`\r\n--${boundary}--`);
+    const body = new Uint8Array(head.length + bytes.length + tail.length);
+    body.set(head, 0); body.set(bytes, head.length); body.set(tail, head.length + bytes.length);
+    return call(token, `${UPLOAD}?uploadType=multipart&fields=id,webViewLink&supportsAllDrives=true`, {
+        method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body
+    });
+}
+
+// 📄 A revoked trainee's record as a PDF ("<First Last> - <Batch>.pdf", every module and its scores, made in the admin's
+// browser: records-pdf.js), filed straight into the trainee-records folder: GDRIVE_RECORDS_FOLDER, a folder on the
+// Shared Drive, or — not set — the top of GDRIVE_ARCHIVE_FOLDER. Returns the file's link.
+export const recordsPdfName = (user) => {
+    const name = [user && user.first_name, user && user.last_name].map(x => String(x || '').trim()).filter(Boolean).join(' ') || String((user && user.username) || 'Trainee');
+    return `${name} - ${(user && user.batch_id) || 'No batch'}.pdf`.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
+};
+export async function saveRecordsPdfToDrive(env, { user, pdf }) {
+    const token = await accessToken(env);
+    const bytes = pdf instanceof Uint8Array ? pdf : Uint8Array.from(atob(String(pdf)), c => c.charCodeAt(0));
+    const file = await uploadBytes(token, recordsPdfName(user), 'application/pdf', bytes, env.GDRIVE_RECORDS_FOLDER || env.GDRIVE_ARCHIVE_FOLDER);
+    return file.webViewLink || `https://drive.google.com/file/d/${file.id}/view`;
 }
 
 // A cell a spreadsheet would read as a formula is prefixed with an apostrophe:

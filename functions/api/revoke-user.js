@@ -1,5 +1,5 @@
 import { json, requireSession, tombstoneUser, logActivity, MASTER_USERNAME } from '../_utils.js';
-import { driveConfigured, saveUserRecordsToDrive } from '../_drive.js';
+import { driveConfigured, saveUserRecordsToDrive, saveRecordsPdfToDrive } from '../_drive.js';
 import { collectUserRecords, purgeUserRecords, fullName } from '../_purge.js';
 import { ftBlockRevoked } from '../_ft-block.js';
 
@@ -24,7 +24,9 @@ import { ftBlockRevoked } from '../_ft-block.js';
 // (revoke_jobs: strongly consistent, by the account's id), so a step that fails, a closed tab or a second click picks
 // up where it stopped:
 //   collect  → everything of theirs read, its course keys and email tokens kept in the job; the backup filed to the Drive
-//              (or, with no Drive, the record handed to the browser, which downloads it and comes back with backupSaved)
+//              (or, with no Drive, the record handed to the browser, which downloads it and comes back with backupSaved);
+//              with the Drive, the record is handed to the browser too, which makes the PDF (records-pdf.js: every module
+//              and its scores) and comes back with it as pdf, filed as "<First Last> - <Batch>.pdf" (_drive.js)
 //   account  → tombstone, the account row, and every Portal table of theirs (D1)
 //   course   → their course records deleted, up to COURSE_STEP keys a request (more: true until none are left)
 //   block    → Standard Foundational Training's block list (anything of theirs the search missed leaves its sheets),
@@ -63,7 +65,7 @@ export async function onRequestPost({ request, env }) {
 
     let body;
     try { body = await request.json(); } catch (e) { return json({ success: false, error: 'Invalid request body.' }, 400); }
-    const { userId, backupSaved } = body;
+    const { userId, backupSaved, pdf, pdfFailed } = body;
     if (!userId) return json({ success: false, error: 'User ID is required.' }, 400);
     await jobs(db);
 
@@ -80,6 +82,19 @@ export async function onRequestPost({ request, env }) {
     if (step === 'collect' && job && backupSaved && job.needsBackup) step = 'account';
 
     try {
+        // 📄 The PDF the browser made from the record the collect step handed it (records-pdf.js): filed to the Drive's
+        // trainee-records folder as "<First Last> - <Batch>.pdf", then on to the deleting. (The browser couldn't make one:
+        // the full record is on the Drive already, so the revoke goes on, and says so.)
+        if (step === 'collect' && job && job.needsPdf && (pdf || pdfFailed)) {
+            if (pdf) {
+                if (typeof pdf !== 'string' || pdf.length > 20e6 || !/^[A-Za-z0-9+/=]+$/.test(pdf)) return json({ success: false, error: 'That PDF could not be read, so nothing was deleted.' }, 400);
+                try { job.pdf = await saveRecordsPdfToDrive(env, { user: job.user, pdf }); }
+                catch (e) { return json({ success: false, error: `Their PDF could not be filed to the Drive, so nothing was deleted: ${e.message}` }, 502); }
+            } else job.pdfMissing = true;
+            delete job.needsPdf;
+            await saveJob(db, userId, 'account', job);
+            return json({ success: true, more: true, step: 'account', name: job.name, pdf: job.pdf || null });
+        }
         if (step === 'collect') {
             // 1. Everything of theirs, read while it is all still there.
             const records = await collectUserRecords(env, user);
@@ -99,8 +114,10 @@ export async function onRequestPost({ request, env }) {
                 } catch (e) {
                     return json({ success: false, error: `Their records could not be filed to the Drive, so nothing was deleted: ${e.message}` }, 502);
                 }
-                await saveJob(db, userId, 'account', job);
-                return json({ success: true, more: true, step: 'account', name });
+                // and the PDF, made in the browser from the record: handed back, it comes back as pdf (above)
+                job.needsPdf = true;
+                await saveJob(db, userId, 'collect', job);
+                return json({ success: true, needsPdf: true, name, username: user.username, batch: user.batch_id || null, records });
             }
             // (the browser already holds a copy and says so: on to the deleting)
             if (backupSaved) { await saveJob(db, userId, 'account', job); return json({ success: true, more: true, step: 'account', name }); }
@@ -143,9 +160,9 @@ export async function onRequestPost({ request, env }) {
         try { const ft = await ftBlockRevoked(env, db, job.user, session.username); if (ft.blocked.length) job.gone.ftBlocked = ft.blocked; }
         catch (e) { job.gone.ftBlocked = `not told: ${e.message}`; }
         await logActivity(db, session.username, session.batchId, 'revoke-user',
-            { userId, username: job.user.username, backup: job.backup || 'downloaded by the admin', removed: job.gone, courseIncomplete: job.courseIncomplete });
+            { userId, username: job.user.username, backup: job.backup || 'downloaded by the admin', pdf: job.pdf || null, removed: job.gone, courseIncomplete: job.courseIncomplete });
         await db.prepare(`DELETE FROM revoke_jobs WHERE user_id = ?`).bind(String(userId)).run();
-        return json({ success: true, done: true, backup: job.backup || null, removed: job.gone, courseIncomplete: job.courseIncomplete });
+        return json({ success: true, done: true, backup: job.backup || null, pdf: job.pdf || null, pdfMissing: !!job.pdfMissing, removed: job.gone, courseIncomplete: job.courseIncomplete });
     } catch (e) {
         // (where it stopped is kept: revoking again carries on from there)
         return json({ success: false, step, error: `The revoke stopped at "${step}": ${e.message}. Nothing is lost — revoke them again to carry on from there.` }, 500);
