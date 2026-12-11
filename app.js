@@ -798,9 +798,19 @@ async function revokeUser(id, name) {
     if (!confirm(`Permanently revoke ${name}'s account?\n\nEverything of theirs goes with it \u2014 grades, submitted activities, simulator results, drafts, their activity log, and their records in every training program, so they leave every scorecard \u2014 after a copy is filed to their batch's folder. This cannot be undone.`)) return;
     try {
         const first = await revokeStep({ userId: id });
-        if (first.needsBackup) {
-            // No Drive configured: this browser is where the only copy comes from,
-            // so it is saved before the account is touched.
+        if (first.needsPdf) {
+            // 📄 Google Drive set up: their PDF (every module and its scores, records-pdf.js) is made here and filed by the
+            // Function on the Shared Drive as "<First Last> - <Batch>.pdf" — nothing is downloaded. (It can't be made: the full
+            // record is on the Drive already, so the revoke goes on and says so.)
+            let pay;
+            try { pay = { pdf: LSHRecordsPdf.base64(first.records, { name: first.name, batch: first.batch }) }; }
+            catch (e) { pay = { pdfFailed: true }; }
+            showToast(revokeSummary(await revokeRun(id, pay, name)), 'success');
+        } else if (first.needsBackup) {
+            // No Drive configured: this browser is where the only copy comes from, so it is saved before the account is
+            // touched: the PDF to read, and the full record beside it (the one a PDF can be made again from).
+            let pdfFile = '';
+            try { pdfFile = LSHRecordsPdf.download(first.records, { name: first.name, batch: first.batch }); } catch (e) { pdfFile = ''; }
             const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ').replace(':', '');
             const file = `${String(first.name || name).replace(/[\\/:*?"<>|]/g, '')} — records ${stamp}.json`;
             const a = document.createElement('a');
@@ -808,7 +818,7 @@ async function revokeUser(id, name) {
             a.download = file;
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-            if (!confirm(`Their records were downloaded as "${file}".\n\nKeep that file in ${first.batch ? 'Batch ' + first.batch + "'s" : 'their batch'} folder \u2014 it is the only copy once this goes ahead.\n\nDelete everything now?`)) {
+            if (!confirm(`Google Drive isn't set up, so their records were downloaded: ${pdfFile ? `"${pdfFile}" and ` : ''}"${file}".\n\nKeep both in ${first.batch ? 'Batch ' + first.batch + "'s" : 'their batch'} folder \u2014 they are the only copy once this goes ahead.\n\nDelete everything now?`)) {
                 showToast('Nothing was deleted.', 'error');
                 return;
             }
@@ -873,7 +883,7 @@ function revokeSummary(r) {
         ? ` Course records in ${r.courseIncomplete.join(', ')} were not all read, so check them.`
         : '';
     return `Account revoked. ${n} record${n === 1 ? '' : 's'}, ${g.courseKeys || 0} course entr${(g.courseKeys || 0) === 1 ? 'y' : 'ies'} and ${logs} log entr${logs === 1 ? 'y' : 'ies'} removed.`
-        + (r.backup ? ' Their file is in the batch folder.' : '') + left;
+        + (r.pdf ? ' Their PDF is on the Drive.' : r.pdfMissing ? ' Their PDF could not be made: their full record is on the Drive.' : r.backup ? ' Their file is in the batch folder.' : '') + left;
 }
 
 // 4. MODALS (ACTIVITIES, LECTURES, SUBMISSIONS)

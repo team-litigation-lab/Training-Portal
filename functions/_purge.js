@@ -37,6 +37,9 @@ async function rows(db, sql, ...binds) {
     catch (e) { return []; }    // a table this deployment doesn't have yet
 }
 
+// The account as the backup keeps it: never its password (hash and all), or any other secret on the row.
+const publicAccount = (user) => Object.fromEntries(Object.entries(user || {}).filter(([k]) => !/password|passwd|^pwd$|(token|secret|salt|hash)$/i.test(k)));
+
 // Everything keyed to this person, read before anything is deleted.
 export async function collectUserRecords(env, user) {
     const name = fullName(user), key = nameKey(name);
@@ -61,7 +64,7 @@ export async function collectUserRecords(env, user) {
     const found = await findCourseRecords(env, [{ name, first: user.first_name, last: user.last_name, batch: user.batch_id, username: user.username }], live);
     const course = found.course, skipped = found.skipped;
     return {
-        account: user,
+        account: publicAccount(user),
         submissions, simulatorResults: simulatorResults.concat(byName), calsim, gcalDrafts, gcalReviews, topicAccess,
         draftingDrafts, emailPractice: emailPractice.filter(r => !r.who_batch || !user.batch_id || batchForm(r.who_batch) === batchForm(user.batch_id)),
         activityLog: activityLog.concat(trainingActivityLog),

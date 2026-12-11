@@ -52,6 +52,8 @@ jobs:
         run: node --no-warnings .github/scripts/pending-registrations.mjs
       - name: Revoking an account files their records to their batch folder first, then leaves nothing of their work (any trainer revokes another trainer, never themselves or the master account)
         run: node --no-warnings .github/scripts/revoke-purge.mjs
+      - name: Revoke with Google Drive (the full record, then its PDF "<First Last> - <Batch>.pdf", filed before anything is deleted)
+        run: node --no-warnings .github/scripts/revoke-pdf.mjs
       - name: Sim SSO (a simulator framed beside a lesson keeps its session; another site cannot spend it)
         run: node --no-warnings .github/scripts/sso-frame.mjs
       - name: Calendaring Sims' saved work (trainee saves, admin-only feedback)
