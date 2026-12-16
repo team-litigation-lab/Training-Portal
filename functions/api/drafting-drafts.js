@@ -22,10 +22,24 @@ import { courseTraineeId } from './call-results.js';
 //   POST { action:'draft', letter, data, base }  save mine; `base` is the updatedAt this copy was made from: if a newer one is
 //                                                saved (another tab or device) the answer is 409 DRAFT_NEWER and nothing changes
 //   POST { action:'delete', letter }             Start over: my saved copy of that letter is gone
+//   POST { action:'submit', letter, data }       🔒 I'm done: the letter's feedback ({ score, checks, fileName, from, at }), kept
+//                                                once as '<letter>:final'. From then on the letter is locked: a trainee's draft,
+//                                                upload or Start over of it is refused (423 LETTER_SUBMITTED); a second submit
+//                                                is 409 ALREADY_SUBMITTED. The trainee gets their feedback only now, not while
+//                                                they draft (simulators/drafting.js), so the checks can't be used to correct it.
+//   POST { action:'reopen', letter, user }       (admins) a trainee's submitted letter unlocked again: its '<letter>:final' is gone
+//   GET  /api/drafting-drafts?submitted=1        (admins) every submitted letter: [{ username, name, batch, letter, score, updatedAt }]
 const MAX = 400000;                                  // a deflated letter is ~10 KB; the biggest template's XML is ~70 KB raw
 // '<letter>:pdf' / '<letter>:docx' is the trainee's own file of it, edited on their computer and uploaded (base64): up to ~1.4 MB, inside D1's 2 MB value.
 const MAX_PDF = 1900000;
 const FILE = /:(pdf|docx)$/;
+// 🔒 '<letter>:final': the submitted letter's feedback. Its letter (and the files of it) can no longer be changed by the trainee.
+const FINAL = /:final$/;
+const letterOf = (letter) => letter.replace(FILE, '');
+async function submitted(db, username, letter) {
+    if (letter === '_state') return null;
+    return db.prepare(`SELECT data, updated_at FROM drafting_drafts WHERE username = ? AND letter = ?`).bind(username, letterOf(letter) + ':final').first();
+}
 const maxOf = (letter) => FILE.test(letter) ? MAX_PDF : MAX;
 const LETTER = /^[\w:.\-]{1,160}$/;
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, '').trim().slice(0, n);
@@ -60,6 +74,19 @@ export async function assignedCase(env, username) {
     return { case: null, found };
 }
 
+// the trainees' names and batches, from the accounts (env.DB users); {} where they can't be read (the lists show usernames)
+async function namesOf(env, list) {
+    const who = {}, names = [...new Set(list)];
+    try {
+        for (let i = 0; i < names.length && env.DB; i += 90) {
+            const part = names.slice(i, i + 90);
+            const { results: us } = await env.DB.prepare(`SELECT username, first_name, last_name, batch_id FROM users WHERE username IN (${part.map(() => '?').join(', ')})`).bind(...part).all();
+            (us || []).forEach(u => { who[u.username] = { name: [u.first_name, u.last_name].filter(Boolean).join(' '), batch: u.batch_id || '' }; });
+        }
+    } catch (e) { /* names are a convenience */ }
+    return who;
+}
+
 export async function onRequestGet({ request, env }) {
     const auth = await requireSession(request, env);
     if (!auth.ok) return auth.response;
@@ -68,20 +95,21 @@ export async function onRequestGet({ request, env }) {
     const q = new URL(request.url).searchParams;
     // 📄 my assigned LOR case, read from the course: the drafting tool opens on it alone wherever it is opened from
     if (q.get('assigned') != null) return json(Object.assign({ success: true }, await assignedCase(env, s.username)), 200);
+    // (admins) every submitted letter, with its score, for reopening one
+    if (q.get('submitted') != null) {
+        if (s.userType !== 'Admin') return json({ success: false, error: 'Admin access required.' }, 403);
+        const { results } = await db.prepare(`SELECT username, letter, data, updated_at FROM drafting_drafts WHERE letter LIKE '%:final' ORDER BY updated_at DESC LIMIT 500`).all();
+        const who = await namesOf(env, (results || []).map(r => r.username));
+        return json({ success: true, submitted: (results || []).map(r => { let d = {}; try { d = JSON.parse(r.data) || {}; } catch (e) { d = {}; }
+            return { username: r.username, name: (who[r.username] || {}).name || '', batch: (who[r.username] || {}).batch || '',
+                letter: r.letter.replace(FINAL, ''), score: typeof d.score === 'number' ? d.score : null, updatedAt: r.updated_at }; }) });
+    }
     // (admins) every trainee's edited PDF (from Nitro Pro), newest first, for the trainer's list on the Drafting page
     if (q.get('pdfs') != null) {
         if (s.userType !== 'Admin') return json({ success: false, error: 'Admin access required.' }, 403);
         const { results } = await db.prepare(`SELECT username, letter, updated_at FROM drafting_drafts WHERE letter LIKE '%:pdf' OR letter LIKE '%:docx' ORDER BY updated_at DESC LIMIT 500`).all();
         // the trainee's name and batch, from the accounts (env.DB users); the username alone if they can't be read
-        const who = {};
-        const names = [...new Set((results || []).map(r => r.username))];
-        try {
-            for (let i = 0; i < names.length && env.DB; i += 90) {
-                const part = names.slice(i, i + 90);
-                const { results: us } = await env.DB.prepare(`SELECT username, first_name, last_name, batch_id FROM users WHERE username IN (${part.map(() => '?').join(', ')})`).bind(...part).all();
-                (us || []).forEach(u => { who[u.username] = { name: [u.first_name, u.last_name].filter(Boolean).join(' '), batch: u.batch_id || '' }; });
-            }
-        } catch (e) { /* names are a convenience: the list still shows usernames */ }
+        const who = await namesOf(env, (results || []).map(r => r.username));
         return json({ success: true, pdfs: (results || []).map(r => ({ username: r.username, name: (who[r.username] || {}).name || '', batch: (who[r.username] || {}).batch || '',
             letter: r.letter, updatedAt: r.updated_at })) });
     }
@@ -119,6 +147,31 @@ export async function onRequestPost({ request, env }) {
     try { b = await request.json(); } catch (e) { return json({ success: false, error: 'Invalid request body.' }, 400); }
     const letter = clean(b && b.letter, 160);
     if (!LETTER.test(letter)) return json({ success: false, error: 'Unknown letter.' }, 400);
+    // 🔒 the submit, once; an admin's reopen
+    if (b.action === 'submit') {
+        if (FILE.test(letter) || FINAL.test(letter) || letter === '_state') return json({ success: false, error: 'Unknown letter.' }, 400);
+        const data = typeof b.data === 'string' ? b.data : '';
+        if (!data || data.length > MAX) return json({ success: false, error: data ? 'This feedback is too large to save.' : 'Nothing to save.' }, 400);
+        const at = nowIso();
+        const w = await db.prepare(`INSERT INTO drafting_drafts (username, letter, data, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(username, letter) DO NOTHING`)
+            .bind(s.username, letter + ':final', data, at).run();
+        if (!changed(w)) {
+            const cur = await submitted(db, s.username, letter);
+            return json({ success: false, code: 'ALREADY_SUBMITTED', error: 'You have already submitted this letter.', data: cur ? cur.data : null, updatedAt: cur ? cur.updated_at : null }, 409);
+        }
+        return json({ success: true, updatedAt: at });
+    }
+    if (b.action === 'reopen') {
+        if (s.userType !== 'Admin') return json({ success: false, error: 'Admin access required.' }, 403);
+        const user = clean(b.user, 80);
+        if (!user) return json({ success: false, error: 'Whose letter?' }, 400);
+        await db.prepare(`DELETE FROM drafting_drafts WHERE username = ? AND letter = ?`).bind(user, letterOf(letter.replace(FINAL, '')) + ':final').run();
+        return json({ success: true });
+    }
+    if (FINAL.test(letter)) return json({ success: false, error: 'Unknown letter.' }, 400);
+    // a submitted letter is locked: nothing of it changes on a trainee's say (a trainer can reopen it)
+    if (s.userType !== 'Admin' && (b.action === 'draft' || b.action === 'delete') && await submitted(db, s.username, letter))
+        return json({ success: false, code: 'LETTER_SUBMITTED', error: 'You submitted this letter: it can no longer be changed. Ask your trainer if it needs to be reopened.' }, 423);
     if (b.action === 'delete') {
         await db.prepare(`DELETE FROM drafting_drafts WHERE username = ? AND letter = ?`).bind(s.username, letter).run();
         return json({ success: true });

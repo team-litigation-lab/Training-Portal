@@ -95,5 +95,30 @@ __setSession(ann);
 kvStore.set('ft:lorassign:ann-lee--b102226', JSON.stringify({ case: null, at: '2026-11-09T11:00:00Z' }));
 r = await call('GET', null, '?assigned=1'); ck(r.j.case === null && r.j.found === true, 'taken off again: found, with no case');
 
+// 🔒 I'm done: the letter is submitted once, with its feedback, and locked — no draft, upload or Start over of it from the
+// trainee after that (another letter still saves); a second submit is refused; a trainer lists it and reopens it
+__setSession(ann);
+const fb = JSON.stringify({ score: 82, checks: [{ label: 'No highlighted text left', ok: true }], from: 'platform', at: '2026-12-16T10:00:00Z' });
+r = await call('POST', { action: 'submit', letter: 'lor1p', data: fb }); ck(r.st === 200 && !!r.j.updatedAt, 'the trainee submits their letter');
+r = await call('GET', null, '?letter=lor1p:final'); ck(r.j.data === fb, 'its feedback is kept with it');
+r = await call('POST', { action: 'submit', letter: 'lor1p', data: JSON.stringify({ score: 100 }) }); ck(r.st === 409 && r.j.code === 'ALREADY_SUBMITTED' && r.j.data === fb, 'a second submit is refused, and the first stands');
+r = await call('POST', { action: 'draft', letter: 'lor1p', data: letter('FIX', '10'), base: null }); ck(r.st === 423 && r.j.code === 'LETTER_SUBMITTED', 'the submitted letter is locked: an edit is refused');
+r = await call('POST', { action: 'draft', letter: 'lor1p:pdf', data: JSON.stringify({ name: 'x.pdf', b64: 'JVBERg==' }) }); ck(r.st === 423, 'so is another upload of it');
+r = await call('POST', { action: 'delete', letter: 'lor1p' }); ck(r.st === 423, 'and Start over');
+r = await call('GET', null, '?letter=lor1p'); ck(JSON.parse(r.j.data).z === 'NEW', 'the letter is as it was submitted');
+r = await call('POST', { action: 'draft', letter: 'lor1p:final', data: JSON.stringify({ score: 100 }) }); ck(r.st === 400, 'the feedback can\'t be written as a draft');
+r = await call('POST', { action: 'draft', letter: 'lor3p', data: letter('OK', '11') }); ck(r.st === 200, 'a letter not yet submitted still saves');
+r = await call('POST', { action: 'draft', letter: '_state', data: JSON.stringify({ caseNo: 2, answers: {} }) }); ck(r.st === 200, 'and so do the page\'s own choices');
+r = await call('POST', { action: 'reopen', letter: 'lor1p', user: 'ann' }); ck(r.st === 403, 'a trainee can\'t reopen it');
+__setSession(cy);
+r = await call('POST', { action: 'draft', letter: 'lor1p', data: letter('CY', '1') }); ck(r.st === 200, 'another trainee\'s letter of the same kind is not locked');
+__setSession(bo);
+r = await call('GET', null, '?submitted=1'); ck(r.st === 200 && r.j.submitted.length === 1 && r.j.submitted[0].username === 'ann' && r.j.submitted[0].letter === 'lor1p' && r.j.submitted[0].score === 82 && r.j.submitted[0].name === 'Ann Lee', 'the trainer lists the submitted letters, with the score');
+r = await call('POST', { action: 'reopen', letter: 'lor1p', user: 'ann' }); ck(r.st === 200, 'the trainer reopens it');
+__setSession(ann);
+r = await call('POST', { action: 'draft', letter: 'lor1p', data: letter('FIX', '12'), base: null }); ck(r.st === 200, 'and the trainee can edit it again');
+__setSession(cy);
+r = await call('GET', null, '?submitted=1'); ck(r.st === 403, 'a trainee can\'t list the submitted letters');
+
 console.log(fails.length ? `\n${fails.length} failed` : '\nall passed');
 process.exit(fails.length ? 1 : 0);

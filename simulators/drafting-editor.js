@@ -817,7 +817,7 @@ function open(opts) {
             ${group('Text', btn('date', '📅 Date', "Insert today's date") + btn('tab', '⇥ Tab', 'Insert a tab'))}
         </div>
         <div class="wd-rib" data-pane="review" ${tab === 'review' ? '' : 'hidden'}>
-            ${group('Proofing', `<button type="button" class="wd-b wd-wide" data-act="check">✔ Check my letter</button>` + btn('spell', 'abc✓', 'Spelling underlines on/off'))}
+            ${group('Proofing', `<button type="button" class="wd-b wd-wide" data-act="check">${esc(opts.checkLabel || '✔ Check my letter')}</button>` + btn('spell', 'abc✓', 'Spelling underlines on/off'))}
             ${group('Word Count', '<div class="wd-count" data-count></div>')}
         </div>
         <div class="wd-rib" data-pane="view" ${tab === 'view' ? '' : 'hidden'}>
