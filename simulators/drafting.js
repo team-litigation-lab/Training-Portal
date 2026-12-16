@@ -127,6 +127,54 @@ async function cloudState() {
     return false;
 }
 
+/* ---------- 🔒 I'm done: a trainee's letter is submitted once, gets its feedback, and is locked ----------
+   While they draft, a trainee gets no idea of what is wrong (no reminders, no ✔ Check my letter, no "still highlighted"):
+   they would only correct it. ✔ I'm done — submit (or ⬆ Upload my final letter) checks it, scores it to their progress,
+   shows the feedback, and locks the letter: it opens read-only, as submitted, from then on. The lock is kept on their
+   account ('<letter>:final', /api/drafting-drafts submit), and the Function refuses any change to it after; a trainer can
+   reopen it (the trainer's list, ↺ Reopen). Signed out, it is kept in this browser. Trainers keep ✔ Check my letter. */
+const FIN = {};                    // per letter: the submitted feedback { score, checks, fileName, from, at }, null: not submitted
+const finalKey = (t) => t.id + ':final';
+// (signed in, the account says — a letter a trainer reopened is unlocked; until it has answered, or signed out, this browser's copy)
+const PENDING = {};
+function finalOf(t) {
+    const f = FIN[t.id];
+    if (f !== undefined && f !== PENDING) return f;
+    try { return S.answers[finalKey(t)] ? JSON.parse(S.answers[finalKey(t)]) : null; } catch (e) { return null; }
+}
+const locked = (t) => trainee() && !!finalOf(t);
+async function loadFinal(t) {
+    if (!cloudOn() || t.id in FIN) return;
+    FIN[t.id] = PENDING;
+    const was = locked(t);
+    try {
+        const res = await Sim.fetchRetry(CLOUD_API + '?letter=' + encodeURIComponent(finalKey(t)), { credentials: 'include', cache: 'no-store' });
+        const d = await res.json().catch(() => null);
+        if (!d || !d.success) { delete FIN[t.id]; return; }
+        FIN[t.id] = d.data ? JSON.parse(d.data) : null;
+    } catch (e) { delete FIN[t.id]; return; }
+    if (FIN[t.id]) S.answers[finalKey(t)] = JSON.stringify(FIN[t.id]);
+    else if (S.answers[finalKey(t)]) delete S.answers[finalKey(t)];      // reopened by a trainer
+    if (was !== locked(t)) save();
+    if (was !== locked(t) && trainee() && tpl().id === t.id) render();
+}
+// The letter checked and scored (record): kept as submitted, the feedback shown, the letter locked.
+async function submitFinal(t, res, r, from) {
+    const fb = { score: r ? r.score : res.score, letterScore: res.score, checks: res.checks, fileName: r && r.details ? r.details.fileName : '', from, at: new Date().toISOString() };
+    if (cloudOn()) {
+        try {
+            const out = await Sim.fetchRetry(CLOUD_API, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'submit', letter: t.id, data: JSON.stringify(fb) }) });
+            const d = await out.json().catch(() => ({}));
+            if (out.status === 409 && d.data) { try { FIN[t.id] = JSON.parse(d.data); } catch (e) { FIN[t.id] = fb; } }
+            else FIN[t.id] = fb;
+        } catch (e) { FIN[t.id] = fb; }
+    } else FIN[t.id] = fb;
+    S.answers[finalKey(t)] = JSON.stringify(FIN[t.id]); save();
+    S.mode = 'view'; render(); window.scrollTo(0, 0);
+}
+const SUBMIT_ASK = 'Submit this letter as your final one?\n\nIt is checked and scored now, you get your feedback, and the letter is locked: you can\'t edit or upload it again.';
+
 /* ---------- the letter ---------- */
 function provider() { return PROVIDERS[S.prov] || PROVIDERS[0] || null; }
 function provLetter() {
@@ -254,6 +302,24 @@ async function openViewer(t) {
         if (window.console) console.warn('Drafting: the original could not be drawn —', e && e.message);
     }
 }
+// 🔒 A submitted letter: the trainee's draft as they submitted it (else the firm's original), read-only.
+async function openSubmitted(t) {
+    const host = document.getElementById('dr-paper'), shell = document.getElementById('dr-wd');
+    CUR = null;
+    if (!host || !window.docx || !window.docx.renderAsync || !window.LSHDraftingEditor || !window.JSZip) { if (shell) shell.classList.add('wd-off'); return; }
+    const mine = ++drawing;
+    try {
+        const bytes = await templateBytes(t), draft = await loadDoc(t.id), base = draft || await LSHDraftingDocx.documentXml(bytes);
+        if (mine !== drawing || !document.body.contains(host)) return;
+        const ed = await LSHDraftingEditor.open({ host, status: document.getElementById('dr-status'), title: shell.querySelector('.wd-title'), baseXml: base, bytes, readOnly: true });
+        if (mine !== drawing) return;
+        CUR = { t, ed, bytes, mode: 'view' };
+        const st = shell.querySelector('.wd-title [data-state]'); if (st) st.textContent = (draft ? 'Your letter, as submitted' : 'Submitted as a PDF · the original') + ' · locked';
+    } catch (e) {
+        if (shell) shell.classList.add('wd-off');
+        if (window.console) console.warn('Drafting: the submitted letter could not be drawn —', e && e.message);
+    }
+}
 // ✎ Edit here: the platform's own Word-style editor, on the trainee's draft (what they last edited here or uploaded
 // from Word), else the firm's template. Every change is kept in this browser and sent to their account.
 async function openEditor(t) {
@@ -267,7 +333,8 @@ async function openEditor(t) {
         if (mine !== drawing || !document.body.contains(host)) return;
         let ed = null;
         ed = await LSHDraftingEditor.open({ host, ribbon, status: document.getElementById('dr-status'), title: shell.querySelector('.wd-title'),
-            baseXml: base, bytes, onChange: () => { if (ed && CUR && CUR.ed === ed) keepDraft(t, ed); }, onAction: (a) => API.action(a) });
+            baseXml: base, bytes, onChange: () => { if (ed && CUR && CUR.ed === ed) keepDraft(t, ed); }, onAction: (a) => API.action(a),
+            checkLabel: trainee() ? '✔ I\'m done — submit' : '' });
         if (mine !== drawing) return;
         CUR = { t, ed, bytes, mode: 'edit' };
         if (draft) LETTER[t.id] = LSHDraftingDocx.auditXml(draft);
@@ -401,9 +468,9 @@ async function runChecks(t, a) {
     // the file name (attention to detail): what the trainee typed, or the uploaded file's own name
     const given = cleanName(a.fileName);
     add(!!given && nameMatches(t, given), 'File name follows the naming convention',
-        !given ? 'Name the file as the naming convention gives it (the reminder under File name).'
-        : nameMatches(t, given) ? '' : `“${given}” does not follow it: check the reminder under File name — the side, the insurance provider or provider, the letter, today's date and your first name.`
-            + (trainee() ? '' : ` The trainers' name: ${fileName(t)}`), 2);
+        !given ? (trainee() ? 'No file name was given. The naming convention: ' + convention(t) : 'Name the file as the naming convention gives it (the reminder under File name).')
+        : nameMatches(t, given) ? '' : trainee() ? `“${given}” does not follow the naming convention: ${convention(t)}`
+            : `“${given}” does not follow it: check the reminder under File name — the side, the insurance provider or provider, the letter, today's date and your first name. The trainers' name: ${fileName(t)}`, 2);
     if (isMedlor(t)) {
         const ticked = /☒|☑|✓|✔|\bX\b(?= ?(Medical|Itemized|Bills|Records))/.test(text) || (a.checks || []).some(Boolean);
         add(ticked, 'A box ticked for what you are requesting', ticked ? '' : 'Tick bills, records or both: double-click a ☐, or Insert › Symbol ☒.');
@@ -544,7 +611,7 @@ function convention(t) {
         : "INS – 1P Insurance Provider - LOR mm.dd.yyyy (VA's first name)";
 }
 const hintText = (t) => trainee()
-    ? 'Reminder: ' + convention(t) + (t.dir === 'providers' ? ' · NPIM: the doctor\'s name after the provider' : '') + ' · your file name is graded (attention to detail)'
+    ? 'Your file name is graded (attention to detail)'
     : (customName(t) ? 'Your own name · the trainers\' is ' + fileName(t) : 'The trainers\' naming (18-Day guide) · type to change it');
 // ✔ the name the trainee gave the file, against the convention: the dashes, spacing and letter case aside, and
 // today's date as mm.dd.yyyy or mm.dd.yy.
@@ -691,7 +758,8 @@ function navHtml() {
 }
 // The document's own bar, over it: the original or ✎ Edit here, the file name, and what to do with it.
 function docBarHtml(t) {
-    const edit = S.mode === 'edit';
+    if (locked(t)) return lockedBarHtml(t);
+    const edit = S.mode === 'edit', tr = trainee();
     return `<div class="dr-docbar">
         <div class="dr-docrow">
             <span class="dr-docname" title="${esc(origName(t))}">📄 ${esc(t.provider ? t.provider + ' — ' : '')}${esc(t.title)}</span>
@@ -710,15 +778,36 @@ function docBarHtml(t) {
             </label>
             <span class="dr-docacts">
                 <button class="sim-btn orange" data-dlword onclick="LSHDrafting.download()" title="${edit ? 'Your letter as on screen, as the firm\'s own Word file' : 'Your latest draft (edited here or uploaded), else the firm\'s original'}">⬇ Download as Word (.docx)</button>
-                ${edit ? '<button class="sim-btn ghost" data-checkhere onclick="LSHDrafting.checkHere()">✔ Check my letter</button>' : ''}
-                <label class="sim-btn primary dr-upload" data-upload title="Your finished letter, saved as PDF (or the Word file): checked for the conversion and your edits, and scored">⬆ Upload my letter (PDF)
+                ${edit ? `<button class="sim-btn ghost" data-checkhere onclick="LSHDrafting.checkHere()">${tr ? '✔ I\'m done — submit' : '✔ Check my letter'}</button>` : ''}
+                <label class="sim-btn primary dr-upload" data-upload title="${tr ? 'Your finished letter, saved as PDF: checked and scored, then locked' : 'Your finished letter, saved as PDF (or the Word file): checked for the conversion and your edits, and scored'}">⬆ Upload my ${tr ? 'final ' : ''}letter (PDF)
                     <input type="file" accept="application/pdf,.pdf,.docx,${MIME.docx}" hidden onchange="LSHDrafting.upload(this)"></label>
             </span>
         </div>
         <div class="dr-upline" id="dr-edit">
-            <span>Edit it (here or in Word), <b>save it as PDF</b>, then <b>⬆ Upload</b> it: it is checked for the PDF and for your edits, and scored to your progress.</span>
+            <span>${tr ? 'Edit it (here or in Word). When you are done, <b>✔ I\'m done — submit</b> here, or save it as PDF and <b>⬆ Upload</b> it: you get your feedback then, and the letter is locked.'
+                : 'Edit it (here or in Word), <b>save it as PDF</b>, then <b>⬆ Upload</b> it: it is checked for the PDF and for your edits, and scored to your progress.'}</span>
             <span data-saved>${cloudOn() ? 'Looking for what you uploaded…' : 'Sign in to keep your uploads on the platform.'}</span>
             <span data-sync></span>
+        </div>
+    </div>`;
+}
+// 🔒 A submitted letter's bar: what was submitted, the score, and only ⬇ Download (the letter as submitted).
+function lockedBarHtml(t) {
+    const f = finalOf(t) || {};
+    return `<div class="dr-docbar dr-locked">
+        <div class="dr-docrow">
+            <span class="dr-docname" title="${esc(origName(t))}">📄 ${esc(t.provider ? t.provider + ' — ' : '')}${esc(t.title)}</span>
+            <span class="dr-modes"><span class="dr-mode on" data-mode="submitted">🔒 Submitted</span></span>
+        </div>
+        <div class="dr-docrow">
+            <label class="dr-fname"><span>File name</span><span class="dr-fbox"><input id="dr-fname" value="${esc(String(f.fileName || docName(t)).replace(/\.(docx?|pdf)$/i, ''))}" readonly aria-readonly="true"></span></label>
+            <span class="dr-docacts">
+                <button class="sim-btn orange" data-dlword onclick="LSHDrafting.download()" title="Your letter as you submitted it">⬇ Download as Word (.docx)</button>
+            </span>
+        </div>
+        <div class="dr-upline" id="dr-edit" data-submitted>
+            <span>✅ <b>Submitted${f.at ? ' ' + esc(new Date(f.at).toLocaleString()) : ''}</b> · scored <b>${esc(f.score != null ? f.score + '%' : '—')}</b>. Your feedback is beside the letter. The letter is locked: ask your trainer if it needs to be reopened.</span>
+            <span data-saved></span><span data-sync></span>
         </div>
     </div>`;
 }
@@ -755,6 +844,28 @@ async function showTrainer() {
             <td style="padding:4px;"><a href="${CLOUD_API}?raw=1&letter=${encodeURIComponent(r.letter)}&user=${encodeURIComponent(r.username)}" target="_blank" rel="noopener">${/:docx$/.test(r.letter) ? 'Word file' : 'Open PDF'}</a></td></tr>`).join('')}
     </table>` : 'No trainee has uploaded a letter yet.';
 }
+// 🔒 (trainers) the trainees' submitted letters, with their scores, each one reopened for editing with ↺ Reopen.
+function submittedListHtml() {
+    return `<details class="dr-note" id="dr-submitted" open><summary style="cursor:pointer;"><h3 style="display:inline;">Submitted letters (trainer)</h3></summary>
+        <div data-list style="margin-top:8px;color:#64748b;">Loading…</div></details>`;
+}
+async function showSubmitted() {
+    const box = document.querySelector('#dr-submitted [data-list]'); if (!box) return;
+    let rows = null;
+    try {
+        const res = await Sim.fetchRetry(CLOUD_API + '?submitted=1', { credentials: 'include', cache: 'no-store' });
+        const d = await res.json().catch(() => null);
+        rows = d && d.success ? d.submitted || [] : null;
+    } catch (e) { /* offline */ }
+    if (!document.body.contains(box)) return;
+    if (!rows) { box.textContent = 'The submitted letters could not be loaded.'; return; }
+    box.innerHTML = rows.length ? `<table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+        ${rows.map(r => `<tr style="border-top:1px solid #e2e8f0;"><td style="padding:4px;">${esc(r.name || r.username)}${r.batch ? `<div style="color:#64748b;font-size:11px;">${esc(r.batch)}</div>` : ''}</td>
+            <td style="padding:4px;">${esc(letterLabel(r.letter))}<div style="color:#64748b;font-size:11px;">${esc(new Date(r.updatedAt).toLocaleString())}</div></td>
+            <td style="padding:4px;font-weight:700;">${r.score != null ? esc(r.score) + '%' : '—'}</td>
+            <td style="padding:4px;"><button type="button" class="dr-linkbtn" data-reopen onclick="LSHDrafting.reopen('${esc(r.username)}', '${esc(r.letter)}')">↺ Reopen</button></td></tr>`).join('')}
+    </table>` : 'No trainee has submitted a letter yet.';
+}
 // What the trainee has uploaded for this letter, with a way to get it back.
 async function showSaved(t) {
     const box = document.querySelector('#dr-edit [data-saved]'); if (!box || !cloudOn()) return;
@@ -777,6 +888,7 @@ function titleHtml() {
     </div>`;
 }
 function renderView(t) {
+    if (locked(t)) S.mode = 'view';
     const edit = S.mode === 'edit';
     app().innerHTML = `
         ${titleHtml()}
@@ -784,10 +896,11 @@ function renderView(t) {
             <aside class="dr-left" aria-label="Letters, steps and case notes">
                 ${navHtml()}
                 <div class="dr-cards">
-                    <div class="dr-note" id="dr-check" hidden><h3>Your letter, checked</h3><div data-body></div></div>
+                    <div class="dr-note" id="dr-check" hidden><h3>${trainee() ? 'Your feedback' : 'Your letter, checked'}</h3><div data-body></div></div>
                     ${packetHtml(t)}
                     ${caseHtml()}
-                    ${guideHtml(t)}
+                    ${trainee() ? '' : guideHtml(t)}
+                    ${trainee() ? '' : submittedListHtml()}
                 </div>
             </aside>
             <section class="dr-pane" aria-label="The document">
@@ -802,8 +915,11 @@ function renderView(t) {
                 ${hipaaViewHtml(t)}
             </section>
         </div>`;
-    if (edit) openEditor(t); else openViewer(t);
+    if (!trainee()) showSubmitted();
+    if (locked(t)) { openSubmitted(t); showChecks(finalOf(t)); }
+    else if (edit) openEditor(t); else openViewer(t);
     openHipaa();
+    loadFinal(t);
     restoreLetter(t);
     showSaved(t);
 }
@@ -866,6 +982,8 @@ const API = {
         const t = tpl(), file = input && input.files && input.files[0];
         if (input) input.value = '';
         if (!file) return;
+        if (locked(t)) { alert('You have submitted this letter: it is locked. Ask your trainer if it needs to be reopened.'); return; }
+        if (trainee() && !confirm(SUBMIT_ASK)) return;
         const box = document.querySelector('#dr-edit [data-saved]');
         const say = (m) => { if (box) box.innerHTML = m; };
         const bytes = new Uint8Array(await file.arrayBuffer());
@@ -896,10 +1014,11 @@ const API = {
         if (!letter.paras.join('').trim()) { say(''); alert('No text could be read from that file. If it is a scanned or flattened PDF, edit the downloaded one and save it from your editor.'); return; }
         letter.fileName = String(file.name || '').replace(/\.(docx?|pdf)$/i, '').replace(/\s\(\d+\)$/, '') || docName(t);
         const res = await runChecks(t, letter);
-        showChecks(res);
+        if (!trainee()) showChecks(res);
         say('Checking done · keeping your file on the platform…');
         const kept = await keepFile(t, kind, file, bytes);
-        await record(t, res, kind === 'pdf' ? 'pdf' : 'word');
+        const rec = await record(t, res, kind === 'pdf' ? 'pdf' : 'word');
+        if (trainee()) { await submitFinal(t, res, rec, kind === 'pdf' ? 'pdf' : 'word'); if (kept) say(esc(kept)); return res; }
         refreshNames(t);
         if (kind === 'docx' && S.mode === 'edit') openEditor(t);       // the uploaded Word file is the draft now: edit it here
         if (kept) say(esc(kept)); else showSaved(t);
@@ -921,6 +1040,16 @@ const API = {
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         } catch (e) { alert('It could not be downloaded: ' + e.message); }
+    },
+    // (trainers) a trainee's submitted letter unlocked: they can edit and submit it again
+    async reopen(user, letter) {
+        if (!confirm(`Reopen ${user}'s ${letterLabel(letter)}?\n\nThey can edit it and submit it again. Their score so far stays in their progress.`)) return;
+        try {
+            const res = await Sim.fetchRetry(CLOUD_API, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reopen', user, letter }) });
+            const d = await res.json().catch(() => ({}));
+            if (!res.ok || !d.success) throw new Error(d.error || res.status);
+        } catch (e) { alert('It could not be reopened: ' + (e && e.message || e)); return; }
+        showSubmitted();
     },
     pickCase(i) { if (S.assigned != null || !Sim.isAdmin()) return; S.caseNo = Number(i) || 0; save(); render(); },
     pickProvider(i) {
@@ -947,6 +1076,7 @@ const API = {
     mode(m) {
         if (m !== 'edit' && m !== 'view') return;
         const t = tpl();
+        if (m === 'edit' && locked(t)) return;
         if (S.mode === 'edit' && m !== 'edit' && CUR && CUR.mode === 'edit' && CUR.t.id === t.id) { keepDraft(t, CUR.ed); cloudSend(t.id); }
         S.mode = m; render();
     },
@@ -975,19 +1105,27 @@ const API = {
             }
             const left = LETTER[t.id] && LETTER[t.id].highlighted ? LETTER[t.id].highlighted.length : 0;
             fileOut(blob, saveAs(t) + '.docx');
-            if (CUR && CUR.mode === 'edit' && left) say(`Downloaded · ${left} highlighted piece${left === 1 ? '' : 's'} still in it`);
+            if (!trainee() && CUR && CUR.mode === 'edit' && left) say(`Downloaded · ${left} highlighted piece${left === 1 ? '' : 's'} still in it`);
         } catch (e) { alert('It could not be downloaded: ' + (e && e.message || e)); }
     },
     // ✔ Check my letter, in the platform's editor: the same checks as an upload, scored to progress.
     async checkHere() {
         const t = tpl();
+        if (locked(t)) return null;
         if (!CUR || CUR.mode !== 'edit' || CUR.t.id !== t.id) { alert('Open ✎ Edit here first.'); return null; }
+        if (trainee() && !confirm(SUBMIT_ASK)) return null;
         const xml = await keepDraft(t, CUR.ed);
         if (xml == null) return null;
         const au = LSHDraftingDocx.auditXml(xml);
         let fonts = null;
         try { fonts = CUR.ed.fonts ? fontsOfXml(xml) : null; } catch (e) { fonts = null; }
         const res = await runChecks(t, Object.assign({ from: 'platform', fonts, fileName: docName(t) }, au));
+        if (trainee()) {
+            await cloudSend(t.id);                       // the letter as submitted is on the account before it is locked
+            const rec = await record(t, res, 'platform');
+            await submitFinal(t, res, rec, 'platform');
+            return res;
+        }
         showChecks(res);
         await record(t, res, 'platform');
         const c = document.getElementById('dr-check'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1001,6 +1139,7 @@ const API = {
         if (a === 'save') { if (CUR && CUR.mode === 'edit') { await keepDraft(t, CUR.ed); cloudSend(t.id); } return; }
         if (a === 'template') { fileOut(new Blob([await templateBytes(t)], { type: MIME.docx }), origName(t)); return; }
         if (a === 'reset') {
+            if (locked(t)) return;
             if (!confirm('Start over from the firm\'s template? Your draft of this letter is deleted (what you uploaded stays).')) return;
             delete LETTER[t.id];
             try { const all = docsAll(), mine = all[slot()]; if (mine) { delete mine[t.id]; localStorage.setItem(DOCS, JSON.stringify(all)); } } catch (e) { /* none */ }

@@ -10,6 +10,10 @@
 // kept and scored; a file that is not what it says is refused and scores nothing; what was uploaded is listed again
 // after a reload; a MedLOR's original shows the client's signed HIPAA, its pages drawn, and the HIPAA's steps; every
 // letter the firm sent opens as its original; and at phone width the page doesn't scroll sideways.
+// 🔒 A trainee gets no idea of what to fix while drafting (no trainers' reminders, no naming convention, no ✔ Check my
+// letter): ✔ I'm done — submit (or ⬆ Upload my final letter) checks and scores it, shows the feedback, and locks the letter
+// (read-only, as submitted, after a reload too); a trainer reopens it. The checks themselves are run as a trainer, who keeps
+// ✔ Check my letter and can upload again and again.
 // Usage: node .github/scripts/drafting-tool.cjs   (from the repository root; needs `npm i playwright`)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -22,7 +26,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const ANN = { username: 'ann', userType: 'Trainee', fullName: 'Ann Lee', batchId: 'B1' };
 // (ME: Ann, or Ann as a trainer, to see what only trainers see: the trainers' file name, the list of cases)
 let ME = ANN;
-let ACCOUNT = {}, RESULTS = [], ASSIGNED = { success: true, case: null, found: false };
+let LOCKED_TRIES = 0, ACCOUNT = {}, RESULTS = [], ASSIGNED = { success: true, case: null, found: false };
 const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     const send = (o, st) => { res.writeHead(st || 200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
@@ -33,6 +37,8 @@ const server = http.createServer((req, res) => {
     // (📄 the case the trainer assigned in the course, as /api/drafting-drafts?assigned=1 reads it: step 8 sets it)
     if (u.pathname === '/api/drafting-drafts' && u.searchParams.get('assigned') != null) return send(ASSIGNED);
     if (u.pathname === '/api/drafting-drafts') {
+        if (req.method === 'GET' && u.searchParams.get('submitted') != null) return send({ success: true, submitted: Object.keys(ACCOUNT).filter(k => /:final$/.test(k))
+            .map(k => ({ username: 'ann', name: 'Ann Lee', batch: 'B1', letter: k.replace(/:final$/, ''), score: JSON.parse(ACCOUNT[k].data).score, updatedAt: ACCOUNT[k].updatedAt })) });
         if (req.method === 'GET') {
             const l = u.searchParams.get('letter'), r = ACCOUNT[l];
             if (l == null) return send({ success: true, letters: Object.keys(ACCOUNT).map(k => ({ letter: k, updatedAt: ACCOUNT[k].updatedAt })) });
@@ -40,6 +46,11 @@ const server = http.createServer((req, res) => {
         }
         return body().then(b => {
             const at = new Date(Date.now() + Object.keys(ACCOUNT).length).toISOString();
+            // (🔒 as functions/api/drafting-drafts.js: a submitted letter is kept once and locked for the trainee; a trainer reopens it)
+            if (b.action === 'submit') { if (ACCOUNT[b.letter + ':final']) return send({ success: false, code: 'ALREADY_SUBMITTED', data: ACCOUNT[b.letter + ':final'].data }, 409);
+                ACCOUNT[b.letter + ':final'] = { data: b.data, updatedAt: at }; return send({ success: true, updatedAt: at }); }
+            if (b.action === 'reopen') { delete ACCOUNT[b.letter + ':final']; return send({ success: true }); }
+            if (ME.userType !== 'Admin' && ACCOUNT[String(b.letter).replace(/:(pdf|docx)$/, '') + ':final']) { LOCKED_TRIES++; return send({ success: false, code: 'LETTER_SUBMITTED' }, 423); }
             ACCOUNT[b.letter] = { data: b.data, updatedAt: at };
             send({ success: true, updatedAt: at });
         });
@@ -87,13 +98,14 @@ const check = (name, cond, detail) => (cond ? oks : fails).push(name + (cond ? '
     const lay = await page.evaluate(() => {
         const l = document.querySelector('.dr-left').getBoundingClientRect(), r = document.querySelector('.dr-pane').getBoundingClientRect();
         return { side: l.right <= r.left + 1, wider: r.width > l.width, nav: !!document.querySelector('.dr-left .dr-nav'), cards: ['.dr-left .dr-note h3'].every(q => document.querySelector(q)),
-            notes: /Case notes/.test(document.querySelector('.dr-left').textContent) && /The trainers' reminders/.test(document.querySelector('.dr-left').textContent) };
+            notes: /Case notes/.test(document.querySelector('.dr-left').textContent), hints: /The trainers' reminders/.test(document.querySelector('.dr-left').textContent) };
     });
-    check('the letters, steps and case notes on the left, the document on the right and wider', lay.side && lay.wider && lay.nav && lay.cards && lay.notes, JSON.stringify(lay));
+    check('the letters and case notes on the left, the document on the right and wider', lay.side && lay.wider && lay.nav && lay.cards && lay.notes, JSON.stringify(lay));
+    check('a trainee is given no reminders of what to do in the letter', !lay.hints, 'the trainers\' reminders are shown');
     check('no "Edit it on your computer" card, no Edit in Word / Edit in PDF', !/Edit it on your computer/.test(await page.textContent('body')) && !(await page.$('[data-word], [data-pdfedit]')), 'still there');
     const bar = await page.$$eval('.dr-docbar button', bs => bs.map(b => b.textContent.trim()).join(' | '));
     const up = await page.$eval('.dr-docbar [data-upload]', l => ({ t: l.textContent.trim(), acc: l.querySelector('input').accept }));
-    check('⬆ Upload over the document, for the PDF (or the Word file)', /Upload my letter \(PDF\)/.test(up.t) && /pdf/.test(up.acc) && /docx/.test(up.acc), JSON.stringify(up));
+    check('⬆ Upload over the document, for the PDF (or the Word file): a trainee\'s final letter', /Upload my final letter \(PDF\)/.test(up.t) && /pdf/.test(up.acc) && /docx/.test(up.acc), JSON.stringify(up));
     check('over the document: Original / Edit here, Download as Word, and no Save as PDF', /👁 Original/.test(bar) && /✎ Edit here/.test(bar) && /Download as Word \(\.docx\)/.test(bar) && !/Save as PDF/.test(bar) && typeof (await page.evaluate(() => LSHDrafting.pdf)) === 'undefined', bar);
     check('the original has no editor', !(await page.$('.wd-ribbon')) && !(await page.$('[contenteditable="true"]')), 'an editor');
 
@@ -102,12 +114,20 @@ const check = (name, cond, detail) => (cond ? oks : fails).push(name + (cond ? '
     const tplDocx = fs.readFileSync(path.join(ROOT, 'simulators/drafting/templates/1P_LOR.docx'));
     const fn = await page.evaluate(() => ({ v: document.getElementById('dr-fname').value, ph: document.getElementById('dr-fname').placeholder,
         hint: document.querySelector('[data-fname-hint]').textContent, reset: document.querySelector('[data-fname-reset]').hidden }));
-    check('a trainee\'s file name starts empty, with the naming convention as a reminder only', fn.v === '' && !!fn.ph && fn.reset
-        && /^Reminder: INS – 1P Insurance Provider - LOR mm\.dd\.yyyy \(VA's first name\)/.test(fn.hint) && /graded/.test(fn.hint) && !/Ann|\d\d\.\d\d/.test(fn.hint), JSON.stringify(fn));
+    check('a trainee\'s file name starts empty, and the naming convention is not given: only that the name is graded', fn.v === '' && !!fn.ph && fn.reset
+        && /graded/.test(fn.hint) && !/Reminder|Insurance Provider|mm\.dd|VA's first name|Ann|\d\d\.\d\d/.test(fn.hint), JSON.stringify(fn));
+    check('and no ✔ Check my letter to try the letter out on', !(await page.$('[data-checkhere]')) && !/Check my letter/.test(await page.textContent('.dr-docbar')), 'a check before submitting');
     let [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-dlword]')]);
     check('Download as Word hands over the firm\'s own Word file', fs.readFileSync(await dl.path()).equals(tplDocx), 'another file');
     check('… under the firm\'s own file name, not the answer', dl.suggestedFilename() === '1P_LOR.docx' || dl.suggestedFilename() === 'download', dl.suggestedFilename());
 
+    // (the tab keeps who is signed in: forgotten, so the page asks /api/me again)
+    const asWho = async (who) => { ME = who; await page.evaluate(() => { sessionStorage.removeItem('LSH_SESSION_V1'); localStorage.removeItem('LSH_SESSION_V1'); }); };
+    const TRAINER = Object.assign({}, ANN, { userType: 'Admin' });
+    // 2–3. the checks themselves, run as a trainer (a trainee's upload is their one submission: step 10)
+    await asWho(TRAINER);
+    await page.goto(base + '/simulators/drafting.html?tab=lor1p', { waitUntil: 'load' });
+    await page.waitForSelector('section.docx > article', { timeout: 30000 });
     // 2. a Word file uploaded untouched: checked, the highlights found, kept on the account, scored to progress
     let r = await upload('docx', tplDocx, 'INS – 1P.docx');
     let cs = await checks();
@@ -172,6 +192,7 @@ const check = (name, cond, detail) => (cond ? oks : fails).push(name + (cond ? '
     check('after a reload, the uploads are listed', /Word file is on the platform/.test(saved) && /PDF is on the platform/.test(saved), saved);
     [dl] = await Promise.all([page.waitForEvent('download'), page.click('#dr-edit button:has-text("Download my PDF")')]);
     check('and download as they were uploaded', fs.readFileSync(await dl.path()).equals(clean), 'another file');
+    await asWho(ANN);
 
     // 4. a MedLOR's original comes with the client's signed HIPAA under it, its pages drawn, and the HIPAA's steps beside it
     await page.goto(base + '/simulators/drafting.html?tab=prov&kind=medlor', { waitUntil: 'load' });
@@ -236,9 +257,7 @@ const check = (name, cond, detail) => (cond ? oks : fails).push(name + (cond ? '
     ASSIGNED = { success: true, case: null, found: true };
     const as5 = await shown();
     check('taken off in the course: a trainee sees no case, and no list of cases', as5.sel === 0 && as5.txt === '' && !!(await page.$('[data-nocase]')), JSON.stringify(as5));
-    // (the tab keeps who is signed in: forgotten, so the page asks /api/me again)
-    const asWho = async (who) => { ME = who; await page.evaluate(() => { sessionStorage.removeItem('LSH_SESSION_V1'); localStorage.removeItem('LSH_SESSION_V1'); }); };
-    await asWho(Object.assign({}, ANN, { userType: 'Admin' }));        // a trainer has the list
+    await asWho(TRAINER);        // a trainer has the list
     await shown();
     const opts = await page.$$eval('select[onchange*="pickCase"] option', os => os.map(o => o.textContent.trim()));
     check('the cases are listed by the client\'s name on the case', opts[0] === 'Jane Doe · DOL March 10, 2023' && opts[11] === 'John Doe · DOL August 22, 2022' && opts[14] === 'Jane Doe · DOL November 10, 2023 · American National General Insurance Company' && opts.every(o => /^(John|Jane) Doe · DOL /.test(o)) && opts.every(o => !/^Case \d/.test(o)) && new Set(opts).size === opts.length, opts.join(' | '));
@@ -275,22 +294,6 @@ const check = (name, cond, detail) => (cond ? oks : fails).push(name + (cond ? '
         fs.readFileSync(await dl.path()).toString('base64'));
     check('⬇ Download as Word: the firm\'s file with the edits made here', edited, 'the edit is not in the download');
     check('… under the trainee\'s own name', dl.suggestedFilename() === 'My own name forthe 3P letter.docx' || dl.suggestedFilename() === 'download', dl.suggestedFilename());
-    let n9 = RESULTS.length;
-    await page.click('[data-checkhere]');
-    for (let i = 0; i < 100 && RESULTS.length === n9; i++) await page.waitForTimeout(100);
-    r = RESULTS[RESULTS.length - 1];
-    cs = await checks();
-    check('✔ Check my letter, in the editor: checked and scored to progress', RESULTS.length > n9 && r.details.editedIn === 'platform' && /platform's editor/.test(r.summary) && cs.length >= 5 && r.details.fileName === 'My own name forthe 3P letter.docx', JSON.stringify(r && r.summary));
-    check('a file name off the convention fails its check, without giving the answer', cs.includes('✗ File name follows the naming convention') && !(await page.textContent('#dr-check')).includes(trainers3p), cs.join(' | '));
-    // typed the convention's way (another dash, the year in two digits): that check passes
-    await page.fill('#dr-fname', trainers3p.replace(/\((Ann|VA)\)$/, '(Ann)').replace(' – ', ' - ').replace(/(\d\d\.\d\d\.)\d\d(\d\d)/, '$1$2'));
-    await page.waitForTimeout(200);
-    n9 = RESULTS.length;
-    await page.click('[data-checkhere]');
-    for (let i = 0; i < 100 && RESULTS.length === n9; i++) await page.waitForTimeout(100);
-    cs = await checks();
-    check('the file name typed the convention\'s way passes', cs.includes('✓ File name follows the naming convention'), cs.join(' | '));
-    await page.fill('#dr-fname', 'My own name forthe 3P letter'); await page.waitForTimeout(200);
     await page.waitForTimeout(3000);
     check('the draft made here is kept on the account', !!ACCOUNT['lor3p'], 'no draft');
     await page.goto(base + '/simulators/drafting.html?tab=lor3p', { waitUntil: 'load' });
@@ -300,6 +303,63 @@ const check = (name, cond, detail) => (cond ? oks : fails).push(name + (cond ? '
     check('opened again, the editor has the draft', await page.evaluate(() => /ZQXEDITED/.test(document.querySelector('#dr-paper').textContent)), 'not the draft');
     check('and the name the trainee gave it', (await page.inputValue('#dr-fname')) === 'My own name forthe 3P letter', await page.inputValue('#dr-fname'));
     check('a trainee has no ↺ to the trainers\' name', await page.$eval('.dr-freset', b => b.hidden), 'shown');
+    check('the editor\'s Review tab says submit too, not Check my letter', await page.$eval('#dr-ribbon [data-act="check"]', b => /I'm done — submit/.test(b.textContent)), 'Check my letter');
+
+    // 10. 🔒 ✔ I'm done — submit: asked first; then checked, scored, the feedback shown, and the letter locked
+    const asked = dialogs.length;
+    let n9 = RESULTS.length;
+    await page.click('[data-checkhere]');
+    for (let i = 0; i < 100 && RESULTS.length === n9; i++) await page.waitForTimeout(100);
+    await page.waitForSelector('.dr-docbar [data-mode="submitted"]', { timeout: 15000 }).catch(() => {});
+    r = RESULTS[RESULTS.length - 1];
+    cs = await checks();
+    check('submitting asks first, saying the letter will be locked', dialogs.length > asked && /locked/.test(dialogs[dialogs.length - 1]), dialogs.slice(asked).join(' | '));
+    check('✔ I\'m done — submit: checked and scored to progress', RESULTS.length > n9 && r.details.editedIn === 'platform' && /platform's editor/.test(r.summary) && r.details.fileName === 'My own name forthe 3P letter.docx', JSON.stringify(r && r.summary));
+    check('the feedback is shown once it is submitted', cs.length >= 5 && /Your feedback/.test(await page.textContent('#dr-check h3')) && !(await page.$eval('#dr-check', b => b.hidden)), cs.join(' | '));
+    const fbText = await page.textContent('#dr-check');
+    check('a file name off the convention fails, and the feedback gives the convention (never the trainers\' filled-in name)', cs.includes('✗ File name follows the naming convention') && /naming convention: INS – 3P Insurance Provider - LOR with Affidavit mm\.dd\.yyyy/.test(fbText) && !fbText.includes(trainers3p), cs.join(' | '));
+    check('it is kept on the account as submitted', !!ACCOUNT['lor3p:final'] && JSON.parse(ACCOUNT['lor3p:final'].data).score === r.score, 'not kept');
+    const lockedBar = await page.evaluate(() => ({ edit: !!document.querySelector('.dr-mode[data-mode="edit"]'), upload: !!document.querySelector('[data-upload]'), check: !!document.querySelector('[data-checkhere]'),
+        ribbon: !!document.querySelector('#dr-ribbon'), typing: !!document.querySelector('[contenteditable="true"]'), name: document.getElementById('dr-fname').readOnly, dl: !!document.querySelector('[data-dlword]'),
+        says: /Submitted/.test(document.querySelector('[data-submitted]').textContent) && /locked/.test(document.querySelector('[data-submitted]').textContent) }));
+    check('locked: no editing, no upload, no submit again; the name read-only; ⬇ Download stays', !lockedBar.edit && !lockedBar.upload && !lockedBar.check && !lockedBar.ribbon && !lockedBar.typing && lockedBar.name && lockedBar.dl && lockedBar.says, JSON.stringify(lockedBar));
+    await page.evaluate(() => LSHDrafting.mode('edit'));
+    await page.waitForTimeout(300);
+    check('and ✎ Edit here can\'t be opened on it', !(await page.$('#dr-ribbon')) && !(await page.$('[contenteditable="true"]')), 'the editor opened');
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForSelector('.dr-docbar [data-mode="submitted"]', { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => /as submitted/.test((document.querySelector('#dr-wd .wd-title [data-state]') || {}).textContent || ''), null, { timeout: 30000 }).catch(() => {});
+    check('after a reload it is still locked, the letter shown as submitted with its feedback', !!(await page.$('.dr-docbar [data-mode="submitted"]')) && await page.evaluate(() => /ZQXEDITED/.test(document.querySelector('#dr-paper').textContent))
+        && (await checks()).length >= 5, await page.textContent('.dr-docbar'));
+    [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-dlword]')]);
+    check('the submitted letter still downloads', /ZQXEDITED/.test(await page.evaluate(async (b64) => { const z = await JSZip.loadAsync(b64, { base64: true }); return z.file('word/document.xml').async('string'); },
+        fs.readFileSync(await dl.path()).toString('base64'))), 'not the submitted letter');
+    check('nothing of it was sent to be saved after it was locked', LOCKED_TRIES === 0, LOCKED_TRIES + ' refused saves');
+    // another letter is not locked
+    await page.evaluate(() => LSHDrafting.tab('lor1p'));
+    await page.waitForTimeout(800);
+    check('another letter is not locked', !!(await page.$('.dr-mode[data-mode="edit"]')) && !!(await page.$('[data-upload]')), 'locked too');
+
+    // 11. a trainer: ✔ Check my letter as often as they like; the trainee's submitted letter listed, and reopened
+    await asWho(TRAINER);
+    await page.goto(base + '/simulators/drafting.html?tab=lor3p', { waitUntil: 'load' });
+    await page.waitForSelector('section.docx > article', { timeout: 30000 });
+    check('a trainer still has the trainers\' reminders', /The trainers' reminders/.test(await page.textContent('.dr-left')), 'none');
+    await page.click('.dr-mode[data-mode="edit"]');
+    await page.waitForSelector('section.docx > article[contenteditable="true"]', { timeout: 30000 });
+    await page.evaluate(() => LSHDrafting.rename(''));      // (the trainers' name for the case on screen now)
+    const trainersNow = await page.inputValue('#dr-fname');
+    await page.fill('#dr-fname', trainersNow.replace(' – ', ' - ').replace(/(\d\d\.\d\d\.)\d\d(\d\d)/, '$1$2'));
+    await page.waitForTimeout(200);
+    n9 = RESULTS.length;
+    await page.click('[data-checkhere]');
+    for (let i = 0; i < 100 && RESULTS.length === n9; i++) await page.waitForTimeout(100);
+    cs = await checks();
+    check('the file name typed the convention\'s way passes', cs.includes('✓ File name follows the naming convention'), cs.join(' | '));
+    n9 = RESULTS.length;
+    await page.click('[data-checkhere]');
+    for (let i = 0; i < 100 && RESULTS.length === n9; i++) await page.waitForTimeout(100);
+    check('a trainer checks again and again, and is never locked', RESULTS.length > n9 && !(await page.$('.dr-docbar [data-mode="submitted"]')), 'locked');
     // a Word file uploaded is the draft from then on
     {
         const tpl3 = fs.readFileSync(path.join(ROOT, 'simulators/drafting/templates', await page.evaluate(() => LSH_DRAFTING_TEMPLATES.find(x => x.id === 'lor3p').file)));
@@ -308,6 +368,29 @@ const check = (name, cond, detail) => (cond ? oks : fails).push(name + (cond ? '
         await upload('docx', Buffer.from(marked, 'base64'), 'mine.docx');
         await page.waitForFunction(() => /UPLOADEDZZ/.test(document.querySelector('#dr-paper').textContent), null, { timeout: 30000 }).catch(() => {});
         check('an uploaded Word file opens in the editor as the draft', await page.evaluate(() => /UPLOADEDZZ/.test(document.querySelector('#dr-paper').textContent)), 'not the upload');
+    }
+    await page.waitForFunction(() => /Ann Lee/.test((document.querySelector('#dr-submitted [data-list]') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
+    check('the trainer sees the submitted letter, with its score', /Ann Lee/.test(await page.textContent('#dr-submitted')) && /\d+%/.test(await page.textContent('#dr-submitted')), await page.textContent('#dr-submitted'));
+    await page.click('#dr-submitted [data-reopen]');
+    await page.waitForTimeout(800);
+    check('and reopens it', !ACCOUNT['lor3p:final'], 'still submitted');
+    await asWho(ANN);
+    await page.goto(base + '/simulators/drafting.html?tab=lor3p', { waitUntil: 'load' });
+    await page.waitForSelector('section.docx > article', { timeout: 30000 });
+    await page.waitForTimeout(1500);
+    check('reopened: the trainee can edit and submit it again', !!(await page.$('.dr-mode[data-mode="edit"]')) && !(await page.$('.dr-docbar [data-mode="submitted"]')), await page.textContent('.dr-docbar'));
+
+    // 12. ⬆ Upload my final letter: the trainee's upload is the submission — asked first, then the feedback and the lock
+    {
+        const n0 = RESULTS.length, d0 = dialogs.length;
+        await page.evaluate(() => LSHDrafting.tab('lor1p'));
+        await page.waitForSelector('[data-upload] input', { state: 'attached', timeout: 15000 });
+        await page.setInputFiles('[data-upload] input', { name: 'INS – 1P.pdf', mimeType: 'application/pdf', buffer: clean });
+        for (let i = 0; i < 300 && RESULTS.length === n0; i++) await new Promise(res => setTimeout(res, 100));
+        await page.waitForSelector('.dr-docbar [data-mode="submitted"]', { timeout: 15000 }).catch(() => {});
+        check('a trainee\'s upload asks first, then is their submission: scored, the feedback shown, the letter locked',
+            dialogs.length > d0 && /locked/.test(dialogs[d0]) && RESULTS.length > n0 && !!ACCOUNT['lor1p:final'] && !!(await page.$('.dr-docbar [data-mode="submitted"]')) && (await checks()).length >= 4,
+            JSON.stringify({ asked: dialogs.slice(d0), scored: RESULTS.length > n0 }));
     }
 
     check('no page errors', !errors.length, errors.join(' | '));
