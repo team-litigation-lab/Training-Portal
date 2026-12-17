@@ -22,7 +22,7 @@ concurrency:
 jobs:
   uptime:
     runs-on: ubuntu-latest
-    timeout-minutes: 15   # 9 checks x (20 s fetch + 20 s sleep + 20 s retry) on a bad day can outrun 5 minutes and kill the run before the site-down issue opens
+    timeout-minutes: 15   # the site checks run side by side (20 s fetch + 20 s sleep + 20 s retry, about a minute on a bad day), then the deploy check; a run killed early never opens the site-down issue
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

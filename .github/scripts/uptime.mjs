@@ -1,24 +1,38 @@
 // Uptime check for the live LSH training sites (run by .github/workflows/uptime.yml).
 // Prints a Markdown report and exits 1 if any check fails. Each check is retried
-// once after 20 s so a single blip doesn't open an issue.
-const CHECKS = [
-    { name: 'LSH Nexus (home)', url: 'https://cm-training-activity.pages.dev/', expect: '<html' },
-    { name: 'LSH Nexus (database)', url: 'https://cm-training-activity.pages.dev/api/site-state', json: (b) => b && b.success === true },
-    { name: 'LSH Nexus (Docket simulator)', url: 'https://cm-training-activity.pages.dev/simulators/docket.html', expect: '<html' },
-    { name: 'CM Training course', url: 'https://case-management-training.legalsupporthelp.workers.dev/', expect: '<html' },
-    { name: 'EA/PA Training course', url: 'https://ea-pa-training.legalsupporthelp.workers.dev/', expect: '<html' },
-    { name: 'PD Claims Training course', url: 'https://propertydamageclaimstraining.legalsupporthelp.workers.dev/', expect: '<html' },
-    { name: 'Medsum & Demand Training course', url: 'https://medsumanddemandtraining.legalsupporthelp.workers.dev/', expect: '<html' },
-    { name: 'Lien Negotiator Training course', url: 'https://liennegotiatortraining.legalsupporthelp.workers.dev/', expect: '<html' },
-    { name: 'Standard Foundational Training course', url: 'https://foundational-training.legalsupporthelp.workers.dev/', expect: '<html' },
-    { name: 'CMS (home)', url: 'https://lshcasemanagementtraining-trainingcrm.pages.dev/', expect: 'front-desk-drill.js' },
-    // the CMS's site state: it answers paused (true/false) once its database is reachable (Lock/Unlock, and its
-    // locked field, were removed from the CMS)
-    { name: 'CMS (database)', url: 'https://lshcasemanagementtraining-trainingcrm.pages.dev/api/state', json: (b) => b && typeof b.paused === 'boolean' },
-    // The two other tools a signed-in person reaches through SSO (functions/api/launch.js SSO_TOOLS).
-    { name: 'LSH Atlas', url: 'https://lsh-knowledge-base.legalsupporthelp.workers.dev/', expect: '<html' },
-    { name: 'LSH CommX', url: 'https://lshringchannel.legalsupporthelp.workers.dev/', expect: '<html' }
-];
+// once after 20 s so a single blip doesn't open an issue. The checks run side by side,
+// so a bad day with every site slow still ends in about a minute.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// 🎓 Every program the Portal opens, read from functions/api/launch.js (SSO_PROGRAMS: the address of each program in
+// functions/_programs.js), so a program is watched from the day it is added there. This list once named six programs by
+// hand and missed the eleven added later (platform QA 2026-12-17). .github/scripts/program-lists.mjs checks it reads all.
+const fromRepo = (file) => fs.readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+export function programSites(launchSrc = fromRepo('functions/api/launch.js'), programsSrc = fromRepo('functions/_programs.js')) {
+    const block = (launchSrc.match(/export const SSO_PROGRAMS = \{([\s\S]*?)\n\};/) || [])[1] || '';
+    const labels = Object.fromEntries([...programsSrc.matchAll(/\{ topic: '([^']+)', id: '[^']+', label: '([^']+)'/g)].map((m) => [m[1], m[2]]));
+    return [...block.matchAll(/^\s*'([^']+)':\s*'(https:\/\/[^']+)'/gm)].map((m) => ({ topic: m[1], label: labels[m[1]] || m[1], url: m[2] }));
+}
+
+function checks() {
+    const programs = programSites();
+    if (!programs.length) throw new Error('No program addresses found in functions/api/launch.js (SSO_PROGRAMS): the uptime check would watch none.');
+    return [
+        { name: 'LSH Nexus (home)', url: 'https://cm-training-activity.pages.dev/', expect: '<html' },
+        { name: 'LSH Nexus (database)', url: 'https://cm-training-activity.pages.dev/api/site-state', json: (b) => b && b.success === true },
+        { name: 'LSH Nexus (Docket simulator)', url: 'https://cm-training-activity.pages.dev/simulators/docket.html', expect: '<html' },
+        ...programs.map((p) => ({ name: `${p.label} course`, url: p.url, expect: '<html' })),
+        { name: 'CMS (home)', url: 'https://lshcasemanagementtraining-trainingcrm.pages.dev/', expect: 'front-desk-drill.js' },
+        // the CMS's site state: it answers paused (true/false) once its database is reachable (Lock/Unlock, and its
+        // locked field, were removed from the CMS)
+        { name: 'CMS (database)', url: 'https://lshcasemanagementtraining-trainingcrm.pages.dev/api/state', json: (b) => b && typeof b.paused === 'boolean' },
+        // The two other tools a signed-in person reaches through SSO (functions/api/launch.js SSO_TOOLS).
+        { name: 'LSH Atlas', url: 'https://lsh-knowledge-base.legalsupporthelp.workers.dev/', expect: '<html' },
+        { name: 'LSH CommX', url: 'https://lshringchannel.legalsupporthelp.workers.dev/', expect: '<html' }
+    ];
+}
 
 async function run(c) {
     const t0 = Date.now();
@@ -31,15 +45,6 @@ async function run(c) {
         if (c.json) { let b; try { b = JSON.parse(text); } catch (e) { return { ok: false, ms, detail: 'not JSON' }; } if (!c.json(b)) return { ok: false, ms, detail: `unexpected answer: ${text.slice(0, 120)}` }; }
         return { ok: true, ms, detail: `HTTP ${res.status}` };
     } catch (e) { return { ok: false, ms: Date.now() - t0, detail: e.name === 'TimeoutError' ? 'no answer within 20 s' : e.message }; }
-}
-
-const rows = [];
-let down = 0;
-for (const c of CHECKS) {
-    let r = await run(c);
-    if (!r.ok) { await new Promise(res => setTimeout(res, 20000)); r = await run(c); }
-    if (!r.ok) down++;
-    rows.push(`| ${r.ok ? '✅' : '🔴'} | ${c.name} | ${c.url} | ${r.detail} | ${r.ms} ms |`);
 }
 
 // 🚀 Is the live site the latest code? The commit the live course was built from (its /deploy.json, written by its
@@ -78,14 +83,31 @@ async function deployed(d) {
         return { ok: false, ms, detail: `live is ${have} but main is ${want}, ${Math.round(age / 60)} h old: the deploy has stopped (check the Cloudflare build)` };
     } catch (e) { return { ok: false, ms: Date.now() - t0, detail: e.name === 'TimeoutError' ? 'no answer within 20 s' : e.message }; }
 }
-for (const d of DEPLOYS) {
-    const r = await deployed(d);
-    if (!r.ok) down++;
-    rows.push(`| ${r.ok ? '✅' : '🔴'} | ${d.name} | ${d.live} | ${r.detail} | ${r.ms} ms |`);
+async function main() {
+    const rows = [];
+    let down = 0;
+    const CHECKS = checks();
+    const results = await Promise.all(CHECKS.map(async (c) => {
+        let r = await run(c);
+        if (!r.ok) { await new Promise(res => setTimeout(res, 20000)); r = await run(c); }
+        return r;
+    }));
+    CHECKS.forEach((c, i) => {
+        const r = results[i];
+        if (!r.ok) down++;
+        rows.push(`| ${r.ok ? '✅' : '🔴'} | ${c.name} | ${c.url} | ${r.detail} | ${r.ms} ms |`);
+    });
+    for (const d of DEPLOYS) {
+        const r = await deployed(d);
+        if (!r.ok) down++;
+        rows.push(`| ${r.ok ? '✅' : '🔴'} | ${d.name} | ${d.live} | ${r.detail} | ${r.ms} ms |`);
+    }
+    console.log(`### Uptime check · ${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC\n`);
+    console.log(down ? `**${down} of ${rows.length} checks failed.**\n` : `All ${rows.length} checks passed.\n`);
+    console.log('| | Site | Address | Result | Time |\n|---|---|---|---|---|');
+    console.log(rows.join('\n'));
+    if (down) console.log(`\nWorkflow run: ${process.env.GITHUB_SERVER_URL || ''}/${process.env.GITHUB_REPOSITORY || ''}/actions/runs/${process.env.GITHUB_RUN_ID || ''}`);
+    process.exit(down ? 1 : 0);
 }
-console.log(`### Uptime check · ${new Date().toISOString().replace('T', ' ').slice(0, 16)} UTC\n`);
-console.log(down ? `**${down} of ${rows.length} checks failed.**\n` : `All ${rows.length} checks passed.\n`);
-console.log('| | Site | Address | Result | Time |\n|---|---|---|---|---|');
-console.log(rows.join('\n'));
-if (down) console.log(`\nWorkflow run: ${process.env.GITHUB_SERVER_URL || ''}/${process.env.GITHUB_REPOSITORY || ''}/actions/runs/${process.env.GITHUB_RUN_ID || ''}`);
-process.exit(down ? 1 : 0);
+// run only when started as a script (program-lists.mjs imports programSites from here without checking any site)
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
