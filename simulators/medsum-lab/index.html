@@ -9,6 +9,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Merriweather:wght@700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lsh.css">
+<!-- 🗂 each trainee works their own case file: ?case=<slug> from the course, or the one opened last on this device. This copy is the Whitfield
+     file's; the others (c/<slug>/) are written from it by .github/scripts/md-cases.mjs. -->
+<script src="/practice-lab/data/case-list.js"></script>
+<script>
+(function () {
+  var HERE = 'whitfield', list = window.MD_CASES || [], q = null, want = null;
+  try { q = new URLSearchParams(location.search).get('case'); } catch (e) {}
+  try { if (q && list.some(function (c) { return c.slug === q; })) localStorage.setItem('md.labCase', q); want = q || localStorage.getItem('md.labCase'); } catch (e) { want = q; }
+  var c = list.filter(function (x) { return x.slug === want; })[0];
+  if (c && c.slug !== HERE) location.replace(c.path + location.hash);
+})();
+</script>
 <style>
 /* Med Sum & Demand Practice Lab: the LSH course sheet (lsh.css) plus the work tools the Demand Specialist uses */
 .dexh .dl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -171,6 +183,8 @@ async function boot() {
       RT.db.collection('reviews').onSnapshot(q => { RT.rev = {}; q.docs.forEach(x => RT.rev[x.id] = x.data()); if (/^#admin(-rank)?$/.test(location.hash)) adminPage(); }, () => {});
     }
   } catch (e) {}
+  // a #next opened before the saved work loaded: aim again now that it has, unless the trainee has moved on
+  if (NEXT_SET && location.hash === '#' + NEXT_SET) { NEXT_SET = nextHash(); history.replaceState(null, '', '#' + NEXT_SET); }
   route();
 }
 
@@ -302,9 +316,9 @@ function simShell(d, k, a, fileHTML, appHTML) {
   const p = dp(d.day), r = p.act[a.id], n = d.activities.length;
   const next = k < n ? {h: `day-${d.day}-lab-${k + 1}`, t: 'Next activity →'} : d.day < D.length ? (unlocked(d.day + 1) ? {h: `day-${d.day + 1}-lab`, t: `Day ${d.day + 1} →`} : null) : {h: 'scorecards', t: 'My Scorecard →'};
   return `<section class="band sxb"><div class="wrap"><div class="sx">
-    <div class="sx-crumb"><a class="sx-back" href="#practice">← Back to the Practice Lab</a>
+    <div class="sx-crumb">
       <span class="sx-path"><span>Practice Lab</span><i>·</i><span>Day ${d.day}</span><i>·</i><span>Activity ${k} of ${n}</span><i>·</i><b>${esc(a.title)}</b></span>
-      <span class="sx-r"><a class="sx-ret" href="#day-${d.day}-lab">Return to Day ${d.day}</a>${next ? `<a class="sx-ret nx" href="#${next.h}">${next.t}</a>` : `<span class="sx-ret off" title="Finish every Day ${d.day} Skill Activity to open">🔒 Day ${d.day + 1}</span>`}</span></div>
+</div>
     <div class="sx-grid">
       <aside class="sx-side" aria-label="Day ${d.day}'s activities"><div class="sx-h">Day ${d.day}'s activities</div>
         <div class="sx-list">${d.activities.map((x, i) => { const rr = p.act[x.id]; return `<a class="sx-act${i + 1 === k ? ' on' : ''}${rr ? ' done' : ''}" href="#day-${d.day}-lab-${i + 1}"${i + 1 === k ? ' aria-current="page"' : ''}><span class="n">${rr && i + 1 !== k ? '✓' : i + 1}</span><span class="t">${esc(x.title)}<small>${rr ? `Done · ${rr.score}%` : 'Not started'}</small></span></a>`; }).join('')}</div>
@@ -321,6 +335,7 @@ function simShell(d, k, a, fileHTML, appHTML) {
         </div>
       </div>
     </div>
+    <div class="sx-foot"><a class="sx-back" href="#day-${d.day}-lab" title="Back to Day ${d.day}'s progress">← Back to Progress</a>${next ? `<a class="sx-ret nx" href="#${next.h}">${next.t}</a>` : `<span class="sx-ret off" title="Finish every Day ${d.day} Skill Activity to open">🔒 Day ${d.day + 1}</span>`}</div>
   </div></div></section>`;
 }
 function wireSim() {
@@ -816,8 +831,12 @@ function adminTrainee(h, r) {
 }
 
 /* ---------- routing: hash routes, the LSH standard (#overview, #practice, #day-N-lab, #day-N-lab-K, #file, #scorecards, #admin…) ---------- */
+let NEXT_SET = '';
+const nextHash = () => { const r = resumeTarget(); return r ? `day-${r.day}-lab-${firstOpen(r) || 1}` : 'scorecards'; };
 function route() {
-  const h = location.hash.slice(1) || 'overview';
+  let h = location.hash.slice(1) || 'overview';
+  // #next: straight to the next Skill Activity not done yet (the course's Practice Lab link), so the order is never in doubt
+  if (h === 'next') { h = nextHash(); NEXT_SET = h; history.replaceState(null, '', '#' + h); }
   nav(h);
   document.querySelectorAll('#dv').forEach(x => x.remove());
   const m = h.match(/^day-(\d)(?:-lab(?:-(\d))?)?$/);
