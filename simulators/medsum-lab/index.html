@@ -9,18 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Merriweather:wght@700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lsh.css">
-<!-- 🗂 each trainee works their own case file: ?case=<slug> from the course, or the one opened last on this device. This copy is the Whitfield
-     file's; the others (c/<slug>/) are written from it by .github/scripts/md-cases.mjs. -->
-<script src="/practice-lab/data/case-list.js"></script>
-<script>
-(function () {
-  var HERE = 'whitfield', list = window.MD_CASES || [], q = null, want = null;
-  try { q = new URLSearchParams(location.search).get('case'); } catch (e) {}
-  try { if (q && list.some(function (c) { return c.slug === q; })) localStorage.setItem('md.labCase', q); want = q || localStorage.getItem('md.labCase'); } catch (e) { want = q; }
-  var c = list.filter(function (x) { return x.slug === want; })[0];
-  if (c && c.slug !== HERE) location.replace(c.path + location.hash);
-})();
-</script>
+<!-- 🗂 The course site picks a case per trainee (practice-lab/data/case-list.js); the Portal copy is the Whitfield file only. -->
 <style>
 /* Med Sum & Demand Practice Lab: the LSH course sheet (lsh.css) plus the work tools the Demand Specialist uses */
 .dexh .dl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
