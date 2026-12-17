@@ -36,7 +36,7 @@ export const SSO_PROGRAMS = {
     'IMMIGRATION LAW': 'https://immigrationlawtraining.legalsupporthelp.workers.dev/',
     // (five days on the standard LSH course engine: Portal sign-in, records in the shared course KV under fl:)
     'FAMILY LAW': 'https://familylawtraining.legalsupporthelp.workers.dev/',
-    // (a static five-day course like Immigration Law: it opens from here once an admin approves access, progress in the browser)
+    // (five days on the standard LSH course engine since 4 Dec 2026: Portal sign-in, records in the shared course KV under ip:)
     'INTELLECTUAL PROPERTY LAW': 'https://intellectualpropertylawtraining.legalsupporthelp.workers.dev/',
     // (five days on the standard LSH course engine: Portal sign-in, records in the shared course KV under bl:)
     'BUSINESS LAW': 'https://businesslawtraining.legalsupporthelp.workers.dev/',

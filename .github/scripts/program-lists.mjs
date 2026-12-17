@@ -1,5 +1,8 @@
 // 🎓 One list of programs (functions/_programs.js), and every other per-program list follows it (platform QA 2026-12-17):
 //   - the uptime check (uptime.mjs) watches every program /api/launch opens (launch.js SSO_PROGRAMS), each by its own address;
+//   - Program Progress (program-progress.js) and Attendance (_attendance.js) read every program that keeps records in the
+//     course KV, with _programs.js's label and prefix and launch.js's address (Immigration Law keeps its progress in the
+//     browser, so there is nothing of it to read: BROWSER_ONLY);
 //   - Trainee Progress (progress-records.js) and Attendance (attendance.html) give a tab to every program the server lists
 //     (program-progress.js and _attendance.js PROGRAMS), each named as on its LSH Academy Index card (programs.html PROGRAM_NAMES).
 // (launch.js SSO_PROGRAMS itself is checked against _programs.js by sso-audience.mjs.)
@@ -25,12 +28,24 @@ const have = sites.map((s) => `${s.topic} ${s.url}`).sort();
 if (JSON.stringify(want) !== JSON.stringify(have)) fail(`uptime.mjs watches ${have.length} program address(es), launch.js opens ${want.length}: missing ${want.filter((x) => !have.includes(x)).join(' | ') || 'none'}; extra ${have.filter((x) => !want.includes(x)).join(' | ') || 'none'}`);
 for (const s of sites) if (s.label !== label[s.topic]) fail(`uptime.mjs names ${s.topic} "${s.label}", _programs.js "${label[s.topic]}"`);
 
-// 2. one tab per program the server keeps records for, on both admin pages
-const serverIds = (file) => [...fs.readFileSync(file, 'utf8').matchAll(/^\s*\{ id: '([a-z]+)', label: '/gm)].map((m) => m[1]);
-const progressIds = serverIds('functions/api/program-progress.js'), attendanceIds = serverIds('functions/_attendance.js');
-if (progressIds.join() !== attendanceIds.join()) fail(`program-progress.js PROGRAMS (${progressIds}) and _attendance.js PROGRAMS (${attendanceIds}) list different programs`);
-const unknown = progressIds.filter((id) => !COURSE_PROGRAMS.some((p) => p.id === id));
-if (unknown.length) fail(`program-progress.js lists ${unknown} that functions/_programs.js does not`);
+// 2. the server reads every program that keeps records in the course KV
+const BROWSER_ONLY = ['il'];   // Immigration Law: a static course, progress in the browser (move it out of here when it gets Worker records)
+const serverList = (file) => [...fs.readFileSync(file, 'utf8').matchAll(/^\s*\{ id: '([a-z]+)', label: '([^']+)', prefix: '([^']*)',(?: days: \d+,(?: unit: '[a-z]+',)?(?: dayIds: \[[\d, ]+\],)? url: '([^']+)')?/gm)]
+    .map((m) => ({ id: m[1], label: m[2], prefix: m[3], url: m[4] }));
+const progress = serverList('functions/api/program-progress.js'), attendance = serverList('functions/_attendance.js');
+const progressIds = progress.map((p) => p.id), attendanceIds = attendance.map((p) => p.id);
+const kvIds = COURSE_PROGRAMS.map((p) => p.id).filter((id) => !BROWSER_ONLY.includes(id));
+for (const [file, list] of [['functions/api/program-progress.js', progress], ['functions/_attendance.js', attendance]]) {
+    const ids = list.map((p) => p.id);
+    if (ids.join() !== kvIds.join()) fail(`${file} PROGRAMS (${ids}) should be the programs of _programs.js that keep records in the course KV, in its order (${kvIds}): missing ${kvIds.filter((id) => !ids.includes(id)).join(', ') || 'none'}; extra ${ids.filter((id) => !kvIds.includes(id)).join(', ') || 'none'}`);
+    for (const p of list) {
+        const reg = COURSE_PROGRAMS.find((x) => x.id === p.id); if (!reg) continue;
+        if (p.label !== reg.label || p.prefix !== reg.prefix) fail(`${file} has ${p.id} as "${p.label}" ${p.prefix || "''"}, _programs.js "${reg.label}" ${reg.prefix || "''"}`);
+        if (list === progress && p.url !== launch.SSO_PROGRAMS[reg.topic]) fail(`${file} opens ${p.id} at ${p.url}, /api/launch at ${launch.SSO_PROGRAMS[reg.topic]}`);
+    }
+}
+
+// 3. one tab per program the server keeps records for, on both admin pages
 const literal = (src, name) => { const m = new RegExp(`const ${name} = ([\\[{][\\s\\S]*?[\\]}]);`).exec(src); return m ? new Function(`return ${m[1]};`)() : null; };
 const cardName = literal(fs.readFileSync('programs.html', 'utf8'), 'PROGRAM_NAMES');
 if (!cardName) fail('programs.html: PROGRAM_NAMES not found');
@@ -46,4 +61,4 @@ for (const page of ['progress-records.js', 'attendance.html']) {
 
 fs.rmSync(tmp, { recursive: true, force: true });
 if (failures.length) { console.log(`\n${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
-console.log(`Every per-program list follows functions/_programs.js: the uptime check watches all ${sites.length} programs /api/launch opens; Trainee Progress and Attendance have a tab for each of the ${progressIds.length} programs the server keeps records for.`);
+console.log(`Every per-program list follows functions/_programs.js: the uptime check watches all ${sites.length} programs /api/launch opens; Program Progress and Attendance read the ${progressIds.length} programs that keep records in the course KV (all but ${BROWSER_ONLY}), and their pages have a tab for each.`);
