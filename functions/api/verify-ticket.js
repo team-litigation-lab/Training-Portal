@@ -13,7 +13,7 @@ const MAX_AHEAD_MS = 10 * 60 * 1000;
 // tools' and the Portal's own audiences are good here: a ticket made for a program is that program's alone, so it can't be
 // turned into a Portal session or a CMS / KB / Ring Channel sign-in. A ticket with no p (made before the audience existed,
 // or by a course not yet updated) is still taken.
-export const TOOL_AUDIENCES = ['kb', 'cms', 'ringchannel', 'portal', 'tool'];
+export const TOOL_AUDIENCES = ['kb', 'cms', 'ringchannel', 'trainerpulse', 'portal', 'tool'];
 const enc = new TextEncoder();
 const reply = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
