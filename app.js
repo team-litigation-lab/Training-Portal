@@ -277,13 +277,6 @@ function stopHeartbeat() {
     }
 }
 
-// 2c. STUBS — called by portal.js after login but not yet implemented.
-// Kept as safe no-ops so the post-login chain doesn't throw; each is a
-// separate task from session heartbeat.
-function refreshSiteState() {
-    // TODO: pause/lock site-state polling — not yet implemented.
-}
-
 // 3. MASTER CONTROL (ADMIN)
 function openAdminDashboard() {
     const session = getSession();
