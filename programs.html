@@ -372,9 +372,6 @@
         .sim-banner-row .sim-banner::before, .sim-banner-row .sim-banner-go, .sim-banner-row .sim-banner-ic { animation: none; }
         .sim-banner-row .sim-banner, .sim-banner-row .sim-banner-go { transition: none; }
     }
-    /* TrainerPulse, the trainers' own tool: a fifth banner across the whole row, there only for a signed-in admin */
-    .sim-banner[hidden] { display: none; }
-    .sim-banner-row .sim-banner-trainer { grid-column: 1 / -1; }
     @media (max-width: 1150px) { .sim-banner-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 620px) { .sim-banner-row { grid-template-columns: 1fr; } }
     .sim-banner-ic { width: 48px; height: 48px; border-radius: 14px; background: rgba(249,115,22,.18); border: 1px solid rgba(253,186,116,.45); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
@@ -564,12 +561,6 @@
     <a class="sim-banner" id="cms-banner" href="/api/launch?tool=cms" target="_blank" rel="noopener">
         <span class="sim-banner-ic">🗂</span>
         <span class="sim-banner-tx" title="LSH CaseWorX, the practice CMS every program uses: mock case files, the scored Front Desk Drill and your own practice cases. You are signed in from the Portal; your work is saved for your trainer."><b>LSH CaseWorX<sup class="tm" aria-label="trademark">™</sup></b></span>
-        <span class="sim-banner-go">Open →</span>
-    </a>
-    <!-- Trainers only: shown to a signed-in admin (not in 👁 trainee view), and /api/launch refuses anyone else. -->
-    <a class="sim-banner sim-banner-trainer" id="tp-banner" href="/api/launch?tool=trainerpulse" target="_blank" rel="noopener" hidden>
-        <span class="sim-banner-ic">📈</span>
-        <span class="sim-banner-tx" title="TrainerPulse, the training team's dashboard: daily calibration, trainee tracker, attendance, coaching logs and action plans, trainee flags, tasks and schedule, and year-to-date reports. Trainers only. You are signed in from the Portal."><b>TrainerPulse</b></span>
         <span class="sim-banner-go">Open →</span>
     </a>
     </div>
@@ -800,7 +791,6 @@
         const subheadEl = document.getElementById('idx-subhead');
         if ((session.userType !== 'Admin' || asTrainee) && subheadEl) subheadEl.textContent = 'Every LSH training program in one place. Trainees log in once here, then open each program from this page: no separate sign-in inside it.';
         if (session.userType === 'Admin' && !asTrainee) {
-            const tp = document.getElementById('tp-banner'); if (tp) tp.hidden = false;   // 📈 TrainerPulse: trainers only
             if (headingEl) headingEl.innerHTML = 'LSH Academy <span>Index</span> — Admin View';
             if (subheadEl) subheadEl.style.display = 'none';
         }

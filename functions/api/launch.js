@@ -57,17 +57,12 @@ export const SSO_PROGRAMS = {
 export const SSO_TOOLS = {
     cms: 'https://lshcasemanagementtraining-trainingcrm.pages.dev/',
     kb: 'https://lsh-knowledge-base.legalsupporthelp.workers.dev/',
-    ringchannel: 'https://lshringchannel.legalsupporthelp.workers.dev/',
-    // TrainerPulse (the TrainerPulse repo): the training team's own dashboard. Trainers only (ADMIN_ONLY_TOOLS): it holds
-    // every trainee's attendance, scores, coaching logs and the department's costs, so a trainee never gets a ticket for it.
-    trainerpulse: 'https://trainerpulse.legalsupporthelp.workers.dev/'
+    ringchannel: 'https://lshringchannel.legalsupporthelp.workers.dev/'
 };
 // Administrators sign in once, here on the Portal, with their own admin account. Every training program and the
 // tools listed here open signed in as that trainer from a ticket { r: 'a', n: their name }, which each accepts only once
 // (the Master Account's ticket has no name: it opens as the Master Account there). No platform asks for a password again.
-export const ADMIN_TICKET_TOOLS = ['ringchannel', 'cms', 'kb', 'trainerpulse'];
-// Tools only an administrator opens: a trainee (or anyone else) is refused here, before any ticket is made.
-export const ADMIN_ONLY_TOOLS = ['trainerpulse'];
+export const ADMIN_TICKET_TOOLS = ['ringchannel', 'cms', 'kb'];
 const TICKET_TTL_MS = 5 * 60 * 1000;
 // Where inside a program or tool a link lands (?to=): a program's own Live Roleplay, the CMS Front Desk Drill, the CMS's
 // Ring Channel's 💬 Client Messaging (to=messages, messagesQuery) and its 💬 Automated Messaging (to=automessages,
@@ -225,7 +220,6 @@ async function launch({ request, env }) {
         return Response.redirect(`${target}?admin=1${to.query}${to.hash}`, 302);
     }
     if (auth.session.userType !== 'Trainee') return page(403, 'Not available', 'This account can\'t open programs.');
-    if (isTool && ADMIN_ONLY_TOOLS.includes(tool)) return page(403, 'Trainers only', 'This tool is for the training team. If you are a trainer, sign in with your admin account, then open it from LSH Academy Index.');
 
     const user = await env.DB.prepare(`SELECT id, first_name, last_name, batch_id, mi, suffix FROM users WHERE username = ?`).bind(auth.session.username).first();
     if (!user || !user.first_name || !user.last_name) return page(403, 'Account incomplete', 'Your account has no name on record. Please tell your trainer.');
