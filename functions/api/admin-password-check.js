@@ -73,7 +73,7 @@ export async function onRequestPost({ request, env }) {
     rows.push({ name: 'The Portal', url: new URL(request.url).origin + '/', v: !String(env.MASTER_ADMIN_PASSWORD || '').trim()
         ? ['NOT SET', 'bad', 'The Portal has no MASTER_ADMIN_PASSWORD.']
         : verifyMasterCredentials(env, MASTER_USERNAME, password) ? ['OK', 'ok', 'Accepts the admin password.'] : ['INCORRECT', 'bad', 'This is not the Portal\'s MASTER_ADMIN_PASSWORD, so the other results below compare against the wrong password.'] });
-    // the five programs
+    // every program /api/launch opens (launch.js SSO_PROGRAMS)
     const jobs = Object.entries(SSO_PROGRAMS).map(async ([key, url]) => {
         const r = await ask(url + 'api/auth/admin', { passphrase: password });
         return { name: NAMES[key] || key, url, v: verdict(r, x => x.status === 200 && x.body && x.body.token, [501]) };
