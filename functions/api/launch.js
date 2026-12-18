@@ -20,8 +20,8 @@ import { requireSession, b64url, isMaster, buildFullName } from '../_utils.js';
 // (they refuse a ticket whose p is another program's; one with no p is still taken during the rollout); see
 // reports/platform-qa/2026-11-19-portal.md "Fixes applied".
 //
-// Only programs whose site accepts tickets are listed. The others still open directly, until they
-// get js/portal-gate.js and the Worker endpoints too (see the Foundational-Training repo).
+// Every program of functions/_programs.js is listed (sso-audience.mjs checks the two agree). Immigration Law's site
+// reads no ticket yet: the ticket is ignored there, and the course opens for anyone with its address.
 export const SSO_PROGRAMS = {
     'STANDARD TRAINING': 'https://foundational-training.legalsupporthelp.workers.dev/',
     'EA  PA TRAINING-OUTSOURCED MANP': 'https://ea-pa-training.legalsupporthelp.workers.dev/',
