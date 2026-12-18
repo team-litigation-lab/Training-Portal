@@ -586,10 +586,8 @@ function dismissAlertLocally() {
 
 // ==========================================
 // SITE LOCK / PAUSE
-// Overrides app.js's `refreshSiteState()` no-op stub (see its "2c. STUBS"
-// comment) now that a real backend exists. GET /api/site-state is public,
-// so this polls regardless of login state — a locked-out admin still
-// needs to see the lock screen.
+// GET /api/site-state is public, so this polls regardless of login
+// state — a locked-out admin still needs to see the lock screen.
 // ==========================================
 let __siteState = { locked: false, paused: false };
 
