@@ -4,7 +4,8 @@
 //     course KV, with _programs.js's label and prefix and launch.js's address (Immigration Law keeps its progress in the
 //     browser, so there is nothing of it to read: BROWSER_ONLY);
 //   - Trainee Progress (progress-records.js) and Attendance (attendance.html) give a tab to every program the server lists
-//     (program-progress.js and _attendance.js PROGRAMS), each named as on its LSH Academy Index card (programs.html PROGRAM_NAMES).
+//     (program-progress.js and _attendance.js PROGRAMS), each named as on its LSH Academy Index card (programs.html PROGRAM_NAMES);
+//   - topics_seed.sql (a new database's topics) names every topic as its card does.
 // (launch.js SSO_PROGRAMS itself is checked against _programs.js by sso-audience.mjs.)
 // Run: node --no-warnings .github/scripts/program-lists.mjs   (from the repository root; nothing is fetched)
 import fs from 'node:fs';
@@ -58,6 +59,10 @@ for (const page of ['progress-records.js', 'attendance.html']) {
         if (cardName && names[id] !== cardName[topic]) fail(`${page} names ${id} "${names[id]}", its card on programs.html "${cardName && cardName[topic]}"`);
     }
 }
+
+// 4. a new database's topics carry the cards' names
+for (const [, key, name] of fs.readFileSync('topics_seed.sql', 'utf8').matchAll(/\('([^']+)', '([^']+)', \d+\)/g))
+    if (cardName && cardName[key] && cardName[key] !== name) fail(`topics_seed.sql names ${key} "${name}", its card "${cardName[key]}"`);
 
 fs.rmSync(tmp, { recursive: true, force: true });
 if (failures.length) { console.log(`\n${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
