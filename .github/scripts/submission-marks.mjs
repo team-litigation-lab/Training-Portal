@@ -33,7 +33,8 @@ INSERT INTO heartbeats VALUES ('ann','Ann Lee','B1','Trainee',NULL,datetime('now
 sql.prepare('INSERT INTO activities VALUES (1, ?, ?, ?)').run('Quiz', qs, 'Published');
 const answers = JSON.stringify([{ questionId: 'q1', response: 'B' }, { questionId: 'q2', response: 'False' }, { questionId: 'q3', response: 'An essay' }, { questionId: 'q4', response: ' LIEN ' }]);
 sql.prepare(`INSERT INTO submissions (id, activity_id, activity_title, trainee_username, answers, status, submitted_at) VALUES (1, 1, 'Quiz', 'ann', ?, 'Graded', '2026-11-01')`).run(answers);
-sql.prepare(`INSERT INTO submissions (id, activity_id, activity_title, trainee_username, answers, status, submitted_at) VALUES (2, 1, 'Quiz', 'ann', ?, 'Needs Review', '2026-11-02')`).run(answers);
+sql.prepare(`INSERT INTO submissions (id, activity_id, activity_title, trainee_username, answers, status, submitted_at, ai_review) VALUES (2, 1, 'Quiz', 'ann', ?, 'Needs Review', '2026-11-02', ?)`).run(answers,
+    JSON.stringify({ traineeCommentary: 'Well done.', keyToCorrection: 'Q2 is True.', adminCommentary: 'Weak on liens.', insights: 'Needs support.', gradingSuggestion: 'About 60.', suggestedScore: 60 }));
 const stmt = (q) => { let a = []; const o = { bind: (...x) => { a = x; return o; }, run: async () => sql.prepare(q).run(...a), first: async () => sql.prepare(q).get(...a) || null, all: async () => ({ results: sql.prepare(q).all(...a) }) }; return o; };
 const env = { DB: { prepare: stmt }, TRAINING_DB: { prepare: stmt }, SESSION_SECRET: 'test-secret' };
 const get = async (username, userType) => {
@@ -54,8 +55,13 @@ else {
 }
 if (/correctAnswer|"lien"|"True"/.test(JSON.stringify(mine))) fail('the answer key must never reach a trainee');
 if (pending && pending.question_results) fail('a submission not graded yet says nothing per question');
+// the AI review's trainer half (commentary, insights, grading suggestion, suggested score) is never sent to the trainee
+if (!pending || !pending.ai_review || pending.ai_review.traineeCommentary !== 'Well done.' || pending.ai_review.keyToCorrection !== 'Q2 is True.') fail(`a trainee gets the AI review's commentary and key to correction: ${JSON.stringify(pending && pending.ai_review)}`);
+if (/Weak on liens|Needs support|About 60|suggestedScore/.test(JSON.stringify(mine))) fail(`the AI review's trainer-only fields must not reach a trainee: ${JSON.stringify(pending && pending.ai_review)}`);
 const admin = await get('boss', 'Admin');
 if ((admin.submissions || []).some((s) => s.question_results)) fail('an admin has the key with the activity: no per-question verdicts are added');
+{ const a2 = (admin.submissions || []).find((s) => s.id === 2);
+  if (!a2 || !a2.ai_review || a2.ai_review.suggestedScore !== 60 || a2.ai_review.insights !== 'Needs support.') fail(`an admin gets the whole AI review: ${JSON.stringify(a2 && a2.ai_review)}`); }
 // the Details view and the PDF use the verdict, and show a key only when there is one
 const app = fs.readFileSync('app.js', 'utf8');
 if ((app.match(/answerIsCorrect\(sub, q, given\)/g) || []).length < 2) fail('renderSubmissionAnswersHtml and buildSubmissionReportLines should both use answerIsCorrect');
