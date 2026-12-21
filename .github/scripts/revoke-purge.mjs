@@ -201,11 +201,13 @@ check(count(`SELECT COUNT(*) n FROM deleted_users WHERE username = 'zed'`) === 1
 g = await read(await revoke.onRequestGet({ request: reqGet(trainer), env }));
 check(g.status === 200 && !(g.body.jobs || []).length, 'and the job is closed');
 //    c. nothing is left half-done before the backup: a revoke stopped at its backup leaves the account and its work
-sql.exec(`INSERT INTO users (username, first_name, last_name, email, status, user_type, batch_id) VALUES ('kim','Kim','Sy','k@x','Approved','Trainee','B101026')`);
+sql.exec(`INSERT INTO users (username, first_name, last_name, email, status, user_type, batch_id, password) VALUES ('kim','Kim','Sy','k@x','Approved','Trainee','B101026','pbkdf2:100000:kimsalt:kimhash')`);
 r = await read(await revoke.onRequestPost({ request: req(trainer, { userId: idOf('kim') }), env }));
 check(r.body.needsBackup && !!one(`SELECT id FROM users WHERE username = 'kim'`), 'a revoke waiting on its backup has deleted nothing');
 g = await read(await revoke.onRequestGet({ request: reqGet(trainer), env }));
 check(!(g.body.jobs || []).some(j => j.username === 'kim'), 'and is not finished on its own: she is still on the list to revoke again');
+//    d. a job kept partway never holds their password hash (it outlives the account row)
+check(!/kimhash|kimsalt/.test(JSON.stringify(sql.prepare(`SELECT data FROM revoke_jobs`).all())), 'a revoke job never keeps the password hash');
 
 if (failures.length) { console.log(`\n${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
 console.log('\nRevoke test passed (the records are filed before anything is deleted, then nothing of theirs is left, scores included; the audit trail and the tombstone stay; the rest of the batch is untouched).');

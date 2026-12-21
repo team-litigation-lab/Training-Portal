@@ -100,7 +100,10 @@ export async function onRequestPost({ request, env }) {
             const records = await collectUserRecords(env, user);
             const name = fullName(user);
             const onePrograms = [...new Set((records.course || []).map(c => c.label))];
-            job = { user, name, by: session.username, at: new Date().toISOString(),
+            // (the job keeps who they were for the later steps, never their password hash: a job that stops partway stays in
+            // revoke_jobs after the account row itself is gone)
+            const { password: _pw, ...account } = user;
+            job = { user: account, name, by: session.username, at: new Date().toISOString(),
                 courseKeys: (records.course || []).flatMap(c => c.keys.map(k => k.key)),
                 tokens: (records.emailPractice || []).map(r => r.token).filter(Boolean),
                 courseIncomplete: records.courseIncomplete || [], gone: {} };
