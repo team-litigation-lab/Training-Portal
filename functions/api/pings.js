@@ -21,8 +21,13 @@ export async function onRequestGet({ request, env }) {
         if (since) {
             query += ` AND fired_at > ?`;
             binds.push(since);
+            query += ` ORDER BY fired_at ASC LIMIT 20`;
+        } else {
+            // A page's first ask (no since): the LATEST 20, oldest first. The page takes the last one as where it is up to and
+            // shows nothing (portal.js applyPingsData); with the oldest 20 it was up to the 20th ping ever sent, and its next
+            // polls showed every later old ping again as if it had just been sent, on every page load.
+            query = `SELECT * FROM (${query} ORDER BY fired_at DESC, id DESC LIMIT 20) ORDER BY fired_at ASC, id ASC`;
         }
-        query += ` ORDER BY fired_at ASC LIMIT 20`;
 
         const { results } = await env.DB.prepare(query).bind(...binds).all();
         let rows = results || [];
