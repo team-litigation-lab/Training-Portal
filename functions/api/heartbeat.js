@@ -1,4 +1,4 @@
-import { json, getCookie, verifySessionToken, requireSession, upsertSessionHeartbeat, HEARTBEAT_GRACE_SECONDS, SESSION_IDLE_SECONDS, renewedSessionCookie, MASTER_USERNAME, sessionGoogleOk, googleNeededMessage } from '../_utils.js';
+import { json, getCookie, verifySessionToken, requireSession, upsertSessionHeartbeat, HEARTBEAT_GRACE_SECONDS, SESSION_IDLE_SECONDS, renewedSessionCookie, MASTER_USERNAME, sessionGoogleOk, googleNeededMessage, buildFullName } from '../_utils.js';
 
 export async function onRequestGet({ request, env }) {
     // Who's currently online, their real name, and which case they're
@@ -38,11 +38,14 @@ export async function onRequestPost({ request, env }) {
 
     // The Master Account has no users row by design (login.js): skip the
     // revocation check for it, as requireSession, me.js and _middleware.js do.
+    // (the name shown for them in Online now and Trainee Monitoring is the account's own, as /api/me gives it: never one the page sends)
+    let accountName = session.fullName || session.username;
     if (session.username !== MASTER_USERNAME) {
-        const liveUser = await env.DB.prepare(`SELECT status FROM users WHERE username = ?`).bind(session.username).first();
+        const liveUser = await env.DB.prepare(`SELECT status, first_name, mi, last_name, suffix FROM users WHERE username = ?`).bind(session.username).first();
         if (!liveUser || liveUser.status !== 'Approved') {
             return json({ success: false, error: 'Your access has been revoked.', code: 'ACCESS_REVOKED' }, 401);
         }
+        accountName = buildFullName(liveUser) || accountName;
     }
 
     const db = env.DB;
@@ -54,14 +57,15 @@ export async function onRequestPost({ request, env }) {
     if (!row && !fresh) return json({ success: false, error: 'Session expired.', code: 'SESSION_EXPIRED' }, 401);
     let body;
     try { body = await request.json(); } catch (e) { return json({ success: false, error: 'Invalid request body.' }, 400); }
-    const { fullName, currentCase } = body;
+    const { currentCase } = body;
 
     // Identity comes from the verified session, not the request body —
     // otherwise anyone could POST a heartbeat claiming to be any username,
-    // overwriting that user's "currently online" row.
+    // overwriting that user's "currently online" row. The name too: a fullName in the body used to be shown as is, so a
+    // trainee could appear in Online now and Trainee Monitoring under anyone's name.
     await upsertSessionHeartbeat(db, {
         username: session.username,
-        fullName: fullName || session.username,
+        fullName: accountName,
         batchId: session.batchId,
         userType: session.userType,
         currentCase: currentCase || null
