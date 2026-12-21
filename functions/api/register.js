@@ -7,6 +7,11 @@ import { json, logActivity, hashPassword, isUsernameTombstoned, MASTER_USERNAME,
 // editing their password down to letters and numbers. Keep this rule, portal.js's validateRegPassword and
 // update-user.js's PASSWORD_RE the same.
 const REG_PASSWORD_RE = /^[\s\S]{8,128}$/;
+// The username rule create-user.js and update-user.js already apply (and the registration page's own filter,
+// data-allow="alnum-underscore"). The admin pages put a username inside onclick="…('<username>')" handlers (the access
+// queue, Program Access, Broadcast & Ping), where a quote would end the string: one registered straight to this endpoint
+// with a quote in it ran its own script in a trainer's session when they pressed Approve.
+const USERNAME_RE = /^[A-Za-z0-9_]{3,30}$/;
 
 export async function onRequestPost({ request, env }) {
     const db = env.DB;
@@ -27,6 +32,9 @@ export async function onRequestPost({ request, env }) {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
         return json({ success: false, error: 'Please enter a valid email address.' }, 400);
+    }
+    if (typeof username !== 'string' || !USERNAME_RE.test(username)) {
+        return json({ success: false, error: 'Username: 3 to 30 letters, numbers or underscores.' }, 400);
     }
     if (!['Admin', 'Trainee'].includes(userType)) {
         return json({ success: false, error: 'Invalid user type.' }, 400);
