@@ -83,7 +83,8 @@ export async function onRequestGet({ request, env }) {
             const totalSubmissions = submissions.length;
             const gradedAll = submissions.filter(s => s.status === 'Graded' && s.score !== null && s.score !== undefined);
             const avgBatchScore = gradedAll.length
-                ? Math.round((gradedAll.reduce((a, s) => a + Number(s.score), 0) / gradedAll.length) * 10) / 10
+                // (as a percentage, like each trainee's average: an older all-objective grade kept in raw points is read by gradeAsPercent)
+                ? Math.round((gradedAll.reduce((a, s) => a + Number(gradeAsPercent(s, questionsOf.get(s.activity_id))), 0) / gradedAll.length) * 10) / 10
                 : null;
             const pendingGrades = submissions.filter(s => s.status === 'Needs Review').length;
 

@@ -40,5 +40,7 @@ if (n !== 3) fail(`the leaderboard should count 3 activities completed, not the 
 const lb = (l.leaderboard || []).find(r => r.fullName === 'Ann Lee');
 if (!lb || lb.rating !== 78.8) fail(`an old raw-points grade reads as its percentage on the leaderboard: ${JSON.stringify(lb)}`);
 if (!/"avgScore":78.8/.test(p)) fail(`and on progress: ${p.slice(0, 300)}`);
+// and the admin's "Avg batch score" tile reads it the same way (it averaged the raw 3 as 3%: 60.8 instead of 78.8)
+if (!/"avgBatchScore":78.8/.test(p)) fail(`the admin's batch average reads an old raw-points grade as its percentage too: ${p.slice(0, 300)}`);
 if (failures.length) { console.log(`\n${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
 console.log('Completion and the leaderboard count only the activities a trainee can see.');
