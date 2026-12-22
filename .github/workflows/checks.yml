@@ -128,6 +128,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/sim-session.cjs
+      - name: Master Control in a new tab (a signed-in admin's bookmark or second tab asks /api/me and opens it; a trainee goes to LSH Academy Index, signed out to the admin sign-in)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/core-new-tab.cjs
       - name: Whose score is it (every simulator page records the signed-in trainee's score under their own account, never a name from the link or the browser)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules

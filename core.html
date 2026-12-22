@@ -108,7 +108,20 @@
             // Trainees don't sign in on the main portal any more — only
             // admins use this page (Master Control / monitoring).
             if (!s) {
-                window.location.replace('/admin-login.html');
+                // A new tab (a bookmark, a typed address, a restored browser) has the signed cookie but no copy of the
+                // person in this tab's storage: ask /api/me, as programs.html does, before sending anyone to sign in.
+                // (Straight to /admin-login.html would bounce a signed-in admin on to LSH Academy Index.) The page stays
+                // hidden while it asks, then loads again with the session stored, so every script starts signed in.
+                document.documentElement.style.visibility = 'hidden';
+                fetch('/api/me', { credentials: 'include', cache: 'no-store' })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .catch(function () { return null; })
+                    .then(function (d) {
+                        const u = d && d.user;
+                        if (u && u.userType === 'Admin') { sessionStorage.setItem('LSH_SESSION_V1', JSON.stringify(u)); window.location.replace(window.location.href); }
+                        else if (u) window.location.replace('/programs.html');
+                        else window.location.replace('/admin-login.html');
+                    });
             } else if (s.userType !== 'Admin') {
                 sessionStorage.removeItem('LSH_SESSION_V1'); localStorage.removeItem('LSH_SESSION_V1');
                 window.location.replace('/programs.html');
