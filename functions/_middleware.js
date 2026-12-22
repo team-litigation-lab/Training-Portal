@@ -15,6 +15,9 @@ const ADMIN_PAGES = [/^\/(core|attendance|progress|referrals|system)(\.html)?\/?
 // page) is sent to the trainee sign-in, and comes back here once signed in. The main page itself stays public.
 const MEMBER_PAGES = [/^\/programs(\.html)?\/?$/i, /^\/flashcards(\.html)?\/?$/i];   // 🃏 Flash Cards (Daily Digest) too
 const PROTECTED = [/^\/simulators(\.html)?\/?$/i, /^\/simulators\//i];
+// The public Blueprint page (blueprint.html) draws its top bar with the simulators' shared stylesheet. It holds styling only
+// (no data, no links to anything gated), so it is served to everyone; nothing else under /simulators/ is.
+const PUBLIC_IN_PROTECTED = [/^\/simulators\/sim\.css$/i];
 // The Call Simulator is LSH Ring Channel's (the training phone itself): a link to the Portal's opens it there, through the
 // Portal's sign-in (/api/launch?tool=ringchannel&to=calls), on the line the link names and with a graded call ringing at
 // once when it asks for one (api/launch.js callsQuery).
@@ -114,7 +117,7 @@ async function gate(context) {
         }
         return new Response(null, { status: 302, headers: { Location: '/admin-login.html', 'Cache-Control': 'no-store' } });
     }
-    if (!PROTECTED.some((re) => re.test(path))) return next();
+    if (!PROTECTED.some((re) => re.test(path)) || PUBLIC_IN_PROTECTED.some((re) => re.test(path))) return next();
     // A course opened a simulator with a signed ticket (?ticket=, its js/lsh-tool-links.js): sign the trainee in from it (the same session
     // as /api/login), then reload the address without the ticket, so they never see the sign-in page. A signed-in admin keeps their
     // session; a refused or expired ticket goes on as before (an existing session, else the sign-in page).
