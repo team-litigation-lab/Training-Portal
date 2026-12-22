@@ -138,6 +138,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/core-new-tab.cjs
+      - name: The signed-in name at the foot of Master Control is shown as text (markup in a registered name never runs)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/signed-in-name.cjs
       - name: Whose score is it (every simulator page records the signed-in trainee's score under their own account, never a name from the link or the browser)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
