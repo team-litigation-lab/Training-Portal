@@ -18,6 +18,12 @@ export async function onRequestPost({ request, env }) {
     }
     const user = await db.prepare(`SELECT * FROM users WHERE id = ?`).bind(userId).first();
     if (!user) return json({ success: false, error: 'User not found.' }, 404);
+    // Only a registration still waiting is decided here. Without this, a stale screen or a replayed request flipped one already
+    // decided: a declined registration approved, or an approved (or suspended) account 'Rejected', which signs it out of everything.
+    // Suspend / Restore is update-access.js; Revoke is revoke-user.js.
+    const notPending = (status) => json({ success: false, code: 'NOT_PENDING', status,
+        error: `This registration was already ${status === 'Approved' ? 'approved' : status === 'Rejected' ? 'declined' : 'decided (' + status + ')'}. Reload the list to see it as it is now.` }, 409);
+    if (user.status !== 'Pending') return notPending(user.status);
     // Any trainer (adminOnly above) or the Master Account may approve or reject any pending registration,
     // a trainee's or another Admin / Trainer's.
     // A Batch ID is a batch of trainees going through the course together, which is
@@ -27,9 +33,12 @@ export async function onRequestPost({ request, env }) {
     if (newStatus === 'Approved' && !batchId && user.user_type !== 'Admin') {
         batchId = await nextBatchId(db, user.user_type, user.training_start_date);
     }
+    // (still Pending as it is written: two trainers deciding the same registration at once can't both win)
     await db.prepare(
-        `UPDATE users SET status = ?, batch_id = ? WHERE id = ?`
+        `UPDATE users SET status = ?, batch_id = ? WHERE id = ? AND status = 'Pending'`
     ).bind(newStatus, batchId, userId).run();
+    const now = await db.prepare(`SELECT status FROM users WHERE id = ?`).bind(userId).first();
+    if (!now || now.status !== newStatus) return notPending(now ? now.status : 'removed');
     await logActivity(db, session.username, session.batchId, 'update-status', { userId, newStatus, batchId });
     return json({ success: true, batchId: newStatus === 'Approved' ? batchId : undefined });
 }

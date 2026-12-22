@@ -4,7 +4,8 @@
 // (functions/api/create-user.js) and approve or reject any pending registration, a trainee's or
 // another Admin / Trainer's (functions/api/update-status.js).
 // Checks: a trainer may create an admin account and approve it; a trainer may reject another; the Master
-// Account approves one too; an approved trainer gets no Batch ID; a trainer approves a trainee, which issues one.
+// Account approves one too; an approved trainer gets no Batch ID; a trainer approves a trainee, which issues one; a registration
+// already decided (approved, declined, suspended) is never flipped by a stale or replayed request (409 NOT_PENDING).
 // Run: node --no-warnings .github/scripts/admin-approval.mjs   (from the repository root)
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
@@ -74,6 +75,21 @@ r = await read(await status.onRequestPost({ request: req(trainer, { userId: idOf
 check(r.status === 200 && r.body.success, `a trainer still approves a trainee: ${r.status} ${r.body.error || ''}`);
 check(rowOf('pendingtrainee').status === 'Approved', 'the trainee is Approved');
 check(/^B\d{6}$/.test(rowOf('pendingtrainee').batch_id || ''), `with a Batch ID: ${rowOf('pendingtrainee').batch_id}`);
+
+// Only a registration still Pending is decided: a stale screen or a replayed request can't flip one already decided (409).
+{
+    const before = rowOf('pendingtrainee');
+    r = await read(await status.onRequestPost({ request: req(trainer, { userId: idOf('pendingtrainee'), newStatus: 'Rejected' }), env }));
+    check(r.status === 409 && r.body.code === 'NOT_PENDING' && /already approved/.test(r.body.error || ''), `rejecting an approved account is refused with a clear message: ${r.status} ${r.body.error || ''}`);
+    check(rowOf('pendingtrainee').status === 'Approved' && rowOf('pendingtrainee').batch_id === before.batch_id, 'and the account stays Approved with its Batch ID');
+    r = await read(await status.onRequestPost({ request: req(trainer, { userId: idOf('pendingtrainee'), newStatus: 'Approved' }), env }));
+    check(r.status === 409, `approving it a second time (a replayed request) is refused: ${r.status}`);
+    sql.prepare(`INSERT INTO users (username, first_name, last_name, email, status, user_type) VALUES ('declined', 'Dee', 'Clined', 'd@x', 'Rejected', 'Trainee'), ('held', 'Hel', 'D', 'h@x', 'Suspended', 'Trainee')`).run();
+    r = await read(await status.onRequestPost({ request: req(trainer, { userId: idOf('declined'), newStatus: 'Approved' }), env }));
+    check(r.status === 409 && /already declined/.test(r.body.error || '') && rowOf('declined').status === 'Rejected', `a declined registration can't be approved by a stale screen: ${r.status} ${rowOf('declined').status}`);
+    r = await read(await status.onRequestPost({ request: req(trainer, { userId: idOf('held'), newStatus: 'Approved' }), env }));
+    check(r.status === 409 && rowOf('held').status === 'Suspended', `a suspended account isn't restored here (that is Program Access → Restore): ${r.status} ${rowOf('held').status}`);
+}
 
 // Any trainer edits another trainer's account (functions/api/update-user.js).
 r = await read(await edit.onRequestPost({ request: req(trainer, { userId: idOf('pendingadmin'), email: 'pat.cruz@example.com' }), env }));
