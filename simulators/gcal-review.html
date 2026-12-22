@@ -255,8 +255,19 @@ function calHtml(c) {
     return `<details><summary>👁 Show every appointment in detail (${ap.length}): time, time zone, guests, color, notifications, notes</summary>${ap.length ? `<div class="rv-tw"><table><tr><th>Title</th><th>When</th><th>Where / Meet</th><th>Guests</th><th>Color</th><th>Notifications</th><th>Description</th></tr>${ap.map(e => `<tr><td>${esc(e.title)}<div class="rv-sub">${esc(e.calendar)}</div></td><td>${esc(e.day || '')} ${esc(e.date)}<br>${esc(e.time)}<div class="rv-sub">${e.eventTimeZone ? 'Event: ' + esc(e.eventTimeZone) : esc(e.timeZone || '')}</div></td><td>${esc(e.location || '') || '<span class="rv-sub">none</span>'}${e.googleMeet ? '<br>Google Meet' : ''}</td><td>${(e.guests || []).length ? e.guests.map(esc).join('<br>') : '<span class="rv-sub">none</span>'}</td><td>${esc(e.color || '')}</td><td>${(e.notifications || []).length ? e.notifications.map(esc).join('<br>') : '<span class="rv-sub">none</span>'}</td><td>${esc(e.description || '') || '<span class="rv-sub">none</span>'}</td></tr>`).join('')}</table></div>` : '<p class="rv-none">No appointments of their own.</p>'}</details>
         ${(c.requests || []).length ? `<details><summary>📞 What the callers asked</summary>${(c.requests || []).map(q => `<div style="margin:6px 0;font-size:13px"><b>${esc(q.kind === 'book' ? (q.type || 'Book') : q.kind === 'move' ? 'Move' : 'Cancel')} – ${esc(q.caller)}</b>${q.canDo ? ` <span class="rv-sub">(${esc(q.canDo)})</span>` : ''}<br>“${esc(q.callerSaid)}”</div>`).join('')}</details>` : ''}`;
 }
-const scoreOk = (t) => !t.bad && (t.score === '' || (Number.isFinite(Number(t.score)) && Number(t.score) >= 0 && Number(t.score) <= 100));
+/* 📅 The Calendaring Activity (track 'activity') is scored ALL OR NOTHING PER ITEM, not like the calendar mock call: the items fully right out of
+   its total (19), read on the 5-point scale (right / total × 5) — e.g. 4/19 = 1.05/5. The trainer types the items right; its % is what is saved
+   as the score (so the course's Scorecard reads it as before), with the items and the total kept beside it. */
+const isAct = (r) => !!r && r.track === 'activity';
+function actTotal(r) {
+    const a = r && r.calendar && r.calendar.automatedCheck, m = a && /of\s+(\d+)\s+items/i.exec(String(a.requestsFullyRight || ''));
+    return m ? Number(m[1]) : 19;
+}
+const actRight = (r) => { const a = r && r.calendar && r.calendar.automatedCheck, m = a && /^(\d+)\s+of/i.exec(String(a.requestsFullyRight || '')); return m ? Number(m[1]) : null; };
+const of5 = (n, tot) => (Math.round(n / tot * 500) / 100).toFixed(2);
+const scoreOk = (t) => !t.bad && (t.score === '' || (Number.isFinite(Number(t.score)) && Number(t.score) >= 0 && (t.of ? Number.isInteger(Number(t.score)) && Number(t.score) <= t.of : Number(t.score) <= 100)));
 const SCORE_MSG = 'The score must be a number from 0 to 100. Your notes and points are saved without it until it fits.';
+const ITEMS_MSG = (of) => `The items right must be a whole number from 0 to ${of}. Your notes and points are saved without it until it fits.`;
 function trainerHtml(r) {
     const t = R.t, fin = r.status === 'final';
     return `<h3>👤 Your manual feedback</h3>
@@ -265,8 +276,11 @@ function trainerHtml(r) {
         <h4>Additional points (what the AI missed)</h4>
         <div id="rv-points">${t.points.map((p, i) => `<div class="rv-pt"><input type="text" data-pt="${i}" aria-label="Additional point ${i + 1}" value="${esc(p)}" ${fin ? 'disabled' : ''}>${fin ? '' : `<button type="button" class="btn btn-ghost" data-a="pt-del" data-i="${i}" aria-label="Remove point ${i + 1}">✕</button>`}</div>`).join('')}</div>
         ${fin ? '' : '<button type="button" class="btn btn-ghost" data-a="pt-add">+ Add a point</button>'}
-        <div style="display:flex;gap:10px;align-items:center;margin-top:10px;max-width:260px"><label for="rv-score" style="white-space:nowrap;font-weight:700;font-size:13.5px">Score (optional)</label><input id="rv-score" type="number" min="0" max="100" value="${esc(t.score)}" aria-describedby="rv-score-err" ${scoreOk(t) ? '' : 'aria-invalid="true"'} ${fin ? 'disabled' : ''}><span class="rv-sub">/100</span></div>
-        <div id="rv-score-err" class="rv-err" aria-live="polite">${scoreOk(t) ? '' : SCORE_MSG}</div>
+        ${t.of ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><label for="rv-score" style="white-space:nowrap;font-weight:700;font-size:13.5px">Score: items fully right</label><input id="rv-score" type="number" min="0" max="${t.of}" step="1" value="${esc(t.score)}" placeholder="${actRight(r) != null ? esc(actRight(r)) : ''}" aria-describedby="rv-score-err rv-score-of5" ${scoreOk(t) ? '' : 'aria-invalid="true"'} ${fin ? 'disabled' : ''} style="width:70px"><span class="rv-sub">/ ${t.of}</span>
+            <b id="rv-score-of5" style="font-size:13.5px">${scoreOk(t) && t.score !== '' ? `= ${of5(Number(t.score), t.of)}/5 (${Math.round(Number(t.score) / t.of * 100)}%)` : ''}</b></div>
+            <p class="rv-sub" style="margin:4px 0 0">All or nothing per item: an item counts only when every part of it is right. The score is read on the 5-point scale (items right / ${t.of} × 5).${actRight(r) != null ? ` The automated check found ${esc(actRight(r))}.` : ''}</p>`
+        : `<div style="display:flex;gap:10px;align-items:center;margin-top:10px;max-width:260px"><label for="rv-score" style="white-space:nowrap;font-weight:700;font-size:13.5px">Score (optional)</label><input id="rv-score" type="number" min="0" max="100" value="${esc(t.score)}" aria-describedby="rv-score-err" ${scoreOk(t) ? '' : 'aria-invalid="true"'} ${fin ? 'disabled' : ''}><span class="rv-sub">/100</span></div>`}
+        <div id="rv-score-err" class="rv-err" aria-live="polite">${scoreOk(t) ? '' : t.of ? ITEMS_MSG(t.of) : SCORE_MSG}</div>
         <div class="rv-btns">${fin
             ? `<span class="chip final">📤 Sent to ${esc(r.name || 'the trainee')} ${esc(when(r.finalizedAt))}</span><button type="button" class="btn btn-ghost" data-a="reopen" title="Take the report back from the trainee and edit it">↩ Take it back to edit</button>`
             : `<button type="button" class="btn btn-orange" data-a="finalize" ${r.aiStatus === 'pending' ? 'disabled title="Wait for the AI review"' : ''}>📤 Send final report to ${esc(r.name || 'the trainee')}</button><span class="rv-saved" id="rv-saved" role="status">${esc(R.saved)}</span>`}</div>`;
@@ -276,7 +290,10 @@ function paintRow(prev) {
     const r = R.row, el = $('#rv-main'); if (!r || !el) return;
     if (!R.t || R.tid !== r.id) {   // the first look at this submission: what is typed starts as what the server holds
         const t = r.trainer || {};
-        R.t = { notes: String(t.notes || ''), points: (Array.isArray(t.points) ? t.points : []).map(x => String(x == null ? '' : x)), score: t.score == null ? '' : String(t.score), bad: false };
+        // (📅 the Calendaring Activity: the score is typed as the items right; a score saved as a % only is read back as items)
+        const of = isAct(r) ? (Number(t.of) || actTotal(r)) : 0;
+        const sc = of ? (t.items != null ? String(t.items) : t.score != null ? String(Math.round(Number(t.score) * of / 100)) : '') : t.score == null ? '' : String(t.score);
+        R.t = { notes: String(t.notes || ''), points: (Array.isArray(t.points) ? t.points : []).map(x => String(x == null ? '' : x)), score: sc, of, bad: false };
         R.sv = Object.assign({}, R.t); R.tid = r.id;
     }
     // Only the AI part changes on a refresh while the trainer is typing, so the cursor stays where it is.
@@ -305,7 +322,8 @@ function syncT() {   // the page's fields into R.t (when they are there to read)
     if (s) { R.t.score = s.value; R.t.bad = !!(s.validity && s.validity.badInput); }
 }
 function showSaved() { const s = $('#rv-saved'); if (s) s.textContent = R.saved; }
-function showScoreErr() { const e = $('#rv-score-err'), s = $('#rv-score'); if (!e || !R.t) return; e.textContent = scoreOk(R.t) ? '' : SCORE_MSG; if (s) s.setAttribute('aria-invalid', String(!scoreOk(R.t))); }
+function showScoreErr() { const e = $('#rv-score-err'), s = $('#rv-score'); if (!e || !R.t) return; e.textContent = scoreOk(R.t) ? '' : R.t.of ? ITEMS_MSG(R.t.of) : SCORE_MSG; if (s) s.setAttribute('aria-invalid', String(!scoreOk(R.t)));
+    const o = $('#rv-score-of5'); if (o && R.t.of) o.textContent = scoreOk(R.t) && R.t.score !== '' ? `= ${of5(Number(R.t.score), R.t.of)}/5 (${Math.round(Number(R.t.score) / R.t.of * 100)}%)` : ''; }
 function queueSave() { R.dirty = true; R.rev++; R.saved = 'Saving…'; showSaved(); clearTimeout(R.saveTimer); R.saveTimer = setTimeout(saveTrainer, 900); }
 // One save at a time, each sending what R.t holds when its turn comes. Resolves to true when nothing typed is left unsaved.
 let saving = Promise.resolve();
@@ -316,11 +334,13 @@ async function doSave() {
     const rev = R.rev, ok = scoreOk(t);
     // a score that doesn't fit is the one thing the server would refuse the whole save for: the notes and points go with the last good score
     const body = { action: 'trainer', id: row.id, notes: t.notes, points: t.points, score: ok ? t.score : R.sv.score };
+    // (📅 the Calendaring Activity: the items right and the total go up; the server works out the % from them)
+    if (t.of) { body.items = body.score; body.of = t.of; body.score = body.items === '' || body.items == null ? '' : Math.round(Number(body.items) / t.of * 100); }
     try {
         await post(body);
-        R.sv = { notes: t.notes, points: t.points.slice(), score: body.score, bad: false }; R.errSave = null;
+        R.sv = { notes: t.notes, points: t.points.slice(), score: t.of ? body.items : body.score, of: t.of, bad: false }; R.errSave = null;
         if (R.rev === rev && R.t === t) {   // (typed again while this went to the server: that is still to be saved)
-            R.dirty = !ok; R.why = ok ? '' : 'the score must be a number from 0 to 100';
+            R.dirty = !ok; R.why = ok ? '' : t.of ? `the items right must be a whole number from 0 to ${t.of}` : 'the score must be a number from 0 to 100';
             R.saved = ok ? 'Saved ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Saved, but not the score';
         } else R.saved = 'Saving…';
     } catch (e) {

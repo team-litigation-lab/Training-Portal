@@ -8,10 +8,21 @@ const EvalReport = (function () {
     const when = (t) => { try { return new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return t || ''; } };
     const list = (items, cls) => (items || []).length ? `<ul class="ev-l ${cls}">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="ev-none">None.</p>';
     const text = (s) => esc(s).replace(/\n/g, '<br>');
+    // 📅 the Calendaring Activity (track 'activity') is scored all or nothing per item, as items right out of 19 on the 5-point scale
+    // (4/19 = 1.05/5), not as a % like the calendar mock calls: its automated check and the trainer's score read that way
+    const f5 = (n, of) => (Math.round(n / of * 500) / 100).toFixed(2);
+    function scores(r) {
+        const t = r.trainer || {}, a = r.calendar && r.calendar.automatedCheck, m = a && /^(\d+)\s+of\s+(\d+)\s+items/i.exec(String(a.requestsFullyRight || ''));
+        const act = r.track === 'activity' || !!m, of = Number(t.of) || (m ? Number(m[2]) : 19);
+        const auto = act && m ? `${m[1]}/${m[2]} = ${f5(Number(m[1]), Number(m[2]))}/5` : r.checkScore == null ? '—' : r.checkScore + '%';
+        const items = t.items != null ? Number(t.items) : act && t.score != null ? Math.round(Number(t.score) * of / 100) : null;
+        const mine = t.score == null ? '' : act ? `${items}/${of} = ${f5(items, of)}/5` : `${t.score}/100`;
+        return { auto, mine, act };
+    }
     function html(r) {
-        const ai = r.ai || {}, t = r.trainer || {};
+        const ai = r.ai || {}, t = r.trainer || {}, sc = scores(r);
         return `<div class="ev-rep">
-        <div class="ev-meta">${esc(when(r.submittedAt))} · automated check ${r.checkScore == null ? '—' : r.checkScore + '%'}${t.score != null ? ` · <b>trainer's score ${esc(t.score)}/100</b>` : ''}<br>Sent by ${esc(r.finalizedBy || 'your trainer')}, ${esc(when(r.finalizedAt))}</div>
+        <div class="ev-meta">${esc(when(r.submittedAt))} · automated check ${esc(sc.auto)}${sc.mine ? ` · <b>trainer's score ${esc(sc.mine)}</b>` : ''}${sc.act ? ' <span class="ev-none">(all or nothing per item)</span>' : ''}<br>Sent by ${esc(r.finalizedBy || 'your trainer')}, ${esc(when(r.finalizedAt))}</div>
         ${ai.summary ? `<p class="ev-sum">${esc(ai.summary)}</p>` : ''}
         ${ai.error ? `<p class="ev-none">The AI review couldn't be written for this one; your trainer's feedback is below.</p>` : `
         <h4>✅ Done correctly</h4>${list(ai.correct, 'ok')}
@@ -37,7 +48,7 @@ const EvalReport = (function () {
         line(`${label || 'Standard Training'} - Google Calendar Sim`, 11, false, [68, 71, 70]); y += 6;
         line(`Trainee: ${r.name || ''}${r.batch ? ' (' + r.batch + ')' : ''}`, 10.5);
         line(`Submitted: ${when(r.submittedAt)}   Sent: ${when(r.finalizedAt)} by ${r.finalizedBy || 'the trainer'}`, 10.5);
-        line(`Automated check: ${r.checkScore == null ? '-' : r.checkScore + '%'}${t.score != null ? `   Trainer's score: ${t.score}/100` : ''}`, 10.5);
+        line((sc => `Automated check: ${sc.auto}${sc.mine ? `   Trainer's score: ${sc.mine}` : ''}${sc.act ? '   (all or nothing per item)' : ''}`)(scores(r)), 10.5);
         if (ai.summary) { h('Summary'); line(ai.summary, 10.5); }
         if (!ai.error) { h('Done correctly'); bullets(ai.correct); h('Needs improvement'); bullets(ai.improve); h('Requirements missed'); bullets(ai.missed); }
         h("Trainer's feedback"); if (t.notes) line(t.notes, 10.5); bullets(t.points || []);

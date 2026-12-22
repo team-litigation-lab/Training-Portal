@@ -1242,8 +1242,14 @@ function mySubBox() {
     if (!last) return '';
     const rv = (MINE.data.reviews || {})[SUBKEY(last.at)];
     const per = rv && rv.tasks ? last.result.results.map((x, i) => rv.tasks['r' + i] ? `<li><b>${esc(x.head)}:</b> ${esc(rv.tasks['r' + i])}</li>` : '').join('') : '';
-    return `<div class="rq"><div class="nm">📤 Submitted ${esc(new Date(last.at).toLocaleString())} · 🤖 ${last.result.score}%</div>${rv ? `<div class="av2"><b>👤 Your trainer: ${esc(rv.score)}/100</b>${rv.comment ? '<br>' + esc(rv.comment) : ''}${per ? '<ul>' + per + '</ul>' : ''}</div>` : '<div class="av2">Waiting for your trainer’s feedback.</div>'}</div>`;
+    return `<div class="rq"><div class="nm">📤 Submitted ${esc(new Date(last.at).toLocaleString())} · 🤖 ${BLANK && last.result.right != null ? esc(`${last.result.right}/${actOf(last.result)} = ${act5(last.result.right, actOf(last.result))}/5`) : last.result.score + '%'}</div>${rv ? `<div class="av2"><b>👤 Your trainer: ${BLANK ? esc(actLine(rv.score, actOf(last.result))) : esc(rv.score) + '/100'}</b>${rv.comment ? '<br>' + esc(rv.comment) : ''}${per ? '<ul>' + per + '</ul>' : ''}</div>` : '<div class="av2">Waiting for your trainer’s feedback.</div>'}</div>`;
 }
+/* 📅 The Calendaring Activity (BLANK) is scored ALL OR NOTHING PER ITEM, not on the Calendar Management Mock Call's scorecard: the items
+   fully right out of its entries (19), on the 5-point scale (right / 19 × 5: 4/19 = 1.05/5). A trainer's score on it is typed as the items
+   right and kept as its share (%), so everything that reads the % reads it as before. */
+const actOf = (r) => (r && r.entries) || 19;
+const act5 = (n, of) => (Math.round(n / of * 500) / 100).toFixed(2);
+const actLine = (pct, of) => { const n = Math.round(Number(pct) * of / 100); return `${n}/${of} = ${act5(n, of)}/5`; };
 // A review of a submission (?review=): the automated check and the trainer's feedback form, below the calendar.
 function reviewScoresHTML() {
     const r = RV.sub.result, rv = RV.review || {}, col = r.score >= 85 ? '#188038' : r.score >= 70 ? '#e37400' : '#d93025';
@@ -1251,13 +1257,17 @@ function reviewScoresHTML() {
         <div class="sc-grid"><div><div class="res-top"><div class="res-ring" style="border-color:${col};color:${col}">${r.score}%</div><div class="lead" style="margin:0">Automated check: ${r.right} of ${r.results.length} requests fully right.${r.penalty ? ` −${r.penalty} for changing appointments no one asked about.` : ''}</div></div>
         ${resRows(r)}</div>
         <div><div class="res-r"><h5><span>👤 Your feedback</span><span>${rv.score != null ? 'given' : 'to review'}</span></h5>
-            <p style="margin:0 0 6px"><label>Score (0–100)<br><input type="number" min="0" max="100" id="rv-score" value="${rv.score != null ? esc(rv.score) : ''}" style="width:90px;font:inherit;padding:6px 8px;border:1px solid #dadce0;border-radius:6px"></label></p>
+            ${BLANK ? `<p style="margin:0 0 6px"><label>Items fully right (all or nothing per item)<br><input type="number" min="0" max="${actOf(r)}" step="1" id="rv-score" data-items="${actOf(r)}" value="${rv.score != null ? esc(Math.round(Number(rv.score) * actOf(r) / 100)) : ''}" placeholder="${esc(r.right)}" style="width:90px;font:inherit;padding:6px 8px;border:1px solid #dadce0;border-radius:6px"> / ${actOf(r)} <span style="color:#5f6368">(read as items / ${actOf(r)} × 5)</span></label></p>` : ''}
+            <p style="margin:0 0 6px${BLANK ? ';display:none' : ''}"><label>Score (0–100)<br><input type="number" min="0" max="100" id="${BLANK ? 'rv-score-pct' : 'rv-score'}" value="${rv.score != null ? esc(rv.score) : ''}" style="width:90px;font:inherit;padding:6px 8px;border:1px solid #dadce0;border-radius:6px"></label></p>
             <p style="margin:0 0 6px"><label>Overall comment to the trainee<br><textarea id="rv-comment" rows="3" style="width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border:1px solid #dadce0;border-radius:6px">${esc(rv.comment || '')}</textarea></label></p>
             ${r.results.map((x, i) => `<p style="margin:0 0 6px"><label>${esc(x.head)}<br><input id="rv-t${i}" maxlength="400" value="${esc((rv.tasks || {})['r' + i] || '')}" placeholder="Comment on this request (optional)" style="width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border:1px solid #dadce0;border-radius:6px"></label></p>`).join('')}
             <button class="blue" data-a="rv-save">${rv.score != null ? 'Update feedback' : 'Save feedback'}</button></div></div></div>`;
 }
 async function saveReview() {
-    const sc = Number(($('#rv-score') || {}).value), raw = ($('#rv-score') || {}).value;
+    const inp = $('#rv-score') || {}, of = Number(inp.dataset && inp.dataset.items) || 0, raw = inp.value;
+    // (📅 the Calendaring Activity: the items right out of its total, kept as their share)
+    if (of && (raw === '' || !Number.isInteger(Number(raw)) || Number(raw) < 0 || Number(raw) > of)) { snack(`Enter the items fully right, from 0 to ${of}.`); return; }
+    const sc = of ? Number(raw) / of * 100 : Number(raw);
     if (raw === '' || !isFinite(sc) || sc < 0 || sc > 100) { snack('Enter a score from 0 to 100.'); return; }
     const tasks = {}; RV.sub.result.results.forEach((x, i) => { const t = String(($('#rv-t' + i) || {}).value || '').trim().slice(0, 400); if (t) tasks['r' + i] = t; });
     const comment = String(($('#rv-comment') || {}).value || '').trim().slice(0, 2000);
@@ -1466,6 +1476,7 @@ function oneScorecardHTML(r, hint) {
 }
 // A trainee's own: their trainer's latest scorecard on this simulator.
 function myScorecardBox() {
+    if (BLANK) return '';   // (📅 the Calendaring Activity isn't scored on the mock call's scorecard: its score is items right out of 19, above)
     const list = MINE.data && MINE.data.scorecards && Array.isArray(MINE.data.scorecards[GT]) ? MINE.data.scorecards[GT] : [], pick = MINE.pick != null && list[MINE.pick] ? MINE.pick : list.length - 1, last = list[pick];
     if (!last || !window.CalScorecard) return '';
     return `<div class="rq" id="my-scorecard">${cardPickHTML(list, pick, 'my-pick')}${window.CalScorecard.sheetHTML(last, `👤 Your trainer’s scorecard · ${esc(last.average)}/5 (${esc(last.pct)}%)${last.by ? ' · ' + esc(last.by) : ''} · ${esc(new Date(last.at).toLocaleDateString())}`)}</div>`;
