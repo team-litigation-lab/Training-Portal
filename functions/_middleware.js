@@ -1,4 +1,4 @@
-import { requireSession, getCookie, verifySessionToken, getSiteState, upsertSessionHeartbeat, sessionGoogleOk, renewedSessionCookie } from './_utils.js';
+import { requireSession, getCookie, verifySessionToken, getSiteState, upsertSessionHeartbeat, sessionGoogleOk, renewedSessionCookie, sessionPasswordStillCurrent } from './_utils.js';
 import { ticketSession } from './api/ticket-login.js';
 
 // The Simulators are for signed-in LSH people only (the Knowledge Base is its own site, opened through /api/launch?tool=kb). A Portal session is checked BEFORE
@@ -38,6 +38,8 @@ async function signedInPerson(request, env) {
     if (session.username !== 'LSHADMIN123') {
         const u = await env.DB.prepare(`SELECT status FROM users WHERE username = ?`).bind(session.username).first();
         if (!u || u.status !== 'Approved') return null;
+        // 🔑 signed in with a password the account no longer has: the sign-in page (_utils.js passwordStamp)
+        if (!(await sessionPasswordStillCurrent(env, session))) return null;
     }
     await upsertSessionHeartbeat(env.DB, { username: session.username, fullName: session.fullName || session.username, batchId: session.batchId, userType: session.userType });
     return session;

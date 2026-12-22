@@ -75,7 +75,8 @@ export async function onRequestPost({ request, env }) {
     const kind = clip(body.kind, 10).toLowerCase() === 'message' ? 'message' : 'call';             // a call, or a Client Messaging conversation
     const call = { id: clip(c.id, 60), program: clip(c.program, 4).toUpperCase(), line: clip(c.line, 80), lesson: Number.isInteger(Number(c.lesson)) && Number(c.lesson) > 0 ? Number(c.lesson) : null,
         title: clip(c.title, 140), verdict: clip(c.verdict, 400), secs: Math.max(0, Math.min(3600, Math.round(Number(c.secs) || 0))), voice: clip(c.voice, 12),
-        score: Math.max(0, Math.min(100, Math.round(Number(c.score)))), at: /^\d{4}-\d{2}-\d{2}T/.test(String(c.at || '')) ? String(c.at).slice(0, 30) : new Date().toISOString() };
+        // (a call with no score is not graded: Number(null) and Number('') are 0, so it used to be filed as a graded 0 and counted)
+        score: c.score == null || c.score === '' || typeof c.score === 'boolean' ? NaN : Math.max(0, Math.min(100, Math.round(Number(c.score)))), at: /^\d{4}-\d{2}-\d{2}T/.test(String(c.at || '')) ? String(c.at).slice(0, 30) : new Date().toISOString() };
     if (!first || !last || !call.id || !COURSES[call.program] || !Number.isFinite(call.score) || !call.line) return json({ success: false, error: 'first, last, and a call with its id, program, line and score are required.' }, 400);
     if (call.program === 'MD' && kind !== 'message') return json({ success: false, error: 'Medical Summary & Demand takes text conversations only.' }, 400);
 

@@ -95,6 +95,13 @@ if (!ea || !ea.best['line:Automated Messaging'] || ea.best['line:Automated Messa
 const g2 = await (await onRequestGet({ request: new Request('https://portal.test/api/call-results', { headers: { cookie: `lsh_session=${tok}` } }), env })).json();
 if (!g2.success || g2.results.length !== 7) fail(`conversations leaked into the Admin's list of graded calls: ${g2.results && g2.results.length}`);
 
+// a call with no score isn't a graded call: refused, never filed (and counted in the course) as a 0; a real 0 is a score
+for (const score of [null, '']) {
+    const n = sql.prepare(`SELECT COUNT(*) AS n FROM simulator_results`).get().n, kept = kv.get(ftKey);
+    r = await post({ first: 'Jamie', last: 'Cruz', batch: 'B100526', call: call({ id: 'ft_unscored', score }) });
+    if (r.status !== 400 || sql.prepare(`SELECT COUNT(*) AS n FROM simulator_results`).get().n !== n || kv.get(ftKey) !== kept) fail(`a call whose score is ${JSON.stringify(score)} should be refused, not saved as 0: ${r.status}`);
+}
+
 // ... and any course's trainee whose record was kept under an earlier id after a Batch ID change (<prefix>trainee-alias:)
 kv.set('pd:trainee-alias:jamie-cruz--b100526', 'jamie-cruz--b010126');
 r = await post({ first: 'Jamie', last: 'Cruz', batch: 'B100526', call: call({ id: 'pd_cs_intake2', program: 'PD', line: 'Claim Setup', lesson: null, score: 66 }) });

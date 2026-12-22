@@ -1,4 +1,4 @@
-import { json, getCookie, verifySessionToken, getSiteState, upsertSessionHeartbeat, buildFullName, sessionGoogleOk, googleNeededMessage } from '../_utils.js';
+import { json, getCookie, verifySessionToken, getSiteState, upsertSessionHeartbeat, buildFullName, sessionGoogleOk, googleNeededMessage, sessionPasswordCurrent, PASSWORD_CHANGED_MESSAGE } from '../_utils.js';
 
 // Who is signed in on this browser? GET /api/me → { success: true, user: { username, fullName, userType, batchId } } or 401.
 // A page opened in a new tab (coming back from a program, or a bookmark) has the signed cookie but no copy of the person in the
@@ -13,6 +13,8 @@ export async function onRequestGet({ request, env }) {
     if (session.username !== 'LSHADMIN123') {
         const u = await env.DB.prepare(`SELECT * FROM users WHERE username = ?`).bind(session.username).first();
         if (!u || u.status !== 'Approved') return json({ success: false, code: 'ACCESS_REVOKED' }, 401, { 'Cache-Control': 'no-store' });
+        // 🔑 (signed in with a password the account no longer has: _utils.js passwordStamp)
+        if (!(await sessionPasswordCurrent(env, session, u))) return json({ success: false, code: 'NOT_AUTHENTICATED', error: PASSWORD_CHANGED_MESSAGE }, 401, { 'Cache-Control': 'no-store' });
         fullName = buildFullName(u) || fullName;
     }
     await upsertSessionHeartbeat(env.DB, { username: session.username, fullName, batchId: session.batchId, userType: session.userType });

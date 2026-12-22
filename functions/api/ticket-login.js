@@ -1,4 +1,4 @@
-import { json, logActivity, createSessionToken, sessionCookie, upsertSessionHeartbeat, buildFullName, googleRequired, googleNeededMessage, SESSION_MAX_SECONDS } from '../_utils.js';
+import { json, logActivity, createSessionToken, sessionCookie, upsertSessionHeartbeat, buildFullName, googleRequired, googleNeededMessage, SESSION_MAX_SECONDS, passwordStamp } from '../_utils.js';
 import { verifyTicket, TOOL_AUDIENCES, traineeAccount } from './verify-ticket.js';
 
 // POST /api/ticket-login { ticket }  → signs a trainee in to the Portal from a course's signed ticket, so a simulator a course
@@ -14,9 +14,24 @@ import { verifyTicket, TOOL_AUDIENCES, traineeAccount } from './verify-ticket.js
 //     Account's), no such admin or more than one, and the Portal's system ticket, never sign anyone in: the password then;
 //   - the account is the trainee's Portal account whose id the ticket carries (u), Approved, never found by the ticket's names;
 //     no account, more than one, or a pending, rejected, revoked or suspended one: refused, never guessed.
+// Every ticket signs in once (spendTicket below): a copy, from browser history, a shared screen or a forwarded link, can't sign
+// anyone in again inside its 5 minutes.
 // The session is the same as /api/login's (it lasts until 8 hours without activity: SESSION_IDLE_SECONDS; the heartbeat seeded).
 // The Portal session for a course's ticket: { user, cookie } or { status, code, error }. functions/_middleware.js uses it for a
 // simulator page opened with ?ticket= (it signs the trainee in before the page is sent, then drops the ticket from the address).
+// A ticket's first use here: true, and its signature is remembered until well after the ticket has expired (10 minutes: a ticket
+// lives 5); false when it was used before. The insert is the claim (sig is the key), so two uses at once can't both pass.
+const USED_TICKET_MS = 10 * 60 * 1000;
+async function spendTicket(db, ticket) {
+    const sig = String(ticket || '').split('.')[1] || '';
+    if (!sig) return false;
+    await db.prepare(`CREATE TABLE IF NOT EXISTS sso_used_tickets (sig TEXT PRIMARY KEY, exp INTEGER NOT NULL)`).run();
+    await db.prepare(`DELETE FROM sso_used_tickets WHERE exp < ?`).bind(Date.now()).run();
+    try { await db.prepare(`INSERT INTO sso_used_tickets (sig, exp) VALUES (?, ?)`).bind(sig, Date.now() + USED_TICKET_MS).run(); return true; }
+    catch (e) { return false; }
+}
+const USED = { status: 401, code: 'used', error: 'This sign-in link was already used. Open it again from your training program.' };
+
 export async function ticketSession(env, ticket) {
     const db = env.DB;
     // 🔐 with the @legalsupporthelp.com Google rule on, a course's ticket doesn't sign anyone in to the Portal (it carries no
@@ -33,17 +48,12 @@ export async function ticketSession(env, ticket) {
         const { results } = await db.prepare(`SELECT * FROM users WHERE user_type = 'Admin' AND status = 'Approved'`).all();
         const admins = (results || []).filter(u => buildFullName(u).replace(/\s+/g, ' ').trim().toLowerCase() === name);
         if (admins.length !== 1) return { status: 403, code: 'admin-password', error: 'Administrators sign in with their password.' };
-        // (a trainer's ticket works once, as every program takes it: a copy, from browser history or a forwarded link, can't sign
-        // anyone in again inside its 5 minutes)
-        await db.prepare(`CREATE TABLE IF NOT EXISTS sso_used_tickets (sig TEXT PRIMARY KEY, exp INTEGER NOT NULL)`).run();
-        await db.prepare(`DELETE FROM sso_used_tickets WHERE exp < ?`).bind(Date.now()).run();
-        const sig = String(ticket || '').split('.')[1] || '';
-        if (await db.prepare(`SELECT sig FROM sso_used_tickets WHERE sig = ?`).bind(sig).first()) return { status: 401, code: 'used', error: 'This sign-in link was already used. Open it again from your training program.' };
-        await db.prepare(`INSERT INTO sso_used_tickets (sig, exp) VALUES (?, ?)`).bind(sig, Date.now() + 10 * 60 * 1000).run();
+        // (a trainer's ticket works once, as every program takes it)
+        if (!(await spendTicket(db, ticket))) return USED;
         const user = admins[0], fullName = buildFullName(user);
         await logActivity(db, user.username, user.batch_id, 'login', 'ticket (trainer)');
         await upsertSessionHeartbeat(db, { username: user.username, fullName, batchId: user.batch_id, userType: 'Admin' });
-        const token = await createSessionToken({ sub: user.id, username: user.username, batchId: user.batch_id, userType: 'Admin', fullName }, env.SESSION_SECRET);
+        const token = await createSessionToken({ sub: user.id, username: user.username, batchId: user.batch_id, userType: 'Admin', fullName, pw: await passwordStamp(env, user.password) }, env.SESSION_SECRET);
         const { password: _pw, ...safeUser } = user;
         return { user: { ...safeUser, fullName, userType: 'Admin' }, cookie: sessionCookie(token, SESSION_MAX_SECONDS) };
     }
@@ -57,11 +67,13 @@ export async function ticketSession(env, ticket) {
             : any.status === 'Pending' ? 'Your registration is still pending admin approval.' : 'Your access has been revoked or suspended by an administrator.';
         return { status: 403, code: 'no-account', error: why };
     }
+    // (a trainee's ticket works once too)
+    if (!(await spendTicket(db, ticket))) return USED;
     const approved = [acct];
     const user = approved[0], fullName = buildFullName(user);
     await logActivity(db, user.username, user.batch_id, 'login', 'ticket');
     await upsertSessionHeartbeat(db, { username: user.username, fullName, batchId: user.batch_id, userType: 'Trainee' });
-    const token = await createSessionToken({ sub: user.id, username: user.username, batchId: user.batch_id, userType: 'Trainee', fullName }, env.SESSION_SECRET);
+    const token = await createSessionToken({ sub: user.id, username: user.username, batchId: user.batch_id, userType: 'Trainee', fullName, pw: await passwordStamp(env, user.password) }, env.SESSION_SECRET);
     const { password: _pw, ...safeUser } = user;
     return { user: { ...safeUser, fullName, userType: 'Trainee' }, cookie: sessionCookie(token, SESSION_MAX_SECONDS) };
 }

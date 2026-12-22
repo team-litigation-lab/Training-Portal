@@ -90,7 +90,8 @@ export async function onRequestPost({ request, env }) {
     }
     const simulator = String(body.simulator || '').slice(0, 60);
     if (!simulator) return json({ success: false, error: 'simulator is required.' }, 400);
-    const score = Number.isFinite(Number(body.score)) ? Math.max(0, Math.min(100, Math.round(Number(body.score)))) : null;
+    // (no score, or an empty one, is "not scored": kept as null, never as the 0 that Number(null) and Number('') would make it)
+    const raw = body.score, score = raw == null || raw === '' || typeof raw === 'boolean' || !Number.isFinite(Number(raw)) ? null : Math.max(0, Math.min(100, Math.round(Number(raw))));
     try {
         await ensureSimResultsTable(env.TRAINING_DB);
         await env.TRAINING_DB.prepare(`INSERT INTO simulator_results (username, full_name, simulator, scenario, score, summary, details, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)

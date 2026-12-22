@@ -1,4 +1,4 @@
-import { json, getCookie, verifySessionToken, requireSession, upsertSessionHeartbeat, HEARTBEAT_GRACE_SECONDS, SESSION_IDLE_SECONDS, renewedSessionCookie, MASTER_USERNAME, sessionGoogleOk, googleNeededMessage, buildFullName } from '../_utils.js';
+import { json, getCookie, verifySessionToken, requireSession, upsertSessionHeartbeat, HEARTBEAT_GRACE_SECONDS, SESSION_IDLE_SECONDS, renewedSessionCookie, MASTER_USERNAME, sessionGoogleOk, googleNeededMessage, buildFullName, sessionPasswordStillCurrent, PASSWORD_CHANGED_MESSAGE } from '../_utils.js';
 
 export async function onRequestGet({ request, env }) {
     // Who's currently online, their real name, and which case they're
@@ -44,6 +44,10 @@ export async function onRequestPost({ request, env }) {
         const liveUser = await env.DB.prepare(`SELECT status, first_name, mi, last_name, suffix FROM users WHERE username = ?`).bind(session.username).first();
         if (!liveUser || liveUser.status !== 'Approved') {
             return json({ success: false, error: 'Your access has been revoked.', code: 'ACCESS_REVOKED' }, 401);
+        }
+        // 🔑 a session signed in with a password the account no longer has can't keep itself alive (_utils.js passwordStamp)
+        if (!(await sessionPasswordStillCurrent(env, session))) {
+            return json({ success: false, error: PASSWORD_CHANGED_MESSAGE, code: 'NOT_AUTHENTICATED' }, 401);
         }
         accountName = buildFullName(liveUser) || accountName;
     }

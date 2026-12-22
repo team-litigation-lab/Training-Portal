@@ -75,6 +75,15 @@ await post({ simulator: 'Docket System', score: 50, who: {} }, jamie);
 await post({ simulator: 'Docket System', score: 50, who: { program: 'FT' } }, await cookie('boss', 'Admin'));
 if (kv.size !== before) fail('a result with no course, or an admin\'s, was written to a course');
 
+// a result with no score (not scored yet) is kept as no score, never as 0 (Number(null) and Number('') are 0); a real 0 stays 0
+for (const [score, want] of [[null, null], ['', null], [undefined, null], [0, 0], ['0', 0]]) {
+    const body = { simulator: 'Docket System', scenario: 'not scored ' + JSON.stringify(score), who: {} };
+    if (score !== undefined) body.score = score;
+    r = await post(body, jamie);
+    const got = sql.prepare(`SELECT score FROM simulator_results WHERE scenario = ? ORDER BY id DESC LIMIT 1`).get(body.scenario);
+    if (r.status !== 200 || !got || got.score !== want) fail(`a result whose score is ${JSON.stringify(score)} should be kept as ${want}: ${r.status} ${JSON.stringify(got)}`);
+}
+
 // 📈 a trainee's whole history is reachable (platform QA 2026-11-19, finding 11): 130 old results back to 12 October 2026, page by page
 // (?before=), only theirs, and ?since= limits it; the default page is still 50
 {

@@ -141,7 +141,7 @@ function applySessionUI() {
         document.body.classList.add('admin-merged');
         const adminFooter = document.getElementById('session-footer-admin');
         if (adminFooter) adminFooter.innerHTML = `
-            <div class="session-user-tag text-center text-xs text-slate-400 mb-2 font-mono">Signed in as: <b class="text-white">${session.fullName || session.username}</b></div>
+            <div class="session-user-tag text-center text-xs text-slate-400 mb-2 font-mono">Signed in as: <b class="text-white">${escapeHtml(session.fullName || session.username)}</b></div>
             <button class="w-full border border-red-800 text-red-400 py-2 rounded text-xs font-bold uppercase" onclick="logoutSession()">Log Out</button>
         `;
         // Check & Release Grades is the admin's first screen: Batch Statistics was merged into it,
@@ -153,7 +153,7 @@ function applySessionUI() {
         if (adminSidebar) adminSidebar.classList.add('hidden');
         const traineeFooter = document.getElementById('session-footer-trainee');
         if (traineeFooter) traineeFooter.innerHTML = `
-            <div class="session-user-tag text-center text-xs text-slate-400 mb-2 font-mono">Signed in as: <b class="text-white">${session.fullName || session.username}</b></div>
+            <div class="session-user-tag text-center text-xs text-slate-400 mb-2 font-mono">Signed in as: <b class="text-white">${escapeHtml(session.fullName || session.username)}</b></div>
             <button class="w-full border border-red-800 text-red-400 py-2 rounded text-xs font-bold uppercase" onclick="logoutSession()">Log Out</button>
         `;
         if (typeof switchView === 'function' && document.getElementById('view-trainee-landing')) switchView('trainee-landing');

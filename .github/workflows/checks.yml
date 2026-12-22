@@ -34,12 +34,16 @@ jobs:
         run: node --no-warnings .github/scripts/registration.mjs
       - name: Choosing a password (a new trainer sets their first one; Forgot password resets with username + registered email; the account stays approved)
         run: node --no-warnings .github/scripts/set-password.mjs
+      - name: A new password ends the account's other sessions (Forgot password, an admin's reset; the admin who changes their own keeps this browser)
+        run: node --no-warnings .github/scripts/password-sessions.mjs
       - name: Trainer names (a trainee sees a trainer by name, never by username)
         run: node --no-warnings .github/scripts/trainer-names.mjs
       - name: Pings (a page that opens starts from the newest ping and never replays old ones)
         run: node --no-warnings .github/scripts/ping-cursor.mjs
       - name: Online now and Trainee Monitoring show a signed-in person by their account's name, never one the page sends
         run: node --no-warnings .github/scripts/heartbeat-name.mjs
+      - name: Email Replies' practice email names the signed-in account as the sender, never a name the page sends
+        run: node --no-warnings .github/scripts/email-practice-sender.mjs
       - name: Front door (signed-in trainees and admins go straight to LSH Academy Index; only a signed-out browser sees a sign-in box)
         run: node --no-warnings .github/scripts/front-door.mjs
       - name: Only @legalsupporthelp.com Google accounts (with GOOGLE_CLIENT_ID, a personal account is refused before the password and told to switch Chrome profile; every page and API needs it)
@@ -78,6 +82,8 @@ jobs:
         run: node --no-warnings .github/scripts/ringchannel.mjs
       - name: A sign-in ticket names the one program or tool it is for, and the tools' check refuses a program's ticket
         run: node --no-warnings .github/scripts/sso-audience.mjs
+      - name: A sign-in ticket signs in to the Portal once (a trainee's and a trainer's; a used one on a simulator page is the sign-in page)
+        run: node --no-warnings .github/scripts/ticket-once.mjs
       - name: A trainee's graded submission says which objective answers were right, never the answer key
         run: node --no-warnings .github/scripts/submission-marks.mjs
       - name: Completion and the leaderboard count only the activities a trainee can see
@@ -132,6 +138,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/core-new-tab.cjs
+      - name: The signed-in name at the foot of Master Control is shown as text (markup in a registered name never runs)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/signed-in-name.cjs
       - name: Whose score is it (every simulator page records the signed-in trainee's score under their own account, never a name from the link or the browser)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
