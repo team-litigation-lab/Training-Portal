@@ -280,7 +280,7 @@ function daySteps(d) {
   return st;
 }
 function flowBar(d) {
-  const st = daySteps(d), m = location.hash.match(/-lab-(\d)$/), at = m ? +m[1] : 0, last = d.activities.length;
+  const st = daySteps(d), last = d.activities.length, m = location.hash.match(/-lab-(\d)$/), at = m && +m[1] <= last ? +m[1] : 0;
   const prev = st[Math.max(0, at - 1)], next = st[at + 1];
   return `<div class="dk-nav fb-nav">
     ${at ? `<a class="btn lt" href="#${prev.h}">← ${at === 1 ? 'All activities' : 'Previous'}</a>` : `<a class="btn lt" href="#practice">← Practice Lab</a>`}
@@ -301,9 +301,14 @@ function dayShell(d, bandHTML, bodyHTML, bodyClass = '') {
 }
 /* ---------- an activity, laid out like the LSH simulators: crumb row, the day's activities on the left, then the case file beside the platform window ---------- */
 const TT = {one: 'Choose one', multi: 'Select all that apply', order: 'Put in order', num: 'Enter the amount', call: '📞 Live call', tool: '🛠 Work product'};
+// the footer under an activity: Back to Progress and the next step (redrawn after a submit, so the next day opens at once)
+function simFoot(d, k) {
+  const n = d.activities.length;
+  const next = k < n ? {h: `day-${d.day}-lab-${k + 1}`, t: 'Next activity →'} : d.day < D.length ? (unlocked(d.day + 1) ? {h: `day-${d.day + 1}-lab`, t: `Day ${d.day + 1} →`} : null) : {h: 'scorecards', t: 'My Scorecard →'};
+  return `<div class="sx-foot"><a class="sx-back" href="#day-${d.day}-lab" title="Back to Day ${d.day}'s progress">← Back to Progress</a>${next ? `<a class="sx-ret nx" href="#${next.h}">${next.t}</a>` : `<span class="sx-ret off" title="Finish every Day ${d.day} Skill Activity to open">🔒 Day ${d.day + 1}</span>`}</div>`;
+}
 function simShell(d, k, a, fileHTML, appHTML) {
   const p = dp(d.day), r = p.act[a.id], n = d.activities.length;
-  const next = k < n ? {h: `day-${d.day}-lab-${k + 1}`, t: 'Next activity →'} : d.day < D.length ? (unlocked(d.day + 1) ? {h: `day-${d.day + 1}-lab`, t: `Day ${d.day + 1} →`} : null) : {h: 'scorecards', t: 'My Scorecard →'};
   return `<section class="band sxb"><div class="wrap"><div class="sx">
     <div class="sx-crumb">
       <span class="sx-path"><span>Practice Lab</span><i>·</i><span>Day ${d.day}</span><i>·</i><span>Activity ${k} of ${n}</span><i>·</i><b>${esc(a.title)}</b></span>
@@ -324,7 +329,7 @@ function simShell(d, k, a, fileHTML, appHTML) {
         </div>
       </div>
     </div>
-    <div class="sx-foot"><a class="sx-back" href="#day-${d.day}-lab" title="Back to Day ${d.day}'s progress">← Back to Progress</a>${next ? `<a class="sx-ret nx" href="#${next.h}">${next.t}</a>` : `<span class="sx-ret off" title="Finish every Day ${d.day} Skill Activity to open">🔒 Day ${d.day + 1}</span>`}</div>
+    ${simFoot(d, k)}
   </div></div></section>`;
 }
 function wireSim() {
@@ -579,7 +584,7 @@ function activity(d, k) {
     });
     const sc = Math.round(100 * sum / a.tasks.length);
     p.act[a.id] = {score: sc, attempts: (r?.attempts || 0) + 1, at: new Date().toISOString(), ...(comm.length ? {comm: Math.round(100 * comm.reduce((x, y) => x + y, 0) / comm.length)} : {})}; save();
-    { const c = app.querySelector('.sx-chip:last-child b'); if (c) { c.className = tint(sc); c.textContent = sc + '%'; } const sm = app.querySelector('.sx-act.on small'); if (sm) sm.textContent = `Done · ${sc}%`; }
+    { const c = app.querySelector('.sx-chip:last-child b'); if (c) { c.className = tint(sc); c.textContent = sc + '%'; } const sm = app.querySelector('.sx-act.on small'); if (sm) sm.textContent = `Done · ${sc}%`; const ft = app.querySelector('.sx-foot'); if (ft) ft.outerHTML = simFoot(d, k); }
     const nx = k < d.activities.length ? `<a class="btn pri" href="#day-${d.day}-lab-${k + 1}">Next activity</a>` : d.day < D.length ? `<a class="btn pri" href="#day-${d.day + 1}-lab">Day ${d.day + 1} →</a>` : `<a class="btn pri" href="#scorecards">My Scorecard</a>`;
     $('actctl').innerHTML = `<span class="chip ${tint(sc)}">${sc}%</span><button class="btn lt" id="again">Retry activity</button>${nx}<span class="muted">Saved to your Scorecard.${aigOpen ? ' The AI Grader is scoring your ' + (a.product ? PRODUCT_NAME[a.product] : 'work note') + ' above.' : ''}</span>`;
     $('again').onclick = () => { activity(d, k); $('app').scrollTo?.(0, 0); window.scrollTo(0, 0); };
@@ -589,7 +594,7 @@ function activity(d, k) {
 
 /* ---------- the AI Grader: Claude inside the published page (the sample capability), the CM / EA-PA way ---------- */
 /* On the training site (medsumanddemandtraining) the grader is the site's own signed-in AI endpoint, /api/ai:
-   the same Worker, Gemini key pool and session token as the rest of the course. Read-only use of the session. */
+   the same Worker (Claude first, Gemini after) and session token as the rest of the course. Read-only use of the session. */
 // The LSH Training Portal's simulator kit (simulators/sim.js declares `const Sim`, a global binding that isn't on window)
 const PSim = () => { try { return typeof Sim !== 'undefined' ? Sim : null; } catch (e) { return null; } };
 const SITE_TOKEN = /^[at]\.[^.]+\.\d{12,14}\.[A-Za-z0-9_-]{20,}$/;
@@ -628,7 +633,7 @@ function answerKeyHTML(a) {
   return `<div class="key"><div class="lbl k">Answer key</div><ol>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
 }
 function resultHTML(r) {
-  if (r.by === 'auto') return `<div class="aig-r"><div class="aig-top"><span class="big ${tint(r.score)}">${r.score}%</span><div><b>Auto-graded estimate</b><span>Attempt ${r.tries} of ${MAX_TRIES} · scored from the auto-checks; your trainer reviews it</span></div></div>
+  if (r.by === 'auto') return `<div class="aig-r"><div class="aig-top"><span class="big ${tint(r.score)}">${r.score}%</span><div><b>Auto-graded estimate</b><span>${r.tries ? `Attempt ${r.tries} of ${MAX_TRIES} · ` : 'No attempt used · '}${esc(r.summary || 'scored from the auto-checks; your trainer reviews it')}</span></div></div>
     <div class="dims">${DIMS.map(([k, l, w]) => `<div class="dim">${l} · ${r.dims?.[k] ?? '–'}%<small style="font-weight:500;color:var(--ink-soft)"> (${w}%)</small><i><b style="width:${r.dims?.[k] || 0}%"></b></i></div>`).join('')}</div></div>`;
   if (r.by === 'self') return `<div class="aig-r"><div class="aig-top"><span class="big ${tint(r.score)}">${r.score}%</span><div><b>Self-assessed</b><span>${esc(r.summary || '')}</span></div></div></div>`;
   return `<div class="aig-r"><div class="aig-top"><span class="big ${tint(r.score)}">${r.score}%</span><div><b>${tierOf(r.score)}</b><span>Attempt ${r.tries} of ${MAX_TRIES} · your latest attempt counts</span></div></div>
@@ -660,10 +665,14 @@ async function gradeNote(d, a, text) {
   let g = await aiGrade(d, a, text);
   if (!g.ok && g.code === 'retry') { await new Promise(r => setTimeout(r, 4000)); g = await aiGrade(d, a, text); }
   aigBusy[a.id] = false;
-  const stamp = {tries: (rec.tries || 0) + 1, at: new Date().toISOString(), text: String(text).slice(0, 8000)};
+  // the grader was there but didn't answer (an error, a timeout): the estimate stands in and no attempt is used, so the
+  // trainee can submit again for a real grade; with no grader in this view at all ('unavailable') each submit counts as before
+  const missed = !g.ok && g.code === 'retry';
+  const stamp = {tries: (rec.tries || 0) + (missed ? 0 : 1), at: new Date().toISOString(), text: String(text).slice(0, 8000)};
   if (g.ok) Object.assign(rec, g.result, {by: 'ai'}, stamp);
   else Object.assign(rec, {strengths: [], gaps: [], next: ''}, GR.offline(p.act[a.id]?.score, text), {by: 'auto'}, stamp);
   save(); if ($('aig')) drawGrader(d, a);
+  if (missed) { const mm = $('aigmsg'); if (mm) mm.textContent = "The AI Grader didn't answer, so this is an estimate and no attempt was used. Submit again in a minute for a full AI grade."; }
   // on the Portal the trainer sees every graded activity with the other simulators' results (/api/sim-results)
   if (PSim()?.saveResult) { const t = p.act[a.id]; try { PSim().saveResult({simulator: 'medsum-lab', scenario: `Day ${d.day} · ${a.title}`.slice(0, 160), score: rec.score, summary: String(rec.summary || '').slice(0, 600), details: {day: d.day, activity: a.id, tasks: t?.score ?? null, comm: t?.comm ?? null, dims: rec.dims || null, by: rec.by, attempt: rec.tries}}); } catch (e) {} }
 }
@@ -829,7 +838,7 @@ function route() {
   nav(h);
   document.querySelectorAll('#dv').forEach(x => x.remove());
   const m = h.match(/^day-(\d)(?:-lab(?:-(\d))?)?$/);
-  if (m) { const d = D.find(x => x.day === +m[1]); if (!d) return overview(); if (!unlocked(d.day)) lockedPage(d); else if (m[2]) activity(d, +m[2]); else labHome(d); }
+  if (m) { const d = D.find(x => x.day === +m[1]); if (!d) return overview(); if (!unlocked(d.day)) lockedPage(d); else if (m[2] && (+m[2] < 1 || +m[2] > d.activities.length)) { location.replace(`#day-${d.day}-lab`); return; } else if (m[2]) activity(d, +m[2]); else labHome(d); }
   else if (h === 'practice') hub();
   else if (h === 'file') casePage();
   else if (h === 'scorecards') scorecards();
