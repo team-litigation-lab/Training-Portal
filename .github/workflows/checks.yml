@@ -80,6 +80,8 @@ jobs:
         run: node --no-warnings .github/scripts/ringchannel.mjs
       - name: A sign-in ticket names the one program or tool it is for, and the tools' check refuses a program's ticket
         run: node --no-warnings .github/scripts/sso-audience.mjs
+      - name: A sign-in ticket signs in to the Portal once (a trainee's and a trainer's; a used one on a simulator page is the sign-in page)
+        run: node --no-warnings .github/scripts/ticket-once.mjs
       - name: A trainee's graded submission says which objective answers were right, never the answer key
         run: node --no-warnings .github/scripts/submission-marks.mjs
       - name: Completion and the leaderboard count only the activities a trainee can see
