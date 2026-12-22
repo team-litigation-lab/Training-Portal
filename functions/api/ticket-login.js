@@ -1,4 +1,4 @@
-import { json, logActivity, createSessionToken, sessionCookie, upsertSessionHeartbeat, buildFullName, googleRequired, googleNeededMessage, SESSION_MAX_SECONDS } from '../_utils.js';
+import { json, logActivity, createSessionToken, sessionCookie, upsertSessionHeartbeat, buildFullName, googleRequired, googleNeededMessage, SESSION_MAX_SECONDS, passwordStamp } from '../_utils.js';
 import { verifyTicket, TOOL_AUDIENCES, traineeAccount } from './verify-ticket.js';
 
 // POST /api/ticket-login { ticket }  → signs a trainee in to the Portal from a course's signed ticket, so a simulator a course
@@ -43,7 +43,7 @@ export async function ticketSession(env, ticket) {
         const user = admins[0], fullName = buildFullName(user);
         await logActivity(db, user.username, user.batch_id, 'login', 'ticket (trainer)');
         await upsertSessionHeartbeat(db, { username: user.username, fullName, batchId: user.batch_id, userType: 'Admin' });
-        const token = await createSessionToken({ sub: user.id, username: user.username, batchId: user.batch_id, userType: 'Admin', fullName }, env.SESSION_SECRET);
+        const token = await createSessionToken({ sub: user.id, username: user.username, batchId: user.batch_id, userType: 'Admin', fullName, pw: await passwordStamp(env, user.password) }, env.SESSION_SECRET);
         const { password: _pw, ...safeUser } = user;
         return { user: { ...safeUser, fullName, userType: 'Admin' }, cookie: sessionCookie(token, SESSION_MAX_SECONDS) };
     }
@@ -61,7 +61,7 @@ export async function ticketSession(env, ticket) {
     const user = approved[0], fullName = buildFullName(user);
     await logActivity(db, user.username, user.batch_id, 'login', 'ticket');
     await upsertSessionHeartbeat(db, { username: user.username, fullName, batchId: user.batch_id, userType: 'Trainee' });
-    const token = await createSessionToken({ sub: user.id, username: user.username, batchId: user.batch_id, userType: 'Trainee', fullName }, env.SESSION_SECRET);
+    const token = await createSessionToken({ sub: user.id, username: user.username, batchId: user.batch_id, userType: 'Trainee', fullName, pw: await passwordStamp(env, user.password) }, env.SESSION_SECRET);
     const { password: _pw, ...safeUser } = user;
     return { user: { ...safeUser, fullName, userType: 'Trainee' }, cookie: sessionCookie(token, SESSION_MAX_SECONDS) };
 }

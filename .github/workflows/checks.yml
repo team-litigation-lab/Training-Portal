@@ -34,6 +34,8 @@ jobs:
         run: node --no-warnings .github/scripts/registration.mjs
       - name: Choosing a password (a new trainer sets their first one; Forgot password resets with username + registered email; the account stays approved)
         run: node --no-warnings .github/scripts/set-password.mjs
+      - name: A new password ends the account's other sessions (Forgot password, an admin's reset; the admin who changes their own keeps this browser)
+        run: node --no-warnings .github/scripts/password-sessions.mjs
       - name: Trainer names (a trainee sees a trainer by name, never by username)
         run: node --no-warnings .github/scripts/trainer-names.mjs
       - name: Pings (a page that opens starts from the newest ping and never replays old ones)

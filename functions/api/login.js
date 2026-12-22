@@ -1,4 +1,4 @@
-import { googleRequired, verifyGoogleCredential, json, logActivity, verifyPassword, isLegacyPlaintext, upgradePasswordHash, createSessionToken, sessionCookie, upsertSessionHeartbeat, buildFullName, MASTER_USERNAME, verifyMasterCredentials, normalizePassword, loginBlocked, loginFailed, needsNewPassword, findUserByUsername, AMBIGUOUS_USERNAME_MESSAGE, SESSION_MAX_SECONDS } from '../_utils.js';
+import { googleRequired, verifyGoogleCredential, json, logActivity, verifyPassword, isLegacyPlaintext, upgradePasswordHash, createSessionToken, sessionCookie, upsertSessionHeartbeat, buildFullName, MASTER_USERNAME, verifyMasterCredentials, normalizePassword, loginBlocked, loginFailed, needsNewPassword, findUserByUsername, AMBIGUOUS_USERNAME_MESSAGE, SESSION_MAX_SECONDS, passwordStamp } from '../_utils.js';
 
 // An approved account made without a password (the trainers' accounts): whatever was typed in the password box,
 // the sign-in page asks them to choose their password (portal.js -> POST /api/set-password).
@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env }) {
             return await wrong();
         }
         if (isLegacyPlaintext(user.password)) {
-            await upgradePasswordHash(db, user.id, password);
+            user.password = (await upgradePasswordHash(db, user.id, password)) || user.password;
         }
         dbUserType = user.user_type || user.userType || 'Trainee';
         if (dbUserType !== 'Trainee') {
@@ -101,7 +101,7 @@ export async function onRequestPost({ request, env }) {
                 return await wrong();
             }
             if (isLegacyPlaintext(user.password)) {
-                await upgradePasswordHash(db, user.id, password);
+                user.password = (await upgradePasswordHash(db, user.id, password)) || user.password;
             }
 
             dbUserType = user.user_type || user.userType || 'Trainee';
@@ -144,7 +144,9 @@ export async function onRequestPost({ request, env }) {
             batchId: user.batch_id,
             userType: dbUserType,
             fullName: fullNameOut,
-            ...(gEmail ? { gEmail } : {})
+            ...(gEmail ? { gEmail } : {}),
+            // 🔑 the password this session was signed in with (a new password ends it: _utils.js passwordStamp)
+            ...(user.id === 'MASTER' ? {} : { pw: await passwordStamp(env, user.password) })
         },
         env.SESSION_SECRET
     );

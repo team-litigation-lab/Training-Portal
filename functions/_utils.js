@@ -81,6 +81,32 @@ export async function verifySessionToken(token, secret) {
     }
 }
 
+/* 🔑 A new password ends the account's other sessions. Sessions are signed tokens with nothing kept on the server, and the
+   heartbeat that keeps one alive is one row per username, which any of the account's sessions (and the new sign-in) refreshes, so
+   deleting it on a password change did not end the others: an old cookie opened /api/me or a page and was alive again. A session
+   now carries pw, a fingerprint of the stored password hash it was signed in with (keyed with SESSION_SECRET, so nothing of the
+   hash shows in the cookie), and every check that reads the account (requireSession, the heartbeat, /api/me, the middleware's
+   front door) refuses one whose pw is not the account's current password's. The Master Account has none (no users row; its
+   password is MASTER_ADMIN_PASSWORD). A session signed in before pw existed is stamped with the account's current password the
+   first time it beats or opens a page (renewedSessionCookie), so nobody is signed out by the change itself. */
+export async function passwordStamp(env, storedPassword) {
+    const key = await getHmacKey(env && env.SESSION_SECRET);
+    const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode('pw-stamp:' + String(storedPassword || '')));
+    return toBase64Url(new Uint8Array(sig)).slice(0, 22);
+}
+// false when the session was signed in with a password the account no longer has (a session without pw is taken: see above)
+export async function sessionPasswordCurrent(env, session, user) {
+    if (!session || session.pw == null || session.username === MASTER_USERNAME) return true;
+    return !!user && session.pw === await passwordStamp(env, user.password);
+}
+// the same, reading the account's password itself (for a check that has not read the whole row)
+export async function sessionPasswordStillCurrent(env, session) {
+    if (!session || session.pw == null || session.username === MASTER_USERNAME) return true;
+    const user = await env.DB.prepare(`SELECT password FROM users WHERE username = ?`).bind(session.username).first();
+    return sessionPasswordCurrent(env, session, user);
+}
+export const PASSWORD_CHANGED_MESSAGE = 'Your password was changed, so this sign-in has ended. Log in again with the new password.';
+
 export function getCookie(request, name) {
     const header = request.headers.get('Cookie') || '';
     const match = header.split(';').map(c => c.trim()).find(c => c.startsWith(name + '='));
@@ -151,9 +177,17 @@ export const SESSION_MAX_SECONDS = 30 * 24 * 60 * 60;
  */
 export async function renewedSessionCookie(env, session) {
     if (!session || !session.exp) return '';
-    if (Number(session.exp) - Math.floor(Date.now() / 1000) >= SESSION_MAX_SECONDS - 24 * 3600) return '';
+    // 🔑 a session from before the password fingerprint (pw, passwordStamp above) is reissued at once with it, whatever its age
+    let pw = null;
+    if (session.pw == null && session.username !== MASTER_USERNAME) {
+        try {
+            const u = await env.DB.prepare(`SELECT password FROM users WHERE username = ?`).bind(session.username).first();
+            if (u) pw = await passwordStamp(env, u.password);
+        } catch (e) { pw = null; }
+    }
+    if (!pw && Number(session.exp) - Math.floor(Date.now() / 1000) >= SESSION_MAX_SECONDS - 24 * 3600) return '';
     const { iat, exp, ...keep } = session;
-    return sessionCookie(await createSessionToken(keep, env.SESSION_SECRET), SESSION_MAX_SECONDS);
+    return sessionCookie(await createSessionToken(pw ? { ...keep, pw } : keep, env.SESSION_SECRET), SESSION_MAX_SECONDS);
 }
 
 /**
@@ -258,6 +292,10 @@ export async function requireSession(request, env, { adminOnly = false } = {}) {
         const liveUser = await env.DB.prepare(`SELECT status FROM users WHERE username = ?`).bind(payload.username).first();
         if (!liveUser || liveUser.status !== 'Approved') {
             return { ok: false, response: json({ success: false, error: 'Your access has been revoked.', code: 'ACCESS_REVOKED' }, 401) };
+        }
+        // 🔑 signed in with a password the account no longer has (sessionPasswordCurrent)
+        if (!(await sessionPasswordStillCurrent(env, payload))) {
+            return { ok: false, response: json({ success: false, error: PASSWORD_CHANGED_MESSAGE, code: 'NOT_AUTHENTICATED' }, 401) };
         }
     }
     if (adminOnly && payload.userType !== 'Admin') {
@@ -377,8 +415,10 @@ export async function upgradePasswordHash(db, userId, plainPassword) {
     try {
         const newHash = await hashPassword(plainPassword);
         await db.prepare(`UPDATE users SET password = ? WHERE id = ?`).bind(newHash, userId).run();
+        return newHash;   // (what the account now holds: the session signed in next carries its fingerprint)
     } catch (e) {
         console.error('password upgrade failed', e);
+        return null;
     }
 }
 
