@@ -70,5 +70,15 @@ check(r.status === 401, 'a wrong master password does not unlock');
 r = await read(await state.onRequestPost({ request: req('', { action: 'UNLOCK', username: 'LSHADMIN123', password: 'master-pw' }), env }));
 check(r.status === 200, `the master password unlocks: ${r.status}`);
 
+// UNLOCK takes no session, so wrong passwords are counted as at sign-in: after 10 in 10 minutes from one connection, it waits
+{
+    const from = (body) => new Request('https://p/api/x', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.9' }, body: JSON.stringify(body) });
+    for (let i = 0; i < 10; i++) await state.onRequestPost({ request: from({ action: 'UNLOCK', username: 'LSHADMIN123', password: 'guess' + i }), env });
+    r = await read(await state.onRequestPost({ request: from({ action: 'UNLOCK', username: 'LSHADMIN123', password: 'master-pw' }), env }));
+    check(r.status === 429, `UNLOCK is throttled after 10 wrong passwords: ${r.status}`);
+    r = await read(await state.onRequestPost({ request: req('', { action: 'UNLOCK', username: 'LSHADMIN123', password: 'master-pw' }), env }));
+    check(r.status === 200, `another connection still unlocks: ${r.status}`);
+}
+
 if (failures.length) { console.log(`\n${failures.length} failure(s)`); process.exit(1); }
 console.log('\nMaster Control test passed (a trainer\'s own admin account opens it with no second password; only the site lock is the master account\'s).');

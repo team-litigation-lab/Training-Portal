@@ -50,6 +50,12 @@ for (const [pw, ok] of [['abcdefgh', true], ['12345678', true], ['!@#$%^&*()', t
     const accepted = res.status === 200;
     if (accepted !== ok) fail(`${JSON.stringify(pw)} should be ${ok ? 'accepted' : 'refused'}: ${res.status} ${JSON.stringify(res.data)}`);
 }
+// 3b. the username rule is the one create-user.js and update-user.js apply: a quote or a space can't be registered by posting here
+// directly (the admin pages put usernames inside onclick handlers, where a quote would end the string)
+for (const [name, ok] of [['ok_name_1', true], ["x');alert(1);//", false], ['two words', false], ['ab', false], ['a'.repeat(31), false], [12345, false]]) {
+    const res = await post(register, signUp({ username: name, email: 'v@example.com' }));
+    if ((res.status === 200) !== ok) fail(`username ${JSON.stringify(name)} should be ${ok ? 'accepted' : 'refused'}: ${res.status} ${JSON.stringify(res.data)}`);
+}
 {
     const js = readFileSync(new URL('portal.js', ROOT), 'utf8');
     const at = js.indexOf('function validateRegPassword(');

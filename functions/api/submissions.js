@@ -33,6 +33,17 @@ export function percentOf(points, total) {
     return total > 0 ? Math.round((100 * points) / total) : 0;
 }
 
+// The AI review is written for two readers: the trainee gets its traineeCommentary and keyToCorrection (app.js
+// renderAiReviewHtml); adminCommentary, insights, gradingSuggestion and suggestedScore are the trainer's, and stay off a
+// trainee's response (they showed in the browser's network tab, a suggested score before the trainer had graded).
+const TRAINEE_REVIEW_FIELDS = ['traineeCommentary', 'keyToCorrection', 'generatedAt'];
+export function reviewFor(review, isAdmin) {
+    if (!review || typeof review !== 'object' || isAdmin) return review || null;
+    const out = {};
+    for (const k of TRAINEE_REVIEW_FIELDS) if (review[k] !== undefined) out[k] = review[k];
+    return out;
+}
+
 export async function onRequestGet({ request, env }) {
     const auth = await requireSession(request, env);
     if (!auth.ok) return auth.response;
@@ -80,7 +91,7 @@ export async function onRequestGet({ request, env }) {
             // _utils.js) — null/undefined here just means it hasn't been
             // generated yet (still pending, generation failed, or the
             // ai_review column doesn't exist on this table yet).
-            ai_review: s.ai_review ? (() => { try { return JSON.parse(s.ai_review); } catch (e) { return null; } })() : null
+            ai_review: s.ai_review ? (() => { try { return reviewFor(JSON.parse(s.ai_review), auth.session.userType === 'Admin'); } catch (e) { return null; } })() : null
         }));
         return json({ success: true, submissions });
     } catch (err) {

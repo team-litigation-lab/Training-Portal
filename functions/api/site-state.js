@@ -1,4 +1,4 @@
-import { json, requireSession, getSiteState, logActivity, MASTER_USERNAME, verifyMasterCredentials, isMaster } from '../_utils.js';
+import { json, requireSession, getSiteState, logActivity, MASTER_USERNAME, verifyMasterCredentials, isMaster, loginBlocked, loginFailed } from '../_utils.js';
 
 // GET is intentionally public (no requireSession) — its job is to tell any
 // client, logged in or not, whether to show the lock/pause overlay. That
@@ -43,7 +43,13 @@ export async function onRequestPost({ request, env }) {
             // Verifies against env.MASTER_ADMIN_PASSWORD directly (see
             // verifyMasterCredentials in _utils.js) — the Master Account has
             // no row in the users table, so there's nothing there to check.
+            // It takes no session, so it is counted like a sign-in (the same 10 wrong passwords in 10 minutes per username and
+            // connection as /api/login): without it, anyone could try master passwords here as fast as they liked.
+            if (await loginBlocked(db, request, username)) {
+                return json({ success: false, error: 'Too many wrong passwords. Wait 10 minutes and try again.', code: 'TOO_MANY_TRIES' }, 429);
+            }
             if (!verifyMasterCredentials(env, username, password)) {
+                await loginFailed(db, request, username);
                 return json({ success: false, error: 'Invalid credentials.' }, 401);
             }
 
