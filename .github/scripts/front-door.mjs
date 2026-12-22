@@ -136,6 +136,11 @@ check(!/lsh_session=/.test(r.cookie), 'a signed-in admin keeps their own session
 // the sign-in brings a trainee back to the simulator they were sent from, never to LSH Academy Index
 r = await hit('/simulators/email.html', '', '?program=CM&inbox=1');
 check(r.status === 302 && r.loc === '/trainee-login.html?next=' + encodeURIComponent('/simulators/email.html?program=CM&inbox=1'), 'a signed-out simulator visit goes to the sign-in with the page to return to');
+// the public Blueprint page's stylesheet is served signed out; nothing else under /simulators/ is
+r = await hit('/simulators/sim.css', ''); check(r.passed && r.status === 200, 'a signed-out visitor gets the Blueprint page\'s stylesheet (/simulators/sim.css)');
+for (const p of ['/simulators/sim.js', '/simulators/sim.css.map', '/simulators/x/sim.css', '/simulators/sim.cssx']) {
+    r = await hit(p, ''); check(!r.passed && r.status === 302, `a signed-out visitor still gets the sign-in for ${p}`);
+}
 r = await hit('/trainee-login.html', ann, '?next=' + encodeURIComponent('/simulators/email.html?program=CM'));
 check(r.status === 302 && r.loc === '/simulators/email.html?program=CM', 'a signed-in trainee on the sign-in page goes back to that page');
 r = await hit('/trainee-login.html', ann, '?next=' + encodeURIComponent('//evil.example/x'));
