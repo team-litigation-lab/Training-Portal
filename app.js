@@ -3109,9 +3109,11 @@ function renderAccessRequests() {
     const users = __usersCache || [];
     const pending = __paAccess.filter(a => a.status === 'Pending').sort((a, b) => String(a.requested_at || '').localeCompare(String(b.requested_at || '')));
     updateAccessRequestBadge(pending.length);
-    const head = `<div class="mc-section-sub">🙋 Access Requests <span class="admin-nav-badge">${pending.length || ''}</span></div>`;
-    if (!pending.length) { box.innerHTML = head + '<p style="font-size:16px;font-weight:600;color:#334155;margin:0 0 16px;">No requests waiting. A trainee asks from LSH Academy Index\'s <b>Request Access</b>; it shows up here.</p>'; return; }
-    box.innerHTML = head + `<div class="mc-table-wrap"><table class="mc-table">
+    // a card of its own at the top of Program Access: quiet when nothing is waiting, orange with the count when something is
+    box.className = 'ar-card' + (pending.length ? ' ar-waiting' : '');
+    if (!pending.length) { box.innerHTML = '<div class="ar-head"><span class="ar-icon">✅</span><div><div class="ar-title">No access requests waiting</div><div class="ar-note">A trainee asks from LSH Academy Index\'s <b>Request Access</b>; it shows up here.</div></div></div>'; return; }
+    const n = pending.length;
+    box.innerHTML = `<div class="ar-head"><span class="ar-count">${n}</span><div><div class="ar-title">🙋 ${n} access request${n === 1 ? '' : 's'} waiting</div><div class="ar-note">Approve or deny each one: the trainee can't open the program until you do.</div></div></div>` + `<div class="mc-table-wrap"><table class="mc-table">
         <thead><tr><th>Trainee</th><th>Username</th><th>Batch</th><th>Program / tool</th><th>Requested</th><th style="text-align:right;">Decision</th></tr></thead>
         <tbody>${pending.map(a => {
             const u = users.find(x => x.username === a.trainee_username);

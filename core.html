@@ -829,6 +829,8 @@
 
             <!-- ACCESS CONTROL (Pause vs Lock) -->
             <div class="mc-pane" id="admin-dash-program-access">
+                <!-- 🙋 Access requests first: they are what needs a decision (app.js renderAccessRequests) -->
+                <div id="access-requests-list"></div>
                 <div class="mc-section-sub">👥 Each trainee's programs, by batch · 🧑‍🏫 trainers on their own</div>
                 <input type="text" id="pa-search" placeholder="Search by name, username or batch" oninput="renderProgramAccess()" style="width:100%;max-width:460px;padding:12px 14px;border:1.5px solid #94a3b8;border-radius:8px;margin-bottom:12px;font-size:16px;font-weight:600;color:#0f172a;">
                 <div id="program-access-list"></div>
@@ -836,7 +838,6 @@
                     <button class="btn-primary" id="pa-ft-sweep-btn" style="padding:10px 18px;font-size:15px;font-weight:800;border-radius:8px;" onclick="paFtSweep()">🧹 Clear revoked trainees from every program's scorecards</button>
                     <span style="font-size:15px;font-weight:600;color:#0f172a;line-height:1.6;flex:1;min-width:240px;">Revoking or suspending a program here takes the trainee off <b>that program's</b> sheets and scorecards (Batch Sheet, rankings, Trainee Audit…) at once, in every program, and granting or restoring it brings them back. This button does the same for anyone revoked <b>before</b>: a revoked account, or a program's access revoked or suspended. Nothing is deleted.</span>
                 </div>
-                <div id="access-requests-list"></div>
             </div>
 
             <div class="mc-pane" id="admin-dash-access">

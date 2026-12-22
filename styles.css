@@ -557,6 +557,18 @@
 #admin-dash-program-access .mc-section-sub, #admin-dash-users .mc-section-sub, #admin-dash-registrations .mc-section-sub, #admin-dash-monitoring .mc-section-sub, #admin-dash-server-logs .mc-section-sub, #admin-dash-activity-logs .mc-section-sub { font-size:13px; color:#0f172a; }
 .pa-toolbar { display:flex; gap:8px; margin:0 0 10px; }
 #admin-dash-program-access .mc-section-sub { font-size:16px; font-weight:900; }
+/* 🙋 Access requests: a card at the top of Program Access (app.js renderAccessRequests) */
+#access-requests-list.ar-card { border:2px solid #cbd5e1; border-left-width:8px; border-radius:12px; background:#f8fafc; padding:14px 18px; margin:0 0 20px; }
+#access-requests-list.ar-card.ar-waiting { border-color:#DB8437; background:#fff7ed; box-shadow:0 0 0 4px rgba(219,132,55,.18); }
+#access-requests-list .ar-head { display:flex; align-items:center; gap:14px; }
+#access-requests-list.ar-waiting .ar-head { margin-bottom:12px; }
+#access-requests-list .ar-icon { font-size:26px; line-height:1; }
+#access-requests-list .ar-count { flex:none; min-width:46px; height:46px; padding:0 10px; border-radius:999px; background:#DB8437; color:#fff; font-size:24px; font-weight:900; display:flex; align-items:center; justify-content:center; animation:ar-pulse 1.6s ease-in-out infinite; }
+#access-requests-list .ar-title { font-size:19px; font-weight:900; color:#1E2340; }
+#access-requests-list.ar-waiting .ar-title { font-size:21px; color:#9a3412; }
+#access-requests-list .ar-note { font-size:16px; font-weight:600; color:#334155; margin-top:2px; }
+@keyframes ar-pulse { 0%,100% { box-shadow:0 0 0 0 rgba(219,132,55,.55); } 50% { box-shadow:0 0 0 10px rgba(219,132,55,0); } }
+@media (prefers-reduced-motion: reduce) { #access-requests-list .ar-count { animation:none; } }
 #admin-dash-program-access .mc-section-title { font-size:17px; font-weight:900; }
 #admin-dash-program-access .pa-toolbar button { padding:9px 18px; font-size:15px; font-weight:900; }
 .pa-toolbar button { padding:7px 14px; font-size:12.5px; font-weight:800; border-radius:8px; }
