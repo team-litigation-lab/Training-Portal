@@ -1,4 +1,4 @@
-import { json, getSiteState } from '../_utils.js';
+import { json, getSiteState, getCookie, verifySessionToken, buildFullName, MASTER_USERNAME } from '../_utils.js';
 import { guardPublicSim, publicIdentity } from '../_sim-guard.js';
 import { deliveryConfigured, ensureEmailTable } from '../_email.js';
 
@@ -8,7 +8,10 @@ import { deliveryConfigured, ensureEmailTable } from '../_email.js';
 //
 //   GET  ?status=1          → { delivery } — whether inbox delivery is set up
 //   POST { action: 'send', emailId, to, who }
-//                           → { token } — sends scenario emailId to `to`
+//                           → { token } — sends scenario emailId to `to`. The sender named in the email ("… asked for a practice
+//                             email") and on the row is the signed-in account (its name and batch), never who.name / who.batch:
+//                             those are typed in the page, so anyone could have sent a practice email in someone else's name.
+//                             Only who.program (which course opened it) is taken from the page.
 //   GET  ?token=…           → { status: 'waiting' | 'replied', reply, … }
 //
 // Only the fixed scenarios in /simulators/reply-packs/emails.json can be sent
@@ -76,7 +79,15 @@ export async function onRequestPost({ request, env }) {
     if (body.action !== 'send') return json({ success: false, error: 'Unknown action.' }, 400);
     const to = String(body.to || '').trim().toLowerCase().slice(0, 200);
     if (!isEmail(to)) return json({ success: false, error: 'Enter a valid email address.' }, 400);
-    const who = publicIdentity(body);
+    // (guardPublicSim above has already refused anyone without a live Portal session)
+    const session = await verifySessionToken(getCookie(request, 'lsh_session'), env.SESSION_SECRET);
+    if (!session) return json({ success: false, error: 'Not authenticated.', code: 'NOT_AUTHENTICATED' }, 401);
+    let name = session.fullName || session.username, batch = session.batchId || '';
+    if (session.username !== MASTER_USERNAME) {
+        const acct = await env.DB.prepare(`SELECT * FROM users WHERE username = ?`).bind(session.username).first();
+        if (acct) { name = buildFullName(acct) || name; batch = acct.batch_id || ''; }
+    }
+    const who = { name: String(name).slice(0, 80), batch: String(batch).slice(0, 40), program: publicIdentity(body).program };
 
     try {
         const e = await loadScenario(request, env, String(body.emailId || ''));
