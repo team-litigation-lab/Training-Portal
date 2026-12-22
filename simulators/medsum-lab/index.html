@@ -89,10 +89,35 @@ textarea.big{min-height:460px;font-size:16px;line-height:1.55}
 <script src="/simulators/sim.js"></script>
 <script>try { Sim.module = "medsum"; Sim.label("Med Sum & Demand Practice Lab"); } catch (e) {}</script>
 <script src="data/case.js"></script>
-<script src="data/lab.js"></script>
-<script src="grading.js"></script>
 <script>
-{
+/* 🔒 The activities' answers (data/lab.js) and the work-product keys (grading.js). On the training site they are served
+   only to someone signed in to the course: the request carries their course token, and without one the lab shows how
+   to open it instead. Anywhere else (the LSH Training Portal, which has its own sign-in; a local copy) they load as files. */
+(function () {
+  const files = ['data/lab.js', 'grading.js'];
+  if (!/^\/practice-lab\//.test(location.pathname)) { files.forEach(f => document.write('<script src="' + f + '"><\/script>')); return; }
+  const RX = /^[at]\.[^.]+\.\d{12,14}\.[A-Za-z0-9_-]{20,}$/, found = [];
+  for (const get of [() => sessionStorage, () => localStorage]) { try { const st = get(); for (let i = 0; i < st.length; i++) { const v = st.getItem(st.key(i)); if (v && RX.test(v) && Number(v.split('.')[2]) > Date.now()) found.push(v); } } catch (e) {} }
+  const tok = found.find(t => t[0] === 't') || found[0] || '';
+  let status = 0;
+  for (const f of files) {
+    try {
+      const x = new XMLHttpRequest(); x.open('GET', f, false); if (tok) x.setRequestHeader('Authorization', 'Bearer ' + tok); x.send();
+      status = x.status; if (x.status !== 200) break;
+      const sc = document.createElement('script'); sc.text = x.responseText + '\n//# sourceURL=' + f; document.head.appendChild(sc);
+    } catch (e) { status = 0; break; }
+  }
+  if (status === 200) return;
+  const msg = status === 401 || status === 403
+    ? ['🔒 Sign in to open the Practice Lab', 'The Practice Lab is part of your Med Sum &amp; Demand course. Open it from the course after you sign in (from the LSH Training Portal), and your work and scores are saved to your Scorecard.']
+    : ['The Practice Lab didn\'t load', 'Check your connection and reload the page.'];
+  document.addEventListener('DOMContentLoaded', () => {
+    document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;padding:24px;font-family:inherit;background:#F4F6FB"><div style="max-width:560px;background:#fff;border:1px solid #DCE1EC;border-radius:18px;padding:32px;text-align:center;box-shadow:0 10px 30px rgba(30,35,64,.08)"><h1 style="margin:0 0 12px;color:#1E2340;font-size:28px;font-weight:800">' + msg[0] + '</h1><p style="margin:0 0 22px;color:#4A5068;font-size:17px;line-height:1.5">' + msg[1] + '</p><a href="/" style="display:inline-block;background:#1E2340;color:#fff;font-weight:800;font-size:16px;padding:12px 22px;border-radius:10px;text-decoration:none">Go to the course →</a></div></main>';
+  });
+})();
+</script>
+<script>
+if (window.MDLAB && window.MD_GRADING) {
 const C = window.MDCASE, L = window.MDLAB, GR = window.MD_GRADING, D = L.DAYS, DIMS = GR.DIMS;
 const app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
