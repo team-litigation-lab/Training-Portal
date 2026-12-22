@@ -333,10 +333,16 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (!row) return json({ success: false, error: 'Not found.' }, 404);
     if (b.action === 'trainer') {
         if (row.status === 'final') return json({ success: false, error: 'This report is final. Reopen it to change the feedback.' }, 409);
-        const sc = b.score === '' || b.score == null ? null : Number(b.score);
+        // 📅 the Calendaring Activity is scored all or nothing per item: the trainer gives the items fully right out of its total (19), and
+        // the score kept is their share (4/19 → 21%, read as 1.05/5), with the items and the total beside it
+        const act = row.track === 'activity' && b.items !== undefined && b.items !== null && b.items !== '';
+        const of = act ? Number(b.of) : null, items = act ? Number(b.items) : null;
+        if (act && !(Number.isInteger(of) && of > 0 && of <= 100 && Number.isInteger(items) && items >= 0 && items <= of)) return json({ success: false, error: 'The items right are a whole number from 0 to the activity’s total.' }, 400);
+        const sc = act ? items / of * 100 : b.score === '' || b.score == null ? null : Number(b.score);
         if (sc != null && !(Number.isFinite(sc) && sc >= 0 && sc <= 100)) return json({ success: false, error: 'The score is out of 100.' }, 400);
         const points = (Array.isArray(b.points) ? b.points : []).map(x => clean(x, 600)).filter(Boolean).slice(0, 30);
         const t = { notes: clean(b.notes, MAX_NOTES), points, score: sc == null ? null : Math.round(sc), by: clean(s.fullName || 'Trainer', 120), at: nowIso() };
+        if (act) Object.assign(t, { items, of, of5: Math.round(items / of * 500) / 100 });
         await db.prepare(`UPDATE gcal_reviews SET trainer = ?, ${TOUCH} WHERE id = ?`).bind(JSON.stringify(t), t.at, id).run();
         return json({ success: true });
     }

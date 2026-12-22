@@ -293,6 +293,11 @@ const zed = pr.calsim.byId['zed-recent--b1']; ck(zed && zed.ft && zed.ft.weeks[0
     ck(/Color: Tomato/.test(seen.messages[0].text) && /use the activity and its answer key/.test(seen.messages[0].text), 'the activity\'s AI review reads the automated check and the answer key');
     const sid = r.j.id; __setSession(bo); r = await call('GET', null, '?id=' + sid); ck(r.j.review && r.j.review.track === 'activity' && r.j.review.calendar.activity, 'the trainer opens the activity submission with its key');
     // its score is Standard Training's: the trainer's final score goes to the Foundational Training's Scorecard (simresults), the record stays here
+    // 📅 scored all or nothing per item, not like the mock call: the items fully right out of 19 (4/19 → 21%, 1.05/5)
+    r = await call('POST', { action: 'trainer', id: sid, notes: 'x', points: [], items: 20, of: 19 }); ck(r.st === 400, 'more items right than the activity has is refused');
+    r = await call('POST', { action: 'trainer', id: sid, notes: 'Your score is 4/19.', points: [], items: 4, of: 19, score: 21 });
+    { const g = await call('GET', null, '?id=' + sid), t = (g.j.review || {}).trainer || {};
+      ck(r.st === 200 && t.items === 4 && t.of === 19 && t.score === 21 && t.of5 === 1.05, 'the activity\'s trainer score is items right out of 19: 4/19 = 21%, 1.05/5: ' + JSON.stringify(t)); }
     r = await call('POST', { action: 'trainer', id: sid, notes: 'Good, with Improvements Needed.', points: [], score: 88 });
     globalThis.__course = []; r = await call('POST', { action: 'finalize', id: sid });
     const sent = (globalThis.__course || [])[0] || [];
