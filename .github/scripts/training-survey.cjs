@@ -2,7 +2,8 @@
 // so nothing is asked of the live site and no survey is ever sent.
 // Checks: the trainee's batch is in the address and their name is not; the frame takes the height the survey asks for and the page
 // scrolls to what it asks to show; a message from anywhere else is ignored; a survey that doesn't load offers its link; the trainee bar
-// (LSH Academy Index and this page) and System Management lead to it; no sideways scrolling on a phone.
+// (LSH Academy Index and this page) and System Management lead to it; the admin bar, and only that one, has the TrainerPulse button;
+// no sideways scrolling on a phone.
 // Usage: node .github/scripts/training-survey.cjs   (from the repository root; needs `npm i playwright`)
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
@@ -67,6 +68,17 @@ const server = http.createServer((req, res) => {
     await p.waitForSelector('.ts-frame', { state: 'attached' }); check(await src(p) === SURVEY, 'an admin has no batch: ' + await src(p));
     check(/System Management/.test(await p.locator('#ts-nav').innerText()), 'an admin should get the admin bar'); await p.close();
 
+    // TrainerPulse's button: in the admin bar on every page that has one, in a new tab; never in the trainee bar or signed out
+    const pulse = '.pn-pill[href^="https://trainerpulse."]';
+    await Promise.all(['programs', 'blueprint', 'system', 'progress', 'attendance', 'referrals', 'survey', 'flashcards'].map(async name => {
+        const file = `/${name}.html`;
+        let q = await open(file, { who: ADMIN }); await q.waitForSelector(pulse, { timeout: 8000 }).catch(() => {});
+        const b = await q.$$eval(pulse, l => l.map(e => [e.textContent, e.href, e.target, e.rel, e.offsetWidth > 0].join(' ')));
+        check(b.length === 1 && b[0] === 'TrainerPulse https://trainerpulse.legalsupporthelp.workers.dev/ _blank noopener noreferrer true', `${file}: the admin bar should have one TrainerPulse button, in a new tab: ${JSON.stringify(b)}`); await q.close();
+        q = await open(file, { who: TRAINEE }); await q.waitForTimeout(1000); check(await q.locator(pulse).count() === 0, `${file}: a trainee must not get the TrainerPulse button`); await q.close();
+    }));
+    p = await open('/programs.html'); await p.waitForTimeout(800); check(await p.locator(pulse).count() === 0, 'a signed-out visitor must not get the TrainerPulse button'); await p.close();
+
     // TrainerPulse doesn't answer: its link instead
     p = await open('/survey.html', { who: TRAINEE, loads: false, clock: true });
     await p.waitForSelector('.ts-frame', { state: 'attached' });
@@ -86,5 +98,5 @@ const server = http.createServer((req, res) => {
     }
     await browser.close(); server.close();
     if (failures.length) { console.log(`${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
-    console.log('Training Survey test passed (the batch and no name, height and scrolling, other senders ignored, the link when it does not load, the ways in, phone width).');
+    console.log('Training Survey test passed (the batch and no name, height and scrolling, other senders ignored, the link when it does not load, the ways in, TrainerPulse in the admin bar only, phone width).');
 })().catch(e => { console.error(e); process.exit(1); });
