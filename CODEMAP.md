@@ -132,7 +132,7 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/lab.js` | 381 | The lab: state per username, shared blocks, seven of the ten replicas, practice checks and the score. |
 | `devbox/nexus-claim.js` | 187 | Nexus Claim, the replica after SmartAdvocate; adds itself through window.CMS_ADD. |
 | `devbox/nexus-books.js` | 167 | Nexus Books, the replica after QuickBooks Online: a real double-entry ledger with trust safeguards. |
-| `devbox/nexus-injury.js` | 213 | Nexus Injury, the replica after CASEpeer: treatment, bills, liens, costs, offers, the settlement worksheet and client trust. |
+| `devbox/nexus-injury.js` | 234 | Nexus Injury, the replica after CASEpeer: treatment, bills, liens, costs, offers, the settlement worksheet and client trust. |
 | `devbox/nexus-pages.js` | 182 | The working pages and dialogs the case management prototypes share: leads, forms, automations, assistant, filings, payments, expenses, settings. |
 | `devbox/nexus-looks.js` | 77 | Nexus Stream's screens and Nexus Core's matter dashboard. |
 | `devbox/nexus-looks2.js` | 173 | The frame, home, lists, matter pages and pop-up forms of Nexus Connect, Dash, Capture, Flow and Desk. |
@@ -299,7 +299,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/workflows/uptime.yml` | 50 | Every 30 min (:07/:37) runs uptime.mjs against the live sites and opens/comments/closes a 'site-down' issue. |
 | `.github/scripts/attendance-days.mjs` | 32 | Attendance names each course's days as the course does (FT's 8 lessons, EA/PA's titles, CM's Case Flow days 11-15). |
 | `.github/scripts/calsim-scorecard.mjs` | 75 | The Mock Call scorecard API on SQLite: gateway secret only, the trainee found by batch and name. |
-| `.github/scripts/devbox.cjs` | 188 | LSH Devbox: every page of the seven replicas draws without an error or sideways scrolling, a practice task counts only on the matter it names, each finished replica saves one score, and two trainees on one computer keep separate work. |
+| `.github/scripts/devbox.cjs` | 198 | LSH Devbox: every page of the seven replicas draws without an error or sideways scrolling, a practice task counts only on the matter it names, each finished replica saves one score, and two trainees on one computer keep separate work. |
 | `.github/scripts/email-practice-sender.mjs` | 57 | Email Replies' "send it to my inbox" (POST /api/email-practice) names who asked for the practice email from their account, not from the request body. |
 | `.github/scripts/email-scorecard.mjs` | 50 | The Email Replies scorecard: the same five metrics on every scenario, the score worked out here. |
 | `.github/scripts/email-targeting.cjs` | 103 | (browser) A course step opens the email practice it needs (?email=, ?inbox=). |

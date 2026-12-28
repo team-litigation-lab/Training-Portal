@@ -67,6 +67,9 @@ const server = http.createServer(async (req, res) => {
     // (each start card names the system it is modelled on, in its own line; a vendor name anywhere else fails)
     const like = await p.evaluate(() => [...document.querySelectorAll('#lab .sys')].map(e => (e.querySelector('.like') || {}).innerText).join('|'));
     if (like !== ['Clio', 'Actionstep', 'LEAP', 'Filevine', 'MyCase', 'Smokeball', 'PracticePanther', 'SmartAdvocate', 'QuickBooks Online', 'CASEpeer'].map(x => 'Modelled on ' + x).join('|')) fail('the cards name the wrong systems: ' + like);
+    // (Sandy, December 2026: big, bold text on every screen)
+    const small = await p.evaluate(async () => { const o = []; for (const [k, s] of Object.entries(window.CMSLab.SYSTEMS)) for (const h of [...s.nav.map(n => `${k}-${n[0]}`), `${k}-m-${window.CMSLab.state.m[0].id}`]) { location.hash = h; await new Promise(r => setTimeout(r, 6)); for (const e of document.querySelectorAll('#lab-sys *')) { const c = getComputedStyle(e); if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.checkVisibility() && (parseFloat(c.fontSize) < 12.5 || +c.fontWeight < 600)) o.push(`${h}: ${e.textContent.trim().slice(0, 30)} is ${c.fontSize}, weight ${c.fontWeight}`); } } location.hash = 'start'; return o; });
+    small.slice(0, 8).forEach(x => fail('text is too small or too thin, ' + x));
     named.slice(0, 5).forEach(n => fail('a vendor name shows, ' + n));
     if (colours !== 10) fail(`the ten replicas share colours (${colours} different), so they no longer look like different systems`);
     const receipt = await p.evaluate(() => 's' + Object.values(window.CMSLab.state.m.find(m => m.id === 'ferreira').f).findIndex(g => g.some(r => r[0] === 'Receipt number')));
@@ -157,6 +160,13 @@ const server = http.createServer(async (req, res) => {
     await dlg({ cd: '2026-12-08', at: 'Gabriel Santoro' }); await act('inst', '[data-k=trust]'); await act('indep'); await dlg({}); await act('inpush');
     const trust = await inj(); if (!/TRUST BALANCE\s+\$0\.00/i.test(trust) || !/\$11,615\.17/.test(trust)) fail('the staged payments do not empty the trust: ' + trust.slice(0, 400)); await act('inst', '[data-k=work]'); await shot('injury-worksheet');
     for (const k of ['week', 'day', 'agenda', 'month']) { await go('injury-cal'); await act('incal', `[data-k=${k}]`); } await shot('injury-cal'); await go('injury-settm'); await act('insm', '[data-k=chk]'); if (!/Navarro/.test(await inj())) fail('Settlement does not list the check that came in');
+    // the parts that follow the vendor's pictures: Home lists the providers, tasks are ticked in bulk, files move between folders, each list filters by column
+    await go('injury-m-navarro'); if (await p.locator('#lab .hm .pv').count() < 5) fail('the case Home page does not list the treating providers');
+    await go('injury-tasks'); const openN = () => p.evaluate(() => window.CMSLab.state.m.flatMap(m => m.tasks).filter(t => !t.done).length), n1 = await openN(); await p.click('#lab [data-tsel] >> nth=0'); await p.click('#lab [data-tsel] >> nth=1'); await act('intbulk'); if (await openN() !== n1 - 2) fail('ticking two tasks did not complete two'); await p.click('#lab-toast button'); if (await openN() !== n1) fail('completing tasks in bulk cannot be undone');
+    await act('infun'); await p.fill('#lab [data-ff="2"]', 'navarro'); if (!await p.evaluate(() => { const l = [...document.querySelectorAll('#lab .it tbody tr')].filter(r => !r.hidden); return l.length && l.every(r => /Navarro/.test(r.innerText)); })) fail('the column filter does not filter');
+    await p.selectOption('#tf-io', 'Outgoing'); await p.click('#lab .flt button'); if (await p.evaluate(() => [...document.querySelectorAll('#lab .it tbody tr')].some(r => /Lei Abut/.test(r.innerText)))) fail('Outgoing lists the trainee’s own tasks'); await p.selectOption('#tf-io', ''); await p.click('#lab .flt button');
+    await go(nv + 'docs'); await p.click('#lab [data-tsel] >> nth=0'); await act('inmv'); await dlg({ f: 'Costs' }); if (await p.evaluate(() => window.CMSLab.state.m.find(m => m.id === 'navarro').docs[0][1]) !== 'Costs') fail('a file did not move to its new folder');
+    await go('injury-cal'); await p.click('#ety-all'); if (await p.locator('#lab .ic1 a').count()) fail('select all does not clear the calendar'); await p.click('#ety-all');
     // every other button on every page of it does something
     await go('injury-m-castellanos'); const idle = await p.evaluate(async () => { const o = [], w = () => new Promise(r => setTimeout(r, 5)), d = document.getElementById('lab-dlg'), t = document.getElementById('lab-toast'), L = window.CMSLab, y = L.SYSTEMS.injury, seen = new Set();
         const keep = JSON.stringify(L.state.did);

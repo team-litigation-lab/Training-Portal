@@ -242,6 +242,10 @@
     #idx-topics .tg-beyond .topic-card .topic-action-btn, #idx-topics .tg-beyond .topic-card .topic-status, #idx-topics .tg-beyond .topic-card .topic-free {
         letter-spacing: .01em !important; padding-left: 8px !important; padding-right: 8px !important; }
     #idx-topics .topic-card .topic-action-btn, #idx-topics .topic-card .topic-status, #idx-topics .topic-card .topic-free { min-width: max-content; max-width: none; }   /* never clipped */
+    #idx-topics .chips-tight .topic-card.tk { column-gap: 6px !important; }   /* the chips don't fit at full size (fitTrackChips) */
+    #idx-topics .chips-tight .topic-card .topic-action-btn, #idx-topics .chips-tight .topic-card .topic-status, #idx-topics .chips-tight .topic-card .topic-free { font-size: 9px !important; padding-left: 7px !important; padding-right: 7px !important; letter-spacing: 0 !important; }
+    #idx-topics .topic-card.no-status .topic-status, #idx-topics .topic-card.no-free .topic-free { display: none; }
+    #idx-topics .topic-card.tk.no-status:not(.has-free) .topic-action-btn { grid-column: 2 / -1; min-width: 0; max-width: 100%; }   /* alone on its line, it may use the whole line */
     @media (max-width: 1700px) { #idx-topics .tg-beyond .topic-card.tk:has(.topic-action-btn.primary) .topic-status { display: none; } }   /* a laptop: an open track's gold frame and Enter Program say it's available */
     /* ▬ the chips and Enter Program never ride up over the line under the name: the name's row never shrinks below the name
        (on a short window, or with a font a little taller, the squeezed row let the name push the line down onto them), and
@@ -489,6 +493,15 @@
         .topic-group { margin-bottom: 8px; }
         .topic-group-head { margin-bottom: 3px; }
         .topic-grid { row-gap: 5px; }
+    }
+    /* A narrow window (a tablet on its side, half a screen): the tool banners take three rows, so the cards don't fit one screen and
+       the sections were drawn over each other. The page scrolls instead, four cards across. */
+    @media (min-width: 1001px) and (max-width: 1199px) {
+        body { height: auto !important; min-height: 100vh; overflow: visible !important; }
+        #idx-topics .topic-group, #idx-topics .topic-group.tg-beyond { flex: 0 0 auto !important; }
+        .topic-grid[style*="--cols:5"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        #idx-topics .topic-group .topic-grid { grid-auto-rows: minmax(78px, auto); }
+        #idx-topics .chips-tight .topic-card.no-status .topic-action-btn.disabled { font-size: 8px !important; padding-left: 4px !important; padding-right: 4px !important; }   /* "Suspended: talk to your trainer" */
     }
 </style>
 <script src="/portal-nav.js"></script>
@@ -961,7 +974,23 @@
     }
     // One size for every track name; a name too long for its card on one line steps down (half a pixel at a time, to 9px at
     // the least) until it fits, and only that name.
+    // The chips under the names never shrink (min-width: max-content), so a pair too wide for its card ("Not Yet Requested" beside
+    // "Request Access") ran past the card's edge and took the name with it. A section whose chips don't fit draws them smaller
+    // (.chips-tight); if they still don't, a card that has a button drops its status chip (.no-status): the button says as much.
+    function fitTrackChips() {
+        const over = (c) => { const r = c.getBoundingClientRect(), pad = parseFloat(getComputedStyle(c).paddingRight) || 0;
+            return [...c.querySelectorAll('.topic-status, .topic-action-btn, .topic-free')].some(x => x.offsetWidth && x.getBoundingClientRect().right > r.right - c.clientLeft - pad + 1); };
+        document.querySelectorAll('#idx-topics .topic-group').forEach(g => {
+            const cards = [...g.querySelectorAll('.topic-card.tk')];
+            g.classList.remove('chips-tight'); cards.forEach(c => c.classList.remove('no-status', 'no-free'));
+            if (!cards.some(over)) return;
+            g.classList.add('chips-tight');
+            if (cards.some(over)) cards.forEach(c => { if (c.querySelector('.topic-action-btn')) c.classList.toggle('no-status', !c.querySelector('.topic-status.denied') || over(c)); });
+            cards.forEach(c => { if (over(c)) c.classList.add('no-free'); });   // ("Free upskill" beside "Coming soon")
+        });
+    }
     function fitTrackTitles() {
+        fitTrackChips();
         document.querySelectorAll('#idx-topics .topic-card h3').forEach(h => {
             h.style.fontSize = ''; h.classList.remove('two-line');
             // a long name (Executive/Personal Assistant Track) goes onto two lines at the same size, if the card has the height
