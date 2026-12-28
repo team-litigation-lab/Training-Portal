@@ -39,6 +39,13 @@ export function courseTraineeId(first, last, batch) {
 export function personKeyOf(name, batch) {
     return courseTraineeId(String(name || '').replace(/\s+/g, ' ').trim(), '', canonicalBatch(batch) || String(batch || '').trim());
 }
+// 🧑‍💼 Foundational has a staff edition (Foundational-Staff, ftstaff:) on the same simulators and phone lines, which report as FT.
+// Someone with a record in the staff edition is staff taking it (an admin grants it), so their FT results go there; everyone else's
+// go to the trainee course as they always did. Given one id, or every form of one.
+export async function ftHome(kv, ids) {
+    for (const id of [].concat(ids)) for (const kind of ['trainee', 'trainee-alias', 'merged']) if (await kv.get(`ftstaff:${kind}:${id}`)) return 'ftstaff:';
+    return 'ft:';
+}
 // Where a call counts in its course: a Standard Training call by its lesson, the others by their line.
 export const courseSlot = (call) => call.program === 'FT' && call.lesson ? `lesson${call.lesson}` : `line:${call.line}`;
 export function addCall(record, traineeId, call) {
@@ -73,7 +80,7 @@ export async function onRequestPost({ request, env }) {
     const first = clip(body.first, 60), last = clip(body.last, 60), batch = clip(body.batch, 40);
     const via = clip(body.via, 20).toLowerCase() === 'ringchannel' ? 'ringchannel' : 'cms';   // which Call Simulator it came from
     const kind = clip(body.kind, 10).toLowerCase() === 'message' ? 'message' : 'call';             // a call, or a Client Messaging conversation
-    const call = { id: clip(c.id, 60), program: clip(c.program, 4).toUpperCase(), line: clip(c.line, 80), lesson: Number.isInteger(Number(c.lesson)) && Number(c.lesson) > 0 ? Number(c.lesson) : null,
+    const call = { id: clip(c.id, 60), program: clip(c.program, 10).toUpperCase().replace(/^FTSTAFF$/, 'FT'), line: clip(c.line, 80), lesson: Number.isInteger(Number(c.lesson)) && Number(c.lesson) > 0 ? Number(c.lesson) : null,
         title: clip(c.title, 140), verdict: clip(c.verdict, 400), secs: Math.max(0, Math.min(3600, Math.round(Number(c.secs) || 0))), voice: clip(c.voice, 12),
         // (a call with no score is not graded: Number(null) and Number('') are 0, so it used to be filed as a graded 0 and counted)
         score: c.score == null || c.score === '' || typeof c.score === 'boolean' ? NaN : Math.max(0, Math.min(100, Math.round(Number(c.score)))), at: /^\d{4}-\d{2}-\d{2}T/.test(String(c.at || '')) ? String(c.at).slice(0, 30) : new Date().toISOString() };
@@ -97,8 +104,8 @@ export async function onRequestPost({ request, env }) {
     // 2. the course's own store, where the course shows it on the trainee's progress
     let course = null;
     if (env.COURSE_KV) {
-        const prefix = COURSES[call.program].prefix;
         let id = courseTraineeId(first, last, batch);
+        const prefix = call.program === 'FT' ? await ftHome(env.COURSE_KV, id) : COURSES[call.program].prefix;
         // a trainee whose record a course kept under an earlier id (EA / PA's linked record, a Batch ID change: every course
         // writes <prefix>trainee-alias:<new id> = <kept id>) gets the result on that record
         // (only when the course has no record under the id itself: a record of that id is always theirs)

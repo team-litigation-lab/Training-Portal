@@ -25,5 +25,10 @@ export const COURSE_PROGRAMS = [
     { topic: 'REAL ESTATE LAW', id: 're', label: 'Real Estate Law Training', prefix: 're:' },
     { topic: 'BOOKKEEPING', id: 'bk', label: 'Bookkeeping Training', prefix: 'bk:' },
     { topic: 'ESTATE PLANNING', id: 'ep', label: 'Estate Planning Law Training', prefix: 'ep:' },
-    { topic: 'MASS TORT', id: 'mt', label: 'Mass Tort Training', prefix: 'mt:' }
+    { topic: 'MASS TORT', id: 'mt', label: 'Mass Tort Training', prefix: 'mt:' },
+    // 🧑‍💼 staff editions (staff: true): the self-paced copies for LSH staff, with nothing a trainer runs (STAFF_TOPICS below)
+    { topic: 'STAFF FOUNDATIONAL', id: 'ftstaff', label: 'Foundational Training (Staff)', prefix: 'ftstaff:', staff: true }
 ];
+// The staff editions' topics. They aren't in topics_seed.sql: /api/topics adds a missing one to the topics table the first time
+// an admin opens it. Only admins, and people an admin has granted one, are sent it: a trainee never sees it and can't request it.
+export const STAFF_TOPICS = COURSE_PROGRAMS.filter(p => p.staff).map(p => ({ key: p.topic, name: p.label, sort_order: 90 }));

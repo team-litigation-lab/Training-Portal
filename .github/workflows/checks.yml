@@ -98,6 +98,8 @@ jobs:
         run: node --no-warnings .github/scripts/call-results.mjs
       - name: Sim results count in the trainee's own record and course (the account's name, each course's store)
         run: node --no-warnings .github/scripts/sim-results.mjs
+      - name: Staff editions (hidden from trainees, granted by an admin, results kept in the staff course)
+        run: node --no-warnings .github/scripts/staff-edition.mjs
       - name: Backup Drive (the CM course's structure, graded automatically and scored; built in the trainee's own Google Drive; tokens sealed; trainers read only)
         run: node --no-warnings .github/scripts/drive-backup.mjs
       - name: Email Replies is scored on the five fixed scorecard metrics
