@@ -113,9 +113,10 @@ const check = (name, cond, detail) => (cond ? oks : fails).push(name + (cond ? '
     // a reminder of the naming convention only, never the answer; the download keeps the firm's own file name until they type one
     const tplDocx = fs.readFileSync(path.join(ROOT, 'simulators/drafting/templates/1P_LOR.docx'));
     const fn = await page.evaluate(() => ({ v: document.getElementById('dr-fname').value, ph: document.getElementById('dr-fname').placeholder,
-        hint: document.querySelector('[data-fname-hint]').textContent, reset: document.querySelector('[data-fname-reset]').hidden }));
-    check('a trainee\'s file name starts empty, and the naming convention is not given: only that the name is graded', fn.v === '' && !!fn.ph && fn.reset
-        && /graded/.test(fn.hint) && !/Reminder|Insurance Provider|mm\.dd|VA's first name|Ann|\d\d\.\d\d/.test(fn.hint), JSON.stringify(fn));
+        hint: !!document.querySelector('[data-fname-hint]'), reset: !!document.querySelector('[data-fname-reset]') }));
+    // (no guide to the naming convention under it at all)
+    check('a trainee\'s file name starts empty, with no naming guide under it', fn.v === '' && !!fn.ph && !fn.hint && !fn.reset
+        && !/naming|Insurance Provider|mm\.dd|VA's first name|\d\d\.\d\d/i.test(fn.ph), JSON.stringify(fn));
     check('and no ✔ Check my letter to try the letter out on', !(await page.$('[data-checkhere]')) && !/Check my letter/.test(await page.textContent('.dr-docbar')), 'a check before submitting');
     let [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-dlword]')]);
     check('Download as Word hands over the firm\'s own Word file', fs.readFileSync(await dl.path()).equals(tplDocx), 'another file');
@@ -254,6 +255,19 @@ const check = (name, cond, detail) => (cond ? oks : fails).push(name + (cond ? '
     check('the course\'s assignment is shown without the link', as3.sel === 0 && as3.txt === 'Your assigned case: Jane Doe · DOL January 20, 2024', JSON.stringify(as3));
     const as4 = await shown('&case=7');
     check('a ?case=N link still wins', as4.txt === 'Your assigned case: John Doe · DOL April 2, 2023', JSON.stringify(as4));
+    // 📄 assigned documents only: no choosing another document (no provider letters, no demand packets) until a facility is assigned
+    const navOf = () => page.$$eval('.dr-nav .dr-navbtn', bs => bs.map(b => b.textContent.trim()));
+    { const nv = await navOf();
+      check('a trainee with an assigned case sees only its 1P and 3P LORs', nv.length === 2 && /1P/.test(nv[0]) && /3P/.test(nv[1]) && /Your assigned documents/.test(await page.textContent('.dr-nav h3')), JSON.stringify(nv)); }
+    ASSIGNED = { success: true, case: 2, prov: 'lyons-physical-therapy', found: true };
+    await shown();
+    { const nv = await navOf();
+      check('an assigned facility adds its letters, and nothing else', nv.length === 3 && /Medical provider letters/.test(nv[2]), JSON.stringify(nv)); }
+    await page.evaluate(() => LSHDrafting.tab('prov')); await page.waitForTimeout(800);
+    { const pv = await page.evaluate(() => ({ sel: document.querySelectorAll('select[onchange*="pickProvider"]').length, txt: (document.body.innerText.match(/Your assigned facility: [^\n]+/) || [''])[0] }));
+      check('the assigned facility is named, with no list of providers to pick from', pv.sel === 0 && /Your assigned facility: Lyons Physical Therapy/.test(pv.txt), JSON.stringify(pv)); }
+    await page.evaluate(() => LSHDrafting.pickProvider(0)); await page.waitForTimeout(300);
+    check('and it can\'t be changed', /Lyons Physical Therapy/.test(await page.textContent('.dr-bar')), await page.textContent('.dr-bar'));
     ASSIGNED = { success: true, case: null, found: true };
     const as5 = await shown();
     check('taken off in the course: a trainee sees no case, and no list of cases', as5.sel === 0 && as5.txt === '' && !!(await page.$('[data-nocase]')), JSON.stringify(as5));
@@ -263,8 +277,9 @@ const check = (name, cond, detail) => (cond ? oks : fails).push(name + (cond ? '
     check('the cases are listed by the client\'s name on the case', opts[0] === 'Jane Doe · DOL March 10, 2023' && opts[11] === 'John Doe · DOL August 22, 2022' && opts[14] === 'Jane Doe · DOL November 10, 2023 · American National General Insurance Company' && opts.every(o => /^(John|Jane) Doe · DOL /.test(o)) && opts.every(o => !/^Case \d/.test(o)) && new Set(opts).size === opts.length, opts.join(' | '));
     // (the trainers' name for the 3P letter, as a trainer sees it filled in: the trainee types it in step 9)
     await page.goto(base + '/simulators/drafting.html?tab=lor3p', { waitUntil: 'load' }); await page.waitForSelector('section.docx > article', { timeout: 30000 }); await page.waitForTimeout(1000);
-    const trainers3p = await page.inputValue('#dr-fname');
-    check('a trainer sees the trainers\' name filled in', /^INS – 3P .* - LOR with Affidavit \d\d\.\d\d\.\d{4} \((Ann|VA)\)$/.test(trainers3p), trainers3p);
+    const box3p = await page.inputValue('#dr-fname'), trainers3p = await page.evaluate(() => LSHDrafting.trainersName());
+    check('a trainer gets no naming guide either: the box starts empty', box3p === '' && !(await page.$('[data-fname-hint]')), trainers3p);
+    check('(the trainers\' name is still worked out, for a trainer\'s feedback)', /^INS – 3P .* - LOR with Affidavit \d\d\.\d\d\.\d{4} \((Ann|VA)\)$/.test(trainers3p), trainers3p);
     await asWho(ANN);
 
     // 9. ✎ Edit here: the platform's own editor, on the draft; the trainee's own file name; Download as Word with the edits;
@@ -302,7 +317,7 @@ const check = (name, cond, detail) => (cond ? oks : fails).push(name + (cond ? '
     await page.waitForFunction(() => /Your draft/.test((document.querySelector('#dr-wd .wd-title [data-state]') || {}).textContent || ''), null, { timeout: 30000 }).catch(() => {});
     check('opened again, the editor has the draft', await page.evaluate(() => /ZQXEDITED/.test(document.querySelector('#dr-paper').textContent)), 'not the draft');
     check('and the name the trainee gave it', (await page.inputValue('#dr-fname')) === 'My own name forthe 3P letter', await page.inputValue('#dr-fname'));
-    check('a trainee has no ↺ to the trainers\' name', await page.$eval('.dr-freset', b => b.hidden), 'shown');
+    check('a trainee has no ↺ to the trainers\' name', !(await page.$('.dr-freset')), 'shown');
     check('the editor\'s Review tab says submit too, not Check my letter', await page.$eval('#dr-ribbon [data-act="check"]', b => /I'm done — submit/.test(b.textContent)), 'Check my letter');
 
     // 10. 🔒 ✔ I'm done — submit: asked first; then checked, scored, the feedback shown, and the letter locked
@@ -347,8 +362,7 @@ const check = (name, cond, detail) => (cond ? oks : fails).push(name + (cond ? '
     check('a trainer still has the trainers\' reminders', /The trainers' reminders/.test(await page.textContent('.dr-left')), 'none');
     await page.click('.dr-mode[data-mode="edit"]');
     await page.waitForSelector('section.docx > article[contenteditable="true"]', { timeout: 30000 });
-    await page.evaluate(() => LSHDrafting.rename(''));      // (the trainers' name for the case on screen now)
-    const trainersNow = await page.inputValue('#dr-fname');
+    const trainersNow = await page.evaluate(() => LSHDrafting.trainersName());      // (the trainers' name for the case on screen now)
     await page.fill('#dr-fname', trainersNow.replace(' – ', ' - ').replace(/(\d\d\.\d\d\.)\d\d(\d\d)/, '$1$2'));
     await page.waitForTimeout(200);
     n9 = RESULTS.length;
