@@ -616,6 +616,7 @@
     // section badges above them say Playbooks.
     const PROGRAM_NAMES = {
         'STANDARD TRAINING': 'Legal VA Foundational Track',
+        'STAFF FOUNDATIONAL': 'Legal Foundational (Staff)',
         // The live topics table still carries the old "CM Training" / "Revised CM Training"
         // from before the rename; these put the full names on the cards without a migration.
         'CM TRAINING': 'Case Management Track',
@@ -650,7 +651,7 @@
     // 🎨 Each track's identity on the LSH Academy Index: [emblem, colour]. The colours are dark enough to read as text
     // on the white card (the name is drawn in its track's colour, with a light shimmer passing over it).
     const TRACK_LOOK = {
-        'STANDARD TRAINING': ['🧭', '#1d4ed8'], 'LIEN NEGOTIATION': ['🤝', '#b45309'], 'MEDSUM AND DEMAND': ['🩺', '#be123c'],
+        'STAFF FOUNDATIONAL': ['🧭', '#0f766e'], 'STANDARD TRAINING': ['🧭', '#1d4ed8'], 'LIEN NEGOTIATION': ['🤝', '#b45309'], 'MEDSUM AND DEMAND': ['🩺', '#be123c'],
         'CM TRAINING': ['🗂', '#0f766e'], 'REVISED CM TRAINING': ['🗂', '#0f766e'], 'PROPERTY DAMAGE': ['🏠', '#c2410c'],
         'HEALTH SUBRO': ['💊', '#7e22ce'], 'LIEN VERIFICATION': ['🔎', '#0369a1'], 'SETTLEMENTS CLOSING': ['💰', '#15803d'],
         'LITIGATION': ['⚖️', '#334155'], 'MASS TORT': ['🏭', '#9f1239'], 'BUSINESS LAW': ['💼', '#1e40af'],
@@ -936,6 +937,8 @@
                 actionHtml = `<span class="topic-action-btn disabled">Awaiting Admin Approval</span>`;
             } else if (status.startsWith('suspended')) {   // ⏸ an admin paused it (Program Access → Suspend): no asking again until restored
                 actionHtml = `<span class="topic-action-btn disabled" title="Your trainer suspended your access for now">Suspended: talk to your trainer</span>`;
+            } else if (/^STAFF /.test(t.key)) {   // staff editions are granted by an admin, never requested
+                actionHtml = `<span class="topic-action-btn disabled">Ask your administrator</span>`;
             } else {
                 // not requested yet, or denied: (re)request it
                 actionHtml = `<button class="topic-action-btn request" onclick="requestTopicAccess('${escapeHtml(t.key)}')">Request Access</button>`;
@@ -976,9 +979,10 @@
           keys: ['STANDARD TRAINING', 'LIEN NEGOTIATION', 'MEDSUM AND DEMAND', 'CM TRAINING', 'PROPERTY DAMAGE', 'HEALTH SUBRO', 'LIEN VERIFICATION', 'SETTLEMENTS CLOSING'] },
         { title: 'Cross-Practice Playbooks', note: '',
           keys: ['LITIGATION', 'MASS TORT', 'BUSINESS LAW', 'ESTATE PLANNING', 'FAMILY LAW', 'IMMIGRATION LAW', 'INTELLECTUAL PROPERTY LAW', 'REAL ESTATE LAW'] },
+        // (🧑‍💼 STAFF FOUNDATIONAL, the staff edition, right below the Daily Digest: sent only to admins and staff granted it)
         { title: 'Beyond-Legal Skills Playbooks', note: '',
           keys: ['EA  PA TRAINING-OUTSOURCED MANP', 'FREE UPSKILL PROGRAMS', 'CLIENT INTERVIEW PREP',
-                 'FLASH CARDS', 'BOOKKEEPING', 'WEBSITE MANAGEMENT', 'SOCIAL MEDIA MANAGEMENT'] }   // (📬 Your Daily Digest in Social Media Management's old place, the trainer's swap)
+                 'FLASH CARDS', 'BOOKKEEPING', 'WEBSITE MANAGEMENT', 'SOCIAL MEDIA MANAGEMENT', 'STAFF FOUNDATIONAL'] }   // (📬 Your Daily Digest in Social Media Management's old place, the trainer's swap)
     ];
     // How many across, so a group's last row is not a stub. Four is the default
     // and the widest the cards look right at; three when the count divides by

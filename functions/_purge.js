@@ -90,7 +90,7 @@ const FAMILIES = ['feedback', 'progress', 'backup:progress', 'focus', 'checkin',
 const FT_ONLY = new Set(['assess', 'buffer', 'calcheck', 'calrules', 'calsim', 'calweek', 'daycheck', 'drills', 'drivelink', 'guide',
     'intakeassign', 'intakecheck', 'kcgames', 'kcreview', 'learn', 'listening', 'lor', 'lorassign', 'monitor', 'process', 'rankshare',
     'sessions', 'shadow', 'skills', 'tracker', 'trackerreview', 'trainerfb', 'transcribe', 'videoaccess', 'videoreq']);
-const familiesFor = (p) => FAMILIES.filter(f => p.id === 'ft' || !FT_ONLY.has(f));
+const familiesFor = (p) => FAMILIES.filter(f => p.id === 'ft' || p.id === 'ftstaff' || !FT_ONLY.has(f));
 const OTHER_PREFIXES = COURSE_PROGRAMS.map(p => p.prefix).filter(Boolean);
 // Is this course-KV key one of this trainee's records? (prefix: the program's; id: their course trainee id)
 export function keyOfTrainee(name, prefix, id) {

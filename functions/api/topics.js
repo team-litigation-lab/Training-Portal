@@ -1,5 +1,5 @@
 import { json, requireSession, logActivity, getSiteState } from '../_utils.js';
-import { PROGRAM_PREFIX, programBlock, programUnblock, programSweepClosed, ftSweep, autoSweep } from '../_ft-block.js';
+import { PROGRAM_PREFIX, STAFF_TOPICS, programBlock, programUnblock, programSweepClosed, ftSweep, autoSweep } from '../_ft-block.js';
 
 // Topic access: a trainee only sees "Approved" for topics an
 // admin has explicitly granted them, and "Pending" for ones they've asked
@@ -12,6 +12,15 @@ import { PROGRAM_PREFIX, programBlock, programUnblock, programSweepClosed, ftSwe
 // _ft-block.js's PROGRAM_PREFIX). The Training Directory (programs.html) reads it from here rather than keeping its own copy;
 // .github/scripts/sso-audience.mjs checks launch.js's SSO_PROGRAMS has exactly these keys.
 const LAUNCHABLE = Object.keys(PROGRAM_PREFIX);
+
+// 🧑‍💼 Staff editions: only an admin, or someone an admin has granted one, is sent it.
+const STAFF_KEYS = STAFF_TOPICS.map(t => t.key);
+const withoutStaff = (topics, access) => (topics || []).filter(t => !STAFF_KEYS.includes(t.key) || (access || []).some(a => a.topic_key === t.key));
+async function addStaffTopics(db, topics) {
+    const missing = STAFF_TOPICS.filter(t => !(topics || []).some(x => x.key === t.key));
+    for (const t of missing) await db.prepare(`INSERT INTO topics (key, name, sort_order) SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM topics WHERE key = ?)`).bind(t.key, t.name, t.sort_order, t.key).run();
+    return (topics || []).concat(missing);
+}
 
 // Access rows are only ever made for trainings that exist.
 async function topicExists(db, key) {
@@ -50,7 +59,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
             const { results: topics } = await db.prepare(
                 `SELECT key, name, sort_order FROM topics ORDER BY sort_order ASC, name ASC`
             ).all();
-            return json({ success: true, public: true, topics: topics || [], access: [], programs: LAUNCHABLE }, 200, noCache);
+            return json({ success: true, public: true, topics: withoutStaff(topics), access: [], programs: LAUNCHABLE }, 200, noCache);
         } catch (err) {
             return json({ success: false, error: err.message }, 500, noCache);
         }
@@ -68,14 +77,16 @@ export async function onRequestGet({ request, env, waitUntil }) {
             const { results: access } = await db.prepare(
                 `SELECT trainee_username, topic_key, status, requested_at, decided_at, decided_by FROM trainee_topic_access`
             ).all();
-            return json({ success: true, topics: topics || [], access: access || [], programs: LAUNCHABLE }, 200, noCache);
+            let all = topics || [];
+            try { all = await addStaffTopics(db, all); } catch (e) { /* the rest of the list still shows */ }
+            return json({ success: true, topics: all, access: access || [], programs: LAUNCHABLE }, 200, noCache);
         }
 
         // Trainee: just their own access rows.
         const { results: myAccess } = await db.prepare(
             `SELECT topic_key, status FROM trainee_topic_access WHERE trainee_username = ?`
         ).bind(auth.session.username).all();
-        return json({ success: true, topics: topics || [], access: myAccess || [], programs: LAUNCHABLE }, 200, noCache);
+        return json({ success: true, topics: withoutStaff(topics, myAccess), access: myAccess || [], programs: LAUNCHABLE }, 200, noCache);
     } catch (err) {
         return json({ success: false, error: err.message }, 500, noCache);
     }
@@ -95,6 +106,7 @@ export async function onRequestPost({ request, env }) {
             if (auth.session.userType !== 'Trainee') return json({ success: false, error: 'Only trainees can request topic access.' }, 403);
             if (!topicKey) return json({ success: false, error: 'topicKey is required.' }, 400);
             if (!(await topicExists(db, topicKey))) return json({ success: false, error: 'Unknown training.' }, 404);
+            if (STAFF_KEYS.includes(topicKey)) return json({ success: false, error: 'An administrator gives access to staff training.' }, 403);
 
             await db.prepare(
                 `INSERT INTO trainee_topic_access (trainee_username, topic_key, status, requested_at)

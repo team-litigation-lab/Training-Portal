@@ -3,7 +3,7 @@
 // (/api/program-progress?program=<id>) and lists its trainees batch by batch.
 // A batch can be archived (hidden, its records kept in a snapshot) and
 // reopened or restored from the "Archived batches" list.
-const PROGRAM_ORDER = ['ft', 'eapa', 'cm', 'pd', 'md', 'ln', 'cs'];   // keep in step with PROGRAM_ORDER (and the label fallback) in attendance.html
+const PROGRAM_ORDER = ['ft', 'eapa', 'cm', 'pd', 'md', 'ln', 'cs', 'ftstaff'];   // keep in step with PROGRAM_ORDER (and the label fallback) in attendance.html (which has no ftstaff: the staff edition takes no attendance)
 const P = { data: null, cache: {}, snaps: {}, tab: 'people', program: (() => { try { return localStorage.getItem('pg-program') || 'ft'; } catch (e) { return 'ft'; } })(),
     status: 'active', batch: '', q: '', sort: 'recent', open: {}, closed: {}, archOpen: false,
     fb: { day: '', status: '', batch: '', q: '' } };
