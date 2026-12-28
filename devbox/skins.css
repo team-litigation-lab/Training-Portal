@@ -1,4 +1,4 @@
-/* LSH Devbox: the seven replicas' own look (colors, menus, toolbars), after the vendors' published screens. Nested in #lab like style.css. */
+/* LSH Devbox: the replicas' own look (colors, menus, toolbars), after the vendors' published screens. Nested in #lab like style.css. */
 #lab{
 [data-sys=core]{--ac:#1e3593;--nav:#ededee;--navt:#4a4e54;--soft:#e8ecf8;--bg:#ededee;--rad:5px;--font:Inter}
 [data-sys=flow]{--ac:#1d6a96;--nav:#02281f;--navt:#dfe9e5;--soft:#e3eff6;--bg:#f3f4f5;--rad:6px;--font:Inter}

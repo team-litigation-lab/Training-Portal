@@ -53,7 +53,7 @@ async function ensure(db) {
 
 // The course names a trainee's record by their first and last name and their batch, slugged (worker.js candidateIds): every
 // form the Portal account gives (a middle initial or not, the first and last word only), read until one has an assignment.
-// { case: n, found: true } assigned; { case: null, found: true } a record says not assigned (taken off); { found: false } none.
+// { case: n, prov, found: true } assigned (prov: the facility's provider id, or null); { case: null, found: true } a record says not assigned (taken off); { found: false } none.
 export async function assignedCase(env, username) {
     const kv = env.COURSE_KV, db = env.DB;
     if (!kv || !db) return { case: null, found: false };
@@ -69,8 +69,9 @@ export async function assignedCase(env, username) {
         try { a = await kv.get(home + 'lorassign:' + id, 'json'); } catch (e) { a = null; }
         if (!a || typeof a !== 'object') continue;
         found = true;
-        const n = Number(a.case);
-        if (Number.isInteger(n) && n >= 1) return { case: n, found: true, at: a.at || null };
+        // (and the medical provider — facility — assigned for the MedLOR and Lien Balance Verification: a provider id, or none)
+        const n = Number(a.case), prov = typeof a.prov === 'string' && /^[a-z0-9-]{1,120}$/.test(a.prov) ? a.prov : null;
+        if ((Number.isInteger(n) && n >= 1) || prov) return { case: Number.isInteger(n) && n >= 1 ? n : null, prov, found: true, at: a.at || null };
     }
     return { case: null, found };
 }
