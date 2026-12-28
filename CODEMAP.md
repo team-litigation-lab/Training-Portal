@@ -42,6 +42,7 @@ The signed-in portal: LSH Academy Index, dashboard, progress, attendance, orient
 | `portal.js` | 835 | Public-portal runtime: registration/login, password validation, input filters, sound engine, full-screen alert, site lock/pause UI, pings, and the consolidated /api/live poller. |
 | `programs.html` | 682 | LSH Academy Index: grouped program cards with access request/approve flow, SSO launch wake-up, admin queue, client-side certificate PDF. |
 | `progress.html` | 136 | Admin Trainee Progress & Feedback shell: admin gate, styles and hero; all rendering lives in progress-records.js. |
+| `survey.html` | 71 | 📝 Training Survey (trainee bar, System Management): TrainerPulse's survey framed in a Portal page, with the trainee's batch in its address; sizes the frame and scrolls to what the survey asks for. Signed-in only; nothing is saved on the Portal. |
 | `simulators.html` | 108 | LSH Elev8 hub: card grid from the SIMULATORS array plus recent results table (admin sees all trainees). |
 
 ## Data and deck scripts
@@ -217,6 +218,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/gcal-trainee-side.cjs` | 122 | Trainee side odds and ends: DRAFT_NEWER 409 handling, today follows the clock, trimPayload size cap, track names on evaluations/PDF, PDF accents, calsim cards show evaluation state, trainer new-tab view, single Trainee Evaluations link. |
 | `.github/scripts/gcal.cjs` | 483 | Google Calendar Sim end-to-end: the attorney's week, solvable requests, the grading rules (incl. the length-color rule), full page UI (create/edit/Meet/drag/undo/views/search), scores card placement, admin weekly-schedule and color edits, the cm/ea clones. |
 | `.github/scripts/master-control.mjs` | 71 | One sign-in for admins: a trainer's own approved admin account opens Master Control's APIs and a trainee cannot; only the master account may LOCK, and UNLOCK takes the master password (and says so when the secret is missing). |
+| `.github/scripts/training-survey.cjs` | 90 | The Training Survey page (survey.html) with a stand-in for TrainerPulse: the batch in the address and never the name, the frame's height and scrolling, messages from elsewhere ignored, the link when it doesn't load, the trainee bar and System Management, phone width. |
 | `.github/scripts/my-evaluations.cjs` | 66 | Trainee's My Evaluations page: drafts with a way back in, submitted statuses, final report + PDF button, New flag clears, trainer and signed-out views, phone width. |
 | `.github/scripts/requests.cjs` | 88 | Request budget from an open page: one /api/live per 20 s (none in a background tab), heartbeat per 30 s, lock/alert/ping from /api/live shown, since= cursor, signed-out asks no pings. |
 | `.github/scripts/registration.mjs` | 77 | Registering on the Portal: any password of 8+ characters, the registration lands as Pending for Master Control → Registrations, the same password signs in once approved, and the claim-account feature stays gone. |

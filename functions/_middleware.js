@@ -13,7 +13,7 @@ const ADMIN_PAGES = [/^\/(core|attendance|progress|referrals|system)(\.html)?\/?
     /^\/attendance-sync\.gs$/i];
 // LSH Academy Index is for signed-in people: a visitor who opens it (or presses "Access LSH Academy Index" on the main
 // page) is sent to the trainee sign-in, and comes back here once signed in. The main page itself stays public.
-const MEMBER_PAGES = [/^\/programs(\.html)?\/?$/i, /^\/flashcards(\.html)?\/?$/i];   // 🃏 Flash Cards (Daily Digest) too
+const MEMBER_PAGES = [/^\/programs(\.html)?\/?$/i, /^\/flashcards(\.html)?\/?$/i, /^\/survey(\.html)?\/?$/i];   // 🃏 Flash Cards (Daily Digest) and 📝 the Training Survey too
 const PROTECTED = [/^\/simulators(\.html)?\/?$/i, /^\/simulators\//i];
 // The public Blueprint page (blueprint.html) draws its top bar with the simulators' shared stylesheet. It holds styling only
 // (no data, no links to anything gated), so it is served to everyone; nothing else under /simulators/ is.

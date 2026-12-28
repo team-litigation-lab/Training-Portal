@@ -81,6 +81,11 @@ r = await hit('/programs.html', ann); check(r.passed, 'LSH Academy Index itself 
 r = await hit('/programs.html', ''); check(r.status === 302 && r.loc === '/trainee-login.html?next=%2Fprograms.html', `a signed-out visitor on LSH Academy Index goes to the sign-in: ${r.status} ${r.loc}`);
 r = await hit('/programs', ''); check(r.status === 302 && /trainee-login/.test(r.loc || ''), 'the same at /programs (no .html)');
 r = await hit('/programs.html', boss); check(r.passed, 'an admin opens LSH Academy Index');
+for (const p of ['/survey.html', '/survey']) {
+    r = await hit(p, ann); check(r.passed, `a signed-in trainee opens the Training Survey (${p})`);
+    r = await hit(p, boss); check(r.passed, `and so does an admin (${p})`);
+    r = await hit(p, ''); check(!r.passed && r.status === 302 && r.loc === '/trainee-login.html?next=' + encodeURIComponent(p), `a signed-out visitor signs in first and comes back to it: ${r.loc}`);
+}
 sql.exec(`UPDATE site_state SET locked = 1`);
 r = await hit('/trainee-login.html', ann); check(r.passed, 'a locked site shows the sign-in page');
 sql.exec(`UPDATE site_state SET locked = 0`);

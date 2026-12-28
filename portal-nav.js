@@ -115,7 +115,7 @@ const PortalNav = {
             + `<button type="button" class="pn-pill${tv ? ' on' : ''}" onclick="PortalNav.switchView()" title="${tv ? 'Back to the admin view' : 'See LSH Academy Index as a trainee does'}"${tv ? ' aria-pressed="true"' : ''}>Switch view</button>`
             + `<button type="button" class="pn-pill" onclick="PortalNav.logout()">Logout</button>`;
     },
-    // The trainee top bar on LSH Academy Index: Blueprint · My Evaluations · Logout (signed out: Log In).
+    // The trainee top bar on LSH Academy Index: Blueprint · My Evaluations · Training Survey · Logout (signed out: Log In).
     traineeHtml(active, opts) {
         opts = opts || {};
         const pill = (id, href, label, title) => `<a class="pn-pill${active === id ? ' on' : ''}" href="${href}"${active === id ? ' aria-current="page"' : ''} title="${title}">${label}</a>`;
@@ -127,6 +127,7 @@ const PortalNav = {
             + pill('orient', '/blueprint.html', 'Blueprint', 'The Platform Blueprint: how the portal works')
             + (opts.signedIn
                 ? pill('mine', '/simulators/my-evaluations.html', 'My Evaluations', 'Your calendars in progress, submitted, and your trainer’s reports')
+                  + pill('survey', '/survey.html', 'Training Survey', 'Tell us about your training: your trainers, the materials and LSH Nexus')
                   + `<button type="button" class="pn-pill" onclick="PortalNav.logout()">Logout</button>`
                 : pill('login', '/trainee-login.html', 'Log In', 'Log in once for every program'));
     },

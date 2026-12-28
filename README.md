@@ -334,6 +334,15 @@ The audit that produced those numbers screenshots a page twice — normally and
 with every glyph transparent — and scores each text run against the pixels
 actually behind its own lettering. Worth re-running after a visual change.
 
+## 📝 Training Survey
+
+**Training Survey** in the trainee bar (`/survey.html`, signed-in people only; trainers open it from System Management → Feedback & Updates) is where trainees rate each of their trainers, the training materials and LSH Nexus, and say what to improve.
+
+- **It is TrainerPulse's survey**, shown inside a Portal page: `survey.html` frames `https://trainerpulse.legalsupporthelp.workers.dev/survey` ([TrainerPulse](https://github.com/team-litigation-lab/TrainerPulse), `src/survey`). The questions, the answers and the summary (**TrainerPulse → Survey Summary**) live there; the Portal keeps nothing. The same address works without signing in, for someone who has no Portal account.
+- **What the Portal gives it:** the trainee's batch, after the `#` of the address, so it is already chosen. Not the name: it is optional in the survey.
+- **The two pages talk** by `postMessage`, and `survey.html` listens to that frame and that site only: `{ trainingSurvey: { height } }` is how tall the survey is (it scrolls with the page, not in a box) and `{ trainingSurvey: { show } }` what to bring into sight. If the survey doesn't answer within 12 seconds, the page offers its link instead.
+- `.github/scripts/training-survey.cjs` checks this in CI, with a stand-in for TrainerPulse.
+
 ## 📉 Server requests (every LSH site shares one monthly allowance)
 
 Every request that runs a Pages Function counts toward the Cloudflare account's monthly requests, shared by every LSH site (the courses, the CMS, this portal, LSH CommX, LSH Atlas): 10 million a billing month on the Workers Paid plan, then charged. So open pages ask sparingly:
