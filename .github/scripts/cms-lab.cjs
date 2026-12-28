@@ -1,0 +1,106 @@
+// CMS Practice Lab (simulators/cms-lab): every page of the seven replicas draws without an error or sideways scrolling; every mock
+// document listed has text; a practice task counts only on the matter it names and with what it asks for; each finished replica saves one
+// score to the signed-in account, and a score that didn't save is never called saved; two trainees on one computer keep separate work.
+// Usage: node .github/scripts/cms-lab.cjs   (from the repository root; needs `npm i playwright`)
+const { chromium } = require('playwright');
+const http = require('http'); const fs = require('fs'); const path = require('path');
+const ROOT = process.cwd(), URL_ = '/simulators/cms-lab/index.html', SHOTS = process.env.SHOTS || '';
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const failures = []; const fail = m => failures.push(m);
+let user = 'labut', rows = [], refuse = false;
+const server = http.createServer(async (req, res) => {
+    const u = new URL(req.url, 'http://x');
+    const body = await new Promise(r => { let b = ''; req.on('data', c => { b += c; }); req.on('end', () => r(b)); });
+    const send = (o, code) => { res.writeHead(code || 200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
+    if (u.pathname === '/api/me') return send({ success: true, user: { username: user, fullName: 'Lei Abut', userType: 'Trainee', batchId: 'B250926' } });
+    if (u.pathname === '/api/sim-results') {
+        if (req.method !== 'POST') return send({ success: true, results: rows.slice(0, 1) });
+        if (refuse) return send({ success: false, error: 'down' }, 500);
+        rows.unshift(Object.assign({ id: rows.length + 1 }, JSON.parse(body))); return send({ success: true });
+    }
+    if (u.pathname.startsWith('/api/')) return send({ success: true });
+    const f = path.join(ROOT, decodeURIComponent(u.pathname));
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('not found'); }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(fs.readFileSync(f));
+});
+(async () => {
+    await new Promise(r => server.listen(0, r));
+    const base = `http://localhost:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    const open = async (width, ctx) => {
+        ctx = ctx || await browser.newContext({ viewport: { width, height: 850 } });
+        if (!SHOTS) await ctx.route(x => x.hostname !== 'localhost', r => r.abort());
+        const page = await ctx.newPage(); page.setDefaultTimeout(5000);
+        page.on('pageerror', e => fail(`page error at ${page.url().split('#')[1] || 'start'}: ${e.message}`));
+        await page.goto(base + URL_, { waitUntil: 'load' }); await page.waitForSelector('#lab .cards');
+        return page;
+    };
+    // 1. every view, tab and matter, at three widths side by side
+    await Promise.all([1360, 700, 375].map(async w => {
+        const p = await open(w);
+        const bad = await p.evaluate(async () => {
+            const L = window.CMSLab, out = [], hs = ['start', ...Object.keys(window.CMS_FILES).map(k => 'file-' + k)];
+            for (const [k, s] of Object.entries(L.SYSTEMS)) { hs.push(...s.nav.map(n => `${k}-${n[0]}`)); for (const m of L.state.m) for (const t of typeof s.tabs === 'function' ? s.tabs(m) : s.tabs) hs.push(`${k}-m-${m.id}-${t[0]}`); }
+            for (const h of hs) { location.hash = h; await new Promise(r => setTimeout(r, 6)); if (document.documentElement.scrollWidth > innerWidth + 1) out.push(h + ' scrolls sideways'); if (/undefined|NaN|\[object/.test(document.getElementById('lab').innerText)) out.push(h + ' shows a broken value'); }
+            return out;
+        });
+        bad.slice(0, 10).forEach(b => fail(`[${w}] ${b}`)); await p.context().close();
+    }));
+    // 2. the practice
+    const p = await open(1360);
+    const shot = n => SHOTS ? p.screenshot({ path: `${SHOTS}/${n}.png` }) : null;
+    await shot('start');
+    const miss = await p.evaluate(() => { const o = []; for (const m of window.CMS_DATA.SEED) { const f = window.CMS_FILES[m.id] || {}; for (const d of m.docs) if (!f[d[0]]) o.push(`${m.id}: ${d[0]} has no text`); for (const n in f) if (!m.docs.some(d => d[0] === n)) o.push(`${m.id}: ${n} is not listed`); } return o; });
+    miss.forEach(fail);
+    const colours = await p.evaluate(async () => { const o = {}; for (const k of Object.keys(window.CMSLab.SYSTEMS)) { location.hash = k; await new Promise(r => setTimeout(r, 40)); o[getComputedStyle(document.getElementById('lab-sys')).getPropertyValue('--ac').trim()] = k; } location.hash = 'start'; return Object.keys(o).length; });
+    if (colours !== 7) fail(`the seven replicas share colours (${colours} different), so they no longer look like different systems`);
+    const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(60); };
+    const act = (a, x = '') => p.click(`#lab [data-a=${a}]${x}`);
+    const form = async (f, o) => { for (const k in o) await p.fill(`#lab form[data-f=${f}] [name=${k}]`, o[k]); await p.click(`#lab form[data-f=${f}] button:not([type=button])`); await p.waitForTimeout(40); };
+    const field = async (label, v) => { await p.getByLabel(label, { exact: true }).fill(v); await p.keyboard.press('Tab'); await p.waitForTimeout(30); };
+    const tasks = k => p.evaluate(k => (window.CMSLab.state.did[k] || []).length, k);
+    const expect = async (k, n, why) => { const g = await tasks(k); if (g !== n) fail(`${k}: ${g} tasks done, expected ${n} (${why})`); };
+    // the wrong matter, or the wrong value, counts for nothing
+    await go('clio-m-okafor-notes'); await form('note', { s: 'x', x: '<img src=x onerror="window.bad=1">' }); await expect('clio', 0, 'a note on another matter');
+    await go('actionstep-m-ferreira-fields'); await field('Receipt number', 'IOE0000000000'); await expect('actionstep', 0, 'the wrong receipt number');
+    if (await p.evaluate(() => window.bad)) fail('typed markup ran');
+    await go('clio-m-castellanos'); await act('timer', ' >> nth=0'); await act('timer', ' >> nth=0'); await form('timer', { x: 't' });
+    await go('clio-m-castellanos-notes'); await form('note', { s: 'a', x: 'b' });
+    await go('clio-board'); await p.selectOption('#st-embertide', '1'); await go('clio-m-halvorsen-bills'); await act('bill');
+    // a score that can't be saved is not called saved
+    refuse = true; await go('clio-m-okafor'); await act('sync'); await p.waitForTimeout(500);
+    if (!/could not be saved/.test(await p.innerText('#lab-toast'))) fail('a refused score was not reported to the trainee');
+    refuse = false; await p.click('#lab .drill summary'); await shot('practice'); await act('send'); await p.waitForTimeout(500);
+    if (!/saved to your account/i.test(await p.innerText('#lab-toast'))) fail('Send my score did not confirm the score');
+    await go('actionstep-m-ferreira'); await p.click('.ribbon li:nth-child(4) button'); await p.click('form[data-f=step] button.go');
+    await go('actionstep-m-ferreira-contacts'); await form('party', { r: 'Interpreter', n: 'Lia Sousa' });
+    await go('actionstep-m-ferreira-docs'); await act('open', '[data-n="Practice receipt notice.pdf"]'); await shot('document'); await act('shut');
+    await go('actionstep-m-ferreira-fields'); await field('Receipt number', 'IOE0999777310');
+    await go('actionstep-m-ferreira-notes'); await form('note', { s: 'a', x: 'b' }); await go('actionstep-m-ferreira-time'); await form('time', { x: 'a', h: '0.4' });
+    await go('leap-m-delgado'); await shot('leap'); await field('Payoff statement', '$187,412.66'); await form('party', { r: 'Buyers’ agent', n: 'Zed Q' }); await form('note', { s: 'Chandelier', x: 'b' });
+    await go('leap-m-delgado-forms'); await act('form', '[data-n="Grant Deed"]'); await act('saveForm'); await go('leap-m-delgado-time'); await form('time', { x: 'a', h: '0.3' });
+    await go('filevine-m-prescott'); await form('feed', { x: 'Called salon #records' }); await form('feed', { x: '@Marcus request radiation records' }); await p.selectOption('#st-prescott', '4'); await p.waitForTimeout(40); await shot('filevine');
+    await go('filevine-m-prescott-cal'); await act('chain'); await p.fill('#ch-d', '2026-11-09'); await p.click('form[data-f=chain] button.go');
+    await go('filevine-m-prescott-s1'); await field('Pharmacy history', 'Coastal Drug, 2016 to 2022');
+    await go('mycase-m-castellanos-docs'); await p.click('tr:has-text("Petition FL-100") [data-a=share]'); await go('mycase-m-castellanos-msgs'); await form('msg', { x: 'Atty. Whitmore will send it' });
+    await act('portal'); await act('shut'); await p.selectOption('#st-castellanos', '3'); await go('mycase-m-castellanos-bills'); await form('time', { x: 'a', h: '0.2' }); await act('bill');
+    await go('smokeball-m-abernathy-forms'); await act('form', '[data-n="Pour-Over Will"] >> nth=0'); await act('saveForm'); await go('smokeball-m-abernathy-notes'); await form('note', { s: 'a', x: 'b' });
+    await go('smokeball-m-abernathy-tasks'); await p.check('.tasks input >> nth=0'); await go('smokeball-m-abernathy'); await p.selectOption('#st-abernathy', '3'); await go('smokeball-activity'); await act('autoAll');
+    await p.evaluate(() => { const s = window.CMSLab.state; const m = s.m.find(m => m.id === 'halvorsen'); m.time.forEach(t => { t.b = false; }); });
+    await go('practicepanther-m-halvorsen'); await form('tag', { t: 'Answer due' }); await act('flow'); await p.selectOption('#wf', '2'); await p.click('form[data-f=flow] button.go');
+    await act('billTask', ' >> nth=0'); await p.click('form[data-f=billtask] button.go'); await go('practicepanther-m-halvorsen-notes'); await form('note', { s: 'a', x: 'b' }); await go('practicepanther-m-halvorsen-bills'); await act('bill');
+    await p.waitForTimeout(700);
+    for (const k of await p.evaluate(() => Object.keys(window.CMSLab.SYSTEMS))) await expect(k, 5, 'every task done as asked');
+    const got = rows.map(r => `${r.scenario} ${r.score}`).sort();
+    if (got.length !== 7 || !rows.every(r => r.simulator === 'CMS Practice Lab' && r.score === 100 && r.who && r.who.name === 'Lei Abut')) fail(`expected seven scores of 100 for the signed-in trainee, got ${JSON.stringify(got)}`);
+    await go('file-delgado'); await shot('casefile');
+    // 3. the next trainee on the same computer starts clean; the first one's work is still theirs
+    user = 'msantos'; await p.evaluate(() => sessionStorage.clear()); await p.goto(base + URL_); await p.waitForSelector('#lab .cards');
+    if (await p.evaluate(() => Object.keys(window.CMSLab.state.did).length)) fail('a second trainee inherited the first one’s practice');
+    user = 'labut'; await p.evaluate(() => sessionStorage.clear()); await p.goto(base + URL_); await p.waitForSelector('#lab .cards');
+    await expect('clio', 5, 'the first trainee comes back');
+    if (SHOTS) { await p.setViewportSize({ width: 390, height: 844 }); await go('mycase-m-castellanos-docs'); await shot('phone'); await p.setViewportSize({ width: 1366, height: 768 }); await p.goto(base + '/simulators.html'); await p.waitForTimeout(1200); await shot('hub'); }
+    await browser.close(); server.close();
+    if (failures.length) { console.log(`${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
+    console.log('CMS Practice Lab test passed: every page draws, every document opens, 35 practice tasks count only as asked, seven scores saved to the account, and two trainees on one computer stay apart.');
+})().catch(e => { console.log(failures.join('\n')); console.error(e); process.exit(1); });
