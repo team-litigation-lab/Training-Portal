@@ -38,7 +38,9 @@ const app = () => document.getElementById('app');
 // assigned: the case a trainer assigned this trainee (0-based), from the course's link (?case=N, the Foundational Training's
 // lorassign:<id>): only that case is shown, kept with the drafts so it stays when the page is opened without the link.
 // mode: 'view' (the firm's original) or 'edit' (the platform's own editor).
-const S = { tab: TEMPLATES[0].id, caseNo: 0, prov: 0, kind: 'medlor', answers: {}, savedAt: null, packet: false, assigned: null, mode: 'view' };
+// assignedProv: the medical provider (facility) a trainer assigned this trainee (index into PROVIDERS), from ?prov=<id> or the
+// course's lorassign:<id>.prov. A trainee with an assignment sees only the documents assigned to them (navHtml): no choosing.
+const S = { tab: TEMPLATES[0].id, caseNo: 0, prov: 0, kind: 'medlor', answers: {}, savedAt: null, packet: false, assigned: null, assignedProv: null, mode: 'view' };
 const LETTER_KIND = { medlor: 'Medical LOR + Unsworn Declaration', lienbv: 'Lien Balance Verification' };
 
 /* ---------- the trainee's own drafts, in their browser ---------- */
@@ -50,13 +52,14 @@ function load() {
             S.answers = mine.answers || {}; S.caseNo = mine.caseNo || 0; S.savedAt = mine.savedAt || null;
             if (Number.isInteger(mine.assigned)) { S.assigned = mine.assigned; S.caseNo = mine.assigned; }
             if (mine.prov != null) S.prov = mine.prov;
+            if (Number.isInteger(mine.assignedProv)) { S.assignedProv = mine.assignedProv; S.prov = mine.assignedProv; }
             if (mine.kind) S.kind = mine.kind;
         }
     } catch (e) { /* a first run, or storage turned off */ }
 }
 function save() {
     S.savedAt = new Date().toISOString();
-    const mine = { answers: S.answers, caseNo: S.caseNo, prov: S.prov, kind: S.kind, savedAt: S.savedAt, assigned: S.assigned };
+    const mine = { answers: S.answers, caseNo: S.caseNo, prov: S.prov, kind: S.kind, savedAt: S.savedAt, assigned: S.assigned, assignedProv: S.assignedProv };
     try {
         const all = JSON.parse(localStorage.getItem(KEY) || '{}');
         all[slot()] = mine;
@@ -119,11 +122,12 @@ async function cloudState() {
         if (Number.isInteger(c.assigned)) S.assigned = c.assigned;
         if (S.assigned != null) S.caseNo = S.assigned;
         if (c.prov != null) S.prov = c.prov;
+        if (Number.isInteger(c.assignedProv)) { S.assignedProv = c.assignedProv; S.prov = c.assignedProv; }
         if (c.kind) S.kind = c.kind;
         try { const all = JSON.parse(localStorage.getItem(KEY) || '{}'); all[slot()] = c; localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* none */ }
         return true;
     }
-    if (S.savedAt && (!c || !c.savedAt || S.savedAt > c.savedAt)) cloudQueue('_state', JSON.stringify({ answers: S.answers, caseNo: S.caseNo, prov: S.prov, kind: S.kind, savedAt: S.savedAt, assigned: S.assigned }));
+    if (S.savedAt && (!c || !c.savedAt || S.savedAt > c.savedAt)) cloudQueue('_state', JSON.stringify({ answers: S.answers, caseNo: S.caseNo, prov: S.prov, kind: S.kind, savedAt: S.savedAt, assigned: S.assigned, assignedProv: S.assignedProv }));
     return false;
 }
 
@@ -468,9 +472,9 @@ async function runChecks(t, a) {
     // the file name (attention to detail): what the trainee typed, or the uploaded file's own name
     const given = cleanName(a.fileName);
     add(!!given && nameMatches(t, given), 'File name follows the naming convention',
-        !given ? (trainee() ? 'No file name was given. The naming convention: ' + convention(t) : 'Name the file as the naming convention gives it (the reminder under File name).')
+        !given ? (trainee() ? 'No file name was given. The naming convention: ' + convention(t) : 'Name the file as the naming convention gives it. The trainers\' name: ' + fileName(t))
         : nameMatches(t, given) ? '' : trainee() ? `“${given}” does not follow the naming convention: ${convention(t)}`
-            : `“${given}” does not follow it: check the reminder under File name — the side, the insurance provider or provider, the letter, today's date and your first name. The trainers' name: ${fileName(t)}`, 2);
+            : `“${given}” does not follow it: the side, the insurance provider or provider, the letter, today's date and your first name. The trainers' name: ${fileName(t)}`, 2);
     if (isMedlor(t)) {
         const ticked = /☒|☑|✓|✔|\bX\b(?= ?(Medical|Itemized|Bills|Records))/.test(text) || (a.checks || []).some(Boolean);
         add(ticked, 'A box ticked for what you are requesting', ticked ? '' : 'Tick bills, records or both: double-click a ☐, or Insert › Symbol ☒.');
@@ -488,6 +492,10 @@ function checksHtml(res) {
 function providerBar() {
     const p = provider(); if (!p) return '';
     const kinds = Object.keys(p.letters);
+    // (📄 assigned by the trainer: their facility, named, with no list of the others)
+    if (provLocked()) return `<div class="dr-bar"><span class="dr-assigned" style="flex:1 1 320px;min-width:0;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;background:#f8fafc;"><b>Your assigned facility:</b> ${esc(p.name)}</span>
+        ${kinds.map(k => `<button class="dr-tab ${k === S.kind ? 'on' : ''}" onclick="LSHDrafting.pickKind('${esc(k)}')">${esc(LETTER_KIND[k] || k)}</button>`).join('')}
+    </div>`;
     return `<div class="dr-bar">
         <select onchange="LSHDrafting.pickProvider(this.value)" aria-label="Medical provider"
             style="flex:1 1 320px;min-width:0;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:12.5px;">
@@ -599,7 +607,9 @@ const cleanName = (v) => String(v || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '
 const customName = (t) => cleanName(S.answers[nameKey(t)]);
 // A trainer sees the trainers' name filled in; a trainee types it themselves (it is graded), so theirs is only what they typed.
 const trainee = () => !Sim.isAdmin();
-const docName = (t) => customName(t) || (trainee() ? '' : fileName(t));
+// (no naming guide on the page: the file name is what was typed, for a trainer too — the trainers' name shows only in a
+// trainer's feedback when a name is wrong)
+const docName = (t) => customName(t);
 // What the download is called before a trainee has typed a name: the firm's own template file, not the answer.
 const saveAs = (t) => docName(t) || origName(t).replace(/\.docx?$/i, '');
 // The naming convention as a reminder only (no carrier, client, date or name filled in): the trainee works it out.
@@ -610,9 +620,6 @@ function convention(t) {
     return t.id === 'lor3p' ? "INS – 3P Insurance Provider - LOR with Affidavit mm.dd.yyyy (VA's first name)"
         : "INS – 1P Insurance Provider - LOR mm.dd.yyyy (VA's first name)";
 }
-const hintText = (t) => trainee()
-    ? 'Your file name is graded (attention to detail)'
-    : (customName(t) ? 'Your own name · the trainers\' is ' + fileName(t) : 'The trainers\' naming (18-Day guide) · type to change it');
 // ✔ the name the trainee gave the file, against the convention: the dashes, spacing and letter case aside, and
 // today's date as mm.dd.yyyy or mm.dd.yy.
 function nameMatches(t, given) {
@@ -631,8 +638,6 @@ function refreshNames(t) {
     if (!t || tpl().id !== t.id) return;
     const n = docName(t), box = document.getElementById('dr-fname');
     if (box && document.activeElement !== box) box.value = n;
-    const reset = document.querySelector('[data-fname-reset]'); if (reset) reset.hidden = trainee() || !customName(t);
-    const hint = document.querySelector('[data-fname-hint]'); if (hint) hint.textContent = hintText(t);
 }
 
 /* ---------- the MedLOR and the client's signed HIPAA ----------
@@ -747,13 +752,27 @@ function packetTabHtml() {
         : `<span class="dr-tab dr-navbtn off" data-packet aria-disabled="true" title="Part of Case Management and Medsum and Demand training, not Standard Foundational Training">📚 Demand packets &amp; binders 🔒</span>`;
 }
 // The letters, down the left: each LOR, the medical providers' letters (with the provider and which of their letters), the packets.
+// 📄 A trainee their trainer assigned documents to sees only those: their case's 1P and 3P LORs and, if a facility was assigned,
+// its letters. Nothing else to choose (no other documents, no list of providers, no demand packets). A trainee with nothing
+// assigned, and a trainer, see every document as before.
+let PROV_OPENED = false;   // (the course's Day 14 / 16 opened the provider letters: ?tab=prov)
+const caseLocked = () => trainee() && S.assigned != null;
+const provLocked = () => trainee() && S.assignedProv != null && !!PROVIDERS[S.assignedProv];
+const anyLocked = () => caseLocked() || provLocked();
+// the documents this trainee may open
+function docsShown() {
+    if (!anyLocked()) return { tpl: TEMPLATES.map(x => x.id), prov: !!PROVIDERS.length, packets: true };
+    // (no facility assigned yet: the provider letters stay open only when the course's day opened them, ?tab=prov)
+    return { tpl: caseLocked() ? TEMPLATES.map(x => x.id) : [], prov: !!PROVIDERS.length && (provLocked() || PROV_OPENED), packets: false };
+}
 function navHtml() {
+    const sh = docsShown();
     return `<nav class="dr-nav dr-note" aria-label="Documents">
-            <h3>Documents</h3>
-            ${TEMPLATES.map(x => `<button class="dr-tab dr-navbtn ${x.id === S.tab ? 'on' : ''}" onclick="LSHDrafting.tab('${esc(x.id)}')">${esc(x.title)}</button>`).join('')}
-            ${PROVIDERS.length ? `<button class="dr-tab dr-navbtn ${S.tab === 'prov' ? 'on' : ''}" onclick="LSHDrafting.tab('prov')">Medical provider letters</button>` : ''}
+            <h3>${anyLocked() ? 'Your assigned documents' : 'Documents'}</h3>
+            ${TEMPLATES.filter(x => sh.tpl.includes(x.id)).map(x => `<button class="dr-tab dr-navbtn ${x.id === S.tab ? 'on' : ''}" onclick="LSHDrafting.tab('${esc(x.id)}')">${esc(x.title)}</button>`).join('')}
+            ${sh.prov ? `<button class="dr-tab dr-navbtn ${S.tab === 'prov' ? 'on' : ''}" onclick="LSHDrafting.tab('prov')">Medical provider letters</button>` : ''}
             ${S.tab === 'prov' ? providerBar() : ''}
-            ${packetTabHtml()}
+            ${sh.packets ? packetTabHtml() : ''}
         </nav>`;
 }
 // The document's own bar, over it: the original or ✎ Edit here, the file name, and what to do with it.
@@ -770,11 +789,9 @@ function docBarHtml(t) {
         </div>
         <div class="dr-docrow">
             <label class="dr-fname"><span>File name</span>
-                <span class="dr-fbox"><input id="dr-fname" value="${esc(docName(t))}" spellcheck="false" autocomplete="off" aria-describedby="dr-fname-hint"
-                    ${trainee() ? 'placeholder="Type the file name, as the naming convention gives it"' : ''}
-                    oninput="LSHDrafting.rename(this.value)" onblur="LSHDrafting.renamed()"><button type="button" class="dr-freset" data-fname-reset ${!trainee() && customName(t) ? '' : 'hidden'}
-                    title="Back to the trainers' name" aria-label="Back to the trainers' name" onclick="LSHDrafting.rename('')">↺</button></span>
-                <small id="dr-fname-hint" data-fname-hint>${esc(hintText(t))}</small>
+                <span class="dr-fbox"><input id="dr-fname" value="${esc(docName(t))}" spellcheck="false" autocomplete="off"
+                    placeholder="Type the file name"
+                    oninput="LSHDrafting.rename(this.value)" onblur="LSHDrafting.renamed()"></span>
             </label>
             <span class="dr-docacts">
                 <button class="sim-btn orange" data-dlword onclick="LSHDrafting.download()" title="${edit ? 'Your letter as on screen, as the firm\'s own Word file' : 'Your latest draft (edited here or uploaded), else the firm\'s original'}">⬇ Download as Word (.docx)</button>
@@ -975,7 +992,8 @@ function fileOut(blob, name) {
 }
 function say(msg) { const s = document.querySelector('#dr-status [data-say]'); if (s) { s.textContent = msg; clearTimeout(say.t); say.t = setTimeout(() => { s.textContent = ''; }, 5000); } }
 const API = {
-    tab(id) { if (S.tab !== id && S.mode === 'edit' && CUR && CUR.mode === 'edit') keepDraft(CUR.t, CUR.ed); S.tab = id; render(); window.scrollTo(0, 0); },
+    tab(id) { const sh = docsShown(); if (id === 'prov' ? !sh.prov : !sh.tpl.includes(id)) return;
+        if (S.tab !== id && S.mode === 'edit' && CUR && CUR.mode === 'edit') keepDraft(CUR.t, CUR.ed); S.tab = id; render(); window.scrollTo(0, 0); },
     // ⬆ The edited letter, back from the trainee's computer: checked, scored to their progress, and kept on their account.
     // A PDF or a Word file, told apart by what is in it (not its name).
     async upload(input) {
@@ -1051,8 +1069,11 @@ const API = {
         } catch (e) { alert('It could not be reopened: ' + (e && e.message || e)); return; }
         showSubmitted();
     },
+    // (a trainer's: the trainers' file name for the letter on screen — the page shows no naming guide)
+    trainersName() { return Sim.isAdmin() ? fileName(tpl()) : ''; },
     pickCase(i) { if (S.assigned != null || !Sim.isAdmin()) return; S.caseNo = Number(i) || 0; save(); render(); },
     pickProvider(i) {
+        if (provLocked()) return;   // (the trainer assigned the facility)
         S.prov = Number(i) || 0;
         const p = provider();
         if (p && !p.letters[S.kind]) S.kind = Object.keys(p.letters)[0];   // not every provider sent both letters
@@ -1161,9 +1182,16 @@ function fromLink() {
     // (the case the trainee's trainer assigned, from the course's link: that case alone)
     const cn = Number(q.get('case'));
     if (Number.isInteger(cn) && cn >= 1 && cn <= CASES.length) { const was = S.assigned; S.assigned = cn - 1; S.caseNo = cn - 1; if (was !== S.assigned) save(); }
-    if (tab === 'prov' && PROVIDERS.length) S.tab = 'prov';
+    // (and the facility they were assigned, ?prov=<provider id>: its letters alone)
+    const pi = q.get('prov') ? PROVIDERS.findIndex(x => x.id === q.get('prov')) : -1;
+    if (pi >= 0) { const was = S.assignedProv; S.assignedProv = pi; S.prov = pi; if (was !== pi) save(); }
+    if (tab === 'prov' && PROVIDERS.length) { S.tab = 'prov'; PROV_OPENED = true; }
     else if (tab && TEMPLATES.some(x => x.id === tab)) S.tab = tab;
-    if (S.tab === 'prov' && kind && LETTER_KIND[kind]) {
+    if (provLocked()) S.prov = S.assignedProv;
+    // (a trainee with assigned documents opens on one of them)
+    const sh = docsShown();
+    if (S.tab === 'prov' ? !sh.prov : !sh.tpl.includes(S.tab)) S.tab = sh.tpl[0] || (sh.prov ? 'prov' : S.tab);
+    if (S.tab === 'prov' && kind && LETTER_KIND[kind] && !provLocked()) {
         const p = provider();
         if (p && !p.letters[kind]) { const i = PROVIDERS.findIndex(x => x.letters[kind]); if (i >= 0) S.prov = i; }
         S.kind = kind;
@@ -1172,16 +1200,26 @@ function fromLink() {
 // 📄 the case the trainer assigned in the Foundational Training (📄 Assign LORs), read from the course whatever link opened
 // the page: the tool shows it alone, and a case the trainer took off again is no longer held (a ?case=N link still wins)
 async function courseAssignment() {
-    if (Number(new URLSearchParams(location.search).get('case')) >= 1) return;
+    const q = new URLSearchParams(location.search), linkCase = Number(q.get('case')) >= 1, linkProv = !!q.get('prov');
+    if (linkCase && linkProv) return;
     try {
         const r = await fetch('/api/drafting-drafts?assigned=1', { credentials: 'include', cache: 'no-store' });
         if (!r.ok) return;
         const d = await r.json();
         if (!d || !d.success || !d.found) return;
-        const n = Number(d.case), was = S.assigned;
-        if (Number.isInteger(n) && n >= 1 && n <= CASES.length) { S.assigned = n - 1; S.caseNo = n - 1; }
-        else S.assigned = null;
-        if (was !== S.assigned) { save(); render(); }
+        const n = Number(d.case), was = S.assigned, wasP = S.assignedProv;
+        if (!linkCase) {
+            if (Number.isInteger(n) && n >= 1 && n <= CASES.length) { S.assigned = n - 1; S.caseNo = n - 1; }
+            else S.assigned = null;
+        }
+        if (!linkProv) {
+            const pi = d.prov ? PROVIDERS.findIndex(x => x.id === d.prov) : -1;
+            S.assignedProv = pi >= 0 ? pi : null; if (pi >= 0) S.prov = pi;
+        }
+        if (was !== S.assigned || wasP !== S.assignedProv) {
+            const sh = docsShown(); if (S.tab === 'prov' ? !sh.prov : !sh.tpl.includes(S.tab)) S.tab = sh.tpl[0] || (sh.prov ? 'prov' : S.tab);
+            save(); render();
+        }
     } catch (e) { /* signed out or offline: the saved choice stays */ }
 }
 Sim.restore().then(async () => {
