@@ -41,7 +41,7 @@ const server = http.createServer(async (req, res) => {
         const bad = await p.evaluate(async () => {
             const L = window.CMSLab, out = [], hs = ['start', ...Object.keys(window.CMS_FILES).map(k => 'file-' + k)];
             for (const [k, s] of Object.entries(L.SYSTEMS)) { hs.push(...s.nav.map(n => `${k}-${n[0]}`)); for (const m of L.state.m) for (const t of typeof s.tabs === 'function' ? s.tabs(m) : s.tabs) hs.push(`${k}-m-${m.id}-${t[0]}`); }
-            for (const h of hs) { location.hash = h; await new Promise(r => setTimeout(r, 6)); if (document.documentElement.scrollWidth > innerWidth + 1) out.push(h + ' scrolls sideways'); for (const q of ['.rail a', '.secs a', '.tabs a', '.tiles div', '.tb .tool']) { const r = [...document.querySelectorAll('#lab .appw ' + q)].filter(e => e.offsetParent); r.forEach((e, i) => { const x = e.getBoundingClientRect(), y = r[i + 1] && r[i + 1].getBoundingClientRect(); if (e.scrollWidth > e.clientWidth + 2 && !e.closest('[data-sys=mycase] .rail') || y && Math.abs(x.top - y.top) < 2 && y.left < x.right - 1) out.push(`${h}: ${q} "${e.innerText.trim()}" is squeezed or overlapped`); }); } if (/undefined|NaN|\[object/.test(document.getElementById('lab').innerText)) out.push(h + ' shows a broken value'); }
+            for (const h of hs) { location.hash = h; await new Promise(r => setTimeout(r, 6)); if (document.documentElement.scrollWidth > innerWidth + 1) out.push(h + ' scrolls sideways'); for (const q of ['.rail a', '.rail .grp', '.secs a', '.tabs a', '.tiles div', '.tb .tool']) { const r = [...document.querySelectorAll('#lab .appw ' + q)].filter(e => e.offsetParent); r.forEach((e, i) => { const x = e.getBoundingClientRect(), y = r[i + 1] && r[i + 1].getBoundingClientRect(); if (e.scrollWidth > e.clientWidth + 2 && !e.closest('[data-sys=connect] .rail') || y && Math.abs(x.top - y.top) < 2 && y.left < x.right - 1) out.push(`${h}: ${q} "${e.innerText.trim()}" is squeezed or overlapped`); }); } if (/undefined|NaN|\[object/.test(document.getElementById('lab').innerText)) out.push(h + ' shows a broken value'); }
             return out;
         });
         bad.slice(0, 10).forEach(b => fail(`[${w}] ${b}`)); await p.context().close();
@@ -54,6 +54,10 @@ const server = http.createServer(async (req, res) => {
     miss.forEach(fail);
     const brand = await p.innerText('.sim-top .sim-title'); if (!/lsh devbox/i.test(brand)) fail(`the top bar says ${brand}, not LSH Devbox`);
     const colours = await p.evaluate(async () => { const o = {}; for (const k of Object.keys(window.CMSLab.SYSTEMS)) { location.hash = k; await new Promise(r => setTimeout(r, 40)); o[getComputedStyle(document.getElementById('lab-sys')).getPropertyValue('--ac').trim()] = k; } location.hash = 'start'; return Object.keys(o).length; });
+    const named = await p.evaluate(async () => { const o = [], bad = /clio|actionstep|leap|filevine|mycase|smokeball|practice ?panther|lawconnect|infotrack|autotime/i, L = window.CMSLab, look = h => { const e = document.getElementById('lab'), t = e.innerText + [...e.querySelectorAll('[title],[aria-label],[placeholder]')].map(x => x.title + x.ariaLabel + x.placeholder).join(' ') + document.title + location.hash; if (bad.test(t)) o.push(h + ': ' + t.match(bad)[0]); };
+        for (const h of ['start', ...Object.entries(L.SYSTEMS).flatMap(([k, s]) => { const m = L.state.m[0].id; return [...s.nav.map(n => `${k}-${n[0]}`), ...(typeof s.tabs === 'function' ? s.tabs(L.state.m[0]) : s.tabs).map(t => `${k}-m-${m}-${t[0]}`)]; })]) { location.hash = h; await new Promise(r => setTimeout(r, 6)); look(h); }
+        for (const s of Object.values(L.SYSTEMS)) if (!/^Nexus /.test(s.n) || !s.about) o.push(s.n + ' needs a Nexus name and a description'); location.hash = 'start'; return o; });
+    named.slice(0, 5).forEach(n => fail('a vendor name shows, ' + n));
     if (colours !== 7) fail(`the seven replicas share colours (${colours} different), so they no longer look like different systems`);
     const receipt = await p.evaluate(() => 's' + Object.values(window.CMSLab.state.m.find(m => m.id === 'ferreira').f).findIndex(g => g.some(r => r[0] === 'Receipt number')));
     const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(60); };
@@ -63,34 +67,42 @@ const server = http.createServer(async (req, res) => {
     const tasks = k => p.evaluate(k => (window.CMSLab.state.did[k] || []).length, k);
     const expect = async (k, n, why) => { const g = await tasks(k); if (g !== n) fail(`${k}: ${g} tasks done, expected ${n} (${why})`); };
     // the wrong matter, or the wrong value, counts for nothing
-    await go('clio-m-okafor-notes'); await form('note', { s: 'x', x: '<img src=x onerror="window.bad=1">' }); await expect('clio', 0, 'a note on another matter');
-    await go('actionstep-m-ferreira-' + receipt); await field('Receipt number', 'IOE0000000000'); await expect('actionstep', 0, 'the wrong receipt number');
+    await go('core-m-okafor-notes'); await form('note', { s: 'x', x: '<img src=x onerror="window.bad=1">' }); await expect('core', 0, 'a note on another matter');
+    await go('flow-m-ferreira-' + receipt); await field('Receipt number', 'IOE0000000000'); await expect('flow', 0, 'the wrong receipt number');
     if (await p.evaluate(() => window.bad)) fail('typed markup ran');
-    await go('clio-m-castellanos'); await act('timer', ' >> nth=0'); await act('timer', ' >> nth=0'); await form('timer', { x: 't' });
-    await go('clio-m-castellanos-notes'); await form('note', { s: 'a', x: 'b' });
-    await go('clio-board'); await p.selectOption('#st-embertide', '1'); await go('clio-m-halvorsen-bills'); await act('bill');
+    await go('core-m-castellanos'); await act('timer', ' >> nth=0'); await act('timer', ' >> nth=0'); await form('timer', { x: 't' });
+    await go('core-m-castellanos-notes'); await form('note', { s: 'a', x: 'b' });
+    // Nexus Core's combined menu: the published order, sections that open and close, and a menu that collapses
+    await go('core'); const menu = () => p.$$eval('#lab .rail a, #lab .rail .grp', l => l.map(e => e.innerText.trim()).join('|'));
+    if (await menu() !== 'Today|Calendar|Inbox|Automations|Matters|Contacts|Documents|Grow|Work|Manage|All tasks|Activities|Invoices|Payments|Accounts|Accounting|Reports') fail('the Nexus Core menu is out of order: ' + await menu());
+    await act('fold', '[data-k=Grow]'); if (!/Grow\|Leads\|Pipeline\|Agenda\|Opportunities\|Forms\|Agreements\|Marketing\|Reports\|Reputation\|Work\|Manage/.test(await menu())) fail('Grow did not open: ' + await menu());
+    await act('fold', '[data-k=Grow]'); if (/Leads/.test(await menu())) fail('Grow did not close');
+    await act('slim'); if (await p.locator('#lab .rail').evaluate(e => e.offsetWidth) > 60) fail('the Nexus Core menu did not collapse'); await act('slim');
+    await go('core-o.docket'); if (!/Work\|Editor\|Docket/.test(await menu())) fail('the section holding the open page is closed');
+    await go('core'); if (!/, Lei/.test(await p.innerText('#lab .hey'))) fail('Today does not greet the trainee');
+    await go('core-board'); await p.selectOption('#st-embertide', '1'); await go('core-m-halvorsen-bills'); await act('bill');
     // a score that can't be saved is not called saved
-    refuse = true; await go('clio-m-okafor'); await act('sync'); await p.waitForTimeout(500);
+    refuse = true; await go('core-m-okafor'); await act('sync'); await p.waitForTimeout(500);
     if (!/could not be saved/.test(await p.innerText('#lab-toast'))) fail('a refused score was not reported to the trainee');
     refuse = false; await p.click('#lab .drill summary'); await shot('practice'); await act('send'); await p.waitForTimeout(500);
     if (!/saved to your account/i.test(await p.innerText('#lab-toast'))) fail('Send my score did not confirm the score');
-    await go('actionstep-m-ferreira'); await p.click('.ribbon li:nth-child(4) button'); await p.click('form[data-f=step] button.go');
-    await go('actionstep-m-ferreira-contacts'); await form('party', { r: 'Interpreter', n: 'Lia Sousa' });
-    await go('actionstep-m-ferreira-docs'); await act('open', '[data-n="Practice receipt notice.pdf"]'); await shot('document'); await act('shut');
-    await go('actionstep-m-ferreira-' + receipt); await field('Receipt number', 'IOE0999777310');
-    await go('actionstep-m-ferreira-notes'); await form('note', { s: 'a', x: 'b' }); await go('actionstep-m-ferreira-time'); await form('time', { x: 'a', h: '0.4' });
-    await go('leap-m-delgado'); await shot('leap'); await field('Payoff statement', '$187,412.66'); await form('party', { r: 'Buyers’ agent', n: 'Zed Q' }); await form('note', { s: 'Chandelier', x: 'b' });
-    await go('leap-m-delgado-forms'); await act('form', '[data-n="Grant Deed"]'); await act('saveForm'); await go('leap-m-delgado-time'); await form('time', { x: 'a', h: '0.3' });
-    await go('filevine-m-prescott'); await form('feed', { x: 'Called salon #records' }); await form('feed', { x: '@Marcus request radiation records' }); await p.selectOption('#st-prescott', '4'); await p.waitForTimeout(40); await shot('filevine');
-    await go('filevine-m-prescott-cal'); await act('chain'); await p.fill('#ch-d', '2026-11-09'); await p.click('form[data-f=chain] button.go');
-    await go('filevine-m-prescott-s1'); await field('Pharmacy history', 'Coastal Drug, 2016 to 2022');
-    await go('mycase-m-castellanos-docs'); await p.click('tr:has-text("Petition FL-100") [data-a=share]'); await go('mycase-m-castellanos-msgs'); await form('msg', { x: 'Atty. Whitmore will send it' });
-    await act('portal'); await act('shut'); await p.selectOption('#st-castellanos', '3'); await go('mycase-m-castellanos-bills'); await form('time', { x: 'a', h: '0.2' }); await act('bill');
-    await go('smokeball-m-abernathy-forms'); await act('form', '[data-n="Pour-Over Will"] >> nth=0'); await act('saveForm'); await go('smokeball-m-abernathy-notes'); await form('note', { s: 'a', x: 'b' });
-    await go('smokeball-m-abernathy-tasks'); await p.check('.tasks input >> nth=0'); await go('smokeball-m-abernathy'); await p.selectOption('#st-abernathy', '3'); await go('smokeball-activity'); await act('autoAll');
+    await go('flow-m-ferreira'); await p.click('.ribbon li:nth-child(4) button'); await p.click('form[data-f=step] button.go');
+    await go('flow-m-ferreira-contacts'); await form('party', { r: 'Interpreter', n: 'Lia Sousa' });
+    await go('flow-m-ferreira-docs'); await act('open', '[data-n="Practice receipt notice.pdf"]'); await shot('document'); await act('shut');
+    await go('flow-m-ferreira-' + receipt); await field('Receipt number', 'IOE0999777310');
+    await go('flow-m-ferreira-notes'); await form('note', { s: 'a', x: 'b' }); await go('flow-m-ferreira-time'); await form('time', { x: 'a', h: '0.4' });
+    await go('desk-m-delgado'); await shot('desk'); await field('Payoff statement', '$187,412.66'); await form('party', { r: 'Buyers’ agent', n: 'Zed Q' }); await form('note', { s: 'Chandelier', x: 'b' });
+    await go('desk-m-delgado-forms'); await act('form', '[data-n="Grant Deed"]'); await act('saveForm'); await go('desk-m-delgado-time'); await form('time', { x: 'a', h: '0.3' });
+    await go('stream-m-prescott'); await form('feed', { x: 'Called salon #records' }); await form('feed', { x: '@Marcus request radiation records' }); await p.selectOption('#st-prescott', '4'); await p.waitForTimeout(40); await shot('stream');
+    await go('stream-m-prescott-cal'); await act('chain'); await p.fill('#ch-d', '2026-11-09'); await p.click('form[data-f=chain] button.go');
+    await go('stream-m-prescott-s1'); await field('Pharmacy history', 'Coastal Drug, 2016 to 2022');
+    await go('connect-m-castellanos-docs'); await p.click('tr:has-text("Petition FL-100") [data-a=share]'); await go('connect-m-castellanos-msgs'); await form('msg', { x: 'Atty. Whitmore will send it' });
+    await act('portal'); await act('shut'); await p.selectOption('#st-castellanos', '3'); await go('connect-m-castellanos-bills'); await form('time', { x: 'a', h: '0.2' }); await act('bill');
+    await go('capture-m-abernathy-forms'); await act('form', '[data-n="Pour-Over Will"] >> nth=0'); await act('saveForm'); await go('capture-m-abernathy-notes'); await form('note', { s: 'a', x: 'b' });
+    await go('capture-m-abernathy-tasks'); await p.check('.tasks input >> nth=0'); await go('capture-m-abernathy'); await p.selectOption('#st-abernathy', '3'); await go('capture-activity'); await act('autoAll');
     await p.evaluate(() => { const s = window.CMSLab.state; const m = s.m.find(m => m.id === 'halvorsen'); m.time.forEach(t => { t.b = false; }); });
-    await go('practicepanther-m-halvorsen'); await form('tag', { t: 'Answer due' }); await go('practicepanther-m-halvorsen-tasks'); await act('flow'); await p.selectOption('#wf', '2'); await p.click('form[data-f=flow] button.go');
-    await act('billTask', ' >> nth=0'); await p.click('form[data-f=billtask] button.go'); await go('practicepanther-m-halvorsen-notes'); await form('note', { s: 'a', x: 'b' }); await go('practicepanther-m-halvorsen-bills'); await act('bill');
+    await go('dash-m-halvorsen'); await form('tag', { t: 'Answer due' }); await go('dash-m-halvorsen-tasks'); await act('flow'); await p.selectOption('#wf', '2'); await p.click('form[data-f=flow] button.go');
+    await act('billTask', ' >> nth=0'); await p.click('form[data-f=billtask] button.go'); await go('dash-m-halvorsen-notes'); await form('note', { s: 'a', x: 'b' }); await go('dash-m-halvorsen-bills'); await act('bill');
     await p.waitForTimeout(700);
     for (const k of await p.evaluate(() => Object.keys(window.CMSLab.SYSTEMS))) await expect(k, 5, 'every task done as asked');
     const got = rows.map(r => `${r.scenario} ${r.score}`).sort();
@@ -99,9 +111,11 @@ const server = http.createServer(async (req, res) => {
     // 3. the next trainee on the same computer starts clean; the first one's work is still theirs
     user = 'msantos'; await p.evaluate(() => sessionStorage.clear()); await p.goto(base + URL_); await p.waitForSelector('#lab .cards');
     if (await p.evaluate(() => Object.keys(window.CMSLab.state.did).length)) fail('a second trainee inherited the first one’s practice');
+    // practice saved under a prototype's first key still counts
+    await p.evaluate(() => { const k = Object.keys(localStorage).find(k => /^lsh-cms-lab-1:labut/.test(k)), x = JSON.parse(localStorage[k]); x.did.clio = x.did.core; delete x.did.core; localStorage[k] = JSON.stringify(x); });
     user = 'labut'; await p.evaluate(() => sessionStorage.clear()); await p.goto(base + URL_); await p.waitForSelector('#lab .cards');
-    await expect('clio', 5, 'the first trainee comes back');
-    if (SHOTS) { await p.setViewportSize({ width: 390, height: 844 }); await go('mycase-m-castellanos-docs'); await shot('phone'); await p.setViewportSize({ width: 1366, height: 768 }); await p.goto(base + '/programs.html'); await p.waitForTimeout(1200); await shot('index'); }
+    await expect('core', 5, 'the first trainee comes back');
+    if (SHOTS) { await p.setViewportSize({ width: 390, height: 844 }); await go('connect-m-castellanos-docs'); await shot('phone'); await p.setViewportSize({ width: 1366, height: 768 }); await p.goto(base + '/programs.html'); await p.waitForTimeout(1200); await shot('index'); }
     await browser.close(); server.close();
     if (failures.length) { console.log(`${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
     console.log('LSH Devbox test passed: every page draws, every document opens, 35 practice tasks count only as asked, seven scores saved to the account, and two trainees on one computer stay apart.');
