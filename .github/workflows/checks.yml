@@ -158,6 +158,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/devbox.cjs
+      - name: LSH Devbox, medical side (every page in every role; fifteen tasks; three scores saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-medical.cjs
       - name: Google Calendar Sim (the week, every request doable, the check, the page, an Admin's schedule)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
