@@ -1,6 +1,7 @@
 import { json, requireSession } from '../_utils.js';
 import { guardPublicSim, publicIdentity } from '../_sim-guard.js';
 import { courseTraineeId, ensureSimResultsTable, ftHome } from './call-results.js';
+import { COURSE_PROGRAMS } from '../_programs.js';
 
 // Simulator results (Call Simulator, Calendaring, …). The table is created on
 // first use, so no manual migration is needed.
@@ -10,6 +11,7 @@ import { courseTraineeId, ensureSimResultsTable, ftHome } from './call-results.j
 //        also goes to that course's own store (COURSE_KV), under <prefix>simresults:<the course's trainee id>, so it counts in the
 //        trainee's course (their Scorecard there) and not only here:
 //        { traineeId, updatedAt, results: [{ simulator, scenario, score, at }] (the latest 60), best: { <simulator>: { score, count, at } } }
+//        (🧪 LSH Devbox, which no course's link opens: the trainee's own course, ownCourse below)
 //   GET  → admins: everyone's, latest 200 a page; signed-in users: their own, 50 a page (?limit=, ?before=, ?since=: below). No session: 401
 //          (the simulator pages keep a visitor's own history in their browser).
 const COURSES = { FT: 'ft:', CM: 'cm:', PD: 'pd:', EA: '' };
@@ -44,6 +46,24 @@ export async function toCourseFor(env, username, program, row) {
     return key;
 }
 
+
+// 🧪 LSH Devbox opens from its banner on LSH Academy Index, where no course's link says ?program=. Its scores go to the trainee's own
+// course, from their Program Access, and to one course only, as every simulator's do: the course whose link they last used in this
+// browser (what sim.js sends) while they are approved in it, else the one they were approved for last, else what the browser sent, else
+// the last one they passed. A trainee in none of FT, CM, PD and EA has no course store to write to: the Portal only.
+const OWN_COURSE_SIMULATORS = ['LSH Devbox'];
+const TOPIC_COURSE = Object.fromEntries(COURSE_PROGRAMS.map(p => [p.topic, { ft: 'FT', ftstaff: 'FT', cm: 'CM', pd: 'PD', eapa: 'EA' }[p.id]]).filter(e => e[1]));
+async function ownCourse(env, username, sent) {
+    const raw = String(sent || '').trim().toUpperCase(), code = PROGRAM_ALIASES[raw] || raw;
+    let rows = [];
+    try {
+        rows = (await env.TRAINING_DB.prepare(`SELECT topic_key, status FROM trainee_topic_access WHERE trainee_username = ? AND status IN ('Approved', 'Passed') ORDER BY COALESCE(decided_at, requested_at) DESC`).bind(username).all()).results || [];
+    } catch (e) { return code; }   // (Program Access can't be read: what the browser sent, as before)
+    const courses = (status) => rows.filter(r => r.status === status && TOPIC_COURSE[r.topic_key]).map(r => TOPIC_COURSE[r.topic_key]);
+    const open = courses('Approved');
+    if (open.length) return open.includes(code) ? code : open[0];
+    return code in COURSES ? code : courses('Passed')[0] || '';
+}
 
 export async function onRequestGet({ request, env }) {
     const auth = await requireSession(request, env);
@@ -102,7 +122,10 @@ export async function onRequestPost({ request, env }) {
         let course = null;
         if (auth.ok) {
             const who = body.who && typeof body.who === 'object' ? body.who : {};
-            try { course = await toCourse(env, auth.session, who.program, { simulator, scenario: String(body.scenario || '').slice(0, 160), score, at: new Date().toISOString() }); } catch (e) { course = null; }
+            try {
+                const program = OWN_COURSE_SIMULATORS.includes(simulator) ? await ownCourse(env, auth.session.username, who.program) : who.program;
+                course = await toCourse(env, auth.session, program, { simulator, scenario: String(body.scenario || '').slice(0, 160), score, at: new Date().toISOString() });
+            } catch (e) { course = null; }
         }
         return json({ success: true, course });
     } catch (err) {
