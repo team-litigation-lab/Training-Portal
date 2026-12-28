@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/simulators/sim.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="skins.css">
+<link rel="stylesheet" href="skins-more.css">
 <script>
 // On a phone each table row becomes a card, and every cell carries its column's name.
 new MutationObserver(() => { for (const c of document.querySelectorAll('#lab .stack td:not([data-l])')) c.dataset.l = c.closest('table').rows[0].cells[c.cellIndex]?.textContent || ''; }).observe(document, { childList: true, subtree: true });
@@ -27,6 +28,8 @@ new MutationObserver(() => { for (const c of document.querySelectorAll('#lab .st
 <script src="/simulators/sim.js"></script>
 <script src="data.js"></script>
 <script src="files.js"></script>
+<script src="nexus-claim.js"></script>
+<script src="nexus-books.js"></script>
 <script src="lab.js"></script>
 </body>
 </html>
