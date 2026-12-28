@@ -148,6 +148,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/sim-identity.cjs
+      - name: No copying for trainees (a signed-in trainee's pages carry their name as a watermark and refuse copy, right-click and print on the course material; answer boxes still take typing and paste; trainers and signed-out visitors are unrestricted)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/no-copy.cjs
       - name: LSH Devbox (every mock document opens; tasks count only on their own matter; nine scores saved to the account; two trainees on one computer stay apart)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
