@@ -64,6 +64,7 @@ const server = http.createServer(async (req, res) => {
         t.act = (a, x = '') => p.locator(`#lab [data-a="${a}"]${x}`).first().click();
         t.fill = async (f, o) => { for (const [k, v] of Object.entries(o)) { const e = p.locator(`#lab form[data-f="${f}"] [name="${k}"]`).first(); if (await e.evaluate(x => x.tagName) === 'SELECT') await e.selectOption(v); else await e.fill(v); } };
         t.send = f => p.locator(`#lab form[data-f="${f}"] .go`).last().click();
+        t.save = () => p.locator('#lab form button:text-is("Save")').first().click();
         t.done = async (k, yes) => { await p.waitForTimeout(30); const l = await p.evaluate(s => window.CMSLab.state.did[s] || [], sys); if (l.includes(k) !== yes) fail(`${sys}: ${k} ${yes ? 'did not count' : 'counted with a wrong entry'}`); };
         t.shot = async n => { if (SHOTS) { await p.waitForTimeout(250); await p.screenshot({ path: `${SHOTS}/${sys}-${n}.png` }); } };
         t.close = async () => { for (let i = 0; i < 40 && !rows.some(r => r.scenario === 'Nexus ' + sys[0].toUpperCase() + sys.slice(1)); i++) await p.waitForTimeout(100); await p.context().close(); };
@@ -74,10 +75,11 @@ const server = http.createServer(async (req, res) => {
         await t.go('sched'); await t.shot('scheduler'); await t.act('amnew');
         await t.fill('amappt', { pt: 'fontaine', ty: 'ORTHO FOLLOW UP', prov: 'lindqvist', d: '2026-12-10', t: '11:00', dur: '30' }); await t.shot('booking'); await t.send('amappt'); await t.done('appt', false);
         await t.go('sched'); await t.act('amnew'); await t.fill('amappt', { pt: 'fontaine', ty: 'ORTHO FOLLOW UP', prov: 'lindqvist', d: '2026-12-10', t: '10:30', dur: '30' }); await t.send('amappt'); await t.done('appt', true);
-        await t.go('pt-tolliver-ins'); await t.fill('amins', { claim: 'LMA-26-558402' }); await t.send('amins'); await t.done('ins', false); await t.fill('amins', { claim: 'LMA-26-558204' }); await t.send('amins'); await t.done('ins', true); await t.shot('patient');
-        await t.go('chg-ibarra'); await t.fill('amchg', { dx1: 'S39.012D', c0: '99213', c1: '97110', u1: '2' }); await t.shot('charges'); await t.send('amchg'); await t.done('charge', true);
+        await t.go('pt-tolliver-ins'); await t.fill('amins', { claim: 'LMA-26-558402' }); await t.save(); await t.done('ins', false); await t.fill('amins', { claim: 'LMA-26-558204' }); await t.save(); await t.done('ins', true); await t.go('pt-tolliver-demo'); await t.shot('patient'); await t.go('carriers'); await t.shot('carriers');
+        await t.go('chg-ibarra'); const add = async o => { await t.fill('amchg', o); await t.act('amadd2'); }, go = () => p.locator('#lab form[data-f="amchg"] button.vb:text-is("Process")').click();
+        await add({ dx1: 'S39.012D', c: '99213' }); await add({ c: '97110', u: '1' }); await t.act('amled', '[data-i="1"]'); await add({ u: '2' }); await t.shot('charges'); await go(); await t.done('charge', true);
         await t.go('claims-submit'); await t.go('claims-inspect'); await t.shot('claims'); await t.act('amedit', '[data-n="118207"]'); await t.fill('amedit', { dx0: 'M54.50' }); await t.send('amedit'); await t.done('claim', false); await t.go('claims-submit'); await t.act('amsubmit'); await t.done('claim', true);
-        await t.go('pay-fontaine'); await t.fill('ampay', { from: 'ins', chk: '4471902', no: '118203', paid: '158.72', adj: '86.60' }); await t.send('ampay'); await t.done('pay', true);
+        await t.go('pay-fontaine'); const ok = () => p.locator('#lab form[data-f="ampay"] button.vb:text-is("OK")').click(); await t.fill('ampay', { from: 'ins', chk: '4471902', no: '118203', amt: '158.72', p0: '102.72', p1: '50' }); await ok(); await t.done('pay', false); await t.fill('ampay', { p1: '56', w0: '56.60', w1: '30' }); await t.shot('payment'); await ok(); await t.done('pay', true);
         await t.go('dash'); await t.shot('dashboard'); await t.go('chart-tolliver'); await t.shot('chart'); await t.close();
     };
     const chart = async () => {
