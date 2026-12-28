@@ -75,6 +75,31 @@ await post({ simulator: 'Docket System', score: 50, who: {} }, jamie);
 await post({ simulator: 'Docket System', score: 50, who: { program: 'FT' } }, await cookie('boss', 'Admin'));
 if (kv.size !== before) fail('a result with no course, or an admin\'s, was written to a course');
 
+// 🧪 LSH Devbox, opened from its banner (no course on the link): the trainee's own course from Program Access, one course only
+{
+    const dev = async (program, c) => (await post({ simulator: 'LSH Devbox', scenario: 'Nexus Core', score: 80, who: program ? { program } : {} }, c || jamie)).data;
+    const want = async (label, course, program, c) => { const d = await dev(program, c); if (!d.success || d.course !== (course ? `${course}simresults:jamie-cruz--b100526`.replace('EA:', '') : null)) fail(`LSH Devbox, ${label}: expected ${course}, got ${JSON.stringify(d)}`); };
+    await want('Program Access unreadable, a course sent', 'cm:', 'CM');
+    sql.exec(`CREATE TABLE trainee_topic_access (trainee_username TEXT, topic_key TEXT, status TEXT, requested_at TEXT, decided_at TEXT, decided_by TEXT, PRIMARY KEY (trainee_username, topic_key))`);
+    const access = (...rows) => { sql.exec('DELETE FROM trainee_topic_access'); rows.forEach(([k, st, at, who]) => sql.prepare('INSERT INTO trainee_topic_access VALUES (?, ?, ?, ?, ?, ?)').run(who || 'jcruz', k, st, '2026-01-01', at, 'boss')); };
+    access(); await want('in no course', null);
+    access(['CM TRAINING', 'Approved', '2026-12-01', 'someone']); await want("another trainee's course", null);
+    access(['CM TRAINING', 'Pending', null], ['PROPERTY DAMAGE', 'Suspended', '2026-12-01']); await want('only asked for or suspended', null);
+    access(['FAMILY LAW', 'Approved', '2026-12-01']); await want('a course with no simulator store', null);
+    access(['CM TRAINING', 'Approved', '2026-11-01']); await want('one course', 'cm:');
+    await want('an admin', null, '', await cookie('boss', 'Admin'));
+    access(['EA  PA TRAINING-OUTSOURCED MANP', 'Approved', '2026-11-01']); await want('EA / PA', 'EA:');
+    access(['STANDARD TRAINING', 'Approved', '2026-10-01'], ['PROPERTY DAMAGE', 'Approved', '2026-12-01']);
+    await want('two courses, none remembered: the latest approved', 'pd:');
+    await want('two courses, the remembered one', 'ft:', 'STANDARD');
+    access(['STANDARD TRAINING', 'Passed', '2026-12-20'], ['CM TRAINING', 'Approved', '2026-11-01']);
+    await want('a finished course remembered, a current one open', 'cm:', 'FT');
+    access(['STANDARD TRAINING', 'Passed', '2026-12-20']); await want('only a finished course', 'ft:');
+    // the other simulators still go only where a course's link says
+    const other = (await post({ simulator: 'Docket System', score: 50, who: {} }, jamie)).data;
+    if (other.course !== null) fail(`a simulator other than LSH Devbox, with no course, was written to ${other.course}`);
+}
+
 // a result with no score (not scored yet) is kept as no score, never as 0 (Number(null) and Number('') are 0); a real 0 stays 0
 for (const [score, want] of [[null, null], ['', null], [undefined, null], [0, 0], ['0', 0]]) {
     const body = { simulator: 'Docket System', scenario: 'not scored ' + JSON.stringify(score), who: {} };
