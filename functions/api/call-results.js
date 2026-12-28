@@ -39,7 +39,7 @@ export function courseTraineeId(first, last, batch) {
 export function personKeyOf(name, batch) {
     return courseTraineeId(String(name || '').replace(/\s+/g, ' ').trim(), '', canonicalBatch(batch) || String(batch || '').trim());
 }
-// 🧑‍💼 Foundational has a staff edition (Foundational-Staff, ftstaff:) on the same simulators and phone lines, which report as FT.
+// 🧑‍💼 Foundational has a staff edition (staffcle, ftstaff:) on the same simulators and phone lines, which report as FT.
 // Someone with a record in the staff edition is staff taking it (an admin grants it), so their FT results go there; everyone else's
 // go to the trainee course as they always did. Given one id, or every form of one.
 export async function ftHome(kv, ids) {

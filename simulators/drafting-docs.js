@@ -75,7 +75,7 @@ const DESTS = {
               files: 'the Doc Hub of your case in LSH CaseWorX beside the lesson', wired: true },
     ft:     { key: 'ft',     name: 'Standard Foundational Training', url: 'https://foundational-training.legalsupporthelp.workers.dev/',
               files: 'the Doc Hub of your case in LSH CaseWorX beside the lesson', wired: true },
-    ftstaff: { key: 'ftstaff', name: 'Foundational Training (Staff)', url: 'https://foundational-staff.legalsupporthelp.workers.dev/',
+    ftstaff: { key: 'ftstaff', name: 'Foundational Training (Staff)', url: 'https://staffcle.legalsupporthelp.workers.dev/',
               files: 'the Doc Hub of your case in LSH CaseWorX beside the lesson', wired: true },
     portal: { key: 'portal', name: 'LSH Nexus', url: '/simulators.html', files: 'your own case file', wired: false }
 };

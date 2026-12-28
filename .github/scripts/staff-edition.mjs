@@ -34,7 +34,7 @@ ck((await open('tina')).status === 403, 'a trainee can open the staff edition');
 ck(await act('boss', { action: 'GRANT', traineeUsername: 'stella' }) === 200, 'an admin cannot grant the staff edition');
 ck((await list('stella')).includes(KEY), 'granted staff do not see it');
 const o = await open('stella'); const tk = o.at && JSON.parse(Buffer.from(new URL(o.at).searchParams.get('ticket').split('.')[0], 'base64url').toString());
-ck(o.status === 302 && o.at.startsWith('https://foundational-staff.legalsupporthelp.workers.dev/') && tk.p === KEY, `granted staff cannot open it: ${o.status}`);
+ck(o.status === 302 && o.at.startsWith('https://staffcle.legalsupporthelp.workers.dev/') && tk.p === KEY, `granted staff cannot open it: ${o.status}`);
 
 kv.set('ftstaff:trainee:stella-staff--b100126', '{}'); kv.set('ft:trainee:tina-trainee--b100126', '{}');
 const sim = async (who, program) => (await (await sims.onRequestPost({ request: req('/api/sim-results', who, { simulator: 'Google Calendar', score: 80, who: { program } }), env })).json()).course;

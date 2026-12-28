@@ -975,14 +975,14 @@
 
     // The cards are grouped by practice area: everything personal injury is in one place.
     const TOPIC_GROUPS = [
-        // (🧑‍💼 STAFF FOUNDATIONAL, the staff edition: /api/topics sends it only to admins and to staff an admin has granted it)
         { title: 'Personal Injury Playbooks', note: '',
-          keys: ['STANDARD TRAINING', 'LIEN NEGOTIATION', 'MEDSUM AND DEMAND', 'CM TRAINING', 'PROPERTY DAMAGE', 'HEALTH SUBRO', 'LIEN VERIFICATION', 'SETTLEMENTS CLOSING', 'STAFF FOUNDATIONAL'] },
+          keys: ['STANDARD TRAINING', 'LIEN NEGOTIATION', 'MEDSUM AND DEMAND', 'CM TRAINING', 'PROPERTY DAMAGE', 'HEALTH SUBRO', 'LIEN VERIFICATION', 'SETTLEMENTS CLOSING'] },
         { title: 'Cross-Practice Playbooks', note: '',
           keys: ['LITIGATION', 'MASS TORT', 'BUSINESS LAW', 'ESTATE PLANNING', 'FAMILY LAW', 'IMMIGRATION LAW', 'INTELLECTUAL PROPERTY LAW', 'REAL ESTATE LAW'] },
+        // (🧑‍💼 STAFF FOUNDATIONAL, the staff edition, right below the Daily Digest: sent only to admins and staff granted it)
         { title: 'Beyond-Legal Skills Playbooks', note: '',
           keys: ['EA  PA TRAINING-OUTSOURCED MANP', 'FREE UPSKILL PROGRAMS', 'CLIENT INTERVIEW PREP',
-                 'FLASH CARDS', 'BOOKKEEPING', 'WEBSITE MANAGEMENT', 'SOCIAL MEDIA MANAGEMENT'] }   // (📬 Your Daily Digest in Social Media Management's old place, the trainer's swap)
+                 'FLASH CARDS', 'BOOKKEEPING', 'WEBSITE MANAGEMENT', 'SOCIAL MEDIA MANAGEMENT', 'STAFF FOUNDATIONAL'] }   // (📬 Your Daily Digest in Social Media Management's old place, the trainer's swap)
     ];
     // How many across, so a group's last row is not a stub. Four is the default
     // and the widest the cards look right at; three when the count divides by

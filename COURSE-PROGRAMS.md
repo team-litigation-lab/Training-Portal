@@ -45,7 +45,7 @@ program's scorecards. This file is the contract that makes that work. **A new pr
 ## Staff editions
 
 A staff edition is a self-paced copy of a course for LSH staff, with nothing a trainer runs. The first is Foundational
-(`STAFF FOUNDATIONAL`, `ftstaff:`, the Foundational-Staff repo). It follows the checklist above, except:
+(`STAFF FOUNDATIONAL`, `ftstaff:`, the staffcle repo). It follows the checklist above, except:
 
 - `staff: true` in `functions/_programs.js`. `/api/topics` adds its topic to the database, shows it only to admins and to people
   granted it, and refuses a request for it: an admin grants it in Program Access.
