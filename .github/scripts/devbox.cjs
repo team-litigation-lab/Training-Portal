@@ -184,5 +184,5 @@ const server = http.createServer(async (req, res) => {
     if (SHOTS) { await p.setViewportSize({ width: 390, height: 844 }); await go('connect-m-castellanos-docs'); await shot('phone'); await p.setViewportSize({ width: 1366, height: 768 }); await p.goto(base + '/programs.html'); await p.waitForTimeout(1200); await shot('index'); }
     await browser.close(); server.close();
     if (failures.length) { console.log(`${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
-    console.log('LSH Devbox test passed: every page draws, every document opens, 45 practice tasks count only as asked, ten scores saved to the account, and two trainees on one computer stay apart.');
+    console.log('LSH Devbox test passed: every page draws, every document opens, 50 practice tasks count only as asked, ten scores saved to the account, and two trainees on one computer stay apart.');
 })().catch(e => { console.log(failures.join('\n')); console.error(e); process.exit(1); });
