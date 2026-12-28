@@ -239,7 +239,7 @@ Sim results and reviews, program progress, attendance, the AI gateway and its bu
 | `functions/api/progress.js` | 124 | Portal activity progress: per-trainee completion %, pending checks and average score; admin gets everyone, a trainee gets self + batch average. |
 | `functions/api/referrals.js` | 197 | Public referral intake (honeypot, origin check, hourly per-IP limit, magic-byte CV validation, 1 MB D1 parts) plus admin list/download/status/delete. |
 | `functions/api/sim-ai.js` | 31 | AI endpoint for the Portal's own simulators: session (or guardPublicSim) then runAi with the shared budget. |
-| `functions/api/sim-results.js` | 111 | Sim results store (D1 simulator_results): POST saves a run, GET returns admin's latest 200 or the user's own 50. |
+| `functions/api/sim-results.js` | 134 | Sim results store (D1 simulator_results): POST saves a run, GET returns admin's latest 200 or the user's own 50. |
 | `functions/api/submissions.js` | 296 | Activity submissions: trainee SUBMIT with server-side objective grading (auto-finalize unless essay), waitUntil AI review, admin GRADE. |
 | `functions/api/topics.js` | 219 | Topic/program access control: public topic list when signed out (unless locked), trainee REQUEST_ACCESS, admin GRANT/APPROVE/DENY/MARK_PASSED with upserts and logging. |
 | `functions/_ft-facilitator-dna.js` | 34 | The facilitator's feedback DNA: the default voice of every AI reviewer, written from the facilitator's own evaluations. |
@@ -286,7 +286,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/demand-packet.cjs` | 308 | Demand Packets & Binders as a trainee: many PDFs into a section at once, a photo as a page, a Word file refused, a protected PDF flagged and blocking the build; the PIP log from the bills; the built PDF's page order, page count, Page i of N and Bates on every page (a turned page too), bookmarks, the index's real ranges and specials total; the .zip and .csv; Check my packet; files kept across a reload; filed from a course frame (a wrong tab refused with nothing sent, a wrong name refused by the CMS, the right one filing the whole packet, graded by attempts); the trainer's result; a binder's tab sheets; phone width. |
 | `.github/scripts/records-docs.cjs` | 154 | Medical Records Requests: a produced request is a real records document and itemized bill (identifiers, CPT-coded lines, total), a real PDF named the firm's way, filed into the case on the platform the trainee came from through the CMS's cms-doc-file protocol; with no platform, the download and NO-CASE-ID naming still work. |
 | `.github/scripts/sim-identity.cjs` | 168 | Whose score is it: every simulator page records the signed-in trainee's score under their own account, never a name from the link or the browser — including the course-opened tab that holds the signed cookie before /api/me answers. |
-| `.github/scripts/sim-results.mjs` | 131 | A simulator's result counts in the trainee's own record and, when a course opened the simulator, in that course's store with the best per simulator; a name typed in the browser never replaces the account's. |
+| `.github/scripts/sim-results.mjs` | 156 | A simulator's result counts in the trainee's own record and, when a course opened the simulator, in that course's store with the best per simulator; a name typed in the browser never replaces the account's. |
 | `.github/scripts/sim-session.cjs` | 187 | simulators/sim.js session keeping: heartbeat cadence, Sim.restore single /api/me, Sim.fetchRetry on SESSION_EXPIRED, second trainee on the same browser starts clean, no cross-trainee draft upload. |
 | `.github/scripts/smoke.cjs` | 53 | Opens 24 portal/simulator pages at desktop and phone width; fails on page errors, sideways scroll, missing Back button, portal links opening new tabs. |
 | `.github/scripts/trainees-on-evaluations.cjs` | 76 | 'Your trainees' calendars' table on Trainee Evaluations: per-track View & score links, search survives refresh, submission state per row, button opens the review, phone width. |
@@ -317,7 +317,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/submission-marks.mjs` | 92 | ✓ / ✗ per question on a trainee's graded submission, without handing them the answer key. |
 | `.github/scripts/username-case.mjs` | 68 | Usernames match without regard to capitals. |
 
-**242 files, ~52,004 lines** (excluding images, node_modules and this map; 2026-12-28).
+**242 files, ~52,052 lines** (excluding images, node_modules and this map; 2026-12-28).
 
 ## Duplications kept on purpose
 
