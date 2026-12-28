@@ -1,4 +1,4 @@
-// LSH Devbox (devbox): every page of the seven replicas draws without an error or sideways scrolling; every mock
+// LSH Devbox (devbox): every page of the nine replicas draws without an error or sideways scrolling; every mock
 // document listed has text; a practice task counts only on the matter it names and with what it asks for; each finished replica saves one
 // score to the signed-in account, and a score that didn't save is never called saved; two trainees on one computer keep separate work.
 // Usage: node .github/scripts/devbox.cjs   (from the repository root; needs `npm i playwright`)
@@ -52,19 +52,20 @@ const server = http.createServer(async (req, res) => {
     await shot('start');
     // the start page is a Portal page: the theme, the hero with its logo, and cards that fill the window's width
     // (and again in a much wider lettering, for a network that blocks the web fonts)
-    for (const [w, font] of [[1903], [1366], [375], [1903, 'DejaVu Sans'], [1366, 'DejaVu Sans'], [1190, 'DejaVu Sans'], [375, 'DejaVu Sans']]) { await p.setViewportSize({ width: w, height: 850 }); await p.evaluate(f => { let e = document.getElementById('t-wide') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 't-wide' })); e.textContent = f ? `#lab .sys, #lab .sys * { font-family: '${f}', Verdana !important; }` : ''; }, font || ''); const l = await p.evaluate(() => { const r = [...document.querySelectorAll('#lab .sys')].map(e => e.getBoundingClientRect()), rows = {}; r.forEach(x => { (rows[Math.round(x.top)] = rows[Math.round(x.top)] || []).push(x); }); return { theme: !!document.querySelector('link[href*="theme.css"]'), logo: !!document.querySelector('.sim-hero > .lsh-hero-logo'), n: r.length, full: Object.values(rows).every(x => x[0].left < 60 && innerWidth - x.at(-1).right < 60), cut: [...document.querySelectorAll('#lab .sys .tag, #lab .sys .spec, #lab .sys')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map(e => e.innerText) }; });
-        if (!l.theme || !l.logo || l.n !== 7 || !l.full || l.cut.length) fail(`the start page at ${w}px is not the standard full-width look: ${JSON.stringify(l)}`); }
+    // (nine cards, four across on a desktop, so the last row may stop short)
+    for (const [w, font] of [[1903], [1366], [375], [1903, 'DejaVu Sans'], [1366, 'DejaVu Sans'], [1190, 'DejaVu Sans'], [375, 'DejaVu Sans']]) { await p.setViewportSize({ width: w, height: 850 }); await p.evaluate(f => { let e = document.getElementById('t-wide') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 't-wide' })); e.textContent = f ? `#lab .sys, #lab .sys * { font-family: '${f}', Verdana !important; }` : ''; }, font || ''); const l = await p.evaluate(() => { const r = [...document.querySelectorAll('#lab .sys')].map(e => e.getBoundingClientRect()), rows = {}; r.forEach(x => { (rows[Math.round(x.top)] = rows[Math.round(x.top)] || []).push(x); }); return { theme: !!document.querySelector('link[href*="theme.css"]'), logo: !!document.querySelector('.sim-hero > .lsh-hero-logo'), n: r.length, full: Object.values(rows).every((x, i, l) => x[0].left < 60 && (i && i === l.length - 1 || innerWidth - x.at(-1).right < 60)), across: Math.max(...Object.values(rows).map(x => x.length)), cut: [...document.querySelectorAll('#lab .sys .tag, #lab .sys .spec, #lab .sys')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map(e => e.innerText) }; });
+        if (!l.theme || !l.logo || l.n !== 9 || (w > 1179 && l.across !== 4) || !l.full || l.cut.length) fail(`the start page at ${w}px is not the standard full-width look: ${JSON.stringify(l)}`); }
     await p.evaluate(() => document.getElementById('t-wide').remove());
     await p.setViewportSize({ width: 1360, height: 850 });
     const miss = await p.evaluate(() => { const o = []; for (const m of window.CMS_DATA.SEED) { const f = window.CMS_FILES[m.id] || {}; for (const d of m.docs) if (!f[d[0]]) o.push(`${m.id}: ${d[0]} has no text`); for (const n in f) if (!m.docs.some(d => d[0] === n)) o.push(`${m.id}: ${n} is not listed`); } return o; });
     miss.forEach(fail);
     const brand = await p.innerText('.sim-top .sim-title'); if (!/lsh devbox/i.test(brand)) fail(`the top bar says ${brand}, not LSH Devbox`);
     const colours = await p.evaluate(async () => { const o = {}; for (const k of Object.keys(window.CMSLab.SYSTEMS)) { location.hash = k; await new Promise(r => setTimeout(r, 40)); o[getComputedStyle(document.getElementById('lab-sys')).getPropertyValue('--ac').trim()] = k; } location.hash = 'start'; return Object.keys(o).length; });
-    const named = await p.evaluate(async () => { const o = [], bad = /clio|actionstep|leap|filevine|mycase|smokeball|practice ?panther|lawconnect|infotrack|autotime/i, L = window.CMSLab, look = h => { const e = document.getElementById('lab'), t = e.innerText + [...e.querySelectorAll('[title],[aria-label],[placeholder]')].map(x => x.title + x.ariaLabel + x.placeholder).join(' ') + document.title + location.hash; if (bad.test(t)) o.push(h + ': ' + t.match(bad)[0]); };
+    const named = await p.evaluate(async () => { const o = [], bad = /clio|actionstep|leap|filevine|mycase|smokeball|practice ?panther|lawconnect|infotrack|autotime|smart ?advocate|quick ?books|intuit/i, L = window.CMSLab, look = h => { const e = document.getElementById('lab'), t = e.innerText + [...e.querySelectorAll('[title],[aria-label],[placeholder]')].map(x => x.title + x.ariaLabel + x.placeholder).join(' ') + document.title + location.hash; if (bad.test(t)) o.push(h + ': ' + t.match(bad)[0]); };
         for (const h of ['start', ...Object.entries(L.SYSTEMS).flatMap(([k, s]) => { const m = L.state.m[0].id; return [...s.nav.map(n => `${k}-${n[0]}`), ...(typeof s.tabs === 'function' ? s.tabs(L.state.m[0]) : s.tabs).map(t => `${k}-m-${m}-${t[0]}`)]; })]) { location.hash = h; await new Promise(r => setTimeout(r, 6)); look(h); }
         for (const s of Object.values(L.SYSTEMS)) if (!/^Nexus /.test(s.n) || !s.about) o.push(s.n + ' needs a Nexus name and a description'); location.hash = 'start'; return o; });
     named.slice(0, 5).forEach(n => fail('a vendor name shows, ' + n));
-    if (colours !== 7) fail(`the seven replicas share colours (${colours} different), so they no longer look like different systems`);
+    if (colours !== 9) fail(`the nine replicas share colours (${colours} different), so they no longer look like different systems`);
     const receipt = await p.evaluate(() => 's' + Object.values(window.CMSLab.state.m.find(m => m.id === 'ferreira').f).findIndex(g => g.some(r => r[0] === 'Receipt number')));
     const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(60); };
     const act = (a, x = '') => p.click(`#lab [data-a=${a}]${x}`);
@@ -109,10 +110,38 @@ const server = http.createServer(async (req, res) => {
     await p.evaluate(() => { const s = window.CMSLab.state; const m = s.m.find(m => m.id === 'halvorsen'); m.time.forEach(t => { t.b = false; }); });
     await go('dash-m-halvorsen'); await form('tag', { t: 'Answer due' }); await go('dash-m-halvorsen-tasks'); await act('flow'); await p.selectOption('#wf', '2'); await p.click('form[data-f=flow] button.go');
     await act('billTask', ' >> nth=0'); await p.click('form[data-f=billtask] button.go'); await go('dash-m-halvorsen-notes'); await form('note', { s: 'a', x: 'b' }); await go('dash-m-halvorsen-bills'); await act('bill');
+    // the working pages and buttons the case management prototypes share, in a page of its own
+    { const q = await open(1360); await require('./devbox-pages.cjs')(q, fail, n => SHOTS ? q.screenshot({ path: SHOTS + '/' + n + '.png' }) : null); await q.context().close(); }
+    // Nexus Claim: the grids, their filters and row menus, and the five tasks (a wrong date, a wrong bill and a wrong note type count for nothing)
+    const dlg = async o => { for (const [k, v] of Object.entries(o)) { const e = p.locator(`#lab-dlg [name=${k}]`); if (await e.evaluate(x => x.tagName) === 'SELECT') await e.selectOption(v); else await e.fill(v); } await p.click('#lab-dlg footer button.go'); await p.waitForTimeout(40); };
+    const toastText = () => p.innerText('#lab-toast');
+    await go('claim-m-prescott-rules'); await act('sarule'); await dlg({ d: '2026-11-01' }); await expect('claim', 0, 'deadlines from the wrong date');
+    await act('sarule'); await dlg({ d: '2026-11-09' }); await go('claim-m-prescott-cd'); if (!/01\/08\/2027/.test(await p.innerText('#lab main'))) fail('the fact sheet deadline is not on Critical Deadlines');
+    await go('claim-m-prescott-med'); await act('sarec', '[data-c=med]'); await dlg({ prov: 'Golden Triangle Regional Hospital', bill: '100' }); await expect('claim', 1, 'the wrong bill');
+    await p.click('#lab .gr tr:has-text("Golden Triangle")', { button: 'right' }); await p.click('#sa-ctx button:has-text("Edit")'); await dlg({ bill: '48912.40' }); await expect('claim', 2, 'the bill corrected from the row menu');
+    if (!/\$48,912\.40/.test(await p.innerText('#lab .gr .tot'))) fail('the medical bill total is wrong');
+    await p.fill('#lab [data-gf="1"]', 'golden'); if (await p.locator('#lab .gr tbody tr[data-ctx]:visible').count() !== 1) fail('the grid filter did not filter'); await shot('claim-med');
+    await go('claim-m-prescott'); await act('sanote', ' >> nth=0'); await dlg({ ty: 'Case', s: 'Keep the box', x: 'b' }); await expect('claim', 2, 'the wrong note type');
+    await act('sanote', ' >> nth=0'); await dlg({ ty: 'Plaintiff - Contacted', s: 'Keep the box', x: 'b' }); await p.click('#lab .pn tr:has-text("Call Tanya") [title=Complete]');
+    await go('claim-m-prescott-plan'); await act('saplan', ' >> nth=1'); await dlg({ i: '1' }); await go('claim-m-prescott'); await shot('claim');
+    await go('claim-list'); await p.check('#lab .cbs input[value="Mass tort"]'); await p.click('#lab form[data-f=sacb] button.go'); if (await p.locator('#lab .gr tbody tr[data-ctx]').count() !== 1) fail('Case Browse did not find the one mass tort case');
+    // Nexus Books: the ledger always balances, trust money is guarded, and the five tasks
+    await go('books-bank'); await p.selectOption('#lab [data-id=f1][data-k=cat]', 'court'); await act('bkpost', '[data-id=f1]'); await expect('books', 0, 'a charge posted to no client');
+    await act('bktb', '[data-k=Posted]'); await act('bkundo'); await act('bktb', '[data-k=Pending]'); await p.selectOption('#lab [data-id=f1][data-k=m]', 'halvorsen'); await act('bkpost', '[data-id=f1]'); await act('bkpost', '[data-id=f2]'); await act('bkex', '[data-id=f4]');
+    await go('books-inv'); await act('bknew', ' >> nth=-1'); await p.selectOption('#bk-m', 'castellanos'); await act('bkut', ' >> nth=0'); if (await p.innerText('#bk-tot') !== '$60.00') fail('the invoice total is ' + await p.innerText('#bk-tot')); await shot('books-invoice'); await p.click('#lab-dlg footer button.go >> nth=-1'); await p.waitForTimeout(60);
+    await go('books-trustl'); const check = async o => { await act('bknew', '[data-k=check][data-tr]'); await dlg(o); };
+    await check({ who: 'Practice Firm', m: 'okafor', amt: '60' }); if (!/Never spend one client/.test(await toastText())) fail('one client’s trust money paid for another'); await act('shut', ' >> nth=0');
+    await check({ who: 'Practice Firm', m: 'castellanos', amt: '60' });
+    await go('books-inv'); await p.click('#lab .rowm summary >> nth=0'); await p.click('#lab .rowm[open] [data-k=payment]'); await p.click('#lab-dlg footer button.go'); await p.waitForTimeout(40);
+    await go('books-recon'); await p.fill('#rc-b', '5925'); await p.fill('#rc-d', '2026-11-30'); await p.click('form[data-f=bkrs] button.go'); await act('bkfin'); if (!/must be \$0\.00/.test(await toastText())) fail('an unbalanced reconciliation finished');
+    for (const i of [0, 1]) await p.check(`#lab [data-c=bkr] >> nth=${i}`); await act('bkfin');
+    const led = await p.evaluate(() => { const b = window.CMSLab.state.bk, s = a => b.tx.flatMap(t => t.p).filter(p => !a || p[0] === a).reduce((x, p) => x + Math.round(p[1] * 100), 0); return { all: s(), trust: s('trust'), owed: s('ctl'), ar: s('ar') }; });
+    if (led.all || led.trust !== 183000 || led.trust + led.owed || led.ar) fail('the ledger does not balance: ' + JSON.stringify(led));
+    await go('books-reports-bs'); await shot('books'); const bs = (await p.innerText('#lab .rep')).match(/Total for Assets\s+(\S+)[\s\S]*Liabilities and Equity\s+(\S+)/); if (!bs || bs[1] !== bs[2]) fail('the balance sheet does not balance: ' + (bs || []).slice(1));
     await p.waitForTimeout(700);
     for (const k of await p.evaluate(() => Object.keys(window.CMSLab.SYSTEMS))) await expect(k, 5, 'every task done as asked');
     const got = rows.map(r => `${r.scenario} ${r.score}`).sort();
-    if (got.length !== 7 || !rows.every(r => r.simulator === 'LSH Devbox' && r.score === 100 && r.who && r.who.name === 'Lei Abut')) fail(`expected seven scores of 100 for the signed-in trainee, got ${JSON.stringify(got)}`);
+    if (got.length !== 9 || !rows.every(r => r.simulator === 'LSH Devbox' && r.score === 100 && r.who && r.who.name === 'Lei Abut')) fail(`expected nine scores of 100 for the signed-in trainee, got ${JSON.stringify(got)}`);
     await go('file-delgado'); await shot('casefile');
     // 3. the next trainee on the same computer starts clean; the first one's work is still theirs
     user = 'msantos'; await p.evaluate(() => sessionStorage.clear()); await p.goto(base + URL_); await p.waitForSelector('#lab .cards');
@@ -124,5 +153,5 @@ const server = http.createServer(async (req, res) => {
     if (SHOTS) { await p.setViewportSize({ width: 390, height: 844 }); await go('connect-m-castellanos-docs'); await shot('phone'); await p.setViewportSize({ width: 1366, height: 768 }); await p.goto(base + '/programs.html'); await p.waitForTimeout(1200); await shot('index'); }
     await browser.close(); server.close();
     if (failures.length) { console.log(`${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
-    console.log('LSH Devbox test passed: every page draws, every document opens, 35 practice tasks count only as asked, seven scores saved to the account, and two trainees on one computer stay apart.');
+    console.log('LSH Devbox test passed: every page draws, every document opens, 45 practice tasks count only as asked, nine scores saved to the account, and two trainees on one computer stay apart.');
 })().catch(e => { console.log(failures.join('\n')); console.error(e); process.exit(1); });
