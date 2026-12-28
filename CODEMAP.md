@@ -142,10 +142,10 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/skins-more.css` | 117 | The look of Nexus Claim, Nexus Books, Nexus Stream, the Nexus Core dashboard, the shared pages and nexus-looks2.js. |
 | `devbox/skins-new.css` | 53 | The look of Nexus Settle, Nexus Manage and Nexus Docket. |
 | `devbox/medical.js` | 137 | The medical side: the Medical start group, the one mock clinic (patients, visits, claims, documents) and the blocks its three replicas share. |
-| `devbox/medical-med.js` | 138 | Nexus Med, the replica after AdvancedMD. |
-| `devbox/medical-chart.js` | 91 | Nexus Chart, the replica after eClinicalWorks. |
+| `devbox/medical-med.js` | 160 | Nexus Med, the replica after AdvancedMD. |
+| `devbox/medical-chart.js` | 96 | Nexus Chart, the replica after eClinicalWorks. |
 | `devbox/medical-care.js` | 117 | Nexus Care, the replica after OpenEMR, with menus that change with the role. |
-| `devbox/medical.css` | 79 | The look of the start page groups outside the law firm and of the three medical replicas. |
+| `devbox/medical.css` | 89 | The look of the start page groups outside the law firm and of the three medical replicas. |
 | `devbox/style.css` | 73 | The lab's styles, nested in `#lab`. |
 | `devbox/skins.css` | 99 | Seven replicas' own look: colors, menus, toolbars, after the vendors' published screens. |
 | `simulators/legal-rules.js` | 86 | LR: court deadline math shared by the Docket and Medical Records simulators — UTC date helpers, 2026–early-2028 federal holiday table, FRCP-6 and training-state counting methods, RULES library and compute() with step-by-step explanations. |
@@ -308,8 +308,8 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/workflows/uptime.yml` | 50 | Every 30 min (:07/:37) runs uptime.mjs against the live sites and opens/comments/closes a 'site-down' issue. |
 | `.github/scripts/attendance-days.mjs` | 32 | Attendance names each course's days as the course does (FT's 8 lessons, EA/PA's titles, CM's Case Flow days 11-15). |
 | `.github/scripts/calsim-scorecard.mjs` | 75 | The Mock Call scorecard API on SQLite: gateway secret only, the trainee found by batch and name. |
-| `.github/scripts/devbox.cjs` | 221 | LSH Devbox: every page of the thirteen replicas draws without an error or sideways scrolling, a practice task counts only on the matter it names, each finished replica saves one score, and two trainees on one computer keep separate work. |
-| `.github/scripts/devbox-medical.cjs` | 110 | LSH Devbox, medical side: every page at three widths and in every role, all fifteen tasks through the screens, wrong entries refused, three scores saved, real names on the start page only. |
+| `.github/scripts/devbox.cjs` | 221 | LSH Devbox: every page of the twelve replicas draws without an error or sideways scrolling, a practice task counts only on the matter it names, each finished replica saves one score, and two trainees on one computer keep separate work. |
+| `.github/scripts/devbox-medical.cjs` | 112 | LSH Devbox, medical side: every page at three widths and in every role, all fifteen tasks through the screens, wrong entries refused, three scores saved, real names on the start page only. |
 | `.github/scripts/email-practice-sender.mjs` | 57 | Email Replies' "send it to my inbox" (POST /api/email-practice) names who asked for the practice email from their account, not from the request body. |
 | `.github/scripts/email-scorecard.mjs` | 50 | The Email Replies scorecard: the same five metrics on every scenario, the score worked out here. |
 | `.github/scripts/email-targeting.cjs` | 103 | (browser) A course step opens the email practice it needs (?email=, ?inbox=). |
