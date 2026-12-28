@@ -68,6 +68,7 @@ if (!/blueprintMenu:\s*true/.test(dir)) fail('the LSH Academy Index\'s admin bar
 if (!nav.includes("'/blueprint.html?track=admin'")) fail("the 🧭 Blueprint menu has no Platform Blueprint");
 if (/blueprint\.html/.test(ix)) fail('the landing page still links to a blueprint: the menu belongs to LSH Academy Index only');
 for (const q of ['tool=cms', 'tool=ringchannel', 'tool=kb', ...Object.keys(SSO_PROGRAMS).map((k) => 'program=' + encodeURIComponent(k))]) {
+    if (/^program=STAFF/.test(q)) continue;   // (a staff edition has no blueprint of its own: it is the original course's)
     if (!nav.includes(`/api/launch?${q}&to=blueprint`)) fail(`the 🧭 Blueprint menu has no ${q} blueprint`);
 }
 // ... and the 🧭 Blueprint page itself still links no deck inside a program or a tool (the menu is the one way in).

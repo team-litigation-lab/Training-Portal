@@ -47,7 +47,9 @@ export const SSO_PROGRAMS = {
     // (five days on the standard LSH course engine, with the Practice Lab desk and the Case Profile: Portal sign-in, records in the shared course KV under ep:)
     'ESTATE PLANNING': 'https://estateplanninglawtraining.legalsupporthelp.workers.dev/',
     // (five days on the standard LSH course engine, with the Case Digest Library: Portal sign-in, records in the shared course KV under mt:)
-    'MASS TORT': 'https://masstorttraining.legalsupporthelp.workers.dev/'
+    'MASS TORT': 'https://masstorttraining.legalsupporthelp.workers.dev/',
+    // (the staff edition of Standard Foundational Training, self-paced: the Foundational-Staff repo, records under ftstaff:)
+    'STAFF FOUNDATIONAL': 'https://foundational-staff.legalsupporthelp.workers.dev/'
 };
 // Shared tools that aren't programs: any signed-in, approved person opens them (no program access to request).
 // ringchannel is LSH Ring Channel (the lshringchannel repo), the VOIP phone for trainer-led mock calls and the home of the
@@ -111,7 +113,7 @@ export function autoMessagesQuery(params) {
     const q = new URLSearchParams({ messaging: '1' });
     const thread = String(params.get('thread') || '').trim().toLowerCase();
     if (/^am_[a-z]{2,24}$/.test(thread)) q.set('thread', thread);
-    const program = String(params.get('program') || '').trim().toUpperCase();
+    const program = ringProgram(params.get('program'));
     if (AUTO_MESSAGE_PROGRAMS.includes(program)) q.set('program', program);
     if (params.get('mode') === 'graded' || params.get('graded') === '1') q.set('mode', 'graded');
     return q.toString();
@@ -130,6 +132,9 @@ const FLOW_TRACKS = { calendaring: 'calendar', calendars: 'calendar' };
 // The lines the courses name (Standard Training's three) are Ring Channel's own lines.
 const lineTrack = (line) => /calendar/i.test(line) ? 'calendar' : /intake/i.test(line) ? 'intake' : /reception|front desk/i.test(line) ? 'reception' : '';
 const CALL_PROGRAMS = ['FT', 'CM', 'PD', 'EA'];
+// The staff edition's calls are Foundational's own (Ring Channel knows them as FT); their results go to the staff course by
+// whose record it is (call-results.js ftHome).
+const ringProgram = (p) => { const c = String(p || '').trim().toUpperCase(); return c === 'FTSTAFF' ? 'FT' : c; };
 export function callsQuery(params) {
     const q = new URLSearchParams();
     const flow = String(params.get('track') || params.get('flow') || '').trim().toLowerCase();
@@ -137,7 +142,7 @@ export function callsQuery(params) {
     const track = CALL_TRACKS.includes(flow) ? flow : FLOW_TRACKS[flow] || (line.length <= 80 ? lineTrack(line) : '');
     if (track) q.set('track', track);
     else if (line && line.length <= 80 && !/^(all|core)$/i.test(line)) q.set('line', line);
-    const program = String(params.get('program') || '').trim().toUpperCase();
+    const program = ringProgram(params.get('program'));
     if (CALL_PROGRAMS.includes(program)) q.set('program', program);
     if (params.get('random') === '1' || params.get('mode') === 'graded') q.set('graded', '1');
     return q.toString();

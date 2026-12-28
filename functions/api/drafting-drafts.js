@@ -1,6 +1,6 @@
 import { json, requireSession } from '../_utils.js';
 import { courseIdsFor } from '../_ft-block.js';
-import { courseTraineeId } from './call-results.js';
+import { courseTraineeId, ftHome } from './call-results.js';
 
 // ✍ Drafting (simulators/drafting.html): the letters a trainee is drafting, saved to their Portal account, so a letter
 // follows them to another browser or computer (the page also keeps it in the browser, and opens the newer of the two).
@@ -63,9 +63,10 @@ export async function assignedCase(env, username) {
     const full = [u.first_name, u.mi, u.last_name, u.suffix].filter(Boolean).join(' ');
     const ids = [...new Set([courseTraineeId(u.first_name, u.last_name, u.batch_id)].concat(courseIdsFor(full, u.batch_id)))].slice(0, 8);
     let found = false;
+    let home = 'ft:'; try { home = await ftHome(kv, ids); } catch (e) { /* the trainee course */ }
     for (const id of ids) {
         let a = null;
-        try { a = await kv.get('ft:lorassign:' + id, 'json'); } catch (e) { a = null; }
+        try { a = await kv.get(home + 'lorassign:' + id, 'json'); } catch (e) { a = null; }
         if (!a || typeof a !== 'object') continue;
         found = true;
         const n = Number(a.case);

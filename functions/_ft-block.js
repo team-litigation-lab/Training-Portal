@@ -20,6 +20,7 @@
 // Nothing is deleted: a block is undone by the course's ▶ Restore, or here by granting the access again.
 import { canonicalBatch, logActivity } from './_utils.js';
 import { COURSE_PROGRAMS } from './_programs.js';
+export { STAFF_TOPICS } from './_programs.js';
 
 export const FT_TOPIC = 'STANDARD TRAINING';
 const PREFIX = 'ft:', BLOCK_KEY = PREFIX + 'access:blocked';

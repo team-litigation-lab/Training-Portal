@@ -1,6 +1,6 @@
 import { json, requireSession } from '../_utils.js';
 import { guardPublicSim, publicIdentity } from '../_sim-guard.js';
-import { courseTraineeId, ensureSimResultsTable } from './call-results.js';
+import { courseTraineeId, ensureSimResultsTable, ftHome } from './call-results.js';
 
 // Simulator results (Call Simulator, Calendaring, …). The table is created on
 // first use, so no manual migration is needed.
@@ -13,7 +13,7 @@ import { courseTraineeId, ensureSimResultsTable } from './call-results.js';
 //   GET  → admins: everyone's, latest 200 a page; signed-in users: their own, 50 a page (?limit=, ?before=, ?since=: below). No session: 401
 //          (the simulator pages keep a visitor's own history in their browser).
 const COURSES = { FT: 'ft:', CM: 'cm:', PD: 'pd:', EA: '' };
-const PROGRAM_ALIASES = { STANDARD: 'FT', FOUNDATIONAL: 'FT', 'EA-PA': 'EA', 'EA/PA': 'EA' };
+const PROGRAM_ALIASES = { STANDARD: 'FT', FOUNDATIONAL: 'FT', FTSTAFF: 'FT', 'EA-PA': 'EA', 'EA/PA': 'EA' };
 async function toCourse(env, session, program, row) {
     if (!session || session.userType !== 'Trainee') return null;
     return toCourseFor(env, session.username, program, row);
@@ -25,15 +25,16 @@ export async function toCourseFor(env, username, program, row) {
     const u = await env.DB.prepare(`SELECT first_name, last_name, batch_id FROM users WHERE username = ?`).bind(username).first();
     if (!u || !u.first_name || !u.last_name) return null;
     let id = courseTraineeId(u.first_name, u.last_name, u.batch_id || '');
+    const prefix = c === 'FT' ? await ftHome(env.COURSE_KV, id) : COURSES[c];   // (🧑‍💼 staff taking the staff edition: theirs)
     // (a record the course kept under an earlier id: <prefix>trainee-alias:<new id>, written by every course on a Batch ID change)
     // (or a record merged into another, 👥 Duplicate accounts: <prefix>merged:<id> = {into}; only when the course has no record
     // under the id itself, which is always theirs)
-    if (!(await env.COURSE_KV.get(`${COURSES[c]}trainee:${id}`))) {
-        const alias = await env.COURSE_KV.get(`${COURSES[c]}trainee-alias:${id}`);
+    if (!(await env.COURSE_KV.get(`${prefix}trainee:${id}`))) {
+        const alias = await env.COURSE_KV.get(`${prefix}trainee-alias:${id}`);
         if (alias && /^[a-z0-9-]{1,100}$/.test(alias)) id = alias;
-        else { let m = null; try { m = JSON.parse(await env.COURSE_KV.get(`${COURSES[c]}merged:${id}`) || 'null'); } catch (e) { m = null; } if (m && typeof m.into === 'string' && /^[a-z0-9-]{1,100}$/.test(m.into)) id = m.into; }
+        else { let m = null; try { m = JSON.parse(await env.COURSE_KV.get(`${prefix}merged:${id}`) || 'null'); } catch (e) { m = null; } if (m && typeof m.into === 'string' && /^[a-z0-9-]{1,100}$/.test(m.into)) id = m.into; }
     }
-    const key = `${COURSES[c]}simresults:${id}`;
+    const key = `${prefix}simresults:${id}`;
     let rec = null; try { rec = JSON.parse(await env.COURSE_KV.get(key) || 'null'); } catch (e) { rec = null; }
     rec = rec && typeof rec === 'object' ? rec : {};
     const results = (Array.isArray(rec.results) ? rec.results : []).concat([row]).slice(-60);

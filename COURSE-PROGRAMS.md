@@ -42,6 +42,17 @@ program's scorecards. This file is the contract that makes that work. **A new pr
 6. Check it: put `{"ids": {"<a test trainee id>": {"why": "offboarded"}}}` at `<prefix>access:blocked`. The test trainee
    should be gone from the program's admin lists and `/api/storage/list`, and the trainee's own sign-in should be refused.
 
+## Staff editions
+
+A staff edition is a self-paced copy of a course for LSH staff, with nothing a trainer runs. The first is Foundational
+(`STAFF FOUNDATIONAL`, `ftstaff:`, the Foundational-Staff repo). It follows the checklist above, except:
+
+- `staff: true` in `functions/_programs.js`. `/api/topics` adds its topic to the database, shows it only to admins and to people
+  granted it, and refuses a request for it: an admin grants it in Program Access.
+- It is not in `functions/_attendance.js`: staff learn at their own pace, so no attendance is taken.
+- The simulators and phone lines report its results as the original course's (`FT`). `ftHome` (`functions/api/call-results.js`)
+  sends them to the staff edition for anyone with a record there.
+
 ## The Worker code (copy into `worker.js`)
 
 `kv` below is the program's own KV view (its `kvOf(env)`, which adds its prefix; EA / PA uses `env.LSH_KV` directly).
