@@ -84,6 +84,8 @@ jobs:
         run: node --no-warnings .github/scripts/sso-audience.mjs
       - name: A sign-in ticket signs in to the Portal once (a trainee's and a trainer's; a used one on a simulator page is the sign-in page)
         run: node --no-warnings .github/scripts/ticket-once.mjs
+      - name: Every per-program list follows the one list of programs (_programs.js)
+        run: node --no-warnings .github/scripts/program-lists.mjs
       - name: A trainee's graded submission says which objective answers were right, never the answer key
         run: node --no-warnings .github/scripts/submission-marks.mjs
       - name: Completion and the leaderboard count only the activities a trainee can see
