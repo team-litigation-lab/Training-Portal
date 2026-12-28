@@ -1,4 +1,4 @@
-// CMS Practice Lab: practice areas and the ten fictional matters every replica opens.
+// LSH Devbox: practice areas and the ten fictional matters every replica opens.
 window.CMS_DATA = (() => {
 const TODAY='2026-12-08';
 const AREAS={

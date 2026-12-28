@@ -326,7 +326,7 @@
     .sim-banner { display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, var(--navy-deep), var(--navy-mid)); color: #fff; border-radius: 18px; padding: 18px 22px; margin-bottom: 28px; text-decoration: none; box-shadow: 0 10px 24px -14px rgba(8,18,38,.6); }
     .sim-banner:hover { transform: translateY(-2px); }
     .sim-banner-tx .tm { font-size: calc(.72em + 2pt); font-weight: 900; letter-spacing: 0; margin-left: .08em; vertical-align: baseline; position: relative; top: -.62em; line-height: 0; color: #f5c451; -webkit-text-fill-color: #f5c451; }   /* ™ on each tool's name: larger, in gold */
-    .sim-banner-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .sim-banner-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
     .sim-banner-row .sim-banner { margin-bottom: 0; padding: 10px 12px; gap: 10px; border-radius: 14px; }
     /* The name alone — these are signposts to four tools, not the tools'
        documentation. The blurb lives on the title attribute, so it is still
@@ -372,7 +372,8 @@
         .sim-banner-row .sim-banner::before, .sim-banner-row .sim-banner-go, .sim-banner-row .sim-banner-ic { animation: none; }
         .sim-banner-row .sim-banner, .sim-banner-row .sim-banner-go { transition: none; }
     }
-    @media (max-width: 1150px) { .sim-banner-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1151px) and (max-width: 1560px) { .idx-wrap .sim-banner-row .sim-banner { gap: 6px; padding-left: 8px; padding-right: 8px; } .idx-wrap .sim-banner-row .sim-banner-tx b { font-size: clamp(12px, 1.06vw, 17px); letter-spacing: .03em; white-space: nowrap; } .idx-wrap .sim-banner-row .sim-banner-go { padding-left: 8px; padding-right: 8px; } }   /* five tools across a laptop, each name on one line */
+    @media (max-width: 1150px) { .sim-banner-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sim-banner-row .sim-banner:last-child:nth-child(odd) { grid-column: 1 / -1; } }
     @media (max-width: 620px) { .sim-banner-row { grid-template-columns: 1fr; } }
     .sim-banner-ic { width: 48px; height: 48px; border-radius: 14px; background: rgba(249,115,22,.18); border: 1px solid rgba(253,186,116,.45); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
     .sim-banner-tx { flex: 1; min-width: 0; text-align: center; } .sim-banner-tx b { display: block; font-size: 16px; text-transform: uppercase; letter-spacing: .06em; } .sim-banner-tx span { font-size: 13px; color: #c7d2fe; }
@@ -561,6 +562,11 @@
     <a class="sim-banner" id="cms-banner" href="/api/launch?tool=cms" target="_blank" rel="noopener">
         <span class="sim-banner-ic">🗂</span>
         <span class="sim-banner-tx" title="LSH CaseWorX, the practice CMS every program uses: mock case files, the scored Front Desk Drill and your own practice cases. You are signed in from the Portal; your work is saved for your trainer."><b>LSH CaseWorX<sup class="tm" aria-label="trademark">™</sup></b></span>
+        <span class="sim-banner-go">Open →</span>
+    </a>
+    <a class="sim-banner" id="devbox-banner" href="/devbox/">
+        <span class="sim-banner-ic">🧪</span>
+        <span class="sim-banner-tx" title="Practice replicas of seven case management systems (Clio, Actionstep, LEAP, Filevine, MyCase, Smokeball and PracticePanther), all opening the same ten mock case files. Five checked tasks in each."><b>LSH Devbox</b></span>
         <span class="sim-banner-go">Open →</span>
     </a>
     </div>

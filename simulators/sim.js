@@ -101,8 +101,11 @@ const Sim = {
         } catch (e) { return false; }
     },
     embedded() { try { return window.self !== window.top; } catch (e) { return true; } },
+    // An area of the Portal with its own name that uses the simulators' sign-in and results: 🧪 LSH Devbox (/devbox/).
+    AREAS: { devbox: { title: '🧪 LSH Devbox', back: '/programs.html' } },
     topbar(active) {
         Sim._active = active;
+        const area = Sim.AREAS[active];
         // Drawn before /api/me has answered (a page that didn't await Sim.restore()): draw it again as soon as who is signed
         // in is known, so a signed-in trainee is never left with the editable name.
         if (!Sim._synced && Sim.ready) { Sim._synced = 'waiting'; Sim.ready.then(() => { Sim._synced = true; Sim.retopbar(); }); }
@@ -111,9 +114,9 @@ const Sim = {
             : s.userType === 'Trainee' ? `<span class="who" title="Your results are saved to your account">Practicing as ${Sim.esc(w.name)}${w.batch ? ' · ' + Sim.esc(typeof batchLabel === 'function' ? batchLabel(w.batch) : w.batch) : ''}</span>`
             : w.name ? `<span class="who" title="The link that opened this page says who is practicing">Practicing as ${Sim.esc(w.name)}${w.batch ? ' · ' + Sim.esc(w.batch) : ''}</span>` : `<a class="who" href="/trainee-login.html">Sign in</a>`;
         return `<div class="sim-top">
-            <a class="sim-brand" href="/index.html?stay=1"><img src="/lsh-logo-dark.svg" alt="Legal Support Help" width="75" height="46"><span class="sim-title">🛠 LSH Elev8</span></a>
+            <a class="sim-brand" href="/index.html?stay=1"><img src="/lsh-logo-dark.svg" alt="Legal Support Help" width="75" height="46"><span class="sim-title">${area ? area.title : '🛠 LSH Elev8'}</span></a>
             <div class="sim-nav">
-                ${PortalNav.html(active === 'hub' ? 'sims' : '', { back: active === 'hub' ? '/programs.html' : '/simulators.html', blueprint: false })}
+                ${PortalNav.html(active === 'hub' ? 'sims' : '', { back: area ? area.back : active === 'hub' ? '/programs.html' : '/simulators.html', blueprint: false })}
                 ${active === 'hub' ? `<a href="${admin ? '/simulators/gcal-review.html' : '/simulators/my-evaluations.html'}" title="${admin ? 'Each trainee\u2019s calendars with their AI review and your feedback' : 'My calendars and the reports my trainer sent'}">${admin ? '\u{1F5A5} Trainee Evaluations' : '\u{1F4CB} My Evaluations'}</a>` : ''}
                 ${me}
             </div></div>`;

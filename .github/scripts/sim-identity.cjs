@@ -58,7 +58,7 @@ const PAGES = [
     ['Docket System', '/simulators/docket.html'],
     ['Medical Records Requests', '/simulators/records.html'],
     ['Court E-Filing', '/simulators/efiling.html'],
-    ['CMS Practice Lab', '/simulators/cms-lab/index.html'],
+    ['LSH Devbox', '/devbox/index.html'],
     ['LSH Elev8 hub', '/simulators.html']
 ];
 (async () => {

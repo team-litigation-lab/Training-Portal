@@ -1,10 +1,10 @@
-// CMS Practice Lab (simulators/cms-lab): every page of the seven replicas draws without an error or sideways scrolling; every mock
+// LSH Devbox (devbox): every page of the seven replicas draws without an error or sideways scrolling; every mock
 // document listed has text; a practice task counts only on the matter it names and with what it asks for; each finished replica saves one
 // score to the signed-in account, and a score that didn't save is never called saved; two trainees on one computer keep separate work.
-// Usage: node .github/scripts/cms-lab.cjs   (from the repository root; needs `npm i playwright`)
+// Usage: node .github/scripts/devbox.cjs   (from the repository root; needs `npm i playwright`)
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
-const ROOT = process.cwd(), URL_ = '/simulators/cms-lab/index.html', SHOTS = process.env.SHOTS || '';
+const ROOT = process.cwd(), URL_ = '/devbox/index.html', SHOTS = process.env.SHOTS || '';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const failures = []; const fail = m => failures.push(m);
 let user = 'labut', rows = [], refuse = false;
@@ -41,7 +41,7 @@ const server = http.createServer(async (req, res) => {
         const bad = await p.evaluate(async () => {
             const L = window.CMSLab, out = [], hs = ['start', ...Object.keys(window.CMS_FILES).map(k => 'file-' + k)];
             for (const [k, s] of Object.entries(L.SYSTEMS)) { hs.push(...s.nav.map(n => `${k}-${n[0]}`)); for (const m of L.state.m) for (const t of typeof s.tabs === 'function' ? s.tabs(m) : s.tabs) hs.push(`${k}-m-${m.id}-${t[0]}`); }
-            for (const h of hs) { location.hash = h; await new Promise(r => setTimeout(r, 6)); if (document.documentElement.scrollWidth > innerWidth + 1) out.push(h + ' scrolls sideways'); if (/undefined|NaN|\[object/.test(document.getElementById('lab').innerText)) out.push(h + ' shows a broken value'); }
+            for (const h of hs) { location.hash = h; await new Promise(r => setTimeout(r, 6)); if (document.documentElement.scrollWidth > innerWidth + 1) out.push(h + ' scrolls sideways'); for (const q of ['.rail a', '.secs a', '.tabs a', '.tiles div', '.tb .tool']) { const r = [...document.querySelectorAll('#lab .appw ' + q)].filter(e => e.offsetParent); r.forEach((e, i) => { const x = e.getBoundingClientRect(), y = r[i + 1] && r[i + 1].getBoundingClientRect(); if (e.scrollWidth > e.clientWidth + 2 && !e.closest('[data-sys=mycase] .rail') || y && Math.abs(x.top - y.top) < 2 && y.left < x.right - 1) out.push(`${h}: ${q} "${e.innerText.trim()}" is squeezed or overlapped`); }); } if (/undefined|NaN|\[object/.test(document.getElementById('lab').innerText)) out.push(h + ' shows a broken value'); }
             return out;
         });
         bad.slice(0, 10).forEach(b => fail(`[${w}] ${b}`)); await p.context().close();
@@ -52,8 +52,10 @@ const server = http.createServer(async (req, res) => {
     await shot('start');
     const miss = await p.evaluate(() => { const o = []; for (const m of window.CMS_DATA.SEED) { const f = window.CMS_FILES[m.id] || {}; for (const d of m.docs) if (!f[d[0]]) o.push(`${m.id}: ${d[0]} has no text`); for (const n in f) if (!m.docs.some(d => d[0] === n)) o.push(`${m.id}: ${n} is not listed`); } return o; });
     miss.forEach(fail);
+    const brand = await p.innerText('.sim-top .sim-title'); if (!/lsh devbox/i.test(brand)) fail(`the top bar says ${brand}, not LSH Devbox`);
     const colours = await p.evaluate(async () => { const o = {}; for (const k of Object.keys(window.CMSLab.SYSTEMS)) { location.hash = k; await new Promise(r => setTimeout(r, 40)); o[getComputedStyle(document.getElementById('lab-sys')).getPropertyValue('--ac').trim()] = k; } location.hash = 'start'; return Object.keys(o).length; });
     if (colours !== 7) fail(`the seven replicas share colours (${colours} different), so they no longer look like different systems`);
+    const receipt = await p.evaluate(() => 's' + Object.values(window.CMSLab.state.m.find(m => m.id === 'ferreira').f).findIndex(g => g.some(r => r[0] === 'Receipt number')));
     const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(60); };
     const act = (a, x = '') => p.click(`#lab [data-a=${a}]${x}`);
     const form = async (f, o) => { for (const k in o) await p.fill(`#lab form[data-f=${f}] [name=${k}]`, o[k]); await p.click(`#lab form[data-f=${f}] button:not([type=button])`); await p.waitForTimeout(40); };
@@ -62,7 +64,7 @@ const server = http.createServer(async (req, res) => {
     const expect = async (k, n, why) => { const g = await tasks(k); if (g !== n) fail(`${k}: ${g} tasks done, expected ${n} (${why})`); };
     // the wrong matter, or the wrong value, counts for nothing
     await go('clio-m-okafor-notes'); await form('note', { s: 'x', x: '<img src=x onerror="window.bad=1">' }); await expect('clio', 0, 'a note on another matter');
-    await go('actionstep-m-ferreira-fields'); await field('Receipt number', 'IOE0000000000'); await expect('actionstep', 0, 'the wrong receipt number');
+    await go('actionstep-m-ferreira-' + receipt); await field('Receipt number', 'IOE0000000000'); await expect('actionstep', 0, 'the wrong receipt number');
     if (await p.evaluate(() => window.bad)) fail('typed markup ran');
     await go('clio-m-castellanos'); await act('timer', ' >> nth=0'); await act('timer', ' >> nth=0'); await form('timer', { x: 't' });
     await go('clio-m-castellanos-notes'); await form('note', { s: 'a', x: 'b' });
@@ -75,7 +77,7 @@ const server = http.createServer(async (req, res) => {
     await go('actionstep-m-ferreira'); await p.click('.ribbon li:nth-child(4) button'); await p.click('form[data-f=step] button.go');
     await go('actionstep-m-ferreira-contacts'); await form('party', { r: 'Interpreter', n: 'Lia Sousa' });
     await go('actionstep-m-ferreira-docs'); await act('open', '[data-n="Practice receipt notice.pdf"]'); await shot('document'); await act('shut');
-    await go('actionstep-m-ferreira-fields'); await field('Receipt number', 'IOE0999777310');
+    await go('actionstep-m-ferreira-' + receipt); await field('Receipt number', 'IOE0999777310');
     await go('actionstep-m-ferreira-notes'); await form('note', { s: 'a', x: 'b' }); await go('actionstep-m-ferreira-time'); await form('time', { x: 'a', h: '0.4' });
     await go('leap-m-delgado'); await shot('leap'); await field('Payoff statement', '$187,412.66'); await form('party', { r: 'Buyers’ agent', n: 'Zed Q' }); await form('note', { s: 'Chandelier', x: 'b' });
     await go('leap-m-delgado-forms'); await act('form', '[data-n="Grant Deed"]'); await act('saveForm'); await go('leap-m-delgado-time'); await form('time', { x: 'a', h: '0.3' });
@@ -87,20 +89,20 @@ const server = http.createServer(async (req, res) => {
     await go('smokeball-m-abernathy-forms'); await act('form', '[data-n="Pour-Over Will"] >> nth=0'); await act('saveForm'); await go('smokeball-m-abernathy-notes'); await form('note', { s: 'a', x: 'b' });
     await go('smokeball-m-abernathy-tasks'); await p.check('.tasks input >> nth=0'); await go('smokeball-m-abernathy'); await p.selectOption('#st-abernathy', '3'); await go('smokeball-activity'); await act('autoAll');
     await p.evaluate(() => { const s = window.CMSLab.state; const m = s.m.find(m => m.id === 'halvorsen'); m.time.forEach(t => { t.b = false; }); });
-    await go('practicepanther-m-halvorsen'); await form('tag', { t: 'Answer due' }); await act('flow'); await p.selectOption('#wf', '2'); await p.click('form[data-f=flow] button.go');
+    await go('practicepanther-m-halvorsen'); await form('tag', { t: 'Answer due' }); await go('practicepanther-m-halvorsen-tasks'); await act('flow'); await p.selectOption('#wf', '2'); await p.click('form[data-f=flow] button.go');
     await act('billTask', ' >> nth=0'); await p.click('form[data-f=billtask] button.go'); await go('practicepanther-m-halvorsen-notes'); await form('note', { s: 'a', x: 'b' }); await go('practicepanther-m-halvorsen-bills'); await act('bill');
     await p.waitForTimeout(700);
     for (const k of await p.evaluate(() => Object.keys(window.CMSLab.SYSTEMS))) await expect(k, 5, 'every task done as asked');
     const got = rows.map(r => `${r.scenario} ${r.score}`).sort();
-    if (got.length !== 7 || !rows.every(r => r.simulator === 'CMS Practice Lab' && r.score === 100 && r.who && r.who.name === 'Lei Abut')) fail(`expected seven scores of 100 for the signed-in trainee, got ${JSON.stringify(got)}`);
+    if (got.length !== 7 || !rows.every(r => r.simulator === 'LSH Devbox' && r.score === 100 && r.who && r.who.name === 'Lei Abut')) fail(`expected seven scores of 100 for the signed-in trainee, got ${JSON.stringify(got)}`);
     await go('file-delgado'); await shot('casefile');
     // 3. the next trainee on the same computer starts clean; the first one's work is still theirs
     user = 'msantos'; await p.evaluate(() => sessionStorage.clear()); await p.goto(base + URL_); await p.waitForSelector('#lab .cards');
     if (await p.evaluate(() => Object.keys(window.CMSLab.state.did).length)) fail('a second trainee inherited the first one’s practice');
     user = 'labut'; await p.evaluate(() => sessionStorage.clear()); await p.goto(base + URL_); await p.waitForSelector('#lab .cards');
     await expect('clio', 5, 'the first trainee comes back');
-    if (SHOTS) { await p.setViewportSize({ width: 390, height: 844 }); await go('mycase-m-castellanos-docs'); await shot('phone'); await p.setViewportSize({ width: 1366, height: 768 }); await p.goto(base + '/simulators.html'); await p.waitForTimeout(1200); await shot('hub'); }
+    if (SHOTS) { await p.setViewportSize({ width: 390, height: 844 }); await go('mycase-m-castellanos-docs'); await shot('phone'); await p.setViewportSize({ width: 1366, height: 768 }); await p.goto(base + '/programs.html'); await p.waitForTimeout(1200); await shot('index'); }
     await browser.close(); server.close();
     if (failures.length) { console.log(`${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
-    console.log('CMS Practice Lab test passed: every page draws, every document opens, 35 practice tasks count only as asked, seven scores saved to the account, and two trainees on one computer stay apart.');
+    console.log('LSH Devbox test passed: every page draws, every document opens, 35 practice tasks count only as asked, seven scores saved to the account, and two trainees on one computer stay apart.');
 })().catch(e => { console.log(failures.join('\n')); console.error(e); process.exit(1); });

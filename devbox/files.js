@@ -1,4 +1,4 @@
-// CMS Practice Lab: the mock case files. Every document in the ten matters, written out so a trainee can open it, read it and
+// LSH Devbox: the mock case files. Every document in the ten matters, written out so a trainee can open it, read it and
 // take a fact from it into the CMS. All people, firms, numbers and records are fictional; the facts follow the practice-area courses.
 // Format: DOCS[matter id][file name] = [heading, text]. In the text, "Label: value" lines become rows, "- " a list, "a | b" a table.
 window.CMS_FILES = {

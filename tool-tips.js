@@ -1,4 +1,4 @@
-// 🧭 What each tool is for, on a hover: the LSH Academy Index's tool banners (LSH Atlas, LSH Elev8, LSH CommX, LSH CaseWorX)
+// 🧭 What each tool is for, on a hover: the LSH Academy Index's tool banners (LSH Atlas, LSH Elev8, LSH CommX, LSH CaseWorX, LSH Devbox)
 // show a small card in the banners' own elite design (navy, a gold rule, the tool's icon and name) with the overview that was
 // only in the banner's title. The banners clip what overflows them, so the card is one element on the page, placed under the
 // banner pointed at (or above it when there's no room below). A keyboard focus shows it too; the native title tooltip is
@@ -8,7 +8,8 @@
         'LSH Atlas': 'Open it to look up an SOP or a how-to before you ask.',
         'LSH Elev8': 'Open it to practice a task in a simulator and get a scored debrief.',
         'LSH CommX': 'Open it for your mock calls: answer, take the note, get reviewed.',
-        'LSH CaseWorX': 'Open it to work a mock case file in the practice CMS.'
+        'LSH CaseWorX': 'Open it to work a mock case file in the practice CMS.',
+        'LSH Devbox': 'Open it to get used to the system your client firm runs.'
     };
     let tip = null, on = null;
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
