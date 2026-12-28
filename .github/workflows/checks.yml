@@ -162,6 +162,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/my-evaluations.cjs
+      - name: Training Survey (TrainerPulse's survey inside the Portal's page - the batch and never the name, its height and scrolling, the link when it doesn't load, the ways in)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/training-survey.cjs
       - name: Trainees' calendars on Trainee Evaluations (the table with View & score, search, each trainee's submission and a button into its review)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules

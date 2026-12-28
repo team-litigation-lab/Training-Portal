@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training Survey — LSH Nexus</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/simulators/sim.css">
+<!-- 📝 Training Survey: what trainees think of their trainers, the training materials and LSH Nexus. The survey itself is
+     TrainerPulse's page (team-litigation-lab/TrainerPulse, src/survey), shown here inside the Portal's own page: its questions
+     and answers live there, and nothing is saved on the Portal. The summary is TrainerPulse → Survey Summary.
+     This page gives it the trainee's batch (in the address, after the #, so it is on no server's log; never the name, which is
+     optional in the survey) and the height it needs, so it scrolls with the page instead of in a box of its own.
+     Signed-in people only (functions/_middleware.js MEMBER_PAGES), from Training Survey in the trainee bar (portal-nav.js). -->
+<style>
+    html, body { overflow-x: clip; }
+    body { min-height: 100vh; display: flex; flex-direction: column; }   /* the footer at the foot of a short step too */
+    .sim-wrap.ts-wrap { flex: 1 0 auto; max-width: 940px; padding: 22px 20px 40px; }
+    .ts-frame { display: block; width: 100%; height: 0; border: 0; color-scheme: light; }
+    .ts-note { margin: 0; padding: 30px 24px; border-radius: 18px; background: #fff; box-shadow: 0 6px 18px rgba(15,33,72,.08); text-align: center; font-size: 15.5px; font-weight: 600; color: var(--navy); }
+    .ts-note a { font-weight: 800; color: #1d4ed8; }
+    @media (max-width: 760px) { .sim-wrap.ts-wrap { padding: 8px 2px 24px; } .ts-note { margin: 6px 10px; } }
+</style>
+<script src="/portal-nav.js"></script>
+<link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+<div class="sim-top">
+    <a class="sim-brand" href="/programs.html"><img src="/lsh-logo-dark.svg" alt="Legal Support Help" width="75" height="46"><span>LSH Nexus<small>Training Survey</small></span></a>
+    <div class="sim-nav" id="ts-nav"><a class="pn-pill" href="/programs.html">← LSH Academy Index</a></div>
+</div>
+<div class="sim-wrap ts-wrap" id="ts-wrap">
+    <p class="ts-note" id="ts-note" role="status">Loading the survey…</p>
+</div>
+<script>
+(async function () {
+    const FROM = 'https://trainerpulse.legalsupporthelp.workers.dev';   // TrainerPulse
+    const $ = (id) => document.getElementById(id);
+
+    // Who is signed in: this tab's copy, or (a new tab, a bookmark) what the cookie says
+    let who = null;
+    try { const raw = sessionStorage.getItem('LSH_SESSION_V1') || localStorage.getItem('LSH_SESSION_V1'); who = raw && raw !== 'null' ? JSON.parse(raw) : null; } catch (e) { /* asked below */ }
+    if (!who) { try { const r = await fetch('/api/me', { credentials: 'include', cache: 'no-store' }); who = r.ok ? (await r.json()).user : null; } catch (e) { /* the survey works without it */ } }
+    if (who && who.userType === 'Admin') $('ts-nav').innerHTML = PortalNav.adminHtml('', { back: '/programs.html' });
+    else if (who && who.userType === 'Trainee') $('ts-nav').innerHTML = PortalNav.traineeHtml('survey', { back: '/programs.html', signedIn: true });
+
+    // The batch as TrainerPulse writes it, B + MMDDYY ("B112526"; the long form is shortened as app.js batchLabel does)
+    const id = /^B(\d{2})(\d{2})(\d{2})?(\d{2})(?:-?LSH[A-Z]*-?\d+)?$/i.exec(String((who && who.userType === 'Trainee' && who.batchId) || '').replace(/\s+/g, ''));
+    const batch = id ? 'B' + id[1] + id[2] + id[4] : '';
+    const link = FROM + '/survey' + (batch ? '#batch=' + batch : '');
+
+    const frame = document.createElement('iframe'), note = $('ts-note');
+    frame.className = 'ts-frame'; frame.title = 'Training Survey'; frame.src = link;
+    const late = setTimeout(() => { note.innerHTML = 'The survey is taking long to load. <a href="' + link + '" target="_blank" rel="noopener">Open it in a new tab</a>'; }, 12000);
+    window.addEventListener('message', (e) => {
+        const says = e.origin === FROM && e.source === frame.contentWindow && e.data && e.data.trainingSurvey;
+        if (!says) return;
+        if (says.height > 0) { clearTimeout(late); note.remove(); frame.style.height = Math.min(says.height, 30000) + 'px'; }
+        // 0: the next step, from the top. More than 0: a question that still needs an answer, that far down the survey.
+        if (says.show === 0) window.scrollTo(0, 0);
+        else if (says.show > 0) window.scrollTo({ top: frame.getBoundingClientRect().top + window.scrollY + says.show - window.innerHeight / 3, behavior: 'smooth' });
+    });
+    $('ts-wrap').appendChild(frame);
+})();
+</script>
+</body>
+</html>
