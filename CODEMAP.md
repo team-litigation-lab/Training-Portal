@@ -106,13 +106,15 @@ Docket, e-filing, records, email simulators and their data.
 | `simulators/email-replies.html` | 244 | Self-contained Email Replies simulator (all JS inline): one scenario email at a time from reply-packs/emails.json, answered on the page or delivered to the trainee's real inbox via /api/email-practice (Postmark, polled by token), with an AI-scored debrief per reply. |
 | `simulators/email.html` | 150 | Shell page for the Email Workspace simulator with a large inline Gmail-look stylesheet; loads sim shell + email-packs.js + email.js. |
 | `simulators/email.js` | 418 | Email Workspace: Gmail-style inbox with folders, nested labels, keyboard shortcuts, one-decision-per-email triage, phishing traps (link click / sensitive reply = instant fail), AI-generated inboxes for any program, and 4-part grading (filing, security, triage, AI-graded replies); per-person localStorage key. |
-| `devbox/index.html` | 35 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
+| `devbox/index.html` | 37 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
 | `devbox/data.js` | 145 | The lab's practice areas (stages, forms, deadline chains) and ten fictional matters; window.CMS_DATA. |
 | `devbox/files.js` | 330 | The lab's mock case files, every document written out; window.CMS_FILES. |
 | `devbox/lab.js` | 379 | The lab: state per username, shared blocks, seven of the nine replicas, practice checks and the score. |
 | `devbox/nexus-claim.js` | 187 | Nexus Claim, the replica after SmartAdvocate; adds itself through window.CMS_ADD. |
-| `devbox/nexus-books.js` | 166 | Nexus Books, the replica after QuickBooks Online: a real double-entry ledger with trust safeguards. |
-| `devbox/skins-more.css` | 40 | Nexus Claim's and Nexus Books' own look. |
+| `devbox/nexus-books.js` | 167 | Nexus Books, the replica after QuickBooks Online: a real double-entry ledger with trust safeguards. |
+| `devbox/nexus-pages.js` | 182 | The working pages and dialogs the case management prototypes share: leads, forms, automations, assistant, filings, payments, expenses, settings. |
+| `devbox/nexus-looks.js` | 77 | Nexus Stream's screens and Nexus Core's matter dashboard. |
+| `devbox/skins-more.css` | 59 | The look of Nexus Claim, Nexus Books, Nexus Stream, the Nexus Core dashboard and the shared pages. |
 | `devbox/style.css` | 59 | The lab's styles, nested in `#lab`. |
 | `devbox/skins.css` | 99 | Seven replicas' own look: colors, menus, toolbars, after the vendors' published screens. |
 | `simulators/legal-rules.js` | 86 | LR: court deadline math shared by the Docket and Medical Records simulators — UTC date helpers, 2026–early-2028 federal holiday table, FRCP-6 and training-state counting methods, RULES library and compute() with step-by-step explanations. |

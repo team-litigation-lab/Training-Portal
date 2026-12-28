@@ -103,6 +103,8 @@ const server = http.createServer(async (req, res) => {
     await p.evaluate(() => { const s = window.CMSLab.state; const m = s.m.find(m => m.id === 'halvorsen'); m.time.forEach(t => { t.b = false; }); });
     await go('dash-m-halvorsen'); await form('tag', { t: 'Answer due' }); await go('dash-m-halvorsen-tasks'); await act('flow'); await p.selectOption('#wf', '2'); await p.click('form[data-f=flow] button.go');
     await act('billTask', ' >> nth=0'); await p.click('form[data-f=billtask] button.go'); await go('dash-m-halvorsen-notes'); await form('note', { s: 'a', x: 'b' }); await go('dash-m-halvorsen-bills'); await act('bill');
+    // the working pages and buttons the case management prototypes share, in a page of its own
+    { const q = await open(1360); await require('./devbox-pages.cjs')(q, fail, n => SHOTS ? q.screenshot({ path: SHOTS + '/' + n + '.png' }) : null); await q.context().close(); }
     // Nexus Claim: the grids, their filters and row menus, and the five tasks (a wrong date, a wrong bill and a wrong note type count for nothing)
     const dlg = async o => { for (const [k, v] of Object.entries(o)) { const e = p.locator(`#lab-dlg [name=${k}]`); if (await e.evaluate(x => x.tagName) === 'SELECT') await e.selectOption(v); else await e.fill(v); } await p.click('#lab-dlg footer button.go'); await p.waitForTimeout(40); };
     const toastText = () => p.innerText('#lab-toast');
