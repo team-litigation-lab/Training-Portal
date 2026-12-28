@@ -7,7 +7,8 @@
    goes to the landing page: two buttons for one destination is one too many.
    Signed-in admins get one admin bar on every main page instead (PortalNav.adminHtml):
    🏠 Main Portal · Blueprint · System Management · Trainee Monitoring · Attendance ·
-   Referrals · Switch view · Logout. Everything else is on the System Management page (system.html).
+   Referrals · TrainerPulse · Switch view · Logout. TrainerPulse is a separate site with its own sign-in,
+   so it opens in a new tab. Everything else is on the System Management page (system.html).
    Every link to the landing page carries ?stay=1 (.github/scripts/front-door.mjs checks it). The landing
    page itself is never redirected now: functions/_middleware.js sends a signed-in person on to the
    LSH Academy Index only from the two sign-in pages, and ?stay=1 is what keeps a sign-in page on
@@ -93,6 +94,9 @@ const PortalNav = {
         try { if (tv) sessionStorage.removeItem('LSH_VIEW_AS'); else sessionStorage.setItem('LSH_VIEW_AS', 'trainee'); } catch (e) {}
         if (location.pathname === '/programs.html') location.reload(); else location.href = '/programs.html';
     },
+    // TrainerPulse: the training team's dashboard (team-litigation-lab/TrainerPulse). It asks for its own password, so the link is
+    // a plain one: no ticket, nothing about the trainer goes with it.
+    TRAINERPULSE: 'https://trainerpulse.legalsupporthelp.workers.dev/',
     // The admin top bar. active: 'orient' | 'sys' | 'monitor' | 'attendance' | 'referrals'; opts.back as in html()
     adminHtml(active, opts) {
         opts = opts || {};
@@ -112,6 +116,7 @@ const PortalNav = {
             + pill('monitor', '/progress.html', 'Trainee Monitoring', "Every trainee's progress and feedback in every program")
             + pill('attendance', '/attendance.html', 'Attendance', 'Take and review attendance: every program, batch by batch. The one place it is taken.')
             + pill('referrals', '/referrals.html', 'Referrals', 'People referred from “Got a referral?” on the home page')
+            + `<a class="pn-pill pn-tp" href="${PortalNav.TRAINERPULSE}" target="_blank" rel="noopener noreferrer" title="The training team’s dashboard: trainees, schedule, tasks and survey results. It has its own sign-in and opens in a new tab.">TrainerPulse</a>`
             + `<button type="button" class="pn-pill${tv ? ' on' : ''}" onclick="PortalNav.switchView()" title="${tv ? 'Back to the admin view' : 'See LSH Academy Index as a trainee does'}"${tv ? ' aria-pressed="true"' : ''}>Switch view</button>`
             + `<button type="button" class="pn-pill" onclick="PortalNav.logout()">Logout</button>`;
     },
@@ -164,6 +169,8 @@ window.addEventListener('scroll', () => PortalNav.closeMenus(), true);
         .pn-back:hover{background:rgba(255,255,255,.1);}
         .pn-pill{display:inline-flex;align-items:center;padding:5px 14px !important;border:2px solid #fff;border-radius:999px;background:transparent;color:#fdba74 !important;font-family:inherit;font-size:12.5px !important;font-weight:800 !important;line-height:1.2;text-decoration:none;white-space:nowrap;cursor:pointer;}
         .pn-pill:hover{background:rgba(255,255,255,.1);}
+        /* the admin bar on one row on a laptop: its buttons a little tighter there, the lettering unchanged */
+        @media (min-width:1200px) and (max-width:1439px){.sim-nav:has(.pn-tp){gap:6px !important;}.sim-nav:has(.pn-tp) .pn-pill,.sim-nav:has(.pn-tp) .pn-back{padding-left:9px !important;padding-right:9px !important;}}
         .pn-pill.on{background:#f97316;border-color:#f97316;color:#081226 !important;}
         .pn-sys{display:inline-flex;}
         .pn-menu{display:none;position:fixed;z-index:9500;min-width:250px;max-height:70vh;overflow-y:auto;padding:6px;background:#fff;border-radius:12px;box-shadow:0 18px 40px -12px rgba(8,18,38,.55);white-space:normal;}
