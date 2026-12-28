@@ -154,10 +154,14 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/no-copy.cjs
-      - name: LSH Devbox (every mock document opens; tasks count only on their own matter; twelve scores saved to the account; two trainees on one computer stay apart)
+      - name: LSH Devbox (every mock document opens; tasks count only on their own matter; fifteen scores saved to the account; two trainees on one computer stay apart)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/devbox.cjs
+      - name: LSH Devbox, medical side (every page in every role; fifteen tasks; three scores saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-medical.cjs
       - name: Google Calendar Sim (the week, every request doable, the check, the page, an Admin's schedule)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
