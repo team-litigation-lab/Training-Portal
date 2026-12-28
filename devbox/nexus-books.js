@@ -1,4 +1,4 @@
-// LSH Devbox: Nexus Books, the accounting system, kept as a law firm's books: a real double-entry ledger over the same ten clients,
+// LSH Devbox: Nexus Books, the accounting system, kept as a law firm's books: a real double-entry ledger over the same clients,
 // with a client trust account. Seeded from the mock trust ledger in files.js. Layout after the vendor's 2026 screens (see SIMULATORS.md).
 (window.CMS_ADD=window.CMS_ADD||[]).push(H=>{
 const {$,esc,M,money,D,fmt,us,plus,did,save,render,toast,ask,shut,btn,ic,I,na,go,A,F,TODAY,OFF,TAB}=H;
