@@ -67,6 +67,9 @@ const server = http.createServer(async (req, res) => {
     // (each start card names the system it is modelled on, in its own line; a vendor name anywhere else fails)
     const like = await p.evaluate(() => [...document.querySelectorAll('#lab .sys')].map(e => (e.querySelector('.like') || {}).innerText).join('|'));
     if (like !== ['Clio', 'Actionstep', 'LEAP', 'Filevine', 'MyCase', 'Smokeball', 'PracticePanther', 'SmartAdvocate', 'QuickBooks Online'].map(x => 'Modelled on ' + x).join('|')) fail('the cards name the wrong systems: ' + like);
+    // (Sandy, December 2026: big, bold text on every screen)
+    const small = await p.evaluate(async () => { const o = []; for (const [k, s] of Object.entries(window.CMSLab.SYSTEMS)) for (const h of [...s.nav.map(n => `${k}-${n[0]}`), `${k}-m-${window.CMSLab.state.m[0].id}`]) { location.hash = h; await new Promise(r => setTimeout(r, 6)); for (const e of document.querySelectorAll('#lab-sys *')) { const c = getComputedStyle(e); if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.checkVisibility() && (parseFloat(c.fontSize) < 12.5 || +c.fontWeight < 600)) o.push(`${h}: ${e.textContent.trim().slice(0, 30)} is ${c.fontSize}, weight ${c.fontWeight}`); } } location.hash = 'start'; return o; });
+    small.slice(0, 8).forEach(x => fail('text is too small or too thin, ' + x));
     named.slice(0, 5).forEach(n => fail('a vendor name shows, ' + n));
     if (colours !== 9) fail(`the nine replicas share colours (${colours} different), so they no longer look like different systems`);
     const receipt = await p.evaluate(() => 's' + Object.values(window.CMSLab.state.m.find(m => m.id === 'ferreira').f).findIndex(g => g.some(r => r[0] === 'Receipt number')));
