@@ -42,6 +42,7 @@ const server = http.createServer(async (req, res) => {
                 location.hash = h; await new Promise(r => setTimeout(r, 6));
                 if (document.documentElement.scrollWidth > innerWidth + 1) out.push(h + ' scrolls sideways');
                 if (/undefined|NaN|\[object/.test(lab.innerText)) out.push(h + ' shows a broken value');
+                for (const e of lab.querySelectorAll('.appw *')) if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.checkVisibility()) { const t = getComputedStyle(e); if (parseFloat(t.fontSize) < 13 || +t.fontWeight < 600) { out.push(`${h}: small or thin text "${e.textContent.trim().slice(0, 30)}" (${t.fontSize}, ${t.fontWeight})`); break; } }
                 const c = lab.cloneNode(true); c.querySelectorAll('.like').forEach(e => e.remove()); { const n = NAMES.exec(c.textContent); if (n) out.push(`${h} names a real system: ${c.textContent.slice(Math.max(0, n.index - 20), n.index + 30)}`); };
                 if (h !== 'start' && !h.startsWith('pfile') && (lab.querySelector('main')?.innerText || '').trim().length < 20) out.push(h + ' is empty');
             };
