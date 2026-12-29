@@ -10,7 +10,9 @@ const fresh=()=>({m:JSON.parse(JSON.stringify(SEED)),did:{},sent:{},timer:null,a
 let ME='',S=fresh(),SYS=null,R={},undo=null;
 // (the prototypes' first keys, so practice saved before they were renamed still counts)
 const WAS={'clio':'core','actionstep':'flow','leap':'desk','filevine':'stream','mycase':'connect','smokeball':'capture','practicepanther':'dash'};
-const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.m)&&x.m.length)S={...fresh(),...x,m:[...x.m,...fresh().m.filter(n=>!x.m.some(o=>o.id===n.id))]};for(const o of [S.did,S.sent])for(const [k,n] of Object.entries(WAS))if(k in o){o[n]??=o[k];delete o[k]}}catch(e){}};
+const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.m)&&x.m.length)S={...fresh(),...x,m:[...x.m,...fresh().m.filter(n=>!x.m.some(o=>o.id===n.id))]};for(const o of [S.did,S.sent])for(const [k,n] of Object.entries(WAS))if(k in o){o[n]??=o[k];delete o[k]}}catch(e){}
+ // (a system whose practice tasks have changed starts its count again; scores already sent stay on the account)
+ for(const [k,l] of Object.entries(S.did)){const s=ANY(k),n=s&&l.filter(x=>s.do.some(t=>t[0]===x));if(n&&n.length<l.length){S.did[k]=n;delete S.sent[k]}}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const M=id=>S.m.find(m=>m.id===id);
 const money=n=>(n<0?'-$':'$')+Math.abs(Number(n||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -89,7 +91,7 @@ const report=()=>{const h={};for(const m of S.m){const k=AREAS[m.area].n;h[k]=h[
 const VIEWS={list:['',()=>''],tasks:['Tasks',()=>taskList(S.m)],cal:['Calendar',()=>month()+dateList(S.m)],contacts:['Contacts',contacts],time:['Time entries',()=>timeList(S.m)],bills:['Billing',()=>billList(S.m)],docs:['Documents',()=>`<div class="tools">${finder('Find a document')}</div>`+tbl(['File','Folder',word()],S.m.flatMap(m=>m.docs.map(d=>row([docBtn(m,d),esc(d[1]),link(m)],d[0]+m.name))))+'<p class="empty" id="none" hidden>No match.</p>'],reports:['Reports',report]};
 
 // ---------- dialogs and actions ----------
-const ask=h=>{const d=$('#lab-dlg');d.innerHTML=h;d.showModal()};
+const ask=h=>{const d=$('#lab-dlg');if(d.open)d.close();d.innerHTML=h;d.showModal()};
 const shut=()=>$('#lab-dlg').close();
 const newMatter=()=>ask(`<form class="form" data-f="matter"><h2>New ${word().toLowerCase()}</h2>
 <label>Practice area<select id="nm-a" name="area">${Object.entries(AREAS).map(([k,a])=>`<option value="${k}">${a.n}</option>`).join('')}</select></label>

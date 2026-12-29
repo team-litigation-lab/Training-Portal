@@ -129,19 +129,10 @@ const server = http.createServer(async (req, res) => {
     await act('billTask', ' >> nth=0'); await p.click('form[data-f=billtask] button.go'); await go('dash-m-halvorsen-notes'); await form('note', { s: 'a', x: 'b' }); await go('dash-m-halvorsen-bills'); await act('bill');
     // the working pages and buttons the case management prototypes share, in a page of its own
     { const q = await open(1360); await require('./devbox-pages.cjs')(q, fail, n => SHOTS ? q.screenshot({ path: SHOTS + '/' + n + '.png' }) : null); await q.context().close(); }
-    // Nexus Claim: the grids, their filters and row menus, and the five tasks (a wrong date, a wrong bill and a wrong note type count for nothing)
     const dlg = async o => { for (const [k, v] of Object.entries(o)) { const e = p.locator(`#lab-dlg [name=${k}]`); if (await e.evaluate(x => x.tagName) === 'SELECT') await e.selectOption(v); else await e.fill(v); } await p.click('#lab-dlg footer button.go'); await p.waitForTimeout(40); };
     const toastText = () => p.innerText('#lab-toast');
-    await go('claim-m-prescott-rules'); await act('sarule'); await dlg({ d: '2026-11-01' }); await expect('claim', 0, 'deadlines from the wrong date');
-    await act('sarule'); await dlg({ d: '2026-11-09' }); await go('claim-m-prescott-cd'); if (!/01\/08\/2027/.test(await p.innerText('#lab main'))) fail('the fact sheet deadline is not on Critical Deadlines');
-    await go('claim-m-prescott-med'); await act('sarec', '[data-c=med]'); await dlg({ prov: 'Golden Triangle Regional Hospital', bill: '100' }); await expect('claim', 1, 'the wrong bill');
-    await p.click('#lab .gr tr:has-text("Golden Triangle")', { button: 'right' }); await p.click('#sa-ctx button:has-text("Edit")'); await dlg({ bill: '48912.40' }); await expect('claim', 2, 'the bill corrected from the row menu');
-    if (!/\$48,912\.40/.test(await p.innerText('#lab .gr .tot'))) fail('the medical bill total is wrong');
-    await p.fill('#lab [data-gf="1"]', 'golden'); if (await p.locator('#lab .gr tbody tr[data-ctx]:visible').count() !== 1) fail('the grid filter did not filter'); await shot('claim-med');
-    await go('claim-m-prescott'); await act('sanote', ' >> nth=0'); await dlg({ ty: 'Case', s: 'Keep the box', x: 'b' }); await expect('claim', 2, 'the wrong note type');
-    await act('sanote', ' >> nth=0'); await dlg({ ty: 'Plaintiff - Contacted', s: 'Keep the box', x: 'b' }); await p.click('#lab .pn tr:has-text("Call Tanya") [title=Complete]');
-    await go('claim-m-prescott-plan'); await act('saplan', ' >> nth=1'); await dlg({ i: '1' }); await go('claim-m-prescott'); await shot('claim');
-    await go('claim-list'); await p.check('#lab .cbs input[value="Mass tort"]'); await p.click('#lab form[data-f=sacb] button.go'); if (await p.locator('#lab .gr tbody tr[data-ctx]').count() !== 1) fail('Case Browse did not find the one mass tort case');
+    // Nexus Claim: the grids and pop-ups, and both demo walk-throughs from the task to the fax
+    await require('./devbox-claim.cjs')({ p, go, act, dlg, expect, fail, shot });
     // Nexus Books: the ledger always balances, trust money is guarded, and the five tasks
     await go('books-bank'); await p.selectOption('#lab [data-id=f1][data-k=cat]', 'court'); await act('bkpost', '[data-id=f1]'); await expect('books', 0, 'a charge posted to no client');
     await act('bktb', '[data-k=Posted]'); await act('bkundo'); await act('bktb', '[data-k=Pending]'); await p.selectOption('#lab [data-id=f1][data-k=m]', 'halvorsen'); await act('bkpost', '[data-id=f1]'); await act('bkpost', '[data-id=f2]'); await act('bkex', '[data-id=f4]');
