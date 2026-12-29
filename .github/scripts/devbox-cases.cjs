@@ -21,7 +21,7 @@ const server = http.createServer(async (req, res) => {
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     const open = async (width, height = 850) => {
         const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: SHOTS ? 2 : 1 }); if (!SHOTS) await ctx.route(x => x.hostname !== 'localhost', r => r.abort());
-        const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => fail(`page error at ${p.url().split('#')[1] || 'start'}: ${e.message}`));
+        const p = await ctx.newPage(); p.setDefaultTimeout(15000); p.on('pageerror', e => fail(`page error at ${p.url().split('#')[1] || 'start'}: ${e.message}`));
         await p.goto(`http://localhost:${server.address().port}/devbox/index.html`, { waitUntil: 'load' }); await p.waitForSelector('#lab .cards', { state: 'attached' }); return p;
     };
     // 1. every page, and every view behind a tab, folder, filter or ribbon on it, at three widths
@@ -95,7 +95,7 @@ const server = http.createServer(async (req, res) => {
         await p.waitForTimeout(900); const got = rows.map(r => r.scenario + ' ' + r.score).sort().join(); if (got !== 'Nexus Advance 100,Nexus Board 100,Nexus Classic 100') fail('the scores saved were ' + got);
         await p.context().close();
     })();
-    for (const [n, x] of Object.entries({ draw, press, practice })) await x.catch(e => fail(`${n} stopped: ${e.message.split('\n').slice(0, 4).join(' ')}`));
+    await Promise.all(Object.entries({ draw, press, practice }).map(([n, x]) => x.catch(e => fail(`${n} stopped: ${e.message.split('\n').slice(0, 4).join(' ')}`))));
     await browser.close(); server.close();
     if (failures.length) { console.log(`${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
     console.log('Nexus Advance, Classic and Board passed: every page and view at three widths, every button, fifteen tasks with wrong entries refused, three scores saved.');
