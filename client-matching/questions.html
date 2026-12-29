@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interview Questions — LSH Nexus</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/simulators/sim.css">
+<link rel="stylesheet" href="/client-matching/cm.css">
+<!-- 🎙 Client Matching Essentials Track: common client interview questions by legal role (questions-data.js). #intake opens a role.
+     Signed-in people only (functions/_middleware.js PROTECTED). Nothing is saved. -->
+<style>
+    .cq { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .cq-roles { display: grid; gap: 2px; padding: 12px; }
+    .cq-roles button { font: inherit; font-size: 15px; font-weight: 600; text-align: left; padding: 9px 12px; border: 0; border-radius: 10px; background: transparent; color: #1e293b; cursor: pointer; }
+    .cq-roles button:hover { background: rgba(15,33,72,.08); }
+    .cq-roles button[aria-current="true"] { background: var(--navy); color: #f5c451; font-weight: 800; }
+    .cq-roles button:focus-visible { outline: 3px solid var(--navy); outline-offset: 1px; }
+    .cq-pick { display: none; }
+    .cq-main { padding: 24px 28px; min-width: 0; }
+    .cq-top { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .cq-top h2 { margin: 0; font-size: 23px; font-weight: 800; color: var(--navy-deep); }
+    .cq-main > p { margin: 0 0 14px; font-size: 16px; line-height: 1.55; }
+    .cq-main details { border-top: 1px solid #b6c2d1; }
+    .cq-main summary { padding: 14px 4px; font-size: 17px; font-weight: 700; line-height: 1.4; color: var(--navy-deep); cursor: pointer; }
+    .cq-main summary:focus-visible { outline: 3px solid var(--navy); outline-offset: -2px; }
+    .cq-a { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 36px; padding: 0 4px 20px 22px; font-size: 16px; line-height: 1.6; }
+    .cq-a h3 { margin: 6px 0 2px; font-size: 14px; font-weight: 800; color: #9a3412; }
+    .cq-a p, .cq-a ul { margin: 0 0 8px; } .cq-a ul { padding-left: 20px; }
+    @media (max-width: 860px) {
+        .cq { grid-template-columns: minmax(0, 1fr); } .cq .cq-roles { display: none; }
+        .cq .cq-pick { display: block; margin: 0; color: #1e293b; font-weight: 800; font-size: 15px !important; text-transform: none; letter-spacing: normal; }
+        .cq-pick select { display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 16px; padding: 11px; border-radius: 10px; border: 1px solid #94a3b8; background: #fff; color: #1e293b; }
+        .cq-main { padding: 18px 16px; } .cq-a { grid-template-columns: minmax(0, 1fr); padding-left: 4px; }
+    }
+</style>
+<script src="/portal-nav.js"></script>
+<script src="/lsh-no-copy.js"></script>
+<script src="/lsh-no-copy-wire.js"></script>
+<script src="/client-matching/questions-data.js"></script>
+<link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+<div class="sim-top">
+    <a class="sim-brand" href="/programs.html"><img src="/lsh-logo-dark.svg" alt="Legal Support Help" width="75" height="46"><span class="sim-title">🎙 Client Matching</span></a>
+    <div class="sim-nav" id="cm-nav"></div>
+</div>
+<div class="sim-wrap">
+    <section class="sim-hero"><div class="eyebrow">Client Matching Essentials</div><h1>💬 Interview Questions by Role</h1><p>Say your own answer out loud first, then open the question to compare. Use the talking points as your framework; don’t memorize the sample.</p></section>
+    <nav class="cm-tabs" aria-label="Client Matching Essentials"><a href="/client-matching/">Slides</a><a href="/client-matching/questions.html" aria-current="page">Interview Questions</a><a href="/client-matching/mock.html">Mock Interview</a></nav>
+    <div class="cq">
+        <nav class="sim-card cq-roles" id="cq-roles" aria-label="Roles"></nav>
+        <label class="cq-pick">Role<select id="cq-pick"></select></label>
+        <section class="sim-card cq-main" id="cq-main" aria-live="polite"></section>
+    </div>
+</div>
+<script>
+(function () {
+    // Who is signed in: the same admin / trainee bar as the other Portal pages
+    try {
+        const raw = sessionStorage.getItem('LSH_SESSION_V1') || localStorage.getItem('LSH_SESSION_V1');
+        const s = raw && raw !== 'null' ? JSON.parse(raw) : null;
+        const nav = document.getElementById('cm-nav');
+        if (s && s.userType === 'Admin') nav.innerHTML = PortalNav.adminHtml('', { back: '/programs.html' });
+        else if (s && s.userType === 'Trainee') nav.innerHTML = PortalNav.traineeHtml('', { back: '/programs.html', signedIn: true });
+        else nav.innerHTML = '<a class="pn-pill" href="/programs.html">← LSH Academy Index</a>';
+    } catch (e) { /* the page works without the bar */ }
+
+    const D = window.LSH_CM_QUESTIONS, $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const all = [{ id: 'every-role', name: 'Every role', about: 'Expect these in almost any client interview, whatever the position.', qs: D.common }].concat(D.roles);
+    $('cq-roles').innerHTML = all.map(r => `<button type="button" data-role="${r.id}">${esc(r.name)}</button>`).join('');
+    $('cq-pick').innerHTML = all.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+    function show(id) {
+        const r = all.find(x => x.id === id) || all[0];
+        document.querySelectorAll('#cq-roles button').forEach(b => b.setAttribute('aria-current', String(b.dataset.role === r.id)));
+        $('cq-pick').value = r.id;
+        $('cq-main').innerHTML = `<div class="cq-top"><h2>${esc(r.name)}</h2><a class="sim-btn orange" href="/client-matching/mock.html${r === all[0] ? '' : '?role=' + r.id}">Practice in a mock interview</a></div>
+            <p>${esc(r.about)}</p>` + r.qs.map(([q, want, points, sample]) => `<details><summary>${esc(q)}</summary><div class="cq-a">
+            <div><h3>What the client is listening for</h3><p>${esc(want)}</p>
+            <h3>Talking points</h3><ul>${points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
+            <div><h3>Sample answer</h3><p>${esc(sample)}</p></div></div></details>`).join('');
+        history.replaceState(null, '', '#' + r.id);
+    }
+    $('cq-roles').onclick = (ev) => { const b = ev.target.closest('[data-role]'); if (b) show(b.dataset.role); };
+    $('cq-pick').onchange = (ev) => show(ev.target.value);
+    window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+    show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
