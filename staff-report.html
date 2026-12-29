@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff CLE Completion Report — LSH Nexus</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/simulators/sim.css">
+<!-- 🎓 Admin: who has finished each Staff CLE course, and when (/api/staff-report). Read-only; CSV and print. -->
+<style>
+    body.cr-page #app .sim-card { background: #fff !important; backdrop-filter: none; }
+    .sr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .sr-tile { background: #fff; border-radius: 14px; padding: 14px 16px; color: var(--navy); } .sr-tile b { display: block; font-size: 26px; line-height: 1.1; } .sr-tile span { font-size: 13px; font-weight: 700; color: #475569; }
+    .sr-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 14px; }
+    .sr-filters label { display: grid; gap: 4px; font-size: 12.5px; font-weight: 700; color: #334155; }
+    .sr-filters input, .sr-filters select { font: inherit; font-size: 14px; font-weight: 500; color: #0f172a; border: 1px solid #94a3b8; border-radius: 10px; padding: 8px 10px; background: #fff; min-width: 0; max-width: 100%; }
+    .sr-filters .sr-q { flex: 1 1 180px; } .sr-filters .sr-q input { width: 100%; margin: 0; border-radius: 10px; }
+    .sr-acts { display: flex; gap: 8px; margin-left: auto; }
+    .sr-scroll { overflow-x: auto; }
+    .sr-table { width: 100%; border-collapse: collapse; font-size: 14px; color: #0f172a; }
+    .sr-table th { text-align: left; font-size: 12.5px; color: #334155; padding: 8px 10px; border-bottom: 2px solid #cbd5e1; white-space: nowrap; }
+    .sr-table td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    .sr-table small { display: block; color: #475569; font-size: 12.5px; } .sr-table .n { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .sr-pill { display: inline-block; font-size: 12.5px; font-weight: 800; border-radius: 999px; padding: 3px 10px; white-space: nowrap; background: #e2e8f0; color: #1e293b; }
+    .sr-pill.completed { background: #dcfce7; color: #14532d; } .sr-pill.in-progress { background: #dbeafe; color: #1e3a8a; } .sr-pill.check-not-passed { background: #ffedd5; color: #7c2d12; }
+    .sr-count { font-size: 13.5px; font-weight: 700; color: #334155; margin: 0 0 8px; }
+    .sr-note { background: #fff7ed; border: 1px solid #fdba74; color: #7c2d12; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+    .sr-how { font-size: 13.5px; color: #334155; line-height: 1.55; margin: 14px 0 0; }
+    .sr-print { display: none; }
+    @media (max-width: 760px) { .sr-acts { margin-left: 0; width: 100%; } .sr-filters label { flex: 1 1 140px; } .sr-filters select, .sr-filters input { width: 100%; } }
+    @media print {
+        @page { size: landscape; margin: 12mm; }
+        body.cr-page { background: #fff !important; } .sim-top, .sim-hero, .sr-filters, .pn-back, .cr-group .topic-group-head { display: none !important; }
+        .sr-print { display: block; color: #000; margin-bottom: 10px; } .sr-print h1 { font-size: 20px; margin: 0 0 4px; }
+        .sim-wrap, .sim-card { padding: 0 !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; background: #fff !important; } .sr-scroll { overflow: visible; }
+        .sr-tile { border: 1px solid #94a3b8; padding: 6px 10px; } .sr-tile b { font-size: 18px; } .sr-table { font-size: 11.5px; } .sr-table tr { break-inside: avoid; } .sr-table thead { display: table-header-group; }
+        .sr-pill { background: none !important; color: #000 !important; padding: 0; }
+    }
+</style>
+<script src="/portal-nav.js"></script>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/control-room.css">
+</head>
+<body class="cr-page">
+<script>
+    // Admins only (the server sends everyone else to admin sign-in too: functions/_middleware.js).
+    (function () {
+        try {
+            const raw = sessionStorage.getItem('LSH_SESSION_V1') || localStorage.getItem('LSH_SESSION_V1');
+            const s = raw && raw !== 'null' ? JSON.parse(raw) : null;
+            if (!s || s.userType !== 'Admin') window.location.replace('/admin-login.html');
+        } catch (e) { window.location.replace('/admin-login.html'); }
+    })();
+</script>
+<div class="sim-top">
+    <a class="sim-brand" href="/programs.html"><img src="/lsh-logo-dark.svg" alt="Legal Support Help" width="75" height="46"><span>LSH Nexus<small>Staff CLE</small></span></a>
+    <div class="sim-nav">
+        <script>document.write(PortalNav.adminHtml('staffreport', { back: '/programs.html?index=staff' }));</script>
+    </div>
+</div>
+<div class="sim-wrap">
+    <section class="sim-hero">
+        <div class="eyebrow">Admin · Staff CLE</div>
+        <h1>Staff CLE Completion Report</h1>
+        <p>Who has finished each staff course, who is part way through and who hasn't started.</p>
+    </section>
+    <div id="app"><div class="sim-card"><div class="sim-loading">Loading the report…</div></div></div>
+</div>
+
+<script src="/app.js"></script>
+<script src="/portal.js"></script>
+<script>
+const SR = { courses: [], rows: [], notes: [], at: null, f: { status: '', course: '', q: '', from: '', to: '' } };
+const STATUS = { 'completed': 'Completed', 'check-not-passed': 'Check not passed', 'in-progress': 'In progress', 'not-started': 'Not started', 'not-tracked': 'Not tracked' };
+const ORDER = Object.keys(STATUS);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const day = iso => { if (!iso) return ''; const d = new Date(/^\d{4}-\d\d-\d\d \d/.test(iso) ? iso.replace(' ', 'T') + 'Z' : iso); return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const shown = iso => { const d = day(iso); return d ? new Date(d + 'T12:00').toLocaleDateString(undefined, { dateStyle: 'medium' }) : ''; };
+const courseName = id => (SR.courses.find(c => c.id === id) || {}).label || id;
+const one = (n, unit) => n === 1 ? unit.replace(/s$/, '') : unit;
+const progress = r => r.status === 'not-tracked' ? '' : `${r.done} of ${r.total} ${one(r.total, r.unit)}`;
+const why = r => r.status === 'check-not-passed' ? `Knowledge Check to pass: ${r.checksOpen.map(n => 'Day ' + n).join(', ')}` : r.status === 'not-tracked' ? 'Kept in their browser only' : r.status === 'not-started' && r.assignedAt ? `Given access ${shown(r.assignedAt)}` : '';
+
+async function get(url) {
+    const res = await fetch(url, { credentials: 'include', cache: 'no-store' });
+    if (res.status === 401) { window.location.replace('/admin-login.html'); throw new Error('Please sign in again.'); }
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || 'Could not load the report.');
+    return data;
+}
+async function load() {
+    try {
+        const base = await get('/api/staff-report'), ids = base.courses.map(c => c.id), parts = [];
+        for (let i = 0; i < ids.length; i += 3) parts.push(ids.slice(i, i + 3));
+        const got = await Promise.all(parts.map(p => get('/api/staff-report?courses=' + p.join(','))));
+        SR.courses = base.courses; SR.at = base.generatedAt; SR.rows = got.flatMap(g => g.rows); SR.notes = got.flatMap(g => g.notes);
+        SR.rows.sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || String(b.completedAt || '').localeCompare(String(a.completedAt || '')) || a.name.localeCompare(b.name) || courseName(a.course).localeCompare(courseName(b.course)));
+        render();
+    } catch (e) {   // (one part missing: no report at all rather than one that looks complete)
+        document.getElementById('app').innerHTML = `<div class="sim-card" style="color:#b91c1c;">${esc(e.message)} <button type="button" class="sim-btn ghost" onclick="location.reload()">Try again</button></div>`;
+    }
+}
+function list() {
+    const f = SR.f, q = f.q.trim().toLowerCase();
+    return SR.rows.filter(r => (!f.status || r.status === f.status) && (!f.course || r.course === f.course) && (!q || (r.name + ' ' + r.batch).toLowerCase().includes(q))
+        && (!(f.from || f.to) || (r.completedAt && (!f.from || day(r.completedAt) >= f.from) && (!f.to || day(r.completedAt) <= f.to))));
+}
+function render() {
+    const f = SR.f, used = SR.courses.filter(c => SR.rows.some(r => r.course === c.id));
+    document.getElementById('app').innerHTML = `
+        <div class="sr-print"><h1>Staff CLE Completion Report</h1><div id="srPrint"></div></div>
+        ${SR.notes.map(n => `<div class="sr-note">⚠️ ${esc(n)}</div>`).join('')}
+        <div class="sr-tiles" id="srTiles"></div>
+        <div class="sim-card">
+            <div class="sr-filters">
+                <label class="sr-q">Staff member<input type="search" id="sr-q" placeholder="Search a name" value="${esc(f.q)}"></label>
+                <label>Course<select id="sr-course"><option value="">All courses</option>${used.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</select></label>
+                <label>Status<select id="sr-status"><option value="">All</option>${ORDER.map(s => `<option value="${s}">${STATUS[s]}</option>`).join('')}</select></label>
+                <label>Completed from<input type="date" id="sr-from"></label>
+                <label>Completed to<input type="date" id="sr-to"></label>
+                <div class="sr-acts"><button type="button" class="sim-btn primary" id="sr-csv">⬇ CSV</button><button type="button" class="sim-btn ghost" onclick="window.print()">🖨 Print / PDF</button></div>
+            </div>
+            <div id="srList"></div>
+            <p class="sr-how"><b>Completed</b> means every day or lesson is finished and every Knowledge Check is passed, at the course's own pass mark (80, or 70 in Foundational, EA / PA, Case Management, PD Claims, Medsum &amp; Demand and Intellectual Property). Lien Negotiator and Communication Mastery have no Knowledge Checks. Immigration Law can't be tracked: it keeps progress in each person's browser.</p>
+        </div>`;
+    ['q', 'course', 'status', 'from', 'to'].forEach(k => document.getElementById('sr-' + k).addEventListener('input', e => { SR.f[k] = e.target.value; draw(); }));
+    document.getElementById('sr-csv').addEventListener('click', downloadCsv);
+    draw();
+}
+function draw() {
+    const rows = list(), n = s => rows.filter(r => r.status === s).length, f = SR.f;
+    document.getElementById('srTiles').innerHTML = [[new Set(rows.map(r => r.username || r.name + r.batch)).size, 'Staff members'], [n('completed'), 'Courses completed'], [n('in-progress'), 'In progress'], [n('check-not-passed'), 'Check not passed'], [n('not-started'), 'Not started']]
+        .map(([v, l]) => `<div class="sr-tile"><b>${v}</b><span>${l}</span></div>`).join('');
+    document.getElementById('srPrint').textContent = ['As of ' + shown(SR.at), f.course && courseName(f.course), f.status && STATUS[f.status], (f.from || f.to) && `Completed ${f.from ? 'from ' + shown(f.from + 'T12:00') : ''} ${f.to ? 'to ' + shown(f.to + 'T12:00') : ''}`.trim(), f.q && `Name: ${f.q}`].filter(Boolean).join(' · ');
+    document.getElementById('srList').innerHTML = rows.length ? `<p class="sr-count">${rows.length} ${rows.length === 1 ? 'row' : 'rows'}, one per person per course</p>
+        <div class="sr-scroll" tabindex="0" role="region" aria-label="Completion report"><table class="sr-table"><thead><tr><th>Staff member</th><th>Course</th><th>Status</th><th>Progress</th><th>Average score</th><th>Completed</th><th>Last active</th></tr></thead><tbody>
+        ${rows.map(r => `<tr><td><b>${esc(r.name)}</b>${r.batch ? `<small>${esc(r.batch)}</small>` : ''}${r.account === 'active' ? '' : '<small>No active Portal account</small>'}</td><td>${esc(courseName(r.course))}</td>
+            <td><span class="sr-pill ${r.status}">${STATUS[r.status]}</span>${why(r) ? `<small>${esc(why(r))}</small>` : ''}</td><td class="n">${progress(r) || '—'}</td><td class="n">${r.average == null ? '—' : r.average + '%'}</td><td class="n">${shown(r.completedAt) || '—'}</td><td class="n">${shown(r.lastActive) || '—'}</td></tr>`).join('')}
+        </tbody></table></div>` : `<p class="sr-count">${SR.rows.length ? 'Nobody matches these filters.' : 'No staff have a course yet. Give someone a staff course in Program Access, and they appear here.'}</p>`;
+}
+function downloadCsv() {
+    const cell = v => { const s = String(v == null ? '' : v); return `"${(/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`; };
+    const head = ['Staff member', 'Group', 'Course', 'Status', 'Finished', 'Out of', 'Unit', 'Average score %', 'Completed on', 'Last active', 'Given access', 'Note'];
+    const csv = [head].concat(list().map(r => [r.name, r.batch, courseName(r.course), STATUS[r.status], r.done, r.total, r.unit, r.average, day(r.completedAt), day(r.lastActive), day(r.assignedAt), why(r)])).map(x => x.map(cell).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+    a.download = `staff-cle-completion-${day(new Date().toISOString())}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+load();
+</script>
+</body>
+</html>

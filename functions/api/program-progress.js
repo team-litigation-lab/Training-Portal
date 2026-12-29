@@ -33,7 +33,7 @@ import { personKeyOf } from './call-results.js';
 // To add a program: its course's KV key prefix (the CM course stores every key
 // under "cm:"), number of days and course address. dayIds: the course's own ids for
 // its days 1, 2, … when they aren't 1, 2, … (the CM course's Case Flow days are 11–15).
-const PROGRAMS = [
+export const PROGRAMS = [
     // (Standard Foundational Training's dayProgress is kept per lesson, 1 to 8: its 16 schedule days teach 8 lessons, and its
     // certificate is 8 of 8. The old Lesson 9, Lien Negotiator, left the programme. Platform QA 2026-11-19, FT finding 2.)
     { id: 'ft', label: 'Standard Foundational Training', prefix: 'ft:', days: 8, unit: 'lessons', url: 'https://foundational-training.legalsupporthelp.workers.dev/' },
@@ -81,7 +81,7 @@ const num = (v) => typeof v === 'number' && Number.isFinite(v);
 const str = (v, n) => String(v == null ? '' : v).slice(0, n);
 const list = (v, n) => (Array.isArray(v) ? v : []).slice(0, 6).map(x => str(x, n));
 
-function makeKv(kv) {
+export function makeKv(kv) {
     const ctx = { ops: 0, skipped: new Set() };
     ctx.keys = async (prefix, what) => {
         const keys = []; let cursor;

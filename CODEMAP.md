@@ -47,8 +47,9 @@ The signed-in portal: LSH Academy Index, dashboard, progress, attendance, orient
 | `portal.js` | 1101 | Public-portal runtime: registration/login, password validation, input filters, sound engine, full-screen alert, site lock/pause UI, pings, and the consolidated /api/live poller. attemptLogin keeps staffView from /api/login and lands a Staff sign-in on /core.html. |
 | `programs.html` | 1099 | LSH Academy Index: grouped program cards with access request/approve flow, SSO launch wake-up, admin queue, client-side certificate PDF. |
 | `progress.html` | 138 | Admin Trainee Progress & Feedback shell: admin gate, styles and hero; all rendering lives in progress-records.js. Also the 👁 staff view, read-only (staff-view.js). |
+| `staff-report.html` | 157 | 🎓 Admin-only Staff CLE completion report over /api/staff-report: status, progress, score and completion date per person per staff course; filters, CSV (formula-injection quoting), print. Linked from the Staff CLE Index for admins. |
 | `survey.html` | 72 | 📝 Training Survey (trainee bar, System Management): TrainerPulse's survey framed in a Portal page, with the trainee's batch in its address; sizes the frame and scrolls to what the survey asks for. Signed-in only; nothing is saved on the Portal. |
-| `nexus-tour.html` | 129 | 🎬 Nexus Navigation Tour (first card, before the Legal VA Foundational Track): the orientation video with chapters and captions, from `tour/`; signed-in only. |
+| `nexus-tour.html` | 129 | 🎬 Nexus Navigation Tour (a text link above the tools on LSH Academy Index): the orientation video with chapters and captions, from `tour/`; signed-in only. |
 | `simulators.html` | 299 | LSH Elev8 hub: card grid from the SIMULATORS array plus recent results table (admin sees all trainees). |
 | `batch-picker.js` | 55 | Master Control → Program Access & Accounts: each trainee list shows a Batch dropdown and one batch at a time, instead of every batch's table stacked. |
 | `google-gate.js` | 73 | The @legalsupporthelp.com Google step on the two sign-in pages (trainee-login.html, admin-login.html); its config comes from /api/auth-config. |
@@ -321,6 +322,7 @@ Sim results and reviews, program progress, attendance, the AI gateway and its bu
 | `functions/api/program-progress.js` | 473 | Admin cross-program progress: reads course KV trainee/feedback/tfeedback under a 950-op budget, merges D1 simulator/calsim/gcal-review/submission summaries; archive/restore/Save-to-Drive of batches with D1 snapshots. (The GET is open to the 👁 staff view: allowStaffRead; archive / restore / Drive stay admin-only.) |
 | `functions/api/progress.js` | 124 | Portal activity progress: per-trainee completion %, pending checks and average score; admin gets everyone, a trainee gets self + batch average. |
 | `functions/api/referrals.js` | 197 | Public referral intake (honeypot, origin check, hourly per-IP limit, magic-byte CV validation, 1 MB D1 parts) plus admin list/download/status/delete. |
+| `functions/api/staff-report.js` | 126 | Admin-only GET for the Staff CLE completion report: reads each staff course's KV records and who was given it; standing() decides Completed / Check not passed / In progress / Not started. Read-only. |
 | `functions/api/sim-ai.js` | 31 | AI endpoint for the Portal's own simulators: session (or guardPublicSim) then runAi with the shared budget. |
 | `functions/api/sim-results.js` | 134 | Sim results store (D1 simulator_results): POST saves a run, GET returns admin's latest 200 or the user's own 50. |
 | `functions/api/submissions.js` | 296 | Activity submissions: trainee SUBMIT with server-side objective grading (auto-finalize unless essay), waitUntil AI review, admin GRADE. |
@@ -412,6 +414,8 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/sso-audience.mjs` | 132 | A sign-in ticket is for one program or tool (p) and carries the full registered name; launch.js lists every program of _programs.js. |
 | `.github/scripts/sso-frame.mjs` | 75 | A simulator in a frame beside a lesson stays signed in; its cookie cannot be used cross-site. |
 | `.github/scripts/staff-edition.mjs` | 95 | Staff editions (COURSE-PROGRAMS.md "Staff editions"): hidden from trainees, granted by an admin or (Staff Foundational) open to an account only an admin ticked Staff, results to the staff course. |
+| `.github/scripts/staff-report.mjs` | 78 | 🎓 The completion report's figures and who may read them. |
+| `.github/scripts/staff-report.cjs` | 40 | 🎓 The completion report page in a browser. |
 | `.github/scripts/staff-login.mjs` | 184 | 👁 The LSH Staff sign-in: only accounts ticked Staff (the plain message for a trainee; an admin to the Admin sign-in; the Trainee sign-in still gives a Staff account the plain trainee session); the staff session reads program-progress, attendance, heartbeat, activity-logs and core/progress/attendance pages, and gets 403 on every admin write and other admin read; GET-only; unticking ends it; admins and trainees unchanged. |
 | `.github/scripts/submission-marks.mjs` | 92 | ✓ / ✗ per question on a trainee's graded submission, without handing them the answer key. |
 | `.github/scripts/username-case.mjs` | 68 | Usernames match without regard to capitals. |
