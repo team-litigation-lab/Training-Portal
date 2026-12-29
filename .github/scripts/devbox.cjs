@@ -1,4 +1,5 @@
-// LSH Devbox (devbox): every page of the twelve replicas draws without an error or sideways scrolling; every mock
+// LSH Devbox (devbox): every page of the fourteen replicas draws without an error or sideways scrolling (and the two newest fit a
+// 1366×768 window without the page scrolling); every mock
 // document listed has text; a practice task counts only on the matter it names and with what it asks for; each finished replica saves one
 // score to the signed-in account, and a score that didn't save is never called saved; two trainees on one computer keep separate work.
 // Usage: node .github/scripts/devbox.cjs   (from the repository root; needs `npm i playwright`)
@@ -24,7 +25,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(fs.readFileSync(f));
 });
 (async () => {
-    await new Promise(r => server.listen(0, r));
+    await new Promise(r => server.listen(+process.env.PORT || 0, r));
     const base = `http://localhost:${server.address().port}`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     const open = async (width, ctx) => {
@@ -52,26 +53,26 @@ const server = http.createServer(async (req, res) => {
     await shot('start');
     // the start page is a Portal page: the theme, the hero with its logo, and cards that fill the window's width
     // (and again in a much wider lettering, for a network that blocks the web fonts)
-    // (twelve cards, four across on a desktop)
+    // (fourteen cards, four across on a desktop, the last two sharing their row)
     for (const [w, font] of [[1903], [1366], [375], [1903, 'DejaVu Sans'], [1366, 'DejaVu Sans'], [1190, 'DejaVu Sans'], [375, 'DejaVu Sans']]) { await p.setViewportSize({ width: w, height: 850 }); await p.evaluate(f => { let e = document.getElementById('t-wide') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 't-wide' })); e.textContent = f ? `#lab .sys, #lab .sys * { font-family: '${f}', Verdana !important; }` : ''; }, font || ''); const l = await p.evaluate(() => { const r = [...document.querySelectorAll('#lab .sys')].map(e => e.getBoundingClientRect()), rows = {}; r.forEach(x => { (rows[Math.round(x.top)] = rows[Math.round(x.top)] || []).push(x); }); return { theme: !!document.querySelector('link[href*="theme.css"]'), logo: !!document.querySelector('.sim-hero > .lsh-hero-logo'), n: r.length, full: Object.values(rows).every((x, i, l) => x[0].left < 60 && (i && i === l.length - 1 || innerWidth - x.at(-1).right < 60)), across: Math.max(...Object.values(rows).map(x => x.length)), cut: [...document.querySelectorAll('#lab .sys .tag, #lab .sys .spec, #lab .sys')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map(e => e.innerText) }; });
-        if (!l.theme || !l.logo || l.n !== 12 || (w > 1179 && l.across !== 4) || !l.full || l.cut.length) fail(`the start page at ${w}px is not the standard full-width look: ${JSON.stringify(l)}`); }
+        if (!l.theme || !l.logo || l.n !== 14 || (w > 1179 && l.across !== 4) || !l.full || l.cut.length) fail(`the start page at ${w}px is not the standard full-width look: ${JSON.stringify(l)}`); }
     await p.evaluate(() => document.getElementById('t-wide').remove());
     await p.setViewportSize({ width: 1360, height: 850 });
     const miss = await p.evaluate(() => { const o = []; for (const m of window.CMS_DATA.SEED) { const f = window.CMS_FILES[m.id] || {}; for (const d of m.docs) if (!f[d[0]]) o.push(`${m.id}: ${d[0]} has no text`); for (const n in f) if (!m.docs.some(d => d[0] === n)) o.push(`${m.id}: ${n} is not listed`); } return o; });
     miss.forEach(fail);
     const brand = await p.innerText('.sim-top .sim-title'); if (!/lsh devbox/i.test(brand)) fail(`the top bar says ${brand}, not LSH Devbox`);
     const colours = await p.evaluate(async () => { const o = {}; for (const k of Object.keys(window.CMSLab.SYSTEMS)) { location.hash = k; await new Promise(r => setTimeout(r, 40)); o[getComputedStyle(document.getElementById('lab-sys')).getPropertyValue('--ac').trim()] = k; } location.hash = 'start'; return Object.keys(o).length; });
-    const named = await p.evaluate(async () => { const o = [], bad = /clio|actionstep|leap|filevine|mycase|smokeball|practice ?panther|lawconnect|infotrack|autotime|smart ?advocate|quick ?books|intuit|case ?peer|\b8am\b|cloud ?lex/i, L = window.CMSLab, look = h => { const e = document.getElementById('lab'), t = [...e.querySelectorAll('.like')].reduce((s, x) => s.replace(x.innerText, ''), e.innerText) + [...e.querySelectorAll('[title],[aria-label],[placeholder]')].map(x => x.title + x.ariaLabel + x.placeholder).join(' ') + document.title + location.hash; if (bad.test(t)) o.push(h + ': ' + t.match(bad)[0]); };
+    const named = await p.evaluate(async () => { const o = [], bad = /clio|actionstep|leap|filevine|mycase|smokeball|practice ?panther|lawconnect|infotrack|autotime|smart ?advocate|quick ?books|intuit|case ?peer|\b8am\b|cloud ?lex|law ?matics|litify|sales ?force/i, L = window.CMSLab, look = h => { const e = document.getElementById('lab'), t = [...e.querySelectorAll('.like')].reduce((s, x) => s.replace(x.innerText, ''), e.innerText) + [...e.querySelectorAll('[title],[aria-label],[placeholder]')].map(x => x.title + x.ariaLabel + x.placeholder).join(' ') + document.title + location.hash; if (bad.test(t)) o.push(h + ': ' + t.match(bad)[0]); };
         for (const h of ['start', ...Object.entries(L.SYSTEMS).flatMap(([k, s]) => { const m = L.state.m[0].id; return [...s.nav.map(n => `${k}-${n[0]}`), ...(typeof s.tabs === 'function' ? s.tabs(L.state.m[0]) : s.tabs).map(t => `${k}-m-${m}-${t[0]}`)]; })]) { location.hash = h; await new Promise(r => setTimeout(r, 6)); look(h); }
         for (const s of Object.values(L.SYSTEMS)) if (!/^Nexus /.test(s.n) || !s.about) o.push(s.n + ' needs a Nexus name and a description'); location.hash = 'start'; return o; });
     // (each start card names the system it is modelled on, in its own line; a vendor name anywhere else fails)
     const like = await p.evaluate(() => [...document.querySelectorAll('#lab .sys')].map(e => (e.querySelector('.like') || {}).innerText).join('|'));
-    if (like !== ['Clio (new combined menu)', 'Actionstep', 'LEAP', 'Filevine', 'MyCase', 'Smokeball', 'PracticePanther', 'SmartAdvocate', 'QuickBooks Online', 'CASEpeer', 'Clio Manage', 'CloudLex'].map(x => 'Modelled on ' + x).join('|')) fail('the cards name the wrong systems: ' + like);
+    if (like !== ['Clio (new combined menu)', 'Actionstep', 'LEAP', 'Filevine', 'MyCase', 'Smokeball', 'PracticePanther', 'SmartAdvocate', 'QuickBooks Online', 'CASEpeer', 'Clio Manage', 'CloudLex', 'Lawmatics', 'Litify'].map(x => 'Modelled on ' + x).join('|')) fail('the cards name the wrong systems: ' + like);
     // (Sandy, December 2026: big, bold text on every screen)
     const small = await p.evaluate(async () => { const o = []; for (const [k, s] of Object.entries(window.CMSLab.SYSTEMS)) for (const h of [...s.nav.map(n => `${k}-${n[0]}`), `${k}-m-${window.CMSLab.state.m[0].id}`]) { location.hash = h; await new Promise(r => setTimeout(r, 6)); for (const e of document.querySelectorAll('#lab-sys *')) { const c = getComputedStyle(e); if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.checkVisibility() && (parseFloat(c.fontSize) < 12.5 || +c.fontWeight < 600)) o.push(`${h}: ${e.textContent.trim().slice(0, 30)} is ${c.fontSize}, weight ${c.fontWeight}`); } } location.hash = 'start'; return o; });
     small.slice(0, 8).forEach(x => fail('text is too small or too thin, ' + x));
     named.slice(0, 5).forEach(n => fail('a vendor name shows, ' + n));
-    if (colours !== 12) fail(`the twelve replicas share colours (${colours} different), so they no longer look like different systems`);
+    if (colours !== 14) fail(`the fourteen replicas share colours (${colours} different), so they no longer look like different systems`);
     const receipt = await p.evaluate(() => 's' + Object.values(window.CMSLab.state.m.find(m => m.id === 'ferreira').f).findIndex(g => g.some(r => r[0] === 'Receipt number')));
     const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(60); };
     const act = (a, x = '') => p.click(`#lab [data-a=${a}]${x}`);
@@ -167,11 +168,41 @@ const server = http.createServer(async (req, res) => {
     await go('docket-m-prescott-det'); await act('nxds', '[data-k=med]'); await act('pxa', '[data-p=nxadd] >> nth=0'); await px({ n: 'Golden Triangle Regional Hospital', d: '2023-10-24' });
     await go('docket-msgr-prescott'); await form('nxmsg', { x: 'Please keep the box. It is evidence.' });
     await go('docket-intake'); await p.click('#lab tr:has-text("Owen Pratt") [data-p=nxmig]'); if (!/possible conflict/.test(await p.innerText('#lab-dlg'))) fail('an intake against a client of the firm could be accepted'); await act('shut'); await p.click('#lab tr:has-text("Marisol Vega") [data-p=nxmig]'); await p.click('#lab-dlg footer button.go'); await p.waitForTimeout(60); if (!/Vega v\. Parrish/.test(await p.innerText('#lab .mx h1'))) fail('the migrated intake did not open as a matter');
+    // Nexus Intake: a lead with a conflict is never qualified or hired, the consultation is the one the form asks for, and a lead is hired only once the agreement is signed
+    await go('intake-lead-lw2'); await shot('intake'); await act('pxa', '[data-p=lwq]'); await px({ area: 'family', q: 'Qualified' });
+    if (!/Possible conflict/.test(await toastText())) fail('a lead with a conflict could be qualified'); await act('shut', ' >> nth=0'); await expect('intake', 0, 'a lead with a conflict');
+    await go('intake-lead-lw1'); await act('pxa', '[data-p=lwq]'); await px({ area: 'business', q: 'Qualified' }); await expect('intake', 0, 'the wrong practice area');
+    await act('pxa', '[data-p=lwq]'); await px({ area: 'family', q: 'Qualified' });
+    await act('pxa', '[data-p=lwappt][data-i]'); await px({ ty: 'Initial consultation', d: '2026-12-10', t: '10:00', who: 'Elena Whitmore' }); await expect('intake', 1, 'a consultation at the wrong time');
+    await act('pxa', '[data-p=lwappt][data-i]'); await px({ ty: 'Initial consultation', d: '2026-12-10', t: '16:00', who: 'Elena Whitmore' });
+    await act('pxa', '[data-p=lwenr][data-i]'); await px({ a: 'w3' }); await expect('intake', 2, 'the wrong automation'); await act('pxa', '[data-p=lwenr][data-i]'); await px({ a: 'w2' });
+    if (!/Family law intake questionnaire\s*Sent/.test(await p.innerText('#lab main'))) fail('the automation did not send the intake questionnaire');
+    await form('lwlog', { s: 'Hearing', x: 'Hearing on 12/22/2026' }); await expect('intake', 3, 'the wrong hearing date'); await form('lwlog', { s: 'Hearing', x: 'Hearing notice: Dept. 5, 12/21/2026, 8:30 a.m.' }); await shot('intake-lead');
+    await go('intake-lead-lw4'); await act('pxa', '[data-p=lwhire]'); if (!/not signed/.test(await p.innerText('#lab-dlg'))) fail('a lead with an unsigned agreement could be hired'); await act('shut', ' >> nth=0');
+    await go('intake-lead-lw2'); await act('pxa', '[data-p=lwhire]'); if (!/possible conflict/.test(await p.innerText('#lab-dlg'))) fail('a lead with a conflict could be hired'); await act('shut', ' >> nth=0'); await expect('intake', 4, 'a hire that was refused');
+    await go('intake-lead-lw3'); await act('pxa', '[data-p=lwhire]'); await px({ area: 'estate' }); await p.waitForTimeout(60);
+    if (!/^#intake-m-n/.test(await p.evaluate(() => location.hash)) || !/Kim Family Trust/.test(await p.innerText('#lab .lh h1'))) fail('the hired lead did not open as a matter'); await go('intake-list'); await shot('intake-pipeline');
+    // Nexus Record: a record counts only when opened from the list view; the path, the activity panel and the damages list
+    await go('record-m-prescott'); await expect('record', 0, 'a record opened without the list view');
+    await go('record-list'); await p.fill('#lab #find', 'Prescott'); await p.click('#lab a[data-a=rcopen][data-m=prescott]'); await p.waitForTimeout(60);
+    await act('lfpick', '[data-k="4"]'); await act('lfdone'); await expect('record', 1, 'the wrong stage'); await act('lfpick', '[data-k="3"]'); await act('lfdone');
+    if (!/Discovery/.test(await p.innerText('#lab .pth .now'))) fail('the path did not move to Discovery');
+    const lfa = async (k, o) => { await act('lfac', `[data-k=${k}]`); for (const [n, v] of Object.entries(o)) { const e = p.locator('#lfa-' + n); if (await e.evaluate(x => x.tagName) === 'SELECT') await e.selectOption(v); else await e.fill(v); } await p.click(`#lab form[data-f=lf${k}] button.go`); await p.waitForTimeout(40); };
+    await lfa('task', { s: 'Request the radiation records', due: '2026-12-30' }); await expect('record', 2, 'a task due too late'); await lfa('task', { s: 'Request the radiation records', due: '2026-12-14' });
+    await lfa('call', { who: 'Dr. Amara Nwosu', x: 'Told her to keep the box' }); await expect('record', 3, 'a call with the wrong person'); await lfa('call', { who: 'Tanya Prescott', x: 'Told her to keep the relaxer box. It is evidence.' }); await shot('record');
+    await go('record-m-prescott-dmg'); await act('pxa', '[data-p=lfdmg]'); await px({ ty: 'Medical Bills', n: 'Golden Triangle Regional Hospital', amt: '48912' }); await expect('record', 4, 'the wrong amount');
+    await p.click('#lab .car summary'); await p.click('#lab .car[open] [data-p=lfdmg]'); await px({ amt: '48912.40' }); if (!/Total billed\s*\$48,912\.40/.test(await p.innerText('#lab main'))) fail('the damages total is wrong');
     await p.waitForTimeout(700);
     for (const k of await p.evaluate(() => Object.keys(window.CMSLab.SYSTEMS))) await expect(k, 5, 'every task done as asked');
     const got = rows.map(r => `${r.scenario} ${r.score}`).sort();
-    if (got.length !== 12 || !rows.every(r => r.simulator === 'LSH Devbox' && r.score === 100 && r.who && r.who.name === 'Lei Abut')) fail(`expected twelve scores of 100 for the signed-in trainee, got ${JSON.stringify(got)}`);
+    if (got.length !== 14 || !rows.every(r => r.simulator === 'LSH Devbox' && r.score === 100 && r.who && r.who.name === 'Lei Abut')) fail(`expected fourteen scores of 100 for the signed-in trainee, got ${JSON.stringify(got)}`);
     await go('file-delgado'); await shot('casefile');
+    // the two newest replicas fit a 1366×768 laptop window: the page never scrolls, only the replica's own panes do
+    { const q = await open(1366); await q.setViewportSize({ width: 1366, height: 768 }); await q.waitForTimeout(100);
+        const tall = await q.evaluate(async () => { const L = window.CMSLab, o = [], hs = ['intake-lead-lw1', 'intake-lead-lw3', 'intake-auto-w2'];
+            for (const k of ['intake', 'record']) { const s = L.SYSTEMS[k]; hs.push(...s.nav.map(n => `${k}-${n[0]}`)); for (const id of ['castellanos', 'prescott']) hs.push(...s.tabs.map(t => `${k}-m-${id}-${t[0]}`)); }
+            for (const h of hs) { location.hash = h; await new Promise(r => setTimeout(r, 30)); const d = document.documentElement.scrollHeight - innerHeight; if (d > 1) o.push(`${h} scrolls the window by ${d}px`); } return o; });
+        tall.slice(0, 8).forEach(t => fail('at 1366×768, ' + t)); await q.context().close(); }
     // 3. the next trainee on the same computer starts clean; the first one's work is still theirs
     user = 'msantos'; await p.evaluate(() => sessionStorage.clear()); await p.goto(base + URL_); await p.waitForSelector('#lab .cards');
     if (await p.evaluate(() => Object.keys(window.CMSLab.state.did).length)) fail('a second trainee inherited the first one’s practice');
@@ -182,5 +213,5 @@ const server = http.createServer(async (req, res) => {
     if (SHOTS) { await p.setViewportSize({ width: 390, height: 844 }); await go('connect-m-castellanos-docs'); await shot('phone'); await p.setViewportSize({ width: 1366, height: 768 }); await p.goto(base + '/programs.html'); await p.waitForTimeout(1200); await shot('index'); }
     await browser.close(); server.close();
     if (failures.length) { console.log(`${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
-    console.log('LSH Devbox test passed: every page draws, every document opens, 60 practice tasks count only as asked, twelve scores saved to the account, and two trainees on one computer stay apart.');
+    console.log('LSH Devbox test passed: every page draws, every document opens, 70 practice tasks count only as asked, fourteen scores saved to the account, and two trainees on one computer stay apart.');
 })().catch(e => { console.log(failures.join('\n')); console.error(e); process.exit(1); });
