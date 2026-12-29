@@ -1051,7 +1051,7 @@
                  'FLASH CARDS', 'BOOKKEEPING', 'WEBSITE MANAGEMENT', 'SOCIAL MEDIA MANAGEMENT', 'STAFF CLE'] }   // (📬 Your Daily Digest in Social Media Management's old place, the trainer's swap)
     ];
     // 🧑‍💼 The Staff CLE Index (this page at ?index=staff): only the staff editions, each the course's own site, self-paced. An admin is
-    // sent all of them (api/topics.js), staff only the ones they were granted, a trainee none: then there is no card and nothing here.
+    // sent all of them (api/topics.js), staff the ones they were granted (and, ticked Staff, Staff Foundational), a trainee none: then there is no card and nothing here.
     const STAFF_INDEX = new URLSearchParams(location.search).get('index') === 'staff';
     const isStaffTopic = (t) => /^STAFF /.test(t.key);
     const STAFF_GROUPS = [

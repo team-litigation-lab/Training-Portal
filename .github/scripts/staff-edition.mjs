@@ -1,11 +1,12 @@
-// 🧑‍💼 Staff editions (COURSE-PROGRAMS.md "Staff editions"): hidden from trainees, granted by an admin, results to the staff course.
+// 🧑‍💼 Staff editions (COURSE-PROGRAMS.md "Staff editions"): hidden from trainees, granted by an admin (or, for STAFF FOUNDATIONAL, an
+// account an admin ticked Staff: users.is_staff, set only through api/update-user.js), results to the staff course.
 // Run: node --no-warnings .github/scripts/staff-edition.mjs   (from the repository root)
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 const failures = [], ck = (ok, m) => { if (!ok) failures.push(m); };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'staff-')); fs.cpSync('functions', path.join(tmp, 'functions'), { recursive: true }); fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
 const load = (f) => import(pathToFileURL(path.join(tmp, 'functions', f)).href);
-const [topics, launch, sims, calls, drafts, u] = await Promise.all(['api/topics.js', 'api/launch.js', 'api/sim-results.js', 'api/call-results.js', 'api/drafting-drafts.js', '_utils.js'].map(load));
+const [topics, launch, sims, calls, drafts, u, upd, usersApi] = await Promise.all(['api/topics.js', 'api/launch.js', 'api/sim-results.js', 'api/call-results.js', 'api/drafting-drafts.js', '_utils.js', 'api/update-user.js', 'api/users.js'].map(load));
 const KEY = 'STAFF FOUNDATIONAL';
 const sql = new DatabaseSync(':memory:');
 sql.exec(`CREATE TABLE users (id INTEGER, username TEXT, first_name TEXT, mi TEXT, last_name TEXT, suffix TEXT, email TEXT, status TEXT, user_type TEXT, batch_id TEXT, training_start_date TEXT, created_at TEXT, password TEXT);
@@ -15,12 +16,12 @@ CREATE TABLE activity_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_username 
 CREATE TABLE topics (key TEXT PRIMARY KEY, name TEXT NOT NULL, sort_order INTEGER);
 CREATE TABLE trainee_topic_access (trainee_username TEXT, topic_key TEXT REFERENCES topics(key), status TEXT, requested_at TEXT, decided_at TEXT, decided_by TEXT, PRIMARY KEY (trainee_username, topic_key));
 INSERT INTO topics VALUES ('STANDARD TRAINING','Legal VA Foundational Track',1); INSERT INTO site_state VALUES (1,0,NULL,0,NULL);
-INSERT INTO users VALUES (1,'stella','Stella',NULL,'Staff',NULL,'s@x','Approved','Trainee','B100126',NULL,NULL,NULL),(2,'tina','Tina',NULL,'Trainee',NULL,'t@x','Approved','Trainee','B100126',NULL,NULL,NULL),(3,'boss','Boss',NULL,'Ana',NULL,'b@x','Approved','Admin','B1',NULL,NULL,NULL);
+INSERT INTO users VALUES (1,'stella','Stella',NULL,'Staff',NULL,'s@x','Approved','Trainee','B100126',NULL,NULL,NULL),(2,'tina','Tina',NULL,'Trainee',NULL,'t@x','Approved','Trainee','B100126',NULL,NULL,NULL),(3,'boss','Boss',NULL,'Ana',NULL,'b@x','Approved','Admin','B1',NULL,NULL,NULL),(4,'sam','Sam',NULL,'Staffer',NULL,'m@x','Approved','Trainee','B100126',NULL,NULL,NULL);
 INSERT INTO heartbeats SELECT username, first_name, batch_id, user_type, NULL, datetime('now') FROM users; PRAGMA foreign_keys = ON;`);
 const prepare = (q) => { let a = []; const o = { bind: (...x) => { a = x; return o; }, run: async () => sql.prepare(q).run(...a), first: async () => sql.prepare(q).get(...a) || null, all: async () => ({ results: sql.prepare(q).all(...a) }) }; return o; };
 const kv = new Map(), KV = { get: async (k, t) => { const v = kv.get(k); return v == null ? null : t === 'json' ? JSON.parse(v) : v; }, put: async (k, v) => { kv.set(k, v); }, delete: async (k) => { kv.delete(k); }, list: async ({ prefix = '' } = {}) => ({ keys: [...kv.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }) };
 const env = { DB: { prepare }, TRAINING_DB: { prepare }, COURSE_KV: KV, SESSION_SECRET: 'x', PORTAL_SSO_SECRET: 'sso', AI_GATEWAY_SECRET: 'gw' };
-const cookie = {}; for (const [n, t] of [['stella', 'Trainee'], ['tina', 'Trainee'], ['boss', 'Admin']]) cookie[n] = 'lsh_session=' + await u.createSessionToken({ username: n, userType: t, fullName: n, batchId: 'B100126' }, env.SESSION_SECRET);
+const cookie = {}; for (const [n, t] of [['stella', 'Trainee'], ['tina', 'Trainee'], ['boss', 'Admin'], ['sam', 'Trainee']]) cookie[n] = 'lsh_session=' + await u.createSessionToken({ username: n, userType: t, fullName: n, batchId: 'B100126' }, env.SESSION_SECRET);
 const req = (url, who, body, h = {}) => new Request('https://x' + url, { method: body ? 'POST' : 'GET', headers: Object.assign({ 'Content-Type': 'application/json' }, who ? { cookie: cookie[who] } : {}, h), body: body ? JSON.stringify(body) : undefined });
 const list = async (who) => (await (await topics.onRequestGet({ request: req('/api/topics', who), env, waitUntil: () => {} })).json()).topics.map(t => t.key);
 const act = async (who, b) => (await topics.onRequestPost({ request: req('/api/topics', who, Object.assign({ topicKey: KEY }, b)), env })).status;
@@ -35,6 +36,27 @@ ck(await act('boss', { action: 'GRANT', traineeUsername: 'stella' }) === 200, 'a
 ck((await list('stella')).includes(KEY), 'granted staff do not see it');
 const o = await open('stella'); const tk = o.at && JSON.parse(Buffer.from(new URL(o.at).searchParams.get('ticket').split('.')[0], 'base64url').toString());
 ck(o.status === 302 && o.at.startsWith('https://staffcle.legalsupporthelp.workers.dev/') && tk.p === KEY, `granted staff cannot open it: ${o.status}`);
+
+// 🧑‍💼 the Staff checkbox (users.is_staff): only an admin ticks it (api/update-user.js); a ticked account sees and opens STAFF
+// FOUNDATIONAL without a grant, and no other staff edition; an unticked trainee still doesn't, a granted one still does
+const edit = async (who, body) => (await upd.onRequestPost({ request: req('/api/update-user', who, body), env })).status;
+const staffCol = (n = 'sam') => { try { return sql.prepare('SELECT is_staff FROM users WHERE username = ?').get(n)?.is_staff; } catch (e) { return undefined; } };
+ck(!(await list('sam')).includes(KEY) && (await open('sam')).status === 403, 'an unticked trainee sees or opens the staff edition before an admin ticks Staff');
+ck(await edit('sam', { userId: 4, isStaff: true }) !== 200 && Number(staffCol() || 0) !== 1, 'a trainee can tick Staff on their own account');
+ck(await edit('tina', { userId: 4, isStaff: true }) !== 200 && Number(staffCol() || 0) !== 1, 'a trainee can tick Staff on someone else');
+ck(await edit('boss', { userId: 4, isStaff: true }) === 200 && Number(staffCol()) === 1, 'an admin cannot tick Staff (users.is_staff not saved)');
+ck(Number(staffCol('tina') || 0) === 0, 'ticking one account ticked another');
+const ul = await (await usersApi.onRequestGet({ request: req('/api/users', 'boss'), env, waitUntil: () => {} })).json();
+ck(Array.isArray(ul) && ul.find(x => x.username === 'sam')?.isStaff === true && ul.find(x => x.username === 'tina')?.isStaff === false, 'the admin account list does not say who is Staff');
+ck((await (await usersApi.onRequestGet({ request: req('/api/users', 'sam'), env, waitUntil: () => {} }))).status !== 200, 'a trainee can read the account list');
+ck((await list('sam')).includes(KEY), 'a Staff-ticked account is not sent STAFF FOUNDATIONAL');
+const so = await open('sam'); const stk = so.at && JSON.parse(Buffer.from(new URL(so.at).searchParams.get('ticket').split('.')[0], 'base64url').toString());
+ck(so.status === 302 && so.at.startsWith('https://staffcle.legalsupporthelp.workers.dev/') && stk.p === KEY, `a Staff-ticked account cannot open STAFF FOUNDATIONAL without a grant: ${so.status}`);
+ck(!sql.prepare('SELECT 1 FROM trainee_topic_access WHERE trainee_username = ?').get('sam'), 'ticking Staff wrote a grant instead of using the marker');
+ck(!(await list('tina')).includes(KEY) && (await open('tina')).status === 403, 'an unticked trainee sees or opens the staff edition once someone else is Staff');
+ck((await list('stella')).includes(KEY) && (await open('stella')).status === 302, 'a granted (unticked) account lost the staff edition');
+ck(await edit('boss', { userId: 4, isStaff: false }) === 200 && !(await list('sam')).includes(KEY) && (await open('sam')).status === 403, 'unticking Staff leaves the staff edition open');
+ck(await edit('boss', { userId: 4, isStaff: true }) === 200, 'an admin cannot tick Staff again');
 
 kv.set('ftstaff:trainee:stella-staff--b100126', '{}'); kv.set('ft:trainee:tina-trainee--b100126', '{}');
 const sim = async (who, program) => (await (await sims.onRequestPost({ request: req('/api/sim-results', who, { simulator: 'Google Calendar', score: 80, who: { program } }), env })).json()).course;
@@ -59,6 +81,7 @@ for (const key of others) {
     ck(launch.SSO_PROGRAMS[key] === launch.SSO_PROGRAMS[key.slice(6)], `${key}: not the course's own address`);
     ck((await list('boss')).includes(key), `${key}: an admin is not sent it`);
     ck(!(await list('tina')).includes(key) && !(await list('stella')).includes(key), `${key}: someone not granted it is sent it`);
+    ck(!(await list('sam')).includes(key) && (await go('sam')).status === 403, `${key}: ticking Staff opens it without a grant (only STAFF FOUNDATIONAL is open to Staff)`);
     ck(await act('stella', { action: 'REQUEST_ACCESS', topicKey: key }) === 403 && (await go('stella')).status === 403, `${key}: opens or can be requested without a grant`);
     ck(await act('boss', { action: 'GRANT', traineeUsername: 'stella', topicKey: key }) === 200, `${key}: an admin cannot grant it`);
     const g = await go('stella'), t = g.at && JSON.parse(Buffer.from(new URL(g.at).searchParams.get('ticket').split('.')[0], 'base64url').toString());
@@ -69,4 +92,4 @@ const page = fs.readFileSync('programs.html', 'utf8'), groups = page.slice(page.
 for (const key of [KEY, ...others]) ck(groups.includes(`'${key}'`), `${key}: no card on the Staff CLE Index`);
 ck(page.includes("'STAFF CLE'] }") && page.includes('href="/programs.html?index=staff"'), 'the LSH Academy Index has no Staff CLE card');
 if (failures.length) { console.error('Staff edition FAILED:\n - ' + failures.join('\n - ')); process.exit(1); }
-console.log('Staff edition: hidden from trainees, granted by an admin, opened with its own ticket; staff results go to the staff course and trainees\' stay in theirs.');
+console.log('Staff edition: hidden from trainees, granted by an admin (Staff Foundational open to accounts an admin ticked Staff), opened with its own ticket; staff results go to the staff course and trainees\' stay in theirs.');
