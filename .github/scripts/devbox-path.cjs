@@ -1,6 +1,6 @@
-// LSH Devbox, the client path (devbox/path.js): nothing is added until it is started; its twelve steps are done through the screens of four systems, wrong
-// entries never count, each system shows what was done in the one before, no prototype's own task is ticked, one score is saved, work survives a reload,
-// a wrongly reported Medicare case can be taken back, and Start this path over removes only the path's things.
+// LSH Devbox, the client paths (devbox/path.js and path-family.js): nothing is added until a path is started; the steps are done through the screens of
+// four systems, wrong entries never count, each system shows what was done in the one before, no prototype's own task is ticked, each path saves its own
+// score, work survives a reload, one path never changes the other, and Start this path over removes only that path's things.
 // Usage: node .github/scripts/devbox-path.cjs   (from the repository root; needs `npm i playwright`; SHOTS=folder also takes pictures)
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
@@ -33,13 +33,14 @@ const server = http.createServer(async (req, res) => {
     const next = async () => { await click('.pathbar a.go'); };   // (the bar's own link must lead to the right page)
     const fill = async o => { for (const [k, v] of Object.entries(o)) { const e = p.locator(`#lab dialog[open] [name="${k}"], #lab main form [name="${k}"], #lab .rcv form [name="${k}"]`).first(); if (await e.evaluate(x => x.tagName) === 'SELECT') await e.selectOption(v); else await e.fill(v); } };
     const save = () => click('dialog[open] form footer button.go, dialog[open] form button:not([type=button])');
-    const steps = async (n, what) => { await settle(); const l = await st(() => (window.CMSLab.state.did.path || []).length); if (l !== n) { fail(`${what}: ${l} steps done, not ${n}`); throw new Error('stopped at ' + what); } };
+    let KEY = 'path';
+    const steps = async (n, what) => { await settle(); const l = await p.evaluate(k => (window.CMSLab.state.did[k] || []).length, KEY); if (l !== n) { fail(`${what}: ${l} steps done, not ${n}`); throw new Error('stopped at ' + what); } };
     const bar = async (re, what) => { const t = await p.innerText('#lab .pathbar'); if (!re.test(t)) fail(`${what}: the bar says ${t}`); };
     const shot = async n => { if (SHOTS) { await p.waitForTimeout(300); await p.screenshot({ path: `${SHOTS}/${n}.png` }); } };
     const wide = async what => { for (const w of [1360, 700, 375]) { await p.setViewportSize({ width: w, height: 900 }); await settle(); if (await st(() => document.documentElement.scrollWidth > innerWidth + 1)) fail(`${what} scrolls sideways at ${w}px`); } await p.setViewportSize({ width: 1360, height: 900 }); await settle(); };
     const load = async () => { await p.goto(`http://localhost:${server.address().port}/devbox/index.html`, { waitUntil: 'load' }); await p.waitForSelector('#lab .pathcard'); };
     try {
-        await load(); await shot('start'); await wide('the start page');
+        await load(); await shot('start'); await wide('the start page'); if (await p.locator('#lab .pathcard').evaluate(e => e.offsetHeight) > 70) fail('the client paths take more than one row on the start page');
         await go('intake-list'); if (await p.locator('#lab .pathbar').count() || /Lindgren/.test(await p.innerText('#lab'))) fail('the path shows before it is started');
         await go('path'); await wide('the path page'); await click('.pathpage [data-a=pathgo]');
         if (!/intake-lead-pl1/.test(p.url())) fail('the path does not open on the lead'); await steps(0, 'start'); await wide('the intake lead with the bar');
@@ -83,8 +84,50 @@ const server = http.createServer(async (req, res) => {
         const left = await st(() => { const s = window.CMSLab.state; return { m: s.m.length, rest: JSON.stringify([s.m, s.site]).includes('Lindgren'), old: s.site.request.r.length, rec: s.site.recovery.list.length }; }); if (left.m !== n - 1 || left.rest || left.old !== 9 || left.rec !== 7) fail('start over left or took too much: ' + JSON.stringify(left));
         for (const h of ['intake-home', 'intake-auto', 'injury-home', 'injury-tasks', 'claim-home', 'request', 'recovery-cases', 'core-home', 'start']) await go(h);
         await go('intake-list'); await click('[data-a=pathhide]'); if (await p.locator('#lab .pathbar').count()) fail('Hide left the bar');
+        // ---------- the family law path ----------
+        KEY = 'path2'; await go('efile-home'); await click('[data-a=effolder]'); if (/Fairbanks/.test(await p.innerText('#lab dialog[open]'))) fail('the family papers show before the path is started'); await click('dialog[open] [data-a=shut]');
+        await go('start'); await click('.pathcard a[href="#path2"]'); await wide('the family path page'); await click('.pathpage [data-a=pathgo]'); if (!/intake-lead-pl2/.test(p.url())) fail('the family path does not open on its lead'); await steps(0, 'start family'); await bar(/Noelle Fairbanks: step 1 of 12/, 'the family bar');
+        // 1 to 4, intake
+        await q('pi'); await steps(0, 'qualified for injury'); await q('family'); await steps(1, 'qualify family'); const quick = async k => { await click('.qa summary'); await click(`.qa [data-p=${k}]`); };
+        await quick('lwenr'); await fill({ a: 'w3' }); await save(); await steps(1, 'the estate packet'); await bar(/different form/, 'the wrong packet'); await quick('lwenr'); await fill({ a: 'w2' }); await save(); await steps(2, 'packet');
+        await click('main [data-a=lwform]'); if (!/Pasadena Courthouse/.test(await p.innerText('#lab dialog[open]'))) fail('the questionnaire does not open on the lead'); await click('dialog[open] [data-a=shut]');
+        await doc('Engagement agreement, flat fee', true); await steps(2, 'the flat fee agreement'); await doc('Engagement agreement, hourly', true); await steps(3, 'hourly agreement');
+        await click('main [data-p=lwhire]'); await fill({ name: 'Marriage of Fairbanks' }); await save(); await steps(4, 'hire family'); await bar(/MyCase/, 'MyCase is next');
+        // 5, connect: the case facts. The bar follows a saved box without a redraw
+        await next(); if (!/connect-m-n\d+-docs/.test(p.url())) fail('the bar did not open the new family case: ' + p.url()); const fm = await st(() => window.CMSLab.state.lw.leads.find(l => l.id === 'pl2').mid);
+        await click('main button.doc:has-text("Family law questionnaire")'); if (!/Elsie, age 6/.test(await p.innerText('#lab dialog[open]'))) fail('the questionnaire does not open on the case'); await click('dialog[open] [data-a=shut]');
+        await go('connect-m-' + fm); const box = async (l, v) => { const e = p.locator(`#lab main .fields label:has-text("${l}") input`); await e.fill(v); await e.dispatchEvent('change'); await settle(); };
+        await box('Children', 'Elsie, age 6'); await box('Court', 'Los Angeles Superior Court'); await steps(4, 'half the facts'); await bar(/Still empty: Protective order/, 'an empty box'); await box('Protective order', 'None'); await steps(4, 'no courthouse'); await bar(/Compare Children/, 'the wrong court'); await box('Court', 'Los Angeles Superior Court, Pasadena Courthouse'); await steps(5, 'details'); await bar(/QuickBooks Online/, 'the books are next'); await shot('family-mycase');
+        // 6, books: operating is the wrong account
+        const dep = async o => { await fill({ m: fm, ...o }); await click('dialog[open] footer button.go'); };
+        await go('books-trustl'); await click('main [data-a=bknew][data-k=deposit]'); await dep({ a: 'op', cat: 'fees', amt: '5000' }); await steps(5, 'the operating account'); await bar(/operating account/, 'operating');
+        await go('books-m-' + fm); await click('main .rowm summary'); await click('main [data-a=bkdel]'); await next(); await click('main [data-a=bknew][data-k=deposit]'); await dep({ amt: '5000' }); await steps(6, 'deposit'); await shot('family-books');
+        // 7 and 8, e-filing: case, parties, three filings, fees; the unsigned petition comes back
+        await next(); if (!/efile-start/.test(p.url())) fail('the bar did not open Start Filing: ' + p.url()); await wide('the e-filing site with the bar'); await click('[data-a=effolder]'); if (!/Fairbanks Filing Instructions/.test(await p.innerText('#lab dialog[open]'))) fail('the filing instructions are not in the folder'); await click('dialog[open] [data-a=shut]'); await click('[data-a=efnew]');
+        const pick = async (k, v) => { await p.locator('#lab #ef-' + k).selectOption(v); await settle(); }, party = async (i, o) => { await click(`[data-a=efparty][data-i="${i}"]`); await fill(o); await save(); };
+        await pick('loc', 'Los Angeles Superior Court - Pasadena Courthouse'); await pick('cat', 'Family'); await pick('ty', 'Dissolution without Minor Children'); await click('[data-a=efnext]');
+        await party(0, { f: 'Noelle', l: 'Fairbanks', at: 'Elena Whitmore' }); await party(1, { f: 'Everett', l: 'Fairbanks' }); await steps(6, 'the wrong case type'); await bar(/Compare the courthouse/, 'the wrong case type');
+        await click('.ef-steps a'); await pick('ty', 'Dissolution with Minor Children'); await click('[data-a=efnext]'); await steps(7, 'start a case'); await click('[data-a=efnext]');
+        const add = async (code, file, i) => { await click(i == null ? '[data-a=effadd]' : `[data-a=effed][data-i="${i}"]`); await p.locator('#lab input[name=ft][value="eFile Only"]').check(); await pick('code', code); await p.locator('#lab input[name=on][value="0"]').check(); await click('[data-a=efpick][data-k=m]'); await click(`dialog[open] [data-a=efuse][data-n="${file}"]`); await pick('secm', 'Public').catch(async () => { await p.locator('#lab [name=secm]').selectOption('Public'); }); await click('form[data-f=effil] .ef-end button.ef-go'); };
+        await add('Petition for Dissolution', 'Fairbanks Petition FL-100, not signed.pdf'); await add('Summons', 'Fairbanks Summons FL-110.pdf'); await add('Declaration Under UCCJEA', 'Fairbanks UCCJEA Declaration FL-105.pdf');
+        const finish = async () => { while (!/-5$/.test(p.url()) && !/-6$/.test(p.url())) { await click('[data-a=efnext]'); } if (/-5$/.test(p.url())) { await pick('pay', 'card'); await pick('res', '0'); await pick('fa', 'Elena Whitmore'); await click('[data-a=efcalc]'); await click('[data-a=efnext]'); } for (const k of ['ok', 'ok2']) await p.locator(`#lab input[name=${k}]`).check(); await click('[data-a=efsubmit]'); await settle(); await click('dialog[open] [data-a=shut]'); };
+        await finish(); await steps(7, 'the unsigned petition'); await bar(/sent the envelope back/, 'rejected envelope'); if (!/Nobody has signed it/.test(await p.innerText('#lab main'))) fail('the clerk does not say why');
+        await click('main .ef-rej [data-a=efcopy]'); while (!/-3$/.test(p.url())) await click('[data-a=efnext]'); await add('Petition for Dissolution', 'Fairbanks Petition FL-100, signed.pdf', 0); await finish(); await steps(8, 'filed'); await p.reload(); await p.waitForSelector('#lab .pathbar'); await steps(8, 'after a reload, family');
+        // 9, the stamp
+        await next(); await click('main .ef-fd [data-a=efdoc][data-k=o]'); await steps(8, 'the original, not the court copy'); await click('dialog[open] [data-a=shut]'); await click('main .ef-fd [data-a=efdoc][data-k=c]'); if (!/26PDFL02291/.test(await p.innerText('#lab dialog[open]'))) fail('the court copy has no case number'); await shot('family-stamp'); await click('dialog[open] [data-a=shut]'); await steps(9, 'stamp');
+        // 10 to 12, connect: share the right paper only, tell the client, stage and deadline
+        await next(); const sh = n => click(`main tr:has-text("${n}") [data-a=share]`); await sh('Petition FL-100, court copy'); await steps(10, 'share').catch(e => { throw e; }); await next();
+        const say = async x => { await fill({ x }).catch(async () => { await p.locator('#lab main form[data-f=msg] textarea').fill(x); }); await click('main form[data-f=msg] button.go'); };
+        await say('Your case is filed.'); await steps(10, 'no case number'); await bar(/right case number/, 'no case number'); await say('Your case is filed. The court case number is 26PDFL02291.'); await steps(11, 'tell');
+        await next(); const due = async d => { await p.locator('#lab main form[data-f=date] [name=t]').fill('Response due'); await p.locator('#lab main form[data-f=date] [name=d]').fill(d); await click('main form[data-f=date] button'); };
+        await due('2027-01-08'); await steps(11, 'the wrong day'); await bar(/Count 30 days/, 'the wrong day'); await due('2027-01-07'); await steps(11, 'no stage'); await bar(/date is right/, 'no stage'); await p.locator('#lab main select[data-c=stage]').first().selectOption('2'); await steps(12, 'served'); await bar(/finished/, 'family finished'); await shot('family-done');
+        await p.waitForFunction(() => window.CMSLab.state.sent.path2 === 100).catch(() => fail('the family score was not saved')); if (rows[0].scenario !== 'Client path: Noelle Fairbanks' || rows[0].score !== 100) fail('the saved family score is wrong: ' + JSON.stringify([rows[0].scenario, rows[0].score])); await go('path2'); await shot('family-path');
+        const own = await st(() => Object.entries(window.CMSLab.state.did).filter(([k, l]) => !/^path/.test(k) && l.length)); if (own.length) fail('the family path ticked a prototype’s own task: ' + JSON.stringify(own));
+        const one = await st(() => JSON.stringify([window.CMSLab.state.path, window.CMSLab.state.did.path, window.CMSLab.state.lw.leads.find(l => l.id === 'pl1')])); await click('[data-a=pathover]'); await click('dialog[open] [data-a=pathoverYes]'); await steps(0, 'start the family path over');
+        const rest = await st(() => { const s = window.CMSLab.state; return { left: JSON.stringify([s.m, s.site.efile, s.bk]).includes('Fairbanks'), one: JSON.stringify([s.path, s.did.path, s.lw.leads.find(l => l.id === 'pl1')]), old: s.site.efile.env.some(e => e.id === 17251830) && s.site.efile.cases.some(c => c.no === '26PDFL02214') }; }); if (rest.left || rest.one !== one || !rest.old) fail('starting the family path over left or took too much: ' + JSON.stringify(rest).slice(0, 300));
+        for (const h of ['connect-home', 'connect-list', 'books-home', 'books-inv', 'books-reports-trust', 'efile-home', 'efile-history', 'efile-drafts', 'intake-home', 'start']) await go(h);
     } catch (e) { fail(String(e.message).slice(0, 500) + '\n at ' + p.url()); if (SHOTS) await p.screenshot({ path: `${SHOTS}/failed.png` }); }
     await browser.close(); server.close();
     if (failures.length) { console.log(failures.join('\n')); process.exit(1); }
-    console.log('LSH Devbox, the client path: twelve steps in four systems, wrong entries refused, one score saved, start over is clean.');
+    console.log('LSH Devbox, the client paths: injury and family law, twelve steps in four systems each, wrong entries refused, a score each, start over is clean.');
 })();

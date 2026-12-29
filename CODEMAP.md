@@ -137,8 +137,9 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/files.js` | 426 | The lab's mock case files, every document written out; window.CMS_FILES. |
 | `devbox/history.js` | 384 | Thirteen more matters with their documents, the history of the first eleven, older finished work for the clinic, Reach, Ticket, Intake and eFile, and how saved work gets it once; window.CMS_HISTORY. |
 | `devbox/injury-cases.js` | 97 | Eight more made-up injury cases, for the replicas of injury-only systems; window.CMS_PI. |
-| `devbox/lab.js` | 413 | The lab: state per username, shared blocks, seven of the eighteen replicas, practice checks and the score. |
-| `devbox/path.js` | 63 | The client path: twelve practice steps that follow one invented client through Nexus Intake, Injury, Request and Recovery; its bar, start card and page. |
+| `devbox/lab.js` | 426 | The lab: state per username, shared blocks, seven of the eighteen replicas, practice checks and the score. |
+| `devbox/path.js` | 80 | The client paths: the engine (the bar, the start row, the pages, starting over) and the injury path, twelve steps with one invented client through Nexus Intake, Injury, Request and Recovery. |
+| `devbox/path-family.js` | 38 | The family law client path: twelve steps with a second invented client through Nexus Intake, Connect, Books and eFile. |
 | `devbox/nexus-claim.js` | 207 | Nexus Claim, the replica after SmartAdvocate: the frame, the case menu, the grids and the firm-wide pages; adds itself through window.CMS_ADD. |
 | `devbox/nexus-demo.js` | 295 | Nexus Claim set up like LSH's own demos: tasks, notes, documents, Meds, contact cards, letters, email and fax, the Notepad, client folder and Demo steps, and the checks for its practice tasks. |
 | `devbox/nexus-claim-data.js` | 67 | Nexus Claim's opening records: the eight made-up injury cases turned into its grids, what the shared matters leave empty, and the Add Insurance window. |
@@ -179,7 +180,7 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/sites-marks.js` | 111 | Nexus Marks, the trademark search after the USPTO's: basic and expert search, filters, tags, exports, summary, status and documents. |
 | `devbox/sites-filing.js` | 280 | Nexus Filing, the federal court filing site after CM/ECF: opening a civil case, filing step by step, notices, mailing lists, account e-mail, and the checks for its practice tasks. |
 | `devbox/sites-filing.css` | 34 | The look of Nexus Filing. |
-| `devbox/sites-efile.js` | 271 | Nexus eFile, the state e-filing site after Tyler's eFile & Serve, set up for California: the six-step envelope, filing history, rejected envelopes, service contacts, and the practice clerk who checks each envelope. |
+| `devbox/sites-efile.js` | 304 | Nexus eFile, the state e-filing site after Tyler's eFile & Serve, set up for California: the six-step envelope, filing history, rejected envelopes, service contacts, and the practice clerk who checks each envelope. |
 | `devbox/sites-efile.css` | 45 | The look of Nexus eFile. |
 | `devbox/sites-recovery.js` | 295 | Nexus Recovery, the Medicare recovery site after CMS's portal: case listing, case page with its fourteen actions, claims disputes, authorizations, settlement, appeals. |
 | `devbox/sites-recovery-data.js` | 141 | Nexus Recovery's nine invented clients, their claims and letters, and the notes in the Medicare client file. |
@@ -198,7 +199,7 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/nexus-reach.js` | 187 | Nexus Reach, the client intake replica after HubSpot, in the Business tools start group. What it saves sits in `S.hs`. |
 | `devbox/nexus-reach-pages.js` | 109 | Nexus Reach's lists, forms, workflows (they run), dashboards, reports and help desk. |
 | `devbox/skins-reach.css` | 68 | The look of Nexus Reach. |
-| `devbox/style.css` | 78 | The lab's styles, nested in `#lab`. |
+| `devbox/style.css` | 87 | The lab's styles, nested in `#lab`. |
 | `devbox/skins.css` | 99 | Seven replicas' own look: colors, menus, toolbars, after the vendors' published screens. |
 | `devbox/nexus-ticket.js` | 202 | Nexus Ticket, the help desk replica after Zendesk, in the Client support start group: home, views, tickets, customers, organizations. What it saves sits in `S.zd`. |
 | `devbox/nexus-ticket-pages.js` | 48 | Nexus Ticket's knowledge base, reports and Admin Center (macros, triggers, reply targets). |
@@ -374,7 +375,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/calsim-scorecard.mjs` | 75 | The Mock Call scorecard API on SQLite: gateway secret only, the trainee found by batch and name. |
 | `.github/scripts/devbox-crawl.cjs` | 99 | LSH Devbox crawler: finds every prototype by itself, opens every page and presses every button, menu and form; fails on an error, a dead button, hidden or unreadable text, or a page that only describes itself. |
 | `.github/scripts/devbox.cjs` | 270 | LSH Devbox: every page of the eighteen replicas draws without an error or sideways scrolling (Nexus Intake fits 1366×768 without the page scrolling), a practice task counts only on the matter it names, each finished replica saves one score, and two trainees on one computer keep separate work. |
-| `.github/scripts/devbox-path.cjs` | 90 | LSH Devbox, the client path: all twelve steps through the screens, wrong entries refused, one score saved, start over removes only its own things. |
+| `.github/scripts/devbox-path.cjs` | 133 | LSH Devbox, the client paths: every step of both through the screens, wrong entries refused, a score each, start over removes only its own things. |
 | `.github/scripts/devbox-claim.cjs` | 74 | Nexus Claim, run by devbox.cjs: grids, both demo walk-throughs with the usual mistakes, every case page and pop-up at three widths. |
 | `.github/scripts/devbox-medical.cjs` | 112 | LSH Devbox, medical side: every page at three widths and in every role, all fifteen tasks through the screens, wrong entries refused, three scores saved, real names on the start page only. |
 | `.github/scripts/devbox-sites.cjs` | 160 | LSH Devbox, legal websites: every page at three widths, all twenty tasks through the screens, wrong searches and codes refused, four scores saved, real names on the start page only. |
