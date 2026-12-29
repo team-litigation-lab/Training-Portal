@@ -370,6 +370,7 @@ const USE=[['injury','Injury and mass tort firms','🩹','Cases built on treatme
  ['accounting','Accounting','🧾','The firm’s books, bank accounts and client trust money.',['books']],
  ['business','Client intake and CRM','🧲','Every new inquiry, from the first call to a signed client.',['intake']],
  ['support','Client support and help desk','🎧'],
+ ['work','Work management and team tools','🗂️'],
  ['medical','Medical providers','🏥']];
 const USES=()=>{const put=USE.flatMap(u=>u[4]||[]),all=l=>l.filter(k=>SYSTEMS[k]).map(k=>[k,SYSTEMS[k]]);
  return [...USE.map(([key,title,icon,lead,l=[]])=>{const g=GROUPS.find(g=>g.key===key);return {key,title,icon,lead:lead||g?.lead||'',g,own:all(key==='general'?[...l,...Object.keys(SYSTEMS).filter(k=>!put.includes(k))]:l)}}),...GROUPS.filter(g=>!USE.some(u=>u[0]===g.key)).map(g=>({...g,g,own:[]}))].map(u=>({...u,list:[...u.own,...Object.entries(u.g?.sys||{})]})).filter(u=>u.list.length)};

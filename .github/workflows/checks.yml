@@ -151,6 +151,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/devbox-ticket.cjs
+      - name: LSH Devbox, work tools (every page and button; five tasks in each tool; one score each saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-work.cjs
 
   smoke:
     name: Smoke test in a browser
