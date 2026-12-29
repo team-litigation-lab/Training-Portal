@@ -1,5 +1,5 @@
 // LSH Devbox: the Legal websites group of the start page, for public websites legal staff use every day. Each site has a file of its own
-// (sites-records.js, sites-marks.js), adds itself to window.CMS_SITES and draws its own pages. Every case, owner and number in them is invented.
+// (sites-records.js, sites-marks.js, sites-superior.js, sites-carrier.js), adds itself to window.CMS_SITES and draws its own pages. Every case, owner and number in them is invented.
 window.CMS_SITES=window.CMS_SITES||[];window.CMS_GROUPS=window.CMS_GROUPS||[];
 window.CMS_GROUPS.push(H=>{const {$,esc,toast,save,A,shut}=H;
 const K={
@@ -11,7 +11,10 @@ const K={
  file:(n,t)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)},
  csv:rows=>rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n'),
  now:()=>new Date().toLocaleTimeString('en-US',{hour12:false}),
- CH:{}};
+ CH:{},
+ // the practice sheet under a site: answers the trainee writes down, each checked as one task; [task, question, kind, label, choices]
+ sheet:(k,l)=>{const a=K.st('sheet',()=>({}))[k]||{},ok=H.S.did[k]||[];return `<section class="psh"><h2>Practice sheet</h2><p>Not part of the site. Write down what you found, as you would for the file.</p>${l.map(([t,q,y,lab,o])=>`<form data-f="psh"><b>${q}</b><input type="hidden" name="t" value="${t}"><input type="hidden" name="k" value="${k}"><label>${lab}${y==='sel'?`<select name="v">${K.opts(o,a[t],'Choose')}</select>`:`<input name="v" type="${y}" value="${esc(a[t]||'')}" autocomplete="off">`}</label><button class="go">Check</button><span class="${ok.includes(t)?'ok':''}">${ok.includes(t)?'✓ Correct':''}</span></form>`).join('')}</section>`}};
+H.F.psh=(_,v)=>{if(!v.v)return toast('Write your answer first');const s=K.st('sheet',()=>({}));(s[v.k]=s[v.k]||{})[v.t]=v.v;H.did(v.t,null,{v:v.v});save();H.render();toast((H.S.did[v.k]||[]).includes(v.t)?'Correct, and counted':'Not quite. Look at the site again')};
 A.siteout=d=>toast(`${d.t} opens another website on the real site. It is not part of this practice copy`);
 document.addEventListener('change',e=>{const d=e.target.dataset;if(d&&d.wc&&e.target.closest('#lab'))K.CH[d.wc]?.(e.target,d)});
 return {key:'sites',title:'Legal websites',icon:'🌐',sys:Object.assign({},...window.CMS_SITES.map(add=>add(H,K))),

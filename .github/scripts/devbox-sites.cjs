@@ -1,5 +1,5 @@
-// LSH Devbox, the Legal websites (Nexus Records and Nexus Marks): every page draws at three widths without an error, a broken value or sideways
-// scrolling; the real sites are named on the start page only; a wrong search, case, document or client code never counts; all ten practice tasks
+// LSH Devbox, the Legal websites (Nexus Records, Marks, Superior and Carrier): every page draws at three widths without an error, a broken value or sideways
+// scrolling; the real sites are named on the start page only; a wrong search, case, document or client code never counts; all twenty practice tasks
 // can be done through the screens; and each site saves one score.
 // Usage: node .github/scripts/devbox-sites.cjs   (from the repository root; needs `npm i playwright`; SHOTS=folder also takes pictures)
 const { chromium } = require('playwright');
@@ -38,7 +38,7 @@ const server = http.createServer(async (req, res) => {
     await Promise.all([1360, 700, 375].map(async w => {
         const p = await open(w);
         const bad = await p.evaluate(async q => {
-            const G = window.CMSLab.GROUPS.find(g => g.key === 'sites'), st = window.CMSLab.state, out = [], NAMES = /\bPACER\b|CM\/ECF|\bUSPTO\b|\bPCL\b|TESS|TSDR/i, lab = document.getElementById('lab');
+            const G = window.CMSLab.GROUPS.find(g => g.key === 'sites'), st = window.CMSLab.state, out = [], NAMES = /\bPACER\b|CM\/ECF|\bUSPTO\b|\bPCL\b|TESS|TSDR|FMCSA|\bSAFER\b|Los Angeles Superior|lacourt/i, lab = document.getElementById('lab');
             const see = async h => {
                 location.hash = h; await new Promise(r => setTimeout(r, 6));
                 if (document.documentElement.scrollWidth > innerWidth + 1) out.push(h + ' scrolls sideways');
@@ -47,7 +47,7 @@ const server = http.createServer(async (req, res) => {
                 const c = lab.cloneNode(true); c.querySelectorAll('.like').forEach(e => e.remove()); { const n = NAMES.exec(c.textContent); if (n) out.push(`${h} names a real site: ${c.textContent.slice(Math.max(0, n.index - 20), n.index + 30)}`); }
                 if (h !== 'start' && (lab.querySelector('main')?.innerText || '').trim().length < 20) out.push(h + ' is empty');
             };
-            await see('start'); if (lab.querySelectorAll('.gcards[data-g=sites] .gsys').length !== 2) out.push('the Legal websites group should have two cards');
+            await see('start'); if (lab.querySelectorAll('.gcards[data-g=sites] .gsys').length !== 4) out.push('the Legal websites group should have four cards');
             await see('records'); await see('marks'); st.site.records.q = q; st.site.records.sc = [{ id: 'c1', x: 'Ours' }]; st.site.records.ss = [{ id: 1, n: 'Last Name: [P]', d: '12/08/2026 09:00', q }];
             for (const [k, s] of Object.entries(G.sys)) for (const h of s.pages()) await see(`${k}-${h}`);
             for (const x of [false, true]) for (const v of ['grid', 'list', 'row']) { Object.assign(st.site.marks, { q: 'kestr*', k: 'wm', x, v, op: ['st', 'cl', 'so', 'cf'] }); await see('marks'); await see('marks-results'); }
@@ -55,7 +55,7 @@ const server = http.createServer(async (req, res) => {
         }, SEARCH);
         bad.slice(0, 12).forEach(b => fail(`[${w}] ${b}`)); await p.context().close();
     }));
-    // 2. the ten tasks, through the screens; each site in a browser of its own
+    // 2. the twenty tasks, through the screens; each site in a browser of its own
     const kit = async sys => {
         const p = await open(1360), t = { p };
         t.go = async h => { await p.evaluate(h => { location.hash = h; }, `${sys}-${h}`); await p.waitForTimeout(40); };
@@ -89,8 +89,22 @@ const server = http.createServer(async (req, res) => {
         await p.click('#lab .trs dl a'); await p.waitForTimeout(40); await t.shot('summary'); await p.click('#lab .sb a'); await p.waitForTimeout(40); await t.shot('status'); await t.done('maint', false); await p.click('#lab .tabs a:text-is("Maintenance")'); await t.done('maint', true); if (!/03\/09\/2027/.test(await p.innerText('#lab main'))) fail('marks: the maintenance date does not match the case file');
         await t.go('det-99358214-docs'); await t.act('tmdoc', '[data-n="1"]'); await t.done('noa', false); await t.go('det-99358214-docs'); await t.act('tmdoc', '[data-n="0"]'); await t.done('noa', true); if (!/03\/15\/2027/.test(await p.innerText('#lab main'))) fail('marks: the statement of use date does not match the case file'); await t.shot('notice'); await t.close();
     };
-    await Promise.all([records, marks].map(f => f().catch(e => fail(`${f.name}: ${e.message.split('\n').slice(0, 4).join(' ')}`))));
-    for (const n of ['Records', 'Marks']) { const l = rows.filter(r => r.scenario === 'Nexus ' + n); if (l.length !== 1 || l[0].score !== 100 || l[0].simulator !== 'LSH Devbox') fail(`Nexus ${n}: expected one saved score of 100, got ${JSON.stringify(l.map(r => r.score))}`); }
+    // a wrong answer, then the right one, on the practice sheet under a site
+    const sheet = async (t, k, wrong, right) => { const f = t.p.locator(`#lab .psh form:has([name=t][value="${k}"])`), put = async v => { const e = f.locator('[name=v]'); if (await e.evaluate(x => x.tagName) === 'SELECT') await e.selectOption(v); else await e.fill(v); await f.locator('button').click(); }; await put(wrong); await t.done(k, false); await put(right); await t.done(k, true); };
+    const superior = async () => {
+        const t = await kit('superior'), { p } = t, find = async (n, c = '') => { await t.go('home'); await t.fill('scgo', { n, c }); await t.send('scgo'); }, has = async (x, what) => { for (let i = 0; i < 40; i++) { if ((await p.innerText('#lab main')).includes(x)) return; await p.waitForTimeout(50); } fail('superior: ' + what); };
+        await t.go('home'); await t.shot('home'); await find('26STCV4019'); await has('No match found for case number 26STCV4019.', 'a wrong number should find nothing'); await t.shot('nomatch'); await find('26STCV40192', 'Pasadena Courthouse'); await has('No match found', 'a wrong courthouse should find nothing'); await find('26stcv40129'); await t.done('num', false);
+        await t.act('scnew'); await find('26STCV40192', 'Stanley Mosk Courthouse'); await t.done('num', true); await t.shot('case'); await t.act('scto', '[data-k="fut"]'); await has('03/16/2027 at 8:30 AM in Department 47', 'the next hearing is missing'); await sheet(t, 'hear', '2027-06-08', '2027-03-16');
+        await find('26PDFL02217'); await sheet(t, 'pos', 'Summons', 'Proof of service of summons'); await find('18STLC03318'); await sheet(t, 'jud', 'Victor Antonio Delgado', 'Victor Manuel Delgado'); await find('23STCV11870'); await sheet(t, 'old', '2024-07-30', '2024-08-19'); await t.shot('sheet'); await t.close();
+    };
+    const carrier = async () => {
+        const t = await kit('carrier'), { p } = t, find = async (k, q) => { await t.go('home'); await p.locator(`#lab .cqb [value="${k}"]`).check(); await p.locator('#lab .cqb [name=q]').fill(q); await t.send('cargo'); }, has = async (x, what) => { for (let i = 0; i < 40; i++) { if ((await p.innerText('#lab main')).includes(x)) return; await p.waitForTimeout(50); } fail('carrier: ' + what); };
+        await t.go('home'); await t.shot('home'); await find('USDOT', '21'); await has('No records matching USDOT Number = 21', 'an unknown number should find nothing'); await find('NAME', 'zzz'); await has('Sorry, no records matching', 'an unknown name should find nothing'); await find('NAME', 'red mesa freight'); if (await p.locator('#lab .ckm tbody tr').count() !== 3) fail('carrier: expected three Red Mesa names'); await t.shot('matches');
+        await t.act('carpick', '[data-i="9902046"]'); await t.done('pick', false); await t.go('hits'); await t.act('carpick', '[data-i="9903182"]'); await t.done('pick', true); await p.waitForTimeout(40); await t.shot('snapshot'); await t.act('carto', '[data-k="us"]'); await t.shot('inspections'); await sheet(t, 'inj', '5', '2'); await sheet(t, 'oos', '6.8%', '29%'); await t.act('carh', '[data-t="Entity Type"]'); await t.act('shut');
+        await find('MC_MX', 'MC-9903318'); await has('BROKER', 'the broker did not open'); await sheet(t, 'brk', 'Carrier', 'Broker'); await find('USDOT', '9906655'); await sheet(t, 'mail', '4300 Soto Commerce Way', 'PO Box 58114, Vernon, CA 90058'); await t.close();
+    };
+    await Promise.all([records, marks, superior, carrier].map(f => f().catch(e => fail(`${f.name}: ${e.message.split('\n').slice(0, 4).join(' ')}`))));
+    for (const n of ['Records', 'Marks', 'Superior', 'Carrier']) { const l = rows.filter(r => r.scenario === 'Nexus ' + n); if (l.length !== 1 || l[0].score !== 100 || l[0].simulator !== 'LSH Devbox') fail(`Nexus ${n}: expected one saved score of 100, got ${JSON.stringify(l.map(r => r.score))}`); }
     if (SHOTS) { const p = await open(1440); await p.locator('.gcards[data-g=sites]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: SHOTS + '/start.png' }); const q = await open(375); for (const h of ['records-home', 'records-aparty', 'records-court-c1-q', 'marks-home', 'marks-sum-99561873']) { await q.evaluate(h => { location.hash = h; }, h); await q.waitForTimeout(200); await q.screenshot({ path: `${SHOTS}/phone-${h}.png` }); } }
     await browser.close(); server.close();
     if (failures.length) { console.error('LSH Devbox, legal websites:\n - ' + failures.join('\n - ')); process.exit(1); }

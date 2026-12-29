@@ -126,7 +126,7 @@ Docket, e-filing, records, email simulators and their data.
 | `simulators/email-replies.html` | 259 | Self-contained Email Replies simulator (all JS inline): one scenario email at a time from reply-packs/emails.json, answered on the page or delivered to the trainee's real inbox via /api/email-practice (Postmark, polled by token), with an AI-scored debrief per reply. |
 | `simulators/email.html` | 188 | Shell page for the Email Workspace simulator with a large inline Gmail-look stylesheet; loads sim shell + email-packs.js + email.js. |
 | `simulators/email.js` | 442 | Email Workspace: Gmail-style inbox with folders, nested labels, keyboard shortcuts, one-decision-per-email triage, phishing traps (link click / sensitive reply = instant fail), AI-generated inboxes for any program, and 4-part grading (filing, security, triage, AI-graded replies); per-person localStorage key. |
-| `devbox/index.html` | 58 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
+| `devbox/index.html` | 60 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
 | `devbox/data.js` | 146 | The lab's practice areas (stages, forms, deadline chains) and eleven fictional matters; window.CMS_DATA. |
 | `devbox/files.js` | 426 | The lab's mock case files, every document written out; window.CMS_FILES. |
 | `devbox/lab.js` | 388 | The lab: state per username, shared blocks, seven of the fifteen replicas, practice checks and the score. |
@@ -149,10 +149,12 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/medical-chart.js` | 96 | Nexus Chart, the replica after eClinicalWorks. |
 | `devbox/medical-care.js` | 117 | Nexus Care, the replica after OpenEMR, with menus that change with the role. |
 | `devbox/medical.css` | 89 | The look of the start page groups outside the law firm and of the three medical replicas. |
-| `devbox/sites.js` | 18 | The Legal websites start group and what its two sites share (saved state, option lists, downloads); each site adds itself through window.CMS_SITES. |
+| `devbox/sites.js` | 21 | The Legal websites start group and what its four sites share (saved state, option lists, downloads, the practice sheet); each site adds itself through window.CMS_SITES. |
 | `devbox/sites-records.js` | 198 | Nexus Records, the federal court records site after PACER: case and party search, saved items, receipts, and the court pages with dockets and documents. |
 | `devbox/sites-marks.js` | 111 | Nexus Marks, the trademark search after the USPTO's: basic and expert search, filters, tags, exports, summary, status and documents. |
-| `devbox/sites.css` | 60 | The look of Nexus Records and Nexus Marks. |
+| `devbox/sites-superior.js` | 62 | Nexus Superior, a county court's case lookup after the Los Angeles court's Civil Case Access. |
+| `devbox/sites-carrier.js` | 64 | Nexus Carrier, the trucking company lookup after the federal SAFER Company Snapshot. |
+| `devbox/sites.css` | 92 | The look of the four legal websites and the practice sheet. |
 | `devbox/style.css` | 73 | The lab's styles, nested in `#lab`. |
 | `devbox/skins.css` | 99 | Seven replicas' own look: colors, menus, toolbars, after the vendors' published screens. |
 | `simulators/legal-rules.js` | 86 | LR: court deadline math shared by the Docket and Medical Records simulators — UTC date helpers, 2026–early-2028 federal holiday table, FRCP-6 and training-state counting methods, RULES library and compute() with step-by-step explanations. |
@@ -317,7 +319,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/calsim-scorecard.mjs` | 75 | The Mock Call scorecard API on SQLite: gateway secret only, the trainee found by batch and name. |
 | `.github/scripts/devbox.cjs` | 236 | LSH Devbox: every page of the fifteen replicas draws without an error or sideways scrolling, a practice task counts only on the matter it names, each finished replica saves one score, and two trainees on one computer keep separate work. |
 | `.github/scripts/devbox-medical.cjs` | 112 | LSH Devbox, medical side: every page at three widths and in every role, all fifteen tasks through the screens, wrong entries refused, three scores saved, real names on the start page only. |
-| `.github/scripts/devbox-sites.cjs` | 98 | LSH Devbox, legal websites: every page at three widths, all ten tasks through the screens, wrong searches and codes refused, two scores saved, real names on the start page only. |
+| `.github/scripts/devbox-sites.cjs` | 112 | LSH Devbox, legal websites: every page at three widths, all twenty tasks through the screens, wrong searches and answers refused, four scores saved, real names on the start page only. |
 | `.github/scripts/email-practice-sender.mjs` | 57 | Email Replies' "send it to my inbox" (POST /api/email-practice) names who asked for the practice email from their account, not from the request body. |
 | `.github/scripts/email-scorecard.mjs` | 50 | The Email Replies scorecard: the same five metrics on every scenario, the score worked out here. |
 | `.github/scripts/email-targeting.cjs` | 103 | (browser) A course step opens the email practice it needs (?email=, ?inbox=). |
