@@ -126,7 +126,7 @@ Docket, e-filing, records, email simulators and their data.
 | `simulators/email-replies.html` | 259 | Self-contained Email Replies simulator (all JS inline): one scenario email at a time from reply-packs/emails.json, answered on the page or delivered to the trainee's real inbox via /api/email-practice (Postmark, polled by token), with an AI-scored debrief per reply. |
 | `simulators/email.html` | 188 | Shell page for the Email Workspace simulator with a large inline Gmail-look stylesheet; loads sim shell + email-packs.js + email.js. |
 | `simulators/email.js` | 442 | Email Workspace: Gmail-style inbox with folders, nested labels, keyboard shortcuts, one-decision-per-email triage, phishing traps (link click / sensitive reply = instant fail), AI-generated inboxes for any program, and 4-part grading (filing, security, triage, AI-graded replies); per-person localStorage key. |
-| `devbox/index.html` | 68 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
+| `devbox/index.html` | 70 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
 | `devbox/data.js` | 146 | The lab's practice areas (stages, forms, deadline chains) and eleven fictional matters; window.CMS_DATA. |
 | `devbox/files.js` | 426 | The lab's mock case files, every document written out; window.CMS_FILES. |
 | `devbox/lab.js` | 403 | The lab: state per username, shared blocks, seven of the sixteen replicas, practice checks and the score. |
@@ -156,10 +156,12 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/medical-chart.js` | 114 | Nexus Chart, the replica after eClinicalWorks. |
 | `devbox/medical-care.js` | 117 | Nexus Care, the replica after OpenEMR, with menus that change with the role. |
 | `devbox/medical.css` | 111 | The look of the start page groups outside the law firm and of the three medical replicas. |
-| `devbox/sites.js` | 18 | The Legal websites start group and what its two sites share (saved state, option lists, downloads); each site adds itself through window.CMS_SITES. |
-| `devbox/sites-records.js` | 198 | Nexus Records, the federal court records site after PACER: case and party search, saved items, receipts, and the court pages with dockets and documents. |
+| `devbox/sites.js` | 18 | The Legal websites start group and what its sites share (saved state, option lists, downloads); each site adds itself through window.CMS_SITES. |
+| `devbox/sites-records.js` | 199 | Nexus Records, the federal court records site after PACER: case and party search, saved items, receipts, and the court pages with dockets and documents. |
 | `devbox/sites-marks.js` | 111 | Nexus Marks, the trademark search after the USPTO's: basic and expert search, filters, tags, exports, summary, status and documents. |
-| `devbox/sites.css` | 60 | The look of Nexus Records and Nexus Marks. |
+| `devbox/sites-filing.js` | 280 | Nexus Filing, the federal court filing site after CM/ECF: opening a civil case, filing step by step, notices, mailing lists, account e-mail, and the checks for its practice tasks. |
+| `devbox/sites-filing.css` | 34 | The look of Nexus Filing. |
+| `devbox/sites.css` | 59 | The look of Nexus Records and Nexus Marks. |
 | `devbox/nexus-reach.js` | 190 | Nexus Reach, the client intake replica after HubSpot, in the Business tools start group. What it saves sits in `S.hs`. |
 | `devbox/nexus-reach-pages.js` | 82 | Nexus Reach's segments, forms, workflows (they run), dashboards, reports and help desk. |
 | `devbox/skins-reach.css` | 64 | The look of Nexus Reach. |

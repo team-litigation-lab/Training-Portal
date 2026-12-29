@@ -1,5 +1,5 @@
 // LSH Devbox: the Legal websites group of the start page, for public websites legal staff use every day. Each site has a file of its own
-// (sites-records.js, sites-marks.js), adds itself to window.CMS_SITES and draws its own pages. Every case, owner and number in them is invented.
+// (sites-records.js, sites-marks.js, sites-filing.js), adds itself to window.CMS_SITES and draws its own pages. Every case, owner and number in them is invented.
 window.CMS_SITES=window.CMS_SITES||[];window.CMS_GROUPS=window.CMS_GROUPS||[];
 window.CMS_GROUPS.push(H=>{const {$,esc,toast,save,A,shut}=H;
 const K={
@@ -15,4 +15,4 @@ const K={
 A.siteout=d=>toast(`${d.t} opens another website on the real site. It is not part of this practice copy`);
 document.addEventListener('change',e=>{const d=e.target.dataset;if(d&&d.wc&&e.target.closest('#lab'))K.CH[d.wc]?.(e.target,d)});
 return {key:'sites',title:'Legal websites',icon:'🌐',sys:Object.assign({},...window.CMS_SITES.map(add=>add(H,K))),
- lead:'The public websites legal staff search every day, with invented records that match the mock case files.'}});
+ lead:'The public websites legal staff use every day, with invented records that match the mock case files.'}});
