@@ -335,7 +335,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/smoke.cjs` | 53 | Opens 24 portal/simulator pages at desktop and phone width; fails on page errors, sideways scroll, missing Back button, portal links opening new tabs. |
 | `.github/scripts/trainees-on-evaluations.cjs` | 76 | 'Your trainees' calendars' table on Trainee Evaluations: per-track View & score links, search survives refresh, submission state per row, button opens the review, phone width. |
 | `.github/scripts/uptime.mjs` | 113 | Fetches 11 live sites (portal, 4 course Workers, CMS, LSH Atlas, LSH CommX, 2 JSON APIs, docket page), one 20 s retry each, prints a Markdown table, exit 1 on failure. |
-| `.github/workflows/checks.yml` | 220 | CI on every PR/push to main: 10 node API tests + wrangler build in one job, 10 Playwright browser tests in a second job. |
+| `.github/workflows/checks.yml` | 220 | CI on every PR/push to main: 10 node API tests + wrangler build in one job, the Devbox browser tests in a second, the other Playwright browser tests in a third. |
 | `.github/workflows/uptime.yml` | 50 | Every 30 min (:07/:37) runs uptime.mjs against the live sites and opens/comments/closes a 'site-down' issue. |
 | `.github/scripts/attendance-days.mjs` | 32 | Attendance names each course's days as the course does (FT's 8 lessons, EA/PA's titles, CM's Case Flow days 11-15). |
 | `.github/scripts/calsim-scorecard.mjs` | 75 | The Mock Call scorecard API on SQLite: gateway secret only, the trainee found by batch and name. |
