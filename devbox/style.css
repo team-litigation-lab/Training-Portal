@@ -48,7 +48,7 @@ dialog{border:0;border-radius:10px;padding:0;width:min(560px,calc(100vw - 24px))
 .gold{background:linear-gradient(180deg,#fff 0%,#fde7b0 40%,#f5c451 72%,#e0a43a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 2px #0007)}
 /* everything is a dropdown button, so the page fits one screen; an open list floats over it (placed by drop() in lab.js). Calm but easy to read (Sandy,
  December 2026: "color contrast", then "too colored"): navy buttons, white rows, near black text, the real system's color only on a thin edge and its icon */
-.drops{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(clamp(50px,calc((100dvh - 288px)/var(--r3) - 10px),150px),auto);gap:10px}
+.drops{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(46px,1fr);max-height:calc(var(--r3)*150px);gap:10px}
 .drops>.drp{grid-column:span 4;display:grid}@media(min-width:1000px){.drops>.drp:nth-child(3n+1):last-child{grid-column:1/-1}.drops>.drp:nth-child(3n+1):nth-last-child(2),.drops>.drp:nth-child(3n+1):nth-last-child(2)+.drp{grid-column:span 6}}
 .drp::details-content{display:contents}.drp:not([open])::details-content{display:none}
 .drp>summary{display:flex;align-items:center;gap:6px 12px;min-height:44px;padding:6px 18px;border-radius:12px;background:#1E2340;color:#fff;cursor:pointer;list-style:none;user-select:none;-webkit-user-select:none}
@@ -70,9 +70,9 @@ dialog{border:0;border-radius:10px;padding:0;width:min(560px,calc(100vw - 24px))
 .sys[data-k=petition]{--c:#c4471a}.sys[data-k=plan]{--c:#1f6077}.sys[data-k=core]{--c:#2b4fd0}.sys[data-k=flow]{--c:#15803d}.sys[data-k=desk]{--c:#1d3461}.sys[data-k=stream]{--c:#00807c}.sys[data-k=connect]{--c:#0e5a73}.sys[data-k=capture]{--c:#d9650f}.sys[data-k=dash]{--c:#0033cc}.sys[data-k=claim]{--c:#0b5e98}.sys[data-k=books]{--c:#1c6b20}.sys[data-k=injury]{--c:#07584d}
 .start>footer,.sim-card.filepage{background:#fff}.start>footer{border:1px solid #b8c1cf;padding:6px 8px 6px 18px;color:#0b1230;display:flex;gap:10px;align-items:center;border-radius:12px}.start>footer>p{margin:0;flex:1;font-size:15px;font-weight:700}.start>footer>button{flex:none}.dabout>summary{min-height:40px;padding:4px 14px;background:#fff;color:#0b1230;border:1px solid #8590a3;border-radius:8px}.dabout>summary:hover,.dabout[open]>summary{background:#f0f3f7}.dabout h2{font-size:16px;color:#0b1230}.dabout .dico{font-size:17px}
 .sim-card.filepage{max-width:940px;padding:22px clamp(14px,3vw,40px) 40px}
-@media(max-width:1279px){.many i{display:none}}
-@media(max-width:999px){.drops{grid-auto-rows:minmax(clamp(50px,calc((100dvh - 310px)/var(--r2) - 10px),112px),auto)}.drops>.drp{grid-column:span 6}.drops>.drp:last-child:nth-child(odd){grid-column:1/-1}}
-@media(max-width:680px){.start{padding:8px 10px;gap:8px}.drops{gap:7px;grid-auto-rows:minmax(clamp(46px,calc((100dvh - 254px)/var(--r2) - 7px),84px),auto)}.drops .drp>summary::after{display:none}.sim-hero.dvh{padding:7px 14px}.dvh p,.dvh>.lsh-hero-logo,.start>footer>p,.drops .dico,.many i{display:none}.drp>summary{padding:5px 10px;gap:6px}.drp h2{font-size:15px;line-height:1.1}.many{font-size:14px;padding:0 7px}.start>footer{justify-content:space-between;padding:5px 8px}.dabout h2{font-size:15px}}
+@media(max-width:1439px){.many i{display:none}}
+@media(max-width:999px){.drops{max-height:calc(var(--r2)*120px)}.drops>.drp{grid-column:span 6}.drops>.drp:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:680px){.start{padding:8px 10px;gap:8px}.drops{gap:7px;grid-auto-rows:minmax(44px,auto)}.drops .drp>summary::after{display:none}.sim-hero.dvh,.start>footer>p,.drops .dico,.many i{display:none}.drp>summary{padding:5px 10px;gap:6px}.drp h2{font-size:15px;line-height:1.1}.many{font-size:14px;padding:0 7px}.start>footer{justify-content:space-between;padding:5px 8px}.dabout h2{font-size:15px}}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:600px){main{padding:14px}.top{flex-wrap:wrap;padding:10px 14px}.jump{flex:1 1 100%}.figs{gap:8px}.figs div{padding:10px}.figs b{font-size:16px}.fvh{display:block}.fvh .pick{width:100%}.tools{flex-wrap:wrap}.tools .find{max-width:none}.cal div{min-height:44px}.cal a{font-size:0;height:8px;padding:0}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--mut)}.stack td:empty{display:none}.menu>div{right:auto;left:0}.top .menu>div{left:auto;right:0}}
 /* the client path (path.js): its bar in every prototype while it is open, its card on the start page, its own page */
@@ -84,5 +84,6 @@ dialog{border:0;border-radius:10px;padding:0;width:min(560px,calc(100vw - 24px))
 @media(prefers-reduced-motion:no-preference){button{transition:border-color .15s,background .15s}}
 }
 @media print{#topbar,#lab .fbar,#lab-toast,.lsh-footer,.pn-back-float{display:none!important}#lab .paper{break-inside:avoid;border-color:#ccc}}
-/* the start page fills the window exactly: the bar, the page, the Portal's footer (the only rules here outside #lab, and only while the start page shows) */
+/* the start page fills the window exactly: the bar, the page, the Portal's footer ; the dropdown buttons share whatever height is left, so no size is guessed (the only rules here outside #lab, and only while the start page shows) */
 @media screen{body:has(#lab .start){min-height:100dvh;display:flex;flex-direction:column}body:has(#lab .start)>*{flex:none}body:has(#lab .start)>#lab{flex:1 0 auto;display:grid}#lab:has(.start)>#lab-sys,#lab-app:has(>.start){display:grid}#lab .start{grid-template-rows:auto 1fr auto}}
+@media screen and (max-width:680px){#lab .start{grid-template-rows:1fr auto}}
