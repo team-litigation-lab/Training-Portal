@@ -32,12 +32,12 @@ const FILL={
   inc:{place:'Home use, and Crown & Glory Salon, Port Arthur, TX',time:'',how:'Hair relaxer about every 8 weeks, summer 1991 to March 2022.',inj:'Endometrial cancer, diagnosed 09/12/2023',veh:'',amb:''},
   cs:{doi:'2023-09-12',cls:'MDL',ref:'',opn:'2026-02-24'},who:{'Tanya Prescott':{dob:'1979-03-14',job:'Neches Valley ISD',hi:''}}},
  halvorsen:{val:[V('TIME',99,'2026-12-01','2026-12-01','Ashford Business Law Group','Conflict check, 0.6 hours'),V('TIME',427.5,'2026-12-03','2026-12-03','Ashford Business Law Group','Review complaint, 0.9 hours')],cns:[{n:'Mitchell Brandt',firm:'Brandt & Lowe LLP',for:'Coastline Can & Closure, Inc.',ph:'',em:'',x:'Plaintiff’s counsel on the complaint.'}],rec:[{prov:'Ingrid Halvorsen',k:'Purchase order, invoices and recall records',req:'2026-12-01',got:'',st:'Requested'}],inc:{place:'LASC 26STCV40192, Dept. 47',time:'',how:'Unpaid invoice suit. The client says about 30% of the cans had liner defects.',inj:'',veh:'',amb:''},cs:{doi:'2026-11-23',cls:'DEF',ref:'',opn:'2026-12-01'}},
- castellanos:{val:[V('CASEEXP',435,'2026-09-22','2026-09-22','Family court clerk','Petition filing fee',{tx:[{d:'2026-09-22',by:'Whitmore Family Law Group',to:'Family court clerk',amt:435,ty:'Check',ref:'2207'}]}),V('CASEEXP',60,'2026-10-20','2026-10-20','Process server','Service of the petition')]},
- delgado:{val:[V('CASEEXP',95,'2026-11-30','2026-11-30','Title company','Preliminary title report')]},
- abernathy:{val:[V('FIXEDFEE',3200,'2026-11-02','2026-11-02','Hollister Estate Planning Group','Living trust package, flat fee')]},
- brennan:{val:[V('CASEEXP',36,'2026-11-18','2026-11-18','County recorder','Certified copies')]},
- tidewell:{val:[V('CASEEXP',350,'2026-10-12','2026-10-12','U.S. Patent and Trademark Office','Application fee, one class')]},
- okafor:{val:[V('CASEEXP',675,'2026-09-14','2026-09-14','U.S. Citizenship and Immigration Services','I-130 filing fee')]},
+ castellanos:{val:[V('CASEEXP',435,'2026-12-01','2026-12-01','Los Angeles Superior Court','Petition filing fee',{tx:[{d:'2026-12-01',by:'Client trust account',to:'Los Angeles Superior Court',amt:435,ty:'Trust',ref:''}]}),V('CASEEXP',95,'2026-12-02','2026-12-02','Valley Legal Process','Service of the petition, 12/02/2026')]},
+ delgado:{val:[V('CASEEXP',95,'2026-12-01','2026-12-01','Golden Mesa Title','Preliminary title report')]},
+ abernathy:{val:[V('FIXEDFEE',3200,'2026-12-02','2026-12-02','Hollister Estate Planning Group','Living trust package, flat fee')]},
+ brennan:{val:[V('CASEEXP',36,'2026-12-04','2026-12-04','County recorder','Copy of the 2016 grant deed')]},
+ tidewell:{val:[V('CASEEXP',350,'2026-12-02','2026-12-02','Trademark search service','Search report for KESTRYL')]},
+ okafor:{val:[V('CASEEXP',675,'2026-12-02','2026-12-02','U.S. Citizenship and Immigration Services','I-130 filing fee for Grace, held until filing')]},
  ferreira:{val:[V('CASEEXP',1440,'2026-12-01','2026-12-01','U.S. Citizenship and Immigration Services','I-485 filing fee, held until filing')]},
  embertide:{val:[V('CASEEXP',70,'2026-12-02','2026-12-02','California Secretary of State','Formation fee, not yet filed')]}};
 const X=m=>{const k='cd_'+(sys()==='classic'?'c':'a');if(m[k])return m[k];const z=JSON.parse(JSON.stringify(FILL[m.id]||{})),w=z.who||{},x=m[k]={val:[],ins:[],neg:[],cns:[],pol:[],wit:[],rec:[],inc:{},comp:[],...z};delete x.who;
