@@ -6,7 +6,8 @@ import { json, requireSession } from '../_utils.js';
 //   ?u=   (repeatable, up to 25) usernames to include as well: the page turns a name typed in the search into the
 //         usernames of the people it matches, since a row records only the username
 export async function onRequestGet({ request, env }) {
-    const auth = await requireSession(request, env, { adminOnly: true });
+    // (👁 the Staff view reads it too: Online & Activity → Activity Logs)
+    const auth = await requireSession(request, env, { adminOnly: true, allowStaffRead: true });
     if (!auth.ok) return auth.response;
 
     try {

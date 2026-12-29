@@ -338,7 +338,7 @@ async function portalWorkSummary(db, ids) {
 }
 
 export async function onRequestGet({ request, env }) {
-    const auth = await requireSession(request, env, { adminOnly: true });
+    const auth = await requireSession(request, env, { adminOnly: true, allowStaffRead: true /* 👁 the Staff view reads it (Grades Report, Trainee Monitoring); Archive / Restore / Save to Drive (POST) stay admin-only */ });
     if (!auth.ok) return auth.response;
     const noStore = { 'Cache-Control': 'no-store' };
     const programs = PROGRAMS.map(({ prefix, ...p }) => p);

@@ -320,7 +320,7 @@
     :where(html.auth-register) .auth-form-side { order: 0; }
 
 /* ---------------------------------------------------------------------------
-   ONE SIGN-IN LOOK (<body class="auth-uni" data-role="trainee|admin|register">):
+   ONE SIGN-IN LOOK (<body class="auth-uni" data-role="trainee|admin|staff|register">):
    the Trainee sign-in, the Admin sign-in and Registration share one layout.
    The navy rings panel (with the portal photo, theme.css) is the whole page;
    a solid white card sits on its right, centred, large enough to read at a
@@ -332,6 +332,8 @@
     body.auth-uni { --role-accent: linear-gradient(90deg, #f97316, #fbbf24); --role-ink: #9a3412; --role-chip: #fff7ed; --role-line: #fed7aa; }
     body.auth-uni[data-role="admin"] { --role-accent: linear-gradient(90deg, #081226, #1d3f86 55%, #b91c1c); --role-ink: #7f1d1d; --role-chip: #fef2f2; --role-line: #fecaca; }
     body.auth-uni[data-role="register"] { --role-accent: linear-gradient(90deg, #f97316, #1d3f86); --role-ink: #1e3a8a; --role-chip: #eff6ff; --role-line: #bfdbfe; }
+    /* 👁 the LSH Staff sign-in (staff-login.html): LSH navy into orange */
+    body.auth-uni[data-role="staff"] { --role-accent: linear-gradient(90deg, #1E2340, #1E2340 45%, #DB8437); --role-ink: #1E2340; --role-chip: #fdf3ea; --role-line: #f0c9a4; }
 
     body.auth-uni .auth-shell { display: block; position: relative; min-height: 100vh; }
     body.auth-uni .auth-visual { display: flex; position: fixed; inset: 0; z-index: 0; }
@@ -395,6 +397,10 @@
         box-shadow: 0 2px 0 rgba(8, 18, 38, .25), 0 12px 24px -12px rgba(8, 18, 38, .55);
     }
     body.auth-uni[data-role="trainee"] .auth-submit { background-image: linear-gradient(135deg, #f97316 0%, #fb923c 55%, #fbbf24 100%); color: #0f172a; }
+    body.auth-uni[data-role="staff"] .auth-submit { background: #1E2340; color: #fff; }
+    body.auth-uni[data-role="staff"] .auth-submit:hover { background: #DB8437; color: #1E2340; }
+    body.auth-uni .staff-note { margin: 0 0 16px; padding: 10px 13px; border-radius: 12px; background: #fdf3ea; border: 1.5px solid #f0c9a4; color: #1E2340; font-size: 13px; line-height: 1.5; }
+    body.auth-uni .staff-note a { color: #1E2340; font-weight: 800; text-decoration: underline; }
     body.auth-uni .auth-forgot { font-size: 13px; margin: -6px 0 14px; }
     body.auth-uni .auth-switch { font-size: 13.5px; margin-top: 18px; }
     body.auth-uni .role-switch { margin-top: 12px; padding-top: 14px; border-top: 1px solid #e2e8f0; font-size: 13px; color: #475569; }

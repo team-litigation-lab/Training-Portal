@@ -12,15 +12,16 @@ import { PROGRAMS, DATE, KEY, str, cleanBatch, batchKeyOf, lessons, defaultTrain
 const noStore = { 'Cache-Control': 'no-store' };
 const isPreviewHost = (host) => /\.pages\.dev$/.test(host) && host.split('.').length > 3;
 
-async function guard(request, env) {
-    const auth = await requireSession(request, env, { adminOnly: true });
+// staffRead: the GETs only (👁 the Staff view reads the days and the history); saving a day (POST) stays admin-only
+async function guard(request, env, staffRead = false) {
+    const auth = await requireSession(request, env, { adminOnly: true, allowStaffRead: staffRead });
     if (!auth.ok) return { res: auth.response };
     if (!env.COURSE_KV) return { res: json({ success: false, connected: false, error: 'Course data isn’t connected yet: add the COURSE_KV binding (the courses’ LSH_KV namespace) to this Pages project.' }, 200, noStore) };
     return { auth };
 }
 
 export async function onRequestGet({ request, env }) {
-    const g = await guard(request, env); if (g.res) return g.res;
+    const g = await guard(request, env, true); if (g.res) return g.res;
     const url = new URL(request.url);
     const p = PROGRAMS.find(x => x.id === url.searchParams.get('program'));
     if (!p) return json({ success: false, error: 'Unknown program.' }, 400, noStore);

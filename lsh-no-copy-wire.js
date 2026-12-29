@@ -15,10 +15,12 @@
   function sync() {
     var s = stored(), type = s && s.userType ? String(s.userType) : '';
     var name = s ? String(s.fullName || s.username || '') : '';
-    var sig = type + '|' + name;
+    var sig = type + '|' + name + '|' + !!(s && s.staffView);
     if (sig === last) return;
     last = sig;
-    if (type === 'Trainee') window.lshNoCopy.setUser({ role: 'trainee', name: name });
+    // (👁 the LSH Staff sign-in's read-only view of Master Control, core.html, reads like a trainer's: no watermark there)
+    if (type === 'Trainee' && s.staffView && /^\/core(\.html)?$/.test(location.pathname)) window.lshNoCopy.setUser({ role: 'trainer', name: name });
+    else if (type === 'Trainee') window.lshNoCopy.setUser({ role: 'trainee', name: name });
     else if (type === 'Admin') window.lshNoCopy.setUser({ role: 'trainer', name: name });
     else window.lshNoCopy.setUser(null);
   }

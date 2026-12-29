@@ -61,6 +61,10 @@ page at `programs.html?index=staff`, whose cards are `STAFF_GROUPS` in `programs
   show a **Staff** tag. The column is added on the live D1 the first time an admin opens the account list or saves an account
   (`ensureStaffColumn` in `functions/_utils.js`: `ALTER TABLE users ADD COLUMN is_staff INTEGER DEFAULT 0`); until then every
   account reads as not Staff.
+- **The LSH Staff sign-in.** A ticked account can also sign in at `/staff-login.html` for the Portal's read-only staff view (the
+  trainers' watching panels: grades, Trainee Monitoring, attendance, who's online; README "👁 LSH Staff sign-in"). That session
+  carries `staffView` and is still a `Trainee` account, so a program sees the same trainee ticket either way: nothing in a course
+  changes for it.
 - It is not in `functions/_attendance.js`: staff learn at their own pace, so no attendance is taken.
 - The simulators and phone lines report its results as the original course's (`FT`). `ftHome` (`functions/api/call-results.js`)
   sends them to the staff edition for anyone with a record there.
