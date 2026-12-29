@@ -1,4 +1,4 @@
-// LSH Devbox, the Legal websites (Nexus Records, Nexus Marks, Nexus Filing and Nexus eFile; the two records request sites have devbox-medrec.cjs): every page draws at three widths without an error, a broken value or sideways
+// LSH Devbox, the Legal websites (Nexus Records, Nexus Marks, Nexus Filing and Nexus eFile; the medical records sites have devbox-medrec.cjs and devbox-portals.cjs): every page draws at three widths without an error, a broken value or sideways
 // scrolling; the real sites are named on the start page only; a wrong search, case, document or client code never counts; all twenty practice tasks
 // can be done through the screens; and each site saves one score.
 // Usage: node .github/scripts/devbox-sites.cjs   (from the repository root; needs `npm i playwright`; SHOTS=folder also takes pictures)
