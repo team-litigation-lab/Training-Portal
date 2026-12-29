@@ -36,5 +36,17 @@ else {
 r = await beat({ sub: 'MASTER', username: 'LSHADMIN123', userType: 'Admin', fullName: 'System Administrator', batchId: 'MASTER-ADMIN' }, { fullName: 'Someone else' });
 const m = sql.prepare(`SELECT full_name FROM heartbeats WHERE username = 'LSHADMIN123'`).get();
 if (r.status !== 200 || !m || m.full_name !== 'System Administrator') fail(`the master account shows by its session's name: ${r.status} ${JSON.stringify(m)}`);
+// 🔓 a trainee coming back after 9 idle hours carries on; an Admin's tab can't bring its session back
+{
+    const realNow = Date.now;
+    for (const [session, want] of [[{ sub: 1, username: 'nia', userType: 'Trainee', fullName: 'Nia Newbie', batchId: 'B1' }, 200], [{ sub: 'MASTER', username: 'LSHADMIN123', userType: 'Admin', fullName: 'System Administrator' }, 401]]) {
+        Date.now = () => realNow() - 9 * 3600 * 1000;   // signed in 9 hours ago
+        const cookie = 'lsh_session=' + await createSessionToken(session, env.SESSION_SECRET);
+        Date.now = realNow;
+        sql.prepare(`UPDATE heartbeats SET last_seen = datetime('now', '-9 hours') WHERE username = ?`).run(session.username);
+        const res = await hb.onRequestPost({ request: new Request('https://x/api/heartbeat', { method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body: '{}' }), env });
+        if (res.status !== want) fail(`${session.userType} back after 9 idle hours: ${res.status} (expected ${want})`);
+    }
+}
 if (failures.length) { console.log(`${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
 console.log('Heartbeat name test passed (a signed-in person shows by their account\'s name, never one the page sends).');

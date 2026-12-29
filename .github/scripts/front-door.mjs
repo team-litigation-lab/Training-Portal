@@ -216,9 +216,9 @@ check(!/\.auth-(submit|msg|switch)\s*\{/.test(fs.readFileSync('styles.css', 'utf
 // the heartbeat's grace outlasts a backgrounded tab's throttled beats (code inventory 2026-10-16 #8): 5x the 30 s client beat
 {
     check(u.HEARTBEAT_GRACE_SECONDS >= 150 && /HEARTBEAT_INTERVAL_MS = 30000/.test(fs.readFileSync('app.js', 'utf8')), `the grace window (${u.HEARTBEAT_GRACE_SECONDS} s) is at least 5x the client's 30 s beat`);
-    // 🔓 a sign-in lasts until 8 hours with no activity (SESSION_IDLE_SECONDS): a closed tab or a few hours away keeps it,
-    // a day away doesn't (the 150 s grace window above is only for who reads as Online now)
-    check(u.SESSION_IDLE_SECONDS === 8 * 3600, `a session ends after 8 hours idle (${u.SESSION_IDLE_SECONDS} s)`);
+    // 🔓 a trainee is never signed out for being idle; an Admin is after 8 hours with no activity (idleLimitSeconds)
+    // (the 150 s grace window above is only for who reads as Online now)
+    check(u.SESSION_IDLE_SECONDS === 8 * 3600, `an Admin's session ends after 8 hours idle (${u.SESSION_IDLE_SECONDS} s)`);
     // 🔁 a sign-in from before the rule (a 12-hour cookie) is handed back renewed by a beat or a page load, so it never runs
     // out mid-work; a fresh 30-day one is left alone
     {
@@ -233,9 +233,10 @@ check(!/\.auth-(submit|msg|switch)\s*\{/.test(fs.readFileSync('styles.css', 'utf
         const newSes = await u.verifySessionToken(await u.createSessionToken({ username: 'beat' }, secret), secret);
         check(await u.renewedSessionCookie(e2, newSes) === '', 'a fresh 30-day sign-in is not reissued on every beat');
     }
-    for (const [ago, alive] of [[120, true], [200, true], [7 * 3600, true], [9 * 3600, false]]) {
+    for (const [ago, alive] of [[120, true], [200, true], [7 * 3600, true], [9 * 3600, false], [20 * 86400, false]]) {
         sql.prepare(`INSERT OR REPLACE INTO heartbeats (username, full_name, batch_id, user_type, last_seen) VALUES ('beat', 'b', 'B1', 'Trainee', datetime('now', ?))`).run(`-${ago} seconds`);
-        check(await u.isSessionHeartbeatAlive(env.DB, 'beat') === alive, `a heartbeat ${ago} s old reads ${alive ? 'alive' : 'gone'}`);
+        check(await u.isSessionHeartbeatAlive(env.DB, 'beat', 'Admin') === alive, `an Admin's heartbeat ${ago} s old reads ${alive ? 'alive' : 'gone'}`);
+        check(await u.isSessionHeartbeatAlive(env.DB, 'beat', 'Trainee'), `a trainee idle ${ago} s is still signed in`);
     }
 }
 

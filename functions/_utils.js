@@ -162,18 +162,24 @@ export function originAllowed(request) {
 export const HEARTBEAT_GRACE_SECONDS = 150;
 
 /**
- * 🔓 How long a sign-in lasts with nobody using it: 8 hours. Closing the tab or the browser no longer signs anyone out;
- * a session ends after 8 hours with no heartbeat from any of its pages (an open Portal page beats every 30 s), on Log out,
+ * 🔓 How long an Admin's sign-in lasts with nobody using it: 8 hours (a trainee is never signed out for being idle:
+ * idleLimitSeconds). Closing the tab or the browser no longer signs anyone out; an Admin's session ends after 8 hours with no heartbeat from any of its pages (an open Portal page beats every 30 s), on Log out,
  * or when access is revoked. HEARTBEAT_GRACE_SECONDS above is only for who reads as Online now.
- * SESSION_MAX_SECONDS is the signed token's (and the cookie's) own lifetime: long, so the 8-hour rule is the one that applies.
+ * SESSION_MAX_SECONDS is the signed token's (and the cookie's) own lifetime: long, so for an Admin the 8-hour rule is the one that applies.
  */
 export const SESSION_IDLE_SECONDS = 8 * 60 * 60;
 export const SESSION_MAX_SECONDS = 30 * 24 * 60 * 60;
+/**
+ * How long this account may go unused and stay signed in. A trainee is never signed out for being idle (the same as the CMS
+ * and the Case Management course): only the cookie's own lifetime applies (30 days, renewed while in use). Admins, who see
+ * everyone's data, keep the 8-hour rule.
+ */
+export const idleLimitSeconds = (userType) => userType === 'Trainee' ? SESSION_MAX_SECONDS : SESSION_IDLE_SECONDS;
 
 /**
  * 🔁 The same session in a fresh SESSION_MAX_SECONDS cookie, once its token is more than a day old ('' when it isn't): a
  * sign-in from before the 8-hour rule carried a 12-hour cookie that nothing renewed, so it ran out in the middle of someone's
- * work. A heartbeat and a page load hand it back renewed; the 8-hour idle rule (isSessionHeartbeatAlive) is still what ends it.
+ * work. A heartbeat and a page load hand it back renewed; the idle rule (isSessionHeartbeatAlive) is still what ends an Admin's.
  */
 export async function renewedSessionCookie(env, session) {
     if (!session || !session.exp) return '';
@@ -191,16 +197,17 @@ export async function renewedSessionCookie(env, session) {
 }
 
 /**
- * True when the user's heartbeats row was touched within SESSION_IDLE_SECONDS (8 hours of no activity ends a session).
+ * True when the user's heartbeats row was touched within idleLimitSeconds (8 hours of no activity ends an Admin's session,
+ * never a trainee's). Log out, a new password and a site Lock delete the row, which ends the session.
  * Sessions without a recent heartbeat are expired even if the signed cookie
  * has not reached its Max-Age yet (tab/browser close, idle timeout, etc.).
  */
-export async function isSessionHeartbeatAlive(db, username) {
+export async function isSessionHeartbeatAlive(db, username, userType) {
     const row = await db.prepare(
         `SELECT 1 AS ok FROM heartbeats
          WHERE username = ?
          AND datetime(last_seen) >= datetime('now', ?)`
-    ).bind(username, `-${SESSION_IDLE_SECONDS} seconds`).first();
+    ).bind(username, `-${idleLimitSeconds(userType)} seconds`).first();
     return !!row;
 }
 
@@ -280,7 +287,7 @@ export async function requireSession(request, env, { adminOnly = false } = {}) {
     if (state.locked) {
         return { ok: false, response: json({ success: false, error: 'This page has been locked by an administrator.', code: 'SITE_LOCKED' }, 423) };
     }
-    const alive = await isSessionHeartbeatAlive(env.DB, payload.username);
+    const alive = await isSessionHeartbeatAlive(env.DB, payload.username, payload.userType);
     if (!alive) {
         return { ok: false, response: json({ success: false, error: 'Session expired.', code: 'SESSION_EXPIRED' }, 401) };
     }
