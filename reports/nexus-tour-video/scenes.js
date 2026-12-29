@@ -22,7 +22,7 @@ module.exports = [
 { on: '.top-clock', label: 'Clock', say: 'Beside them is a clock. You can change its time zone.' },
 { on: '#idx-user', label: 'Top bar', say: 'These buttons are your Blueprint, My Evaluations, the Training Survey, and Logout. We will open each one later.' },
 { on: '.sim-banner-row', label: 'Your five tools', say: 'This row holds your five tools: Atlas, Elev8, CommX, CaseWorX, and Devbox. Point at one to read what it is for.' },
-{ on: '#idx-topics .tg-pi', label: 'Personal Injury Playbooks', say: 'Below are the training tracks, in three groups. First, Personal Injury Playbooks, starting with the Legal VA Foundational Track.' },
+{ on: '#idx-topics .tg-pi', label: 'Personal Injury Playbooks', say: 'Below are the training tracks, in three groups. First, Personal Injury Playbooks, with this tour and the Legal VA Foundational Track side by side.' },
 { on: '#idx-topics .tg-cross', label: 'Cross-Practice Playbooks', say: 'Next, Cross-Practice Playbooks, for other areas of law such as family, immigration, and real estate.' },
 { on: '#idx-topics .tg-beyond', label: 'Beyond-Legal Skills Playbooks', say: 'Last, Beyond-Legal Skills Playbooks: executive assistance, communication, bookkeeping, and more.' },
 
@@ -73,6 +73,7 @@ module.exports = [
 { label: 'Front Desk Drill', say: 'It also has a scored Front Desk Drill, and your own practice cases. Your work is saved for your trainer.' },
 
 { ch: 'LSH Devbox', shot: 'devbox', label: 'LSH Devbox', say: 'LSH Devbox lets you try practice versions of the systems that client firms use. Choose a group to see what is inside.' },
+{ on: '.pathcard', label: 'Follow one client', say: 'You can also follow one client across four systems, step by step. Choose an injury client, or a family law client.' },
 { shot: 'devclaim', label: 'A practice prototype', say: 'Each one opens with mock case files, so you can explore without breaking anything.' },
 { on: '#dv-practice', label: 'Practice tasks', say: 'Practice tasks are checked for you, and this counter shows how many you have done.' },
 

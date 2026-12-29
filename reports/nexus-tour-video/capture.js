@@ -101,7 +101,8 @@ const SHOTS = {
     let cur = ''; beats.forEach(b => { cur = b.shot || cur; b.shot = cur; });
     const file = path.join(__dirname, 'work/beats.json'), was = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : [];
     const only = process.argv.slice(2), todo = [...new Set(beats.map(b => b.shot))].filter(s => !only.length || only.includes(s));
-    beats.forEach((b, i) => { if (!todo.includes(b.shot) && was[i]) b.box = was[i].box; });
+    const same = (a, b) => a.shot === b.shot && String(a.on) === String(b.on);
+    beats.forEach(b => { const old = was.find(w => same(w, b)); if (!todo.includes(b.shot) && old) b.box = old.box; });
     const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }); let bad = 0, i = 0;
     await Promise.all([1, 2, 3, 4].map(async () => { while (i < todo.length) {
         const shot = todo[i++], ctx = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2, permissions: ['microphone'], reducedMotion: shot === 'fttools' ? null : 'reduce' });
