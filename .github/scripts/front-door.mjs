@@ -81,6 +81,10 @@ r = await hit('/programs.html', ann); check(r.passed, 'LSH Academy Index itself 
 r = await hit('/programs.html', ''); check(r.status === 302 && r.loc === '/trainee-login.html?next=%2Fprograms.html', `a signed-out visitor on LSH Academy Index goes to the sign-in: ${r.status} ${r.loc}`);
 r = await hit('/programs', ''); check(r.status === 302 && /trainee-login/.test(r.loc || ''), 'the same at /programs (no .html)');
 r = await hit('/programs.html', boss); check(r.passed, 'an admin opens LSH Academy Index');
+for (const p of ['/nexus-tour.html', '/nexus-tour', '/tour/nexus-tour.mp4', '/tour/chapters.json']) {   // 🎬 the orientation video, its page and its files
+    r = await hit(p, ann); check(r.passed, `a signed-in trainee opens the Nexus Navigation Tour (${p})`);
+    r = await hit(p, ''); check(r.status === 302 && /trainee-login/.test(r.loc || '') && !r.passed, `a signed-out visitor doesn't (${p})`);
+}
 for (const p of ['/survey.html', '/survey']) {
     r = await hit(p, ann); check(r.passed, `a signed-in trainee opens the Training Survey (${p})`);
     r = await hit(p, boss); check(r.passed, `and so does an admin (${p})`);

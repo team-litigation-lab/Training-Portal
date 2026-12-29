@@ -686,7 +686,8 @@
         'LEAD GENERATION OUTREACH': 'Lead Generation & Outreach Track',
         'AUTOMATION UPSKILL': 'Automation Upskill Track',
         'WEBSITE MANAGEMENT': 'Website Management Track',
-        'FLASH CARDS': 'Flash Cards'
+        'FLASH CARDS': 'Flash Cards',
+        'NEXUS TOUR': 'Nexus Navigation Tour'
     };
 
     // 🎨 Each track's identity on the LSH Academy Index: [emblem, colour]. The colours are dark enough to read as text
@@ -703,13 +704,14 @@
         'EA  PA TRAINING-OUTSOURCED MANP': ['🗓', '#a16207'], 'REVISED EA PA TRAINING': ['🗓', '#a16207'],
         'FREE UPSKILL PROGRAMS': ['🚀', '#0e7490'], 'CLIENT INTERVIEW PREP': ['🎙', '#4338ca'], 'CALENDAR MANAGEMENT TRAINING': ['📅', '#1d4ed8'],
         'SOCIAL MEDIA MANAGEMENT': ['📣', '#c026d3'], 'BOOKKEEPING': ['📒', '#4d7c0f'], 'LEAD GENERATION OUTREACH': ['🎯', '#dc2626'],
-        'AUTOMATION UPSKILL': ['⚡', '#ca8a04'], 'WEBSITE MANAGEMENT': ['🌐', '#2563eb']
+        'AUTOMATION UPSKILL': ['⚡', '#ca8a04'], 'WEBSITE MANAGEMENT': ['🌐', '#2563eb'],
+        'NEXUS TOUR': ['🎬', '#1d4ed8']
     };
     // 🖼 Each emblem drawn from the site's own picture (img/tracks: Microsoft's Fluent emoji, MIT), not the computer's emoji
     // font: Windows 10, Windows 11, a Mac and a phone each draw 🧭 differently, so two trainees saw two different Indexes.
     const TRACK_IMG = { '🧭': 'compass', '🤝': 'handshake', '🩺': 'stethoscope', '🗂': 'dividers', '🏠': 'house', '💊': 'pill', '🔎': 'magnify',
         '💰': 'moneybag', '⚖️': 'scale', '🏭': 'factory', '💼': 'briefcase', '📜': 'scroll', '👪': 'family', '🌎': 'globeam', '💡': 'bulb',
-        '🏢': 'office', '🗓': 'spiralcal', '🚀': 'rocket', '🎙': 'mic', '📅': 'calendar', '📣': 'megaphone', '📒': 'ledger', '🌐': 'globe' };
+        '🏢': 'office', '🗓': 'spiralcal', '🚀': 'rocket', '🎙': 'mic', '📅': 'calendar', '📣': 'megaphone', '📒': 'ledger', '🌐': 'globe', '🎬': 'clapper' };
     const TRACK_IMG_DIR = '/img/tracks/';
     const emblem = (e) => TRACK_IMG[e] ? `<img src="${TRACK_IMG_DIR + TRACK_IMG[e]}.svg" alt="" width="32" height="32" decoding="async">` : e;
     // Tracks taken off the Index (the trainer: "remove this"), even while the topics table still lists them.
@@ -730,7 +732,9 @@
         { key: 'SOCIAL MEDIA MANAGEMENT', name: 'Social Media Management Track', sort_order: 0 },
         { key: 'BOOKKEEPING', name: 'Bookkeeping Track', sort_order: 0 },
         { key: 'WEBSITE MANAGEMENT', name: 'Website Management Track', sort_order: 0 },
-        { key: 'FLASH CARDS', name: 'Flash Cards', sort_order: 0 }
+        { key: 'FLASH CARDS', name: 'Flash Cards', sort_order: 0 },
+        // 🎬 The orientation video (nexus-tour.html): not a program, so there is nothing to request or approve
+        { key: 'NEXUS TOUR', name: 'Nexus Navigation Tour', sort_order: 0 }
     ];
     // Portal pages anyone can open from a card, with no access request: they live on this site.
     // 🃏 Flash Cards: one flash card a day on its own card (decks in flashcards-data.js); flashcards.html has the full digest.
@@ -961,6 +965,8 @@
         const cardFor = (t) => {
             if (PORTAL_TOOLS[t.key]) return toolCard(t);
             if (t.key === 'STAFF CLE') return `${tkOpen(t, true)}${tkTitle(t)}<a class="topic-action-btn primary" href="/programs.html?index=staff" title="The self-paced courses for LSH staff">Open Index &rarr;</a></div>`;
+            // 🎬 the orientation video, open to everyone who is signed in, right beside the Legal VA Foundational Track
+            if (t.key === 'NEXUS TOUR') return `${tkOpen(t, true)}${tkTitle(t)}<span class="topic-status approved">Start here</span><a class="topic-action-btn primary" href="/nexus-tour.html" title="Orientation video: how to find and use every feature of LSH Nexus">Watch Video &rarr;</a></div>`;
             const built = SSO_PROGRAMS.includes(t.key);
             const myAccess = isAdmin ? null : __accessCache.find(a => a.topic_key === t.key);
             const status = isAdmin ? 'approved' : (myAccess ? myAccess.status.toLowerCase() : 'locked');
@@ -1042,7 +1048,7 @@
     // The cards are grouped by practice area: everything personal injury is in one place.
     const TOPIC_GROUPS = [
         { title: 'Personal Injury Playbooks', note: '',
-          keys: ['STANDARD TRAINING', 'LIEN NEGOTIATION', 'MEDSUM AND DEMAND', 'CM TRAINING', 'PROPERTY DAMAGE', 'HEALTH SUBRO', 'LIEN VERIFICATION', 'SETTLEMENTS CLOSING'] },
+          keys: ['STANDARD TRAINING', 'NEXUS TOUR', 'LIEN NEGOTIATION', 'MEDSUM AND DEMAND', 'CM TRAINING', 'PROPERTY DAMAGE', 'HEALTH SUBRO', 'LIEN VERIFICATION', 'SETTLEMENTS CLOSING'] },
         { title: 'Cross-Practice Playbooks', note: '',
           keys: ['LITIGATION', 'MASS TORT', 'BUSINESS LAW', 'ESTATE PLANNING', 'FAMILY LAW', 'IMMIGRATION LAW', 'INTELLECTUAL PROPERTY LAW', 'REAL ESTATE LAW'] },
         // (🧑‍💼 STAFF CLE, right below the Daily Digest: one card that opens the Staff CLE Index, for admins and staff granted a course there)
@@ -1062,7 +1068,7 @@
     if (STAFF_INDEX) { document.body.classList.add('staff-index'); document.title = 'Staff CLE Index — LSH Nexus'; }
     // How many across, so a group's last row is not a stub. Four is the default
     // and the widest the cards look right at; three when the count divides by
-    // three and not by four. Personal Injury Playbooks' seven reads 4 + 3;
+    // three and not by four. Personal Injury Playbooks' eight (seven tracks and the 🎬 Nexus Navigation Tour) reads 4 + 4;
     // Cross-Practice Playbooks' eight stays 4 + 4; Beyond-Legal Skills' seven reads 4 + 3. A group of more than eight
     // takes two rows, five + four, so the directory still fits one screen.
     const columnsFor = (n) => (n > 8 ? Math.ceil(n / 2) : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4);

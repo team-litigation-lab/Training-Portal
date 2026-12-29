@@ -259,6 +259,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/training-survey.cjs
+      - name: Nexus Navigation Tour (its card beside the Legal VA Foundational Track, the video, its chapters and captions)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/nexus-tour.cjs
       - name: Trainees' calendars on Trainee Evaluations (the table with View & score, search, each trainee's submission and a button into its review)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules

@@ -1,0 +1,54 @@
+[
+ {
+  "t": 0.0,
+  "name": "Welcome"
+ },
+ {
+  "t": 16.3,
+  "name": "Register and log in"
+ },
+ {
+  "t": 52.3,
+  "name": "LSH Academy Index"
+ },
+ {
+  "t": 102.2,
+  "name": "Track cards and access"
+ },
+ {
+  "t": 132.1,
+  "name": "Inside a program"
+ },
+ {
+  "t": 179.0,
+  "name": "LSH Atlas"
+ },
+ {
+  "t": 208.3,
+  "name": "LSH Elev8 simulators"
+ },
+ {
+  "t": 313.9,
+  "name": "LSH CommX"
+ },
+ {
+  "t": 347.8,
+  "name": "LSH CaseWorX"
+ },
+ {
+  "t": 368.0,
+  "name": "LSH Devbox"
+ },
+ {
+  "t": 386.9,
+  "name": "Daily Digest"
+ },
+ {
+  "t": 397.7,
+  "name": "Blueprint, evaluations, and survey"
+ },
+ {
+  "t": 428.5,
+  "name": "Your first steps"
+ }
+]
