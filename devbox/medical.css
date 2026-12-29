@@ -1,12 +1,7 @@
 /* LSH Devbox, medical side: the Medical group on the start page, then one skin for each prototype. Nested in #lab like style.css. */
 #lab{
 /* start page: the same card as the legal systems, three across */
-.ghead{padding:14px 20px}.ghead h2{font-size:27px;font-weight:900}.ghead p{font-size:18px;font-weight:700}
-.gcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.gsys{position:relative;overflow:hidden;color:#334155;text-decoration:none;background:#fff}
-.gsys:hover{transform:translateY(-3px)}.gsys:focus-visible{outline:3px solid #DB8437;outline-offset:2px}
 .gsys[data-k=med]{--c:#2f6fc0}.gsys[data-k=chart]{--c:#1f7fa8}.gsys[data-k=care]{--c:#007bff}
-@media(max-width:1000px){.gcards{grid-template-columns:minmax(0,1fr)}}
 /* what the three share */
 :is(.amd,.ecw,.oe){.face{flex:none;width:76px;height:76px;background:#c8d6e4;display:grid;place-content:center;text-align:center;font-weight:800;font-size:24px;line-height:1.1;color:#24384f}.face i{font-size:14px;font-style:normal}.ic{width:21px;height:21px}h4{margin:10px 0 4px}a{text-underline-offset:2px}.vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.mut{color:var(--mut)}
 .flds{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;align-items:end}.four{grid-template-columns:repeat(4,minmax(0,1fr))}label{display:grid;gap:4px;font-weight:700}.chk{display:flex;gap:9px;align-items:center}

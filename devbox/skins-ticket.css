@@ -1,6 +1,6 @@
 /* LSH Devbox: the look of Nexus Ticket. Colours sampled from Zendesk's December 2026 help center pictures and its published Garden palette: light grey frame, near-black buttons, blue links, red Open. */
 #lab{
-.gcards[data-g=support]{grid-template-columns:minmax(0,1fr)}.gsys[data-k=ticket]{--c:#06535e}
+.gsys[data-k=ticket]{--c:#06535e}
 [data-sys=ticket]{--ac:#1f73b7;--soft:#e5eaf5;--bg:#f2f2f2;--line:#d8dcde;--ink:#293239;--mut:#5c6970;--rad:6px;--font:Inter;--late:#bd4347;color:#293239;font-size:16.5px;
 .vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.ic{width:20px;height:20px;flex:none}
 h1{font-size:23px;font-weight:700}h2{font-size:17.5px;font-weight:700}h3{font-size:16.5px;font-weight:700}hr{border:0;border-top:1px solid #d8dcde;margin:4px -16px}
