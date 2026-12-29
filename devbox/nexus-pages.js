@@ -17,7 +17,7 @@ const seed=()=>({n:100,tab:{},cols:{},hide:[],seen:[],apps:['Outlook','Google Dr
  skills:[{n:'Client status update',x:'Plain words, no legal advice, one next step and its date.',st:'Approved for the firm'},{n:'Collections reminder',x:'Polite first notice. The attorney takes over after the second.',st:'Shared with me'}],
  books:[{n:'Nondisclosure agreement',x:'Preferred term: two years. Not acceptable: no carve-out for public information.',st:'Shared with the firm'}],
  conv:[],drafts:[],dock:[],filings:[],pay:[],mail:[{id:1,t:'Letter from Golden Triangle Regional Hospital, records fee.pdf',from:'Post',d:ago(1)},{id:2,t:'Notice of hearing, Coastline v. Halvorsen.pdf',from:'Email',d:TODAY}]});
-const X=()=>H.S.px=H.S.px||seed();
+const X=()=>H.S.px=H.S.px||window.CMS_HISTORY.px(seed());
 const tab=(k,l)=>{const c=X().tab[k];return l.includes(c)?c:l[0]},tabs=(k,l)=>`<nav class="tabs" aria-label="${k} tabs">${l.map(t=>`<button type="button" class="tbt" data-a="pxt" data-k="${k}" data-t="${esc(t)}" aria-pressed="${tab(k,l)===t}">${esc(t)}</button>`).join('')}</nav>`;
 A.pxt=d=>{X().tab[d.k]=d.t;save();render()};
 const T=tbl,b=(t,k,d='',c='')=>btn(t,'pxa',`data-p="${k}" ${d}`,c),bar=(l,r='')=>`<div class="tools">${l}<span class="sp"></span>${r}</div>`;

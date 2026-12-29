@@ -2,7 +2,7 @@
 // matter's row of tabs over its green status bar, case tracking with receipts and priority dates, and Smart Forms in four steps.
 (window.CMS_ADD=window.CMS_ADD||[]).push(H=>{
 const {esc,M,money,D,fmt,us,plus,late,did,save,render,toast,btn,ic,na,go,A,F,AREAS,TODAY,VIEWS,TAB,tbl,row,finder,nomatch,link,stage,opened,task,recent,av,hay,dlg,say,P,b,panel,taskForm,taskList,dateForm,dateList,noteForm,clock,timerNote,owed,LIVE,DO}=H;
-const ms=()=>H.S.m,me=()=>H.ME||'You',X=m=>m.dq=m.dq||{rec:[],prio:{},sf:[],ans:{},ct:{}},$=s=>document.querySelector(s);
+const ms=()=>H.S.m,me=()=>H.ME||'You',X=m=>m.dq=m.dq||{rec:[],prio:{},sf:[],ans:{},ct:{},...window.CMS_HISTORY.own('dq',m.id)},$=s=>document.querySelector(s);
 const opt=(l,v)=>l.map(x=>{const [k,n]=Array.isArray(x)?x:[x,x];return `<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(n)}</option>`}).join('');
 const crumbs=l=>`<p class="cru"><span aria-hidden="true">→</span> ${l.map(([t,h])=>h?`<a href="#${h}">${esc(t)}</a>`:`<span>${esc(t)}</span>`).join(' <i>•</i> ')}</p>`;
 // The title's first word sits on a pale blue band.

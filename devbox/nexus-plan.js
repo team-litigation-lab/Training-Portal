@@ -2,7 +2,7 @@
 // matter with its plan of stage arrows, an activity column on the right, record request workflows, dark dashboards and a tool bar at the foot.
 (window.CMS_ADD=window.CMS_ADD||[]).push(H=>{
 const {esc,M,money,D,fmt,us,plus,late,did,save,render,toast,btn,ic,na,go,A,F,AREAS,TODAY,VIEWS,tbl,row,finder,nomatch,link,stage,opened,task,note,time,recent,av,hay,dlg,say,P,b,panel,fieldGrid,taskList,docForm,docList,partyForm,clock,timerNote,owed,unb,LIVE}=H;
-const ms=()=>H.S.m,me=()=>H.ME||'You',X=m=>m.lf=m.lf||{act:[],req:[],roles:[],inj:[],q:{}},PX=()=>H.X(),sum=(l,f)=>l.reduce((a,x)=>a+(+f(x)||0),0),days=(a,z=TODAY)=>Math.round((D(z)-D(a))/864e5);
+const ms=()=>H.S.m,me=()=>H.ME||'You',X=m=>m.lf=m.lf||{act:[],req:[],roles:[],inj:[],q:{},...window.CMS_HISTORY.own('lf',m.id)},PX=()=>H.X(),sum=(l,f)=>l.reduce((a,x)=>a+(+f(x)||0),0),days=(a,z=TODAY)=>Math.round((D(z)-D(a))/864e5);
 const pickM=m=>m?[]:[['m','Matter',ms().map(x=>[x.id,x.name])]],who=(d,v)=>d.m&&M(d.m)||M(v.m),dm=m=>m?`data-m="${m.id}"`:'';
 const sq=(i,c)=>`<span class="sq ${c}">${ic(i)}</span>`;
 const PEOPLE=()=>['You','Marcus Bell',...new Set(Object.values(AREAS).map(a=>a.atty))],nm=x=>!x||x==='You'?me():x;

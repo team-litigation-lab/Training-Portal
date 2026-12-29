@@ -18,7 +18,8 @@
   var MSG = "Screenshots, copying and printing aren't allowed for trainees: the course material stays in the course.";
 
   function editable(t) {
-    for (var el = t; el && el.nodeType === 1; el = el.parentElement) {
+    // a selection starts on the text itself, not on the box around it
+    for (var el = t && t.nodeType === 3 ? t.parentElement : t; el && el.nodeType === 1; el = el.parentElement) {
       var tag = el.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable) return true;
     }
