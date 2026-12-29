@@ -319,6 +319,9 @@
     .sim-banner { display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, var(--navy-deep), var(--navy-mid)); color: #fff; border-radius: 18px; padding: 18px 22px; margin-bottom: 28px; text-decoration: none; box-shadow: 0 10px 24px -14px rgba(8,18,38,.6); }
     .sim-banner:hover { transform: translateY(-2px); }
     .sim-banner-tx .tm { font-size: calc(.72em + 2pt); font-weight: 900; letter-spacing: 0; margin-left: .08em; vertical-align: baseline; position: relative; top: -.62em; line-height: 0; color: #f5c451; -webkit-text-fill-color: #f5c451; }   /* ™ on each tool's name: larger, in gold */
+    .idx-tour { margin: 0 0 6px; font-size: 14px; line-height: 1.3; font-weight: 600; text-align: center; color: #fff; text-shadow: 0 1px 3px rgba(8,18,42,.95), 0 0 8px rgba(8,18,42,.8); }
+    .idx-tour a { color: #ffd27a; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+    .idx-tour a:hover { color: #fff; } .idx-tour a:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
     .sim-banner-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
     .sim-banner-row .sim-banner { margin-bottom: 0; padding: 10px 12px; gap: 10px; border-radius: 14px; }
     /* The name alone — these are signposts to four tools, not the tools'
@@ -495,7 +498,7 @@
     }
     /* 🧑‍💼 The Staff CLE Index (?index=staff): the staff courses only, so no tool banners and no request queue; cards at one steady
        height however many someone has, and the page scrolls when they are more than a screen. */
-    .staff-index .sim-banner-row, .staff-index #idx-queue-wrap { display: none; }
+    .staff-index .idx-tour, .staff-index .sim-banner-row, .staff-index #idx-queue-wrap { display: none; }
     .staff-index .staff-none { margin: 40px auto; padding: 18px 24px; max-width: 520px; text-align: center; background: #fff; color: #0f2148; border-radius: 12px; font-weight: 700; }
     @media (min-width: 1001px) and (min-height: 700px) {
         body.staff-index { height: auto !important; min-height: 100vh; overflow: visible !important; }
@@ -558,6 +561,8 @@
 </div>
 
 <div class="idx-wrap">
+    <!-- 🎬 The orientation video (nexus-tour.html): a line of text above the tools, not a card among the programs -->
+    <p class="idx-tour">New to LSH Nexus? <a href="/nexus-tour.html">Watch the Nexus Navigation Tour &rarr;</a></p>
     <div class="sim-banner-row">
     <a class="sim-banner" href="/kb.html">
         <span class="sim-banner-ic">📚</span>
@@ -678,8 +683,7 @@
         'AUTOMATION UPSKILL': 'Automation Upskill Track',
         'WEBSITE MANAGEMENT': 'Website Management Track',
         'FLASH CARDS': 'Flash Cards',
-        'AI PROFICIENCY TRAINING': 'AI Proficiency Training',
-        'NEXUS TOUR': 'Nexus Navigation Tour'
+        'AI PROFICIENCY TRAINING': 'AI Proficiency Training'
     };
 
     // 🎨 Each track's identity on the LSH Academy Index: [emblem, colour]. The colours are dark enough to read as text
@@ -697,7 +701,7 @@
         'FREE UPSKILL PROGRAMS': ['🚀', '#0e7490'], 'CLIENT INTERVIEW PREP': ['🎙', '#4338ca'], 'CALENDAR MANAGEMENT TRAINING': ['📅', '#1d4ed8'],
         'SOCIAL MEDIA MANAGEMENT': ['📣', '#c026d3'], 'BOOKKEEPING': ['📒', '#4d7c0f'], 'LEAD GENERATION OUTREACH': ['🎯', '#dc2626'],
         'AUTOMATION UPSKILL': ['⚡', '#ca8a04'], 'WEBSITE MANAGEMENT': ['🌐', '#2563eb'],
-        'NEXUS TOUR': ['🎬', '#1d4ed8'], 'AI PROFICIENCY TRAINING': ['🤖', '#8a4b12']
+        'AI PROFICIENCY TRAINING': ['🤖', '#8a4b12']
     };
     // 🖼 Each emblem drawn from the site's own picture (img/tracks: Microsoft's Fluent emoji, MIT), not the computer's emoji
     // font: Windows 10, Windows 11, a Mac and a phone each draw 🧭 differently, so two trainees saw two different Indexes.
@@ -726,9 +730,7 @@
         { key: 'BOOKKEEPING', name: 'Bookkeeping Track', sort_order: 0 },
         { key: 'WEBSITE MANAGEMENT', name: 'Website Management Track', sort_order: 0 },
         // 🤖 AI Proficiency Training: Coming Soon (no course yet), in the slot the 📬 Daily Digest card had
-        { key: 'AI PROFICIENCY TRAINING', name: 'AI Proficiency Training', sort_order: 0 },
-        // 🎬 The orientation video (nexus-tour.html): not a program, so there is nothing to request or approve
-        { key: 'NEXUS TOUR', name: 'Nexus Navigation Tour', sort_order: 0 }
+        { key: 'AI PROFICIENCY TRAINING', name: 'AI Proficiency Training', sort_order: 0 }
     ];
     // A track that is a page of this site, not a program site of its own: any signed-in person opens it, with no access request.
     // 🎙 Client Matching Essentials: the "Preparing for a Client" deck (client-matching/).
@@ -954,7 +956,6 @@
         const cardFor = (t) => {
             if (t.key === 'STAFF CLE') return `${tkOpen(t, true)}${tkTitle(t)}<a class="topic-action-btn primary" href="/programs.html?index=staff" title="The self-paced courses for LSH staff">Open Index &rarr;</a></div>`;
             // 🎬 the orientation video, open to everyone who is signed in, right beside the Legal VA Foundational Track
-            if (t.key === 'NEXUS TOUR') return `${tkOpen(t, true)}${tkTitle(t)}<span class="topic-status approved">Start here</span><a class="topic-action-btn primary" href="/nexus-tour.html" title="Orientation video: how to find and use every feature of LSH Nexus">Watch Video &rarr;</a></div>`;
             if (PORTAL_TRACKS[t.key]) {
                 const out = session.userType === 'Public';
                 return `${tkOpen(t, true)}${tkTitle(t)}<span class="topic-status approved">Available</span><a class="topic-action-btn primary" href="${out ? '/trainee-login.html' : PORTAL_TRACKS[t.key]}">${out ? 'Log in to open' : 'Enter Program'} &rarr;</a></div>`;
@@ -1040,7 +1041,7 @@
     // The cards are grouped by practice area: everything personal injury is in one place.
     const TOPIC_GROUPS = [
         { title: 'Personal Injury Playbooks', note: '',
-          keys: ['NEXUS TOUR', 'STANDARD TRAINING', 'LIEN NEGOTIATION', 'MEDSUM AND DEMAND', 'CM TRAINING', 'PROPERTY DAMAGE', 'HEALTH SUBRO', 'LIEN VERIFICATION', 'SETTLEMENTS CLOSING'] },
+          keys: ['STANDARD TRAINING', 'LIEN NEGOTIATION', 'MEDSUM AND DEMAND', 'CM TRAINING', 'PROPERTY DAMAGE', 'HEALTH SUBRO', 'LIEN VERIFICATION', 'SETTLEMENTS CLOSING'] },
         { title: 'Cross-Practice Playbooks', note: '',
           keys: ['LITIGATION', 'MASS TORT', 'BUSINESS LAW', 'ESTATE PLANNING', 'FAMILY LAW', 'IMMIGRATION LAW', 'INTELLECTUAL PROPERTY LAW', 'REAL ESTATE LAW'] },
         // (🧑‍💼 STAFF CLE, right below AI Proficiency Training: one card that opens the Staff CLE Index, for admins and staff granted a course there)
@@ -1060,7 +1061,7 @@
     if (STAFF_INDEX) { document.body.classList.add('staff-index'); document.title = 'Staff CLE Index — LSH Nexus'; }
     // How many across, so a group's last row is not a stub. Four is the default
     // and the widest the cards look right at; three when the count divides by
-    // three and not by four. Personal Injury Playbooks' eight (seven tracks and the 🎬 Nexus Navigation Tour) reads 4 + 4;
+    // three and not by four. Personal Injury Playbooks' eight tracks read 4 + 4;
     // Cross-Practice Playbooks' eight stays 4 + 4; Beyond-Legal Skills' seven reads 4 + 3. A group of more than eight
     // takes two rows, five + four, so the directory still fits one screen.
     const columnsFor = (n) => (n > 8 ? Math.ceil(n / 2) : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4);
