@@ -169,7 +169,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.wc)retu
  if(t.id==='sysPick')go(t.value);
  if(t.id==='areaPick')filter()});
 // (the count in the strip, without redrawing the page under someone who is typing)
-const count=()=>{const e=$('#lab .drill>summary');if(e)e.textContent=`Practice: ${(S.did[SYS]||[]).length} of ${ANY(SYS).do.length} done`};
+const count=()=>{const e=$('#lab .drill>summary');if(e)e.textContent=`Practice: ${(S.did[SYS]||[]).length} of ${ANY(SYS).do.length} done`;H.pathTick?.()};
 const filter=()=>{const q=($('#find')?.value||'').toLowerCase().trim(),a=$('#areaPick')?.value||'';let n=0;document.querySelectorAll('[data-q]').forEach(r=>{const ok=r.dataset.q.includes(q)&&(!a||r.dataset.q.includes(' '+a+' ')||r.dataset.q.endsWith(' '+a));r.hidden=!ok;n+=ok});const z=$('#none');if(z)z.hidden=n>0};
 document.addEventListener('input',e=>{if(e.target.id==='find')filter();
  if(['nm-c','nm-o'].includes(e.target.id)){const h=[...conflict($('#nm-c').value),...conflict($('#nm-o').value)];$('#conf').innerHTML=h.length?`<b>Send to the attorney before opening:</b><ul>${h.map(c=>`<li>${c[0]}: ${esc(c[1])}, on ${esc(c[2].name)}</li>`).join('')}</ul>`:'No conflict match found.'}

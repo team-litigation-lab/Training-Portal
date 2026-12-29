@@ -22,7 +22,7 @@ const $$=n=>'$'+n.toFixed(2),EO='eFile Only',ES='eFile and Serve';
 
 // ---- the firm's practice folder: what the Select files button offers. bad: why the clerk or the attorney would send it back
 const cap=(c,no,f)=>`Court: Superior Court of California, County of Los Angeles\nCase: ${c}\nCase number: ${no}\nForm: ${f}`;
-const G1='Marriage of Castellanos',G2='Estate of Kevin James Brennan';
+const G1='Marriage of Castellanos',G2='Estate of Kevin James Brennan',G3='Marriage of Fairbanks',FNO='26PDFL02291',NF='Noelle Fairbanks',EV='Everett Fairbanks';
 const D={
 'Castellanos Filing Instructions.pdf':{pg:1,m:G1,bad:'It is the attorney’s private note to you.',x:`From: Atty. ${WH}
 Date: 12/08/2026
@@ -91,6 +91,35 @@ Date of birth: 07/09/1966
 Driver’s license: Practice number D0000000
 This form is confidential and is not part of the public file.`},
 'Brennan Asset List.pdf':{pg:1,m:G2,bad:'It is the client’s private list, not a court paper.',x:'Prepared by: Siobhan Brennan\nHouse, 2276 Brigden Road: $1,180,000\nLife insurance, payable to the estate: $150,000'},
+// (the family law client path, path-family.js: offered only once that path is started)
+'Fairbanks Filing Instructions.pdf':{pg:1,m:G3,bad:'It is the attorney’s private note to you.',x:`From: Atty. ${WH}
+Date: 12/08/2026
+Matter: Marriage of Fairbanks, a new divorce case
+Noelle signed this morning. Please open the case today at the Los Angeles Superior Court, Pasadena Courthouse.
+Case type: Dissolution with minor children. They have one daughter, Elsie, age 6.
+Parties: Noelle Fairbanks is the petitioner and I am her attorney. Everett Fairbanks is the respondent. He has no lawyer yet. Do not add Elsie as a party.
+Papers: Three filings in one envelope, each with its own filing code. All Public, all eFile Only, on behalf of Noelle. Use signed papers only.
+- The petition, FL-100
+- The summons, FL-110
+- The UCCJEA declaration, FL-105
+Fees go on the Practice Firm Card. Noelle is the party responsible for fees and I am the filing attorney.
+A process server will hand Everett his copies. Nobody is served through the e-filing site.`},
+'Fairbanks Petition FL-100, signed.pdf':{pg:3,m:G3,x:`${cap(G3,'To be assigned','FL-100, Petition for Dissolution of Marriage')}
+Petitioner: ${NF}
+Respondent: ${EV}
+Date of marriage: 06/14/2014
+Date of separation: 10/05/2026
+Minor children: One
+Signed: /s/ ${NF} and /s/ ${WH}, 12/08/2026`},
+'Fairbanks Petition FL-100, not signed.pdf':{pg:3,m:G3,bad:'Nobody has signed it.',x:`${cap(G3,'To be assigned','FL-100, Petition for Dissolution of Marriage')}
+Petitioner: ${NF}
+Respondent: ${EV}
+Signed: Blank`},
+'Fairbanks Summons FL-110.pdf':{pg:2,m:G3,x:`${cap(G3,'To be assigned','FL-110, Summons')}
+To: ${EV}`},
+'Fairbanks UCCJEA Declaration FL-105.pdf':{pg:2,m:G3,x:`${cap(G3,'To be assigned','FL-105, Declaration Under UCCJEA')}
+Children: One, living in Pasadena with the petitioner
+Signed: /s/ ${NF}, 12/08/2026`},
 // already filed: read from the envelope, not from the folder
 'Petition FL-100.pdf':{pg:3,x:`${cap('Marriage of Castellanos',CNO,'FL-100, Petition for Dissolution of Marriage')}\nPetitioner: Ana Castellanos\nRespondent: Marco Castellanos\nMinor children: Two\nSigned: /s/ Ana Castellanos and /s/ ${WH}, 12/01/2026`},
 'Summons FL-110.pdf':{pg:2,x:`${cap('Marriage of Castellanos',CNO,'FL-110, Summons')}\nTo: Marco Castellanos`},
@@ -175,7 +204,7 @@ A.effdel=x=>{const d=cur();d.fs.splice(+x.i,1);d.calc=0;d.max=Math.min(d.max,3);
 A.eftab=x=>{grab();ED.tab=+x.i;render()};A.effcan=()=>{const d=cur();ED=null;go('efile','draft',d.id,3)};
 F.effil=()=>{grab();const d=cur(),f=ED.f,no=t=>{if(ED.tab){ED.tab=0;render()}toast(t)};if(!f.ft)return no('Choose the filing type');if(!f.code)return no('Choose the filing code');if(!f.on.length)return no('Choose who the filing is on behalf of');if(!f.lead)return no('Select the lead document');if(!f.sec||f.ats.some(a=>!a.sec))return no('Choose the security of each document');
  if([f.lead,...f.ats.map(a=>a.f)].some(n=>!/\.pdf$/.test(n)))return no('The court takes PDF files only. Choose the PDF');if(ED.i<0)d.fs.push(f);else d.fs[ED.i]=f;d.calc=0;ED=null;save();go('efile','draft',d.id,3)};
-const folder=k=>ask(`<div class="form wide"><h2>${k==null?'Practice folder':'Select a file'}</h2><p>The firm’s practice documents. Your own computer’s files are never used here.</p>${[G1,G2].map(g=>`<h3>${g}</h3>${Object.entries(D).filter(x=>x[1].m===g).map(([n,x])=>`<div class="ef-fi"><span>${esc(n)} <small>${x.pg} page${x.pg>1?'s':''}</small></span>${b('Read','efread',`data-n="${esc(n)}" data-k="${k??''}" aria-label="Read ${esc(n)}"`)}${k==null?'':b('Choose','efuse',`data-n="${esc(n)}" data-k="${k}" aria-label="Choose ${esc(n)}"`,'go')}</div>`).join('')}`).join('')}<footer>${b('Close','shut')}</footer></div>`);
+const folder=k=>ask(`<div class="form wide"><h2>${k==null?'Practice folder':'Select a file'}</h2><p>The firm’s practice documents. Your own computer’s files are never used here.</p>${[G1,G2,...(H.S.path2?[G3]:[])].map(g=>`<h3>${g}</h3>${Object.entries(D).filter(x=>x[1].m===g).map(([n,x])=>`<div class="ef-fi"><span>${esc(n)} <small>${x.pg} page${x.pg>1?'s':''}</small></span>${b('Read','efread',`data-n="${esc(n)}" data-k="${k??''}" aria-label="Read ${esc(n)}"`)}${k==null?'':b('Choose','efuse',`data-n="${esc(n)}" data-k="${k}" aria-label="Choose ${esc(n)}"`,'go')}</div>`).join('')}`).join('')}<footer>${b('Close','shut')}</footer></div>`);
 const paper=(n,st)=>`<article class="paper"><p class="mock">MOCK DOCUMENT. Fictional, for training only.</p>${st?`<p class="ef-stamp">PRACTICE FILE STAMP<br>Electronically FILED ${us(st.d)} ${st.tm}<br>Superior Court of California, County of Los Angeles<br>Case # ${st.no}</p>`:''}<h2>${esc(n.replace(/\.\w+$/,''))}</h2>${docBody(D[n].x)}</article>`;
 A.effolder=()=>{grab();folder()};A.efpick=x=>{grab();folder(x.k)};A.efback=x=>folder(x.k||null);
 A.efread=x=>ask(`<div class="form wide">${paper(x.n)}<footer>${b('Back to the folder','efback',`data-k="${x.k}"`)}${x.k?b('Choose this file','efuse',`data-n="${esc(x.n)}" data-k="${x.k}"`,'go'):''}</footer></div>`);
@@ -188,12 +217,16 @@ A.efsvfirm=x=>ask(`<div class="form"><h2>Firm Service Contacts</h2>${C().cs.map(
 A.efsvadd=x=>addSv(+x.p,C().cs[+x.i]);A.efsvdel=x=>{const d=cur();d.sv=d.sv.filter(s=>!(s.e===x.e&&s.p===+x.p));save();render()};
 
 // ---- submitting: the practice clerk reads the envelope at once and accepts or rejects it, with the reasons a clerk or the attorney would give
+H.EF={text:n=>D[n].x,PAS,DIS,WH,FNO};   // (for path-family.js)
 const review=d=>{const w=[],files=d.fs.flatMap(f=>[{n:f.lead,s:f.sec},...f.ats.map(a=>({n:a.f,s:a.sec}))]);let task='';
  for(const x of files){if(D[x.n].bad)w.push(`${x.n} cannot be filed. ${D[x.n].bad}`);if(D[x.n].conf&&x.s!=='Confidential')w.push(`${x.n} must have its security set to Confidential.`);if(!D[x.n].conf&&!D[x.n].bad&&x.s!=='Public')w.push(`${x.n} is a public paper. Its security should be Public.`)}
  const one=(code,file)=>{const l=d.fs.filter(f=>f.code===code&&f.lead===file);if(!l.length){if(!d.fs.some(f=>f.lead===file))w.push(`${file} should be the lead document of its own filing.`);else w.push(`${file} has the wrong filing code. It should be ${code}.`)}else if(l.length>1)w.push(`${file} is in the envelope twice.`);return l[0]};
  const count=n=>{if(d.fs.length!==n)w.push(`The envelope should have ${n===1?'one filing':n+' filings'}, not ${d.fs.length}.`);if(d.fs.some(f=>f.ats.length))w.push('Each paper is a filing of its own here. None of them is an attachment.')};
  const pay=(p,a)=>{if(d.pay!=='card')w.push('The client has no fee waiver. Use the Practice Firm Card.');if(nm(d.ps[d.res])!==p)w.push(`The party responsible for fees should be ${p}.`);if(d.fa!==a)w.push(`The filing attorney should be ${a}.`);const i=d.ps.findIndex(x=>nm(x)===p);if(d.fs.some(f=>f.on.length!==1||f.on[0]!==i))w.push(`Every paper is filed on behalf of ${p}, and nobody else.`)};
- if(!d.no){task='probate';if(d.loc!==MOSK)w.push('The case belongs at the Stanley Mosk Courthouse, Los Angeles Superior Court.');if(d.cat!=='Probate'||d.ty!==LET)w.push('The case type should be Probate, letters of administration. There is no will.');
+ if(!d.no&&H.S.path2&&(d.cat==='Family'||files.some(x=>D[x.n].m===G3))){if(d.loc!==PAS)w.push('The case belongs at the Pasadena Courthouse, Los Angeles Superior Court.');if(d.ty!==DIS)w.push('The case type should be Family, Dissolution with Minor Children.');
+  const pe=d.ps.find(p=>p.t==='Petitioner'),re=d.ps.find(p=>p.t==='Respondent');if(!pe||nm(pe)!==NF)w.push(`The petitioner should be ${NF}.`);else if(pe.at!==WH)w.push(`The petitioner’s lead attorney should be ${WH}.`);if(!re||nm(re)!==EV)w.push(`The respondent should be ${EV}.`);else if(re.at)w.push('The respondent has no attorney yet.');if(d.ps.length>2)w.push('Only the petitioner and the respondent are parties. A child is not a party.');
+  one('Petition for Dissolution','Fairbanks Petition FL-100, signed.pdf');one('Summons','Fairbanks Summons FL-110.pdf');one('Declaration Under UCCJEA','Fairbanks UCCJEA Declaration FL-105.pdf');count(3);if(d.fs.some(f=>f.ft!==EO))w.push('Nobody is served through the site. Every filing should be eFile Only.');pay(NF,WH)}
+ else if(!d.no){task='probate';if(d.loc!==MOSK)w.push('The case belongs at the Stanley Mosk Courthouse, Los Angeles Superior Court.');if(d.cat!=='Probate'||d.ty!==LET)w.push('The case type should be Probate, letters of administration. There is no will.');
   const pe=d.ps.find(p=>p.t==='Petitioner'),de=d.ps.find(p=>p.t==='Decedent');if(!pe||nm(pe)!=='Siobhan Brennan')w.push('The petitioner should be Siobhan Brennan.');else if(pe.at!==HO)w.push(`The petitioner’s lead attorney should be ${HO}.`);if(!de||nm(de)!=='Kevin James Brennan')w.push('The decedent should be Kevin James Brennan, with his middle name.');else{if(de.dod!=='2026-10-14')w.push('The date of death does not match the petition. It is 10/14/2026.');if(de.at)w.push('The decedent has no attorney.')}if(d.ps.length>2)w.push('Only the petitioner and the decedent are entered as parties.');
   one(PLA,'Brennan Petition DE-111, signed.pdf');one(DUT,'Brennan Duties and Liabilities DE-147.pdf');one(SUP,'Brennan Confidential Supplement DE-147S.pdf');count(3);if(d.fs.some(f=>f.ft!==EO))w.push('Nobody is served through the site yet. Every filing should be eFile Only.');pay('Siobhan Brennan',HO)}
  else{if(d.no!==CNO)w.push(`This is not the Castellanos case. Theirs is ${CNO}.`);
@@ -203,7 +236,7 @@ const review=d=>{const w=[],files=d.fs.flatMap(f=>[{n:f.lead,s:f.sec},...f.ats.m
 A.efsubmit=()=>{document.getElementById('ef-ff')?.requestSubmit()};
 F.efsub=(_,v)=>{const d=cur(),s=C(),stop=STOP.map(f=>f(d)).find(Boolean);if(!v.ok||!v.ok2){const e=document.getElementById('ef-agr');e.scrollIntoView({block:'center'});return toast('You must accept the Submission Agreements')}if(stop)return toast(stop);
  const {task,w}=review(d),ok=!w.length,e={...copy(d),id:s.n,d:TODAY,tm:now(),fee:ok?total(d):0,why:w,fs:copy(d.fs).map(f=>({...f,st:ok?'Accepted':'Rejected'})),mine:1};s.n+=7;s.drafts=s.drafts.filter(x=>x!==d);
- if(ok&&!e.no){e.no='26STPB'+s.pn++;e.t=G2;s.cases.push({no:e.no,t:e.t,loc:e.loc,cat:e.cat,ty:e.ty,ps:copy(e.ps)})}s.env.unshift(e);did(task,null,{ok});save();
+ if(ok&&!e.no){e.no=task?'26STPB'+s.pn++:FNO;e.t=task?G2:G3;s.cases.push({no:e.no,t:e.t,loc:e.loc,cat:e.cat,ty:e.ty,ps:copy(e.ps)})}s.env.unshift(e);if(task)did(task,null,{ok});save();
  // (a new address closes any window, so this one opens right after it)
  addEventListener('hashchange',()=>ask(`<div class="form ef-sent"><h2>Envelope Submitted</h2><span class="ef-rk" aria-hidden="true">🚀</span><p><b>Envelope # ${e.id} has been submitted successfully.</b></p><p>On the real site the clerk reviews it later, often the next court day. Here the practice clerk has already looked: ${chip(ok?'Accepted':'Rejected')}</p><footer>${b('Return to dashboard','efhome')}${b('View Receipt','shut','','go')}</footer></div>`),{once:true});go('efile','env',e.id)};
 A.efhome=()=>{shut();go('efile','home')};
@@ -219,7 +252,7 @@ A.efinto=x=>{const c=byC(x.n);if(c)go('efile','draft',intoCase(c).id,2)};
 A.efmark=x=>{const s=C(),i=s.marks.indexOf(x.n);i<0?s.marks.push(x.n):s.marks.splice(i,1);save();render();toast(i<0?'The case is bookmarked':'The bookmark is removed')};
 A.efcopy=x=>{const e=byE(x.i),d=newDraft({...copy(e),id:C().dn++,d:TODAY,tm:now(),from:e.id,calc:0,max:5,why:undefined,mine:undefined});d.fs.forEach(f=>delete f.st);save();go('efile','draft',d.id,1);toast('A copy is open. Check every step, then submit it')};
 A.efvsc=x=>{const e=byE(x.i);ask(`<div class="form"><h2>Case Service Contacts</h2>${svT(e)}<footer>${b('Close','shut')}</footer></div>`)};
-A.efdoc=x=>{const e=byE(x.i),f=e.fs[+x.f],n=x.n,st=x.k==='c';ask(`<div class="form wide">${paper(n,st&&e)}<footer>${b('Close','shut')}${b('Print or save as PDF','print','','go')}</footer></div>`);if(e.id===17231166&&f.lead===n&&+x.f===0)did('stamp',null,{ok:st})};
+A.efdoc=x=>{const e=byE(x.i),f=e.fs[+x.f],n=x.n,st=x.k==='c';if(st&&e.no===FNO&&/FL-100/.test(n)&&!e.seen){e.seen=1;save();render()}ask(`<div class="form wide">${paper(n,st&&e)}<footer>${b('Close','shut')}${b('Print or save as PDF','print','','go')}</footer></div>`);if(e.id===17231166&&f.lead===n&&+x.f===0)did('stamp',null,{ok:st})};
 const envView=e=>page('history',`Envelope Details - ${who(e)}`,`${e.why?.length?`<section class="ef-card ef-rej"><div class="ef-ch"><h3>Rejected: reason from the ${e.mine?'practice ':''}clerk</h3></div><ul>${e.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><p>No fee was charged. ${b('Copy Envelope','efcopy',`data-i="${e.id}"`,'ef-go')}</p></section>`:e.mine?`<section class="ef-card ef-acc"><h3>Accepted by the practice clerk</h3><p>Everything matches the attorney’s instructions. ${e.fs.some(f=>f.ft===ES)?'The service contacts were sent their copies. ':''}Save the court copy to the client’s file.</p></section>`:''}
 ${card('Envelope',facts([['Envelope ID',e.id],['Submitted Date',`${us(e.d)} ${e.tm}`],['Submitted By',USER]]))}${card('Case Information',facts([['Case Number',e.no||'Not assigned yet'],['Location',e.loc],['Case Category',e.cat],['Case Type',e.ty]]))}${card('Parties',partyT(e))}
 ${card('Filings',e.fs.map((f,i)=>`<details class="ef-fd" ${e.fs.length===1||e.mine?'open':''}><summary>${chip(f.st)} <b>${esc(f.code)}</b> <span>${f.ft}</span></summary>${T(['Document','Security','Download'],[[f.lead,f.sec],...f.ats.map(a=>[a.f,a.sec])].map(([n,s])=>[esc(n),s,b('Original File','efdoc',`data-i="${e.id}" data-f="${i}" data-n="${esc(n)}" data-k="o" aria-label="Original File, ${esc(n)}"`,'ef-ln')+' '+(f.st==='Accepted'?b('Court Copy','efdoc',`data-i="${e.id}" data-f="${i}" data-n="${esc(n)}" data-k="c" aria-label="Court Copy, ${esc(n)}"`,'ef-ln'):'')]))}</details>`).join(''))}
