@@ -1,21 +1,24 @@
 /* 🎙 Mock Interview: a practice client interview with one client or a panel of three, played by the AI through the Portal's own
-   gateway (Sim.ai → /api/sim-ai, counted as "portal"). The interviewers speak with the browser's voices, and the VA answers by
-   voice (the browser's speech recognition, where it has one) or by typing. At the end the AI scores the answers against what the
+   gateway (Sim.ai → /api/sim-ai, counted as "portal"). It is a voice call: the interviewers speak with the browser's voices, then the
+   microphone opens by itself (the browser's speech recognition) and a pause of PAUSE ms sends the answer. Where the browser can't
+   listen, or the VA chooses to, answers are typed. Each interviewer is two muted loops, people/<id>-listen.mp4 and -talk.mp4 (AI-made
+   people; the talking loop shows while the voice plays, and isn't lip-synced); a person without
+   clips: true shows initials. At the end the AI scores the answers against what the
    "Preparing for a Client" slides teach, and PHRASES below catches the deck's "don't say" list without the AI.
    Only the score and its summary are saved (Sim.saveResult, never into a course's scorecard); the transcript stays on the page.
    Every firm and person here is invented. */
 (function () {
     const D = window.LSH_CM_QUESTIONS, $ = (id) => document.getElementById(id), esc = Sim.esc;
-    const TYPED_MAX = 2000;
+    const TYPED_MAX = 2000, PAUSE = 4000;
 
     // ---- who interviews -------------------------------------------------------------------------------------------------
     const FIRMS = [['Hollowbrook Law Group', 'Ohio'], ['Marlin & Oakes, PLLC', 'Texas'], ['Westmere Legal', 'Arizona'], ['Tamsin Reed Law', 'Georgia'], ['Calder Point Attorneys', 'Colorado']];
     const PRACTICE = { immigration: 'immigration', 'family-law': 'family law', estate: 'estate planning and probate', 'business-realestate': 'business and real estate law', 'mass-tort': 'mass torts', litigation: 'civil litigation' };
     const PEOPLE = {
-        warm: { id: 'karen', name: 'Karen Whitlow', title: 'Office Manager', voice: 'f', color: '#0f766e', style: 'friendly and conversational. Puts people at ease, gives a little background about the team, asks follow-ups about how the person works day to day, teamwork and reliability.' },
+        warm: { id: 'karen', clips: true, name: 'Karen Whitlow', title: 'Office Manager', voice: 'f', color: '#0f766e', style: 'friendly and conversational. Puts people at ease, gives a little background about the team, asks follow-ups about how the person works day to day, teamwork and reliability.' },
         busy: { id: 'daniel', name: 'Daniel Ferris', title: 'Managing Attorney', voice: 'm', color: '#1d4ed8', style: 'busy and direct. Short sentences, little small talk. Cuts in politely when an answer rambles ("Let me stop you there. What would you do first?"). Wants specifics.' },
         tough: { id: 'victor', name: 'Victor Hale', title: 'Senior Partner', voice: 'm', color: '#7c2d12', style: 'skeptical but professional, never rude. A previous assistant did not work out. Challenges vague claims and asks for a real example. Once, later in the interview, asks an earlier question again in different words to see whether the answer is consistent. Once, asks what pay the candidate expects, to see how they handle it.' },
-        peer: { id: 'marisol', name: 'Marisol Vance', title: 'Senior Paralegal', voice: 'f', color: '#7e22ce', style: 'practical and detail-minded; would work with this person every day. Gives realistic scenarios from the daily work and asks exactly how the candidate would handle them.' }
+        peer: { id: 'marisol', clips: true, name: 'Marisol Vance', title: 'Senior Paralegal', voice: 'f', color: '#7e22ce', style: 'practical and detail-minded; would work with this person every day. Gives realistic scenarios from the daily work and asks exactly how the candidate would handle them.' }
     };
     const FORMATS = {
         warm: { name: 'One client: friendly office manager', note: 'A relaxed conversation. Good for a first try.', who: ['warm'] },
@@ -43,21 +46,23 @@
     // ---- voices ---------------------------------------------------------------------------------------------------------
     const synth = window.speechSynthesis, Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
     const FEMALE = /female|zira|aria|jenny|samantha|victoria|karen|susan|hazel|michelle|ana\b|allison|ava|joanna/i, MALE = /\bmale|david|mark|guy|alex|daniel|fred|george|james|christopher|eric|roger|brian|tom\b/i;
+    const good = (v) => (/natural|neural|premium|enhanced/i.test(v.name) ? 4 : /google|siri|online/i.test(v.name) ? 2 : 0) + (/US/i.test(v.lang) ? 1 : 0);   // (the most lifelike first)
     function voiceFor(p) {
-        const en = synth.getVoices().filter(v => /^en[-_]/i.test(v.lang)).sort((a, b) => /US/i.test(b.lang) - /US/i.test(a.lang));
+        const en = synth.getVoices().filter(v => /^en[-_]/i.test(v.lang)).sort((a, b) => good(b) - good(a));
         const fits = en.filter(v => p.voice === 'f' ? FEMALE.test(v.name) : MALE.test(v.name) && !FEMALE.test(v.name));
         const same = S.cast.filter(x => x.voice === p.voice).indexOf(p);
         return fits[same % (fits.length || 1)] || en[S.cast.indexOf(p) % (en.length || 1)] || null;
     }
     let talk = 0;   // (each new speech cancels the one before)
-    function hush() { talk++; if (synth) synth.cancel(); speaking(null); }
+    function hush() { talk++; S.talking = false; if (synth) synth.cancel(); speaking(null); }
     function speaking(id) { document.querySelectorAll('.mk-tile').forEach(t => t.classList.toggle('on', !!id && t.dataset.id === id)); }
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     async function say(lines) {
-        hush(); const mine = talk;
+        hush(); const mine = talk; S.talking = true; buttons();
         for (const l of lines) {
             const p = S.cast.find(x => x.id === l.id);
             speaking(l.id);
-            if (S.sound && synth) {
+            if (synth) {
                 // sentence by sentence: some browsers stop a long utterance part-way
                 for (const part of l.text.match(/[^.!?]+[.!?]*["”’']*\s*/g) || [l.text]) {
                     if (mine !== talk) return;
@@ -72,11 +77,12 @@
             } else await new Promise(r => setTimeout(r, Math.min(1800, 500 + l.text.length * 8)));
             if (mine !== talk) return;
         }
-        speaking(null);
+        speaking(null); S.talking = false; buttons();
+        if (S.phase === 'call' && !S.busy && !S.ended && !S.typing) startMic();   // (their turn is over: the VA's begins)
     }
 
     // ---- microphone and camera -------------------------------------------------------------------------------------------
-    let rec = null, want = false, kept = '';
+    let rec = null, want = false, kept = '', quiet = 0;
     function startMic() {
         if (!Rec || want) return;
         hush(); want = true; kept = $('mk-text').value.trim(); if (kept) kept += ' ';
@@ -87,12 +93,13 @@
             if (mine !== rec || !$('mk-text')) return;
             let live = '';
             for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) kept += e.results[i][0].transcript.trim() + ' '; else live += e.results[i][0].transcript; }
-            $('mk-text').value = (kept + live).slice(0, TYPED_MAX); buttons();
+            $('mk-text').value = (kept + live).slice(0, TYPED_MAX); heard(); buttons();
+            clearTimeout(quiet); quiet = setTimeout(() => { if (want && mine === rec) send(); }, PAUSE);
         };
         rec.onerror = (e) => {
             if (mine !== rec || e.error === 'no-speech' || e.error === 'aborted') return;
             stopMic();
-            error(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'The microphone is blocked. Allow it for this site in your browser, or type your answer.' : 'The microphone stopped working. Try again, or type your answer.');
+            error(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'The microphone is blocked. Allow it for this site in your browser, then press “Speak”. You can also type your answers.' : 'The microphone stopped working. Try again, or type your answer.');
         };
         rec.onend = () => { if (want && mine === rec) try { rec.start(); } catch (e) { stopMic(); } };   // (the browser ends it at a pause)
         try { rec.start(); error(''); } catch (e) { stopMic(); }
@@ -100,9 +107,10 @@
     }
     function stopMic() {
         if (want && S.micAt) { S.micMs += Date.now() - S.micAt; S.micAt = 0; }
-        want = false; const r = rec; rec = null; if (r) try { r.stop(); } catch (e) { /* already stopped */ }
+        want = false; clearTimeout(quiet); const r = rec; rec = null; if (r) try { r.stop(); } catch (e) { /* already stopped */ }
         if (S.phase === 'call') buttons();
     }
+    function heard() { const h = $('mk-heard'); if (h) { h.textContent = $('mk-text').value.slice(-220); h.parentElement.hidden = S.typing || !h.textContent; } }
     function stopCam() { if (S.cam) S.cam.getTracks().forEach(t => t.stop()); S.cam = null; }
     async function camera() {
         if (S.cam) { stopCam(); $('mk-video').hidden = true; buttons(); return; }
@@ -120,44 +128,47 @@
     // ---- setup ----------------------------------------------------------------------------------------------------------
     function setup() {
         S.phase = 'setup';
-        banner('🎥 Mock Client Interview', 'Practice a live interview with an AI client. Answer out loud or by typing, then get a score and specific feedback.');
+        banner('🎥 Mock Client Interview', 'Practice a live interview with an AI client. Talk to them as you would on the real call, then get a score and specific feedback.');
         const role = S.role || (D.roles.find(r => r.id === new URLSearchParams(location.search).get('role')) || D.roles[0]).id;
         $('mk').innerHTML = `<form class="sim-card mk-card" id="mk-form"><div class="mk-setup">
             <fieldset><legend>Who interviews you</legend>${Object.entries(FORMATS).map(([k, f]) => `<label class="mk-opt"><input type="radio" name="format" value="${k}" ${k === (S.format || 'warm') ? 'checked' : ''}><span><b>${f.name}</b>${f.note}</span></label>`).join('')}</fieldset>
             <div><label class="mk-field">Role you’re interviewing for<select name="role">${D.roles.map(r => `<option value="${r.id}" ${r.id === role ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
             <label class="mk-field" style="display:block;margin-top:18px">Length<select name="length">${Object.entries(LENGTHS).map(([k, n]) => `<option value="${k}" ${+k === (S.length || 8) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-            <label class="mk-opt" style="margin-top:18px"><input type="checkbox" name="sound" ${S.sound === false || !synth ? '' : 'checked'} ${synth ? '' : 'disabled'}><span><b>Interviewers speak out loud</b>Use a headset, as you would in the real interview.</span></label>
-            <label class="mk-opt"><input type="checkbox" name="captions" ${S.captions === false ? '' : 'checked'}><span><b>Show the conversation as text</b>Turn it off to practice listening.</span></label></div>
+            <label class="mk-opt" style="margin-top:18px"><input type="checkbox" name="captions" ${S.captions ? 'checked' : ''}><span><b>Show captions</b>See the conversation as text while you talk. A real interview won’t have them.</span></label>
+            <p class="mk-note" style="margin-top:14px"><b>How it works:</b> this is a voice call, so use a headset. The interviewer speaks, then your microphone opens by itself. Pause for 4 seconds, or press “Done answering”, and they reply.</p></div>
         </div>
-        <div class="mk-go"><button class="sim-btn orange" type="submit">Join the interview</button><p class="mk-note">${Rec ? 'When you use the microphone, your browser may send the audio to its maker (Google, for Chrome) to turn it into text.' : 'This browser can’t turn speech into text, so you’ll type your answers. Chrome or Edge on a computer lets you speak.'} Your answers go to the Portal’s AI. Your score and its summary are saved with your simulator results, where trainers can see them; the conversation isn’t.</p></div></form>`;
-        $('mk-form').onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target); start(f.get('role'), f.get('format'), +f.get('length'), !!f.get('sound'), !!f.get('captions')); };
+        <div class="mk-go"><button class="sim-btn orange" type="submit">Join the interview</button><p class="mk-note">${Rec ? 'When you use the microphone, your browser may send the audio to its maker (Google, for Chrome) to turn it into text.' : 'This browser can’t turn speech into text, so you’ll hear the questions and type your answers. Use Chrome or Edge on a computer to speak.'} The interviewers are invented people, made with AI. Your answers go to the Portal’s AI. Your score and its summary are saved with your simulator results, where trainers can see them; the conversation isn’t.</p></div></form>`;
+        $('mk-form').onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target); start(f.get('role'), f.get('format'), +f.get('length'), !!f.get('captions')); };
         Sim.label('Mock Interview · Setup');
     }
 
     // ---- the interview --------------------------------------------------------------------------------------------------
     const shuffle = (a) => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-    function start(role, format, length, sound, captions) {
+    function start(role, format, length, captions) {
         const r = D.roles.find(x => x.id === role), firm = FIRMS[Math.floor(Math.random() * FIRMS.length)];
         // "Tell us about yourself" first and "Do you have any questions for us?" last, as clients do; in between, role questions first
         const nOwn = Math.min(r.qs.length, Math.ceil((length - 2) * 0.6)), nCommon = length - 2 - nOwn;
         const plan = shuffle(shuffle(r.qs).slice(0, nOwn).concat(shuffle(D.common.slice(1, -1)).slice(0, nCommon))).map(q => q[0]);
-        Object.assign(S, { phase: 'call', role, format, length, sound, captions, r, firm, cast: FORMATS[format].who.map(k => PEOPLE[k]), plan, log: [], answers: 0, ended: false, busy: false, micMs: 0, talkMs: 0, spoken: 0, retry: false, saved: false, run: (S.run || 0) + 1, at: Date.now(), review: null });
+        Object.assign(S, { phase: 'call', role, format, length, captions: captions || !synth, typing: !Rec, r, firm, cast: FORMATS[format].who.map(k => PEOPLE[k]), plan, log: [], answers: 0, ended: false, busy: false, micMs: 0, talkMs: 0, spoken: 0, retry: false, saved: false, run: (S.run || 0) + 1, at: Date.now(), review: null });
         banner('🎥 ' + firm[0], `${r.name} interview, ${firm[1]}`);
         const me = (Sim.session().fullName || 'You').split(' ')[0];
         const ini = (n) => n.split(' ').map(x => x[0]).join('').slice(0, 2);
         $('mk').innerHTML = `<div class="mk-call"><div>
-            <div class="mk-tiles" style="--rows:${S.cast.length > 1 ? 2 : 1}">${S.cast.map(p => `<div class="mk-tile" data-id="${p.id}"><div class="mk-face" style="background:${p.color}">${ini(p.name)}</div><div class="mk-name"><span>${p.name}, ${p.title}</span></div></div>`).join('')}
-                <div class="mk-tile" data-id="me"><div class="mk-face" style="background:#475569">${esc(ini(me))}</div><video id="mk-video" autoplay muted playsinline hidden></video><div class="mk-name"><span>${esc(me)} (you)</span></div></div></div>
+            <div class="mk-tiles" style="--rows:${S.cast.length > 1 ? 2 : 1}">${S.cast.map(p => `<div class="mk-tile" data-id="${p.id}"><div class="mk-face" style="background:${p.color}">${ini(p.name)}</div>${(p.clips ? ['listen', 'talk'] : []).map(k => `<video class="${k}" src="/client-matching/people/${p.id}-${k}.mp4" muted loop playsinline ${still ? '' : 'autoplay'} preload="auto" aria-hidden="true"></video>`).join('')}<div class="mk-name"><span>${p.name}, ${p.title}</span></div></div>`).join('')}
+                <div class="mk-tile" data-id="me"><div class="mk-face" style="background:#475569">${esc(ini(me))}</div><video id="mk-video" class="me" autoplay muted playsinline hidden></video><div class="mk-name"><span>${esc(me)} (you)</span></div></div></div>
             <div class="mk-status"><span id="mk-status" role="status"></span><span id="mk-clock"></span></div>
-            <div class="sim-card mk-answer"><label class="mk-field" for="mk-text" style="margin:0">Your answer</label><textarea id="mk-text" maxlength="${TYPED_MAX}" style="margin-top:6px"></textarea>
-                <div class="mk-btns"><button type="button" class="sim-btn ghost" id="mk-mic" ${Rec ? '' : 'hidden'}></button><button type="button" class="sim-btn orange" id="mk-send">Send answer</button><button type="button" class="sim-btn ghost" id="mk-cam"></button><button type="button" class="sim-btn ghost" id="mk-again">Repeat</button><button type="button" class="sim-btn ghost end" id="mk-end">End interview</button></div>
+            <div class="sim-card mk-answer"><p class="mk-hear" hidden>You: <span id="mk-heard"></span></p>
+                <div id="mk-type"><label class="mk-field" for="mk-text" style="margin:0">Your answer</label><textarea id="mk-text" maxlength="${TYPED_MAX}" style="margin-top:6px"></textarea></div>
+                <div class="mk-btns"><button type="button" class="sim-btn ghost" id="mk-mic" ${Rec ? '' : 'hidden'}></button><button type="button" class="sim-btn orange" id="mk-send"></button><button type="button" class="sim-btn ghost" id="mk-again">Repeat the question</button><button type="button" class="sim-btn ghost" id="mk-cam"></button><button type="button" class="sim-btn ghost" id="mk-mode" ${Rec ? '' : 'hidden'}></button><button type="button" class="sim-btn ghost end" id="mk-end">End interview</button></div>
                 <p class="mk-err" id="mk-err" role="alert" hidden></p></div>
         </div>
-        <aside class="sim-card mk-log" id="mk-log" ${captions ? '' : 'hidden'}><h2>Conversation</h2></aside></div>`;
-        if (!captions) document.querySelector('.mk-call').style.gridTemplateColumns = 'minmax(0,1fr)';
+        <aside class="sim-card mk-log" id="mk-log" ${S.captions ? '' : 'hidden'}><h2>Conversation</h2></aside></div>`;
+        if (!S.captions) document.querySelector('.mk-call').style.gridTemplateColumns = 'minmax(0,1fr)';
         $('mk-mic').onclick = () => { if (want) stopMic(); else startMic(); };
         $('mk-send').onclick = send; $('mk-cam').onclick = camera;
-        $('mk-again').onclick = () => { const last = S.log.filter(m => m.role === 'model').pop(); if (last) say(last.lines); };
+        document.querySelectorAll('.mk-tile video:not(.me)').forEach(v => { v.onerror = () => v.remove(); });
+        $('mk-mode').onclick = () => { S.typing = !S.typing; if (S.typing) { stopMic(); buttons(); $('mk-text').focus(); } else startMic(); heard(); };
+        $('mk-again').onclick = () => { stopMic(); const last = S.log.filter(m => m.role === 'model').pop(); if (last) say(last.lines); };
         $('mk-end').onclick = () => finish();
         $('mk-text').oninput = buttons;
         $('mk-text').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
@@ -170,12 +181,14 @@
     function buttons() {
         if (!$('mk-send')) return;
         const off = S.busy || S.ended;
-        $('mk-send').disabled = off || !$('mk-text').value.trim(); $('mk-send').hidden = S.retry; if (S.retry) $('mk-send').disabled = true;
-        $('mk-mic').disabled = off; $('mk-mic').textContent = want ? 'Stop microphone' : 'Speak your answer'; $('mk-mic').classList.toggle('rec', want);
+        $('mk-send').disabled = off || !$('mk-text').value.trim(); $('mk-send').hidden = S.retry || S.ended; $('mk-send').textContent = S.typing ? 'Send answer' : 'Done answering';
+        $('mk-type').hidden = !S.typing; $('mk-mode').textContent = S.typing ? 'Answer by voice' : 'Type instead'; $('mk-mode').disabled = off;
+        $('mk-mic').hidden = !Rec || S.typing || S.ended; $('mk-mic').disabled = off; $('mk-mic').textContent = want ? 'Mute' : 'Speak'; $('mk-mic').classList.toggle('rec', want);
         $('mk-cam').textContent = S.cam ? 'Turn camera off' : 'Turn camera on';
         $('mk-again').disabled = S.busy || !S.log.some(m => m.role === 'model');
         $('mk-end').textContent = S.ended ? 'See my feedback' : 'End interview'; $('mk-end').className = S.ended ? 'sim-btn orange' : 'sim-btn ghost end';
-        $('mk-status').textContent = S.busy ? (S.cast.length > 1 ? 'The panel is listening…' : `${S.cast[0].name.split(' ')[0]} is listening…`) : S.ended ? 'The interview has ended.' : want ? 'Listening to you. Send when you’ve finished.' : '';
+        const first = S.cast[0].name.split(' ')[0];
+        $('mk-status').textContent = S.busy ? (S.log.length < 2 ? 'Connecting…' : S.cast.length > 1 ? 'The panel is thinking…' : `${first} is thinking…`) : S.ended ? 'The interview has ended.' : want ? '🎙 Your turn. The microphone is on.' : S.typing ? 'Type your answer.' : S.talking ? 'Listen to the question.' : 'Your microphone is off.';
     }
     function system() {
         const left = S.length - S.answers, panel = S.cast.length > 1, area = PRACTICE[S.role] || 'personal injury';
@@ -230,7 +243,7 @@ NOW: ${stage}`;
             S.log.push({ role: 'model', lines: out.lines, text: out.lines.map(l => `[${l.id}] ${l.text}`).join('\n') });
             S.ended = out.ended && S.answers > 0; S.busy = false;
             add(out.lines.map(l => [S.cast.find(p => p.id === l.id).name, l.text, '']));
-            buttons(); if (!S.ended) $('mk-text').focus({ preventScroll: true });
+            buttons(); if (S.typing && !S.ended) $('mk-text').focus({ preventScroll: true });
             say(out.lines);
         } catch (e) {
             if (S.run !== run || S.phase !== 'call') return;
@@ -250,7 +263,7 @@ NOW: ${stage}`;
         stopMic(); hush();
         if (S.micMs > 0) { S.spoken += text.split(/\s+/).length; S.talkMs += S.micMs; S.micMs = 0; }   // (for the speaking pace)
         S.log.push({ role: 'user', text }); S.answers++;
-        add([['You', text, 'me']]); $('mk-text').value = ''; turn();
+        add([['You', text, 'me']]); $('mk-text').value = ''; heard(); turn();
     }
 
     // ---- feedback -------------------------------------------------------------------------------------------------------
