@@ -10,17 +10,13 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/simulators/sim.css">
+<link rel="stylesheet" href="/client-matching/cm.css">
 <!-- 🎙 Client Matching Essentials Track: "Preparing for a Client" (client interview and onboarding), the trainer's deck, one
      slide at a time with its text below. Opened from its card under Beyond-Legal Skills on the LSH Academy Index
      (programs.html PORTAL_TRACKS). Signed-in people only, the slides too (functions/_middleware.js PROTECTED).
      Nothing is saved on the server: the last slide seen is kept in this browser. #12 opens slide 12. -->
 <style>
-    body { background: var(--navy); }
-    html, body { overflow-x: clip; }
     .cm-wrap { max-width: max(760px, min(1280px, calc((100vh - 330px) * 1.778))); }
-    .cm-head { color: #fff; margin: 0 0 14px; }
-    .cm-head h1 { margin: 0; font-size: clamp(20px, 2.4vw, 28px); font-weight: 900; }
-    .cm-head p { margin: 4px 0 0; color: rgba(255,255,255,.75); font-size: 14px; }
     .cm-secs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .cm-secs button, .cm-bar button { font: inherit; font-weight: 700; font-size: 13px; border-radius: 8px; border: 1px solid rgba(255,255,255,.28); background: var(--navy-deep); color: #fff; cursor: pointer; }
     .cm-secs button { padding: 6px 11px; }
@@ -52,6 +48,7 @@
     <div class="sim-nav" id="cm-nav"></div>
 </div>
 <div class="sim-wrap cm-wrap">
+    <nav class="cm-tabs" aria-label="Client Matching Essentials"><a href="/client-matching/" aria-current="page">Slides</a><a href="/client-matching/questions.html">Interview Questions</a><a href="/client-matching/mock.html">Mock Interview</a></nav>
     <header class="cm-head"><h1>Preparing for a Client</h1><p>Client interview and onboarding</p></header>
     <nav class="cm-secs" id="cm-secs" aria-label="Sections"></nav>
     <div class="cm-stage" id="cm-stage">
