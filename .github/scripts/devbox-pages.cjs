@@ -28,9 +28,9 @@ module.exports = async (p, fail, shot) => {
                         if (i.type === 'checkbox') i.checked = true;
                         else if (!i.value) i.value = { date: '2026-12-20', number: '10', email: 'a@example.com' }[i.type] || 'Practice entry';
                     }
-                    const was = dlg.innerHTML, title = dlg.querySelector('h2').textContent;
+                    const was = dlg.innerHTML, kept = JSON.stringify(L.state), title = dlg.querySelector('h2').textContent;
                     dlg.querySelector('footer button.go').click(); await wait(); await wait(); if (wrong()) out.add(`${name}, its dialog ${wrong()}`);
-                    if (!n && dlg.open && dlg.innerHTML === was) { out.add(`${name}: "${title}" would not save, ${toast.innerText}`); break; }
+                    if (!n && dlg.open && dlg.innerHTML === was && JSON.stringify(L.state) === kept) { out.add(`${name}: "${title}" would not save, ${toast.innerText}`); break; }
                 }
                 if (x.a !== 'pxt' && x.k !== 'print' && !dlg.open && !toast.innerText && JSON.stringify(L.state) + location.hash === before) out.add(`${name} does nothing`);
                 if (dlg.open) dlg.close();
@@ -48,16 +48,20 @@ module.exports = async (p, fail, shot) => {
     // an expense goes on the next bill, a payment can't be more than the bill, and a paid bill is no longer owed
     await go('dash-m-castellanos-o.expenses'); await press('[data-p=exp]'); await p.fill('#px-x', 'Filing fee'); await p.fill('#px-amt', '40'); await ok();
     await go('dash-m-castellanos-bills'); await press('[data-a=bill]'); await press('[data-a=sendBill]');
-    await go('dash-m-castellanos-o.pay'); await press('[data-p=pay]');
+    await go('dash-m-castellanos-o.pay'); await press('main [data-k=pay].go');
     const due = await p.inputValue('#px-amt'); if (due !== '100.00') fail('the bill did not include the expense: ' + due);
     await p.fill('#px-amt', '500'); await ok(); if (!await p.locator('#lab-dlg[open]').count()) fail('a payment larger than the bill was accepted');
     await p.fill('#px-amt', '100'); await ok();
     const bill = await p.evaluate(() => window.CMSLab.state.m[0].bills[0]); if (bill.st !== 'Paid' || bill.paid !== 100) fail('the payment did not close the bill');
-    if (!/outstanding\s*\$0\.00/i.test(await text('.tiles'))) fail('the paid bill still shows as outstanding: ' + await text('.tiles'));
+    if (!/\$100\.00/.test(await text('main table'))) fail('the payment is not on the Payments page');
+    await go('dash-m-castellanos'); if (!/outstanding\s*\$0\.00/i.test(await text('.tiles'))) fail('the paid bill still shows as outstanding: ' + await text('.tiles'));
     // a lead goes from review to a matter
     await go('core-o.gleads'); await press('[data-p=accept]'); await go('core-o.gpipe'); await p.selectOption('#lab [data-c=lead][data-i=l1]', 'hired:0');
     await press('[data-t=Hired]'); await press('[data-p=convert]'); await ok(); await p.waitForTimeout(60);
     if (!/Marsh/.test(await text('.mh h1'))) fail('the hired lead did not open as a matter');
+    // the screens drawn from the second search: a new segment holds its people, a refund and a retried step leave their mark
+    await go('dash-bills'); if (!/New/.test(await text('main'))) fail('the Billing page has no New menu');
+    await go('capture-o.insight'); const tabsN = await p.locator('#lab main [aria-pressed], #lab main [aria-current]').count(); if (!tabsN) fail('Firm Insights has no tabs');
     // the assistant answers from the mock files
     await go('core'); await p.fill('#ask', 'What does Coastal Drug show for Prescott?'); await p.press('#ask', 'Enter'); await p.waitForTimeout(80);
     if (!/Coastal Drug/.test(await text('.conv'))) fail('the assistant did not find Coastal Drug in the mock file: ' + await text('.conv'));

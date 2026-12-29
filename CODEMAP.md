@@ -126,7 +126,7 @@ Docket, e-filing, records, email simulators and their data.
 | `simulators/email-replies.html` | 259 | Self-contained Email Replies simulator (all JS inline): one scenario email at a time from reply-packs/emails.json, answered on the page or delivered to the trainee's real inbox via /api/email-practice (Postmark, polled by token), with an AI-scored debrief per reply. |
 | `simulators/email.html` | 188 | Shell page for the Email Workspace simulator with a large inline Gmail-look stylesheet; loads sim shell + email-packs.js + email.js. |
 | `simulators/email.js` | 442 | Email Workspace: Gmail-style inbox with folders, nested labels, keyboard shortcuts, one-decision-per-email triage, phishing traps (link click / sensitive reply = instant fail), AI-generated inboxes for any program, and 4-part grading (filing, security, triage, AI-graded replies); per-person localStorage key. |
-| `devbox/index.html` | 65 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
+| `devbox/index.html` | 68 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
 | `devbox/data.js` | 146 | The lab's practice areas (stages, forms, deadline chains) and eleven fictional matters; window.CMS_DATA. |
 | `devbox/files.js` | 426 | The lab's mock case files, every document written out; window.CMS_FILES. |
 | `devbox/lab.js` | 403 | The lab: state per username, shared blocks, seven of the sixteen replicas, practice checks and the score. |
@@ -134,9 +134,9 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/nexus-demo.js` | 269 | Nexus Claim set up like LSH's own demos: tasks, notes, documents, Meds, contact cards, letters, email and fax, the Notepad, client folder and Demo steps, and the checks for its practice tasks. |
 | `devbox/nexus-wizard.js` | 89 | Nexus Claim's Intake Wizard: every section of the real one, a saved draft, and Reject, Review or Retain. |
 | `devbox/nexus-books.js` | 167 | Nexus Books, the replica after QuickBooks Online: a real double-entry ledger with trust safeguards. |
-| `devbox/nexus-settle.js` | 147 | Nexus Settle, the replica after CASEpeer; also draws the month calendar (H.mgrid) nexus-docket.js uses. |
-| `devbox/nexus-manage.js` | 70 | Nexus Manage, the replica after Clio Manage: phone logs, trust requests, bills from draft to paid. |
-| `devbox/nexus-docket.js` | 82 | Nexus Docket, the replica after CloudLex: Matter Manager, Intake Manager and Client Messenger. |
+| `devbox/nexus-settle.js` | 186 | Nexus Settle, the replica after CASEpeer; also draws the month calendar (H.mgrid) nexus-docket.js uses. |
+| `devbox/nexus-manage.js` | 82 | Nexus Manage, the replica after Clio Manage: phone logs, trust requests, bills from draft to paid. |
+| `devbox/nexus-docket.js` | 96 | Nexus Docket, the replica after CloudLex: Matter Manager, Intake Manager and Client Messenger. |
 | `devbox/nexus-injury.js` | 234 | Nexus Injury, the replica after CASEpeer: treatment, bills, liens, costs, offers, the settlement worksheet and client trust. |
 | `devbox/nexus-petition.js` | 104 | Nexus Petition, the replica after Docketwise: receipts, priority dates, contacts and Smart Forms in four steps. |
 | `devbox/nexus-plan.js` | 101 | Nexus Plan, the replica after Litify: matter plan stages, the activity column, record requests, parties, dashboards and billing rules. |
@@ -144,11 +144,13 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/nexus-pages.js` | 182 | The working pages and dialogs the case management prototypes share: leads, forms, automations, assistant, filings, payments, expenses, settings. |
 | `devbox/nexus-looks.js` | 77 | Nexus Stream's screens and Nexus Core's matter dashboard. |
 | `devbox/nexus-looks2.js` | 182 | The frame, home, lists, matter pages and pop-up forms of Nexus Connect, Dash, Capture, Flow and Desk. |
-| `devbox/nexus-desk.js` | 55 | Nexus Desk's matter list, Matter Type window and timesheet, after LEAP's public pictures. |
+| `devbox/nexus-desk.js` | 61 | Nexus Desk's matter list, Matter Type window and timesheet, after LEAP's public pictures. |
+| `devbox/nexus-deep.js` | 103 | Screens redrawn from the December 2026 deeper search: Nexus Connect's billing and accounting, Nexus Dash's payments, reports and snapshot, Nexus Capture's insights, Nexus Flow's Steps. |
 | `devbox/skins-more.css` | 146 | The look of Nexus Claim, Nexus Books, Nexus Stream, the Nexus Core dashboard, the shared pages and nexus-looks2.js. |
 | `devbox/skins-new.css` | 56 | The look of Nexus Settle, Nexus Manage and Nexus Docket. |
 | `devbox/skins-late.css` | 47 | The look of Nexus Petition and Nexus Plan. |
 | `devbox/skins-intake.css` | 41 | The look of Nexus Intake, and its one-screen fit on a laptop. |
+| `devbox/skins-deep.css` | 24 | The look of the screens in nexus-deep.js. |
 | `devbox/medical.js` | 137 | The medical side: the Medical start group, the one mock clinic (patients, visits, claims, documents) and the blocks its three replicas share. |
 | `devbox/medical-med.js` | 193 | Nexus Med, the replica after AdvancedMD. |
 | `devbox/medical-chart.js` | 114 | Nexus Chart, the replica after eClinicalWorks. |
@@ -158,8 +160,9 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/sites-records.js` | 198 | Nexus Records, the federal court records site after PACER: case and party search, saved items, receipts, and the court pages with dockets and documents. |
 | `devbox/sites-marks.js` | 111 | Nexus Marks, the trademark search after the USPTO's: basic and expert search, filters, tags, exports, summary, status and documents. |
 | `devbox/sites.css` | 60 | The look of Nexus Records and Nexus Marks. |
-| `devbox/nexus-reach.js` | 178 | Nexus Reach, the client intake replica after HubSpot, in the Business tools start group. What it saves sits in `S.hs`. |
-| `devbox/skins-reach.css` | 53 | The look of Nexus Reach. |
+| `devbox/nexus-reach.js` | 190 | Nexus Reach, the client intake replica after HubSpot, in the Business tools start group. What it saves sits in `S.hs`. |
+| `devbox/nexus-reach-pages.js` | 82 | Nexus Reach's segments, forms, workflows (they run), dashboards, reports and help desk. |
+| `devbox/skins-reach.css` | 64 | The look of Nexus Reach. |
 | `devbox/style.css` | 77 | The lab's styles, nested in `#lab`. |
 | `devbox/skins.css` | 99 | Seven replicas' own look: colors, menus, toolbars, after the vendors' published screens. |
 | `simulators/legal-rules.js` | 86 | LR: court deadline math shared by the Docket and Medical Records simulators — UTC date helpers, 2026–early-2028 federal holiday table, FRCP-6 and training-state counting methods, RULES library and compute() with step-by-step explanations. |
@@ -326,7 +329,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/devbox-claim.cjs` | 60 | Nexus Claim, run by devbox.cjs: grids, both demo walk-throughs with the usual mistakes, every case page and pop-up at three widths. |
 | `.github/scripts/devbox-medical.cjs` | 112 | LSH Devbox, medical side: every page at three widths and in every role, all fifteen tasks through the screens, wrong entries refused, three scores saved, real names on the start page only. |
 | `.github/scripts/devbox-sites.cjs` | 100 | LSH Devbox, legal websites: every page at three widths, all ten tasks through the screens, wrong searches and codes refused, two scores saved, real names on the start page only. |
-| `.github/scripts/devbox-reach.cjs` | 91 | LSH Devbox, Business tools: every page at three widths, every button and panel, the five intake tasks with wrong entries refused, one score saved. |
+| `.github/scripts/devbox-reach.cjs` | 96 | LSH Devbox, Business tools: every page at three widths, every button and panel, the five intake tasks with wrong entries refused, one score saved. |
 | `.github/scripts/email-practice-sender.mjs` | 57 | Email Replies' "send it to my inbox" (POST /api/email-practice) names who asked for the practice email from their account, not from the request body. |
 | `.github/scripts/email-scorecard.mjs` | 50 | The Email Replies scorecard: the same five metrics on every scenario, the score worked out here. |
 | `.github/scripts/email-targeting.cjs` | 103 | (browser) A course step opens the email practice it needs (?email=, ?inbox=). |
