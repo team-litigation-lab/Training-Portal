@@ -42,7 +42,7 @@ The signed-in portal: LSH Academy Index, dashboard, progress, attendance, orient
 | `lsh-no-copy.js` | 158 | 🛡 Shared with every LSH course (same file in each repo): off until `lshNoCopy.setUser({ role, name })`; for a trainee a watermark with their name and the date, no copy/cut/right-click/drag/select outside form fields (the course's own draggable="true" drag-and-drop still works), no print/Save/View Source, Print Screen and visible screenshot shortcuts blank the page. |
 | `lsh-no-copy-wire.js` | 39 | Turns lsh-no-copy.js on for a signed-in Trainee on the trainee pages (programs, flashcards, blueprint, simulators, devbox, core.html; not on survey.html, which is answered without a name): follows the tab's `LSH_SESSION_V1` (sign-in, /api/me restore, Log Out); an Admin, also viewing as trainee, and a visitor stay unrestricted. |
 | `portal.js` | 1099 | Public-portal runtime: registration/login, password validation, input filters, sound engine, full-screen alert, site lock/pause UI, pings, and the consolidated /api/live poller. |
-| `programs.html` | 1070 | LSH Academy Index: grouped program cards with access request/approve flow, SSO launch wake-up, admin queue, client-side certificate PDF. |
+| `programs.html` | 1099 | LSH Academy Index: grouped program cards with access request/approve flow, SSO launch wake-up, admin queue, client-side certificate PDF. |
 | `progress.html` | 137 | Admin Trainee Progress & Feedback shell: admin gate, styles and hero; all rendering lives in progress-records.js. |
 | `survey.html` | 72 | 📝 Training Survey (trainee bar, System Management): TrainerPulse's survey framed in a Portal page, with the trainee's batch in its address; sizes the frame and scrolls to what the survey asks for. Signed-in only; nothing is saved on the Portal. |
 | `simulators.html` | 299 | LSH Elev8 hub: card grid from the SIMULATORS array plus recent results table (admin sees all trainees). |
@@ -68,7 +68,7 @@ Standalone data/deck modules and repo-level config.
 |---|---|---|
 | `README.md` | 423 | Full operator/developer documentation: SSO sign-in, email replies, simulators, referrals, orientation, admin bar, KB, LSH CommX, attendance (+Google Sheet), progress & feedback, Drive archiving, request budget, CI checks and uptime. |
 | `COURSE-PROGRAMS.md` | 113 | What every training program must do to work with the Portal (keys, the program list, access:blocked, tickets): the checklist and the Worker code to copy. |
-| `SIMULATORS.md` | 119 | Sim ownership/status table for parallel Claude chats, plus shared conventions (sim.js session handling, AI gateway, styles, navigation rules, smoke-test registration). |
+| `SIMULATORS.md` | 121 | Sim ownership/status table for parallel Claude chats, plus shared conventions (sim.js session handling, AI gateway, styles, navigation rules, smoke-test registration). |
 | `attendance-sync.gs` | 236 | Google Apps Script pasted into the attendance spreadsheet: two-way sync between the 'Platform Attendance' tab and /api/attendance-feed (15-minute pull, installable on-edit push of Training/Time In/Time Out/Status/Notes). |
 | `lsh-blueprint.js` | 519 | Shared LSH Blueprint slide-deck engine (trainee/trainer/admin decks from window.LSH_BLUEPRINT), with keyboard nav, screenshot zoom, auto-fit scaling, and a jsPDF-based real-text PDF export. |
 | `progress-records.js` | 526 | Browser script for /progress.html: admin Trainee Progress & Feedback — per-program tabs, batch-grouped trainee table with detail rows, archived batches (open/restore/Save to Drive), trainee feedback pane, CSV exports, all against /api/program-progress. |
@@ -126,14 +126,15 @@ Docket, e-filing, records, email simulators and their data.
 | `simulators/email-replies.html` | 259 | Self-contained Email Replies simulator (all JS inline): one scenario email at a time from reply-packs/emails.json, answered on the page or delivered to the trainee's real inbox via /api/email-practice (Postmark, polled by token), with an AI-scored debrief per reply. |
 | `simulators/email.html` | 188 | Shell page for the Email Workspace simulator with a large inline Gmail-look stylesheet; loads sim shell + email-packs.js + email.js. |
 | `simulators/email.js` | 442 | Email Workspace: Gmail-style inbox with folders, nested labels, keyboard shortcuts, one-decision-per-email triage, phishing traps (link click / sensitive reply = instant fail), AI-generated inboxes for any program, and 4-part grading (filing, security, triage, AI-graded replies); per-person localStorage key. |
-| `devbox/index.html` | 56 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
+| `devbox/index.html` | 60 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
 | `devbox/data.js` | 146 | The lab's practice areas (stages, forms, deadline chains) and eleven fictional matters; window.CMS_DATA. |
 | `devbox/files.js` | 426 | The lab's mock case files, every document written out; window.CMS_FILES. |
 | `devbox/lab.js` | 388 | The lab: state per username, shared blocks, seven of the sixteen replicas, practice checks and the score. |
-| `devbox/nexus-claim.js` | 187 | Nexus Claim, the replica after SmartAdvocate; adds itself through window.CMS_ADD. |
+| `devbox/nexus-claim.js` | 186 | Nexus Claim, the replica after SmartAdvocate; adds itself through window.CMS_ADD. |
+| `devbox/nexus-wizard.js` | 89 | Nexus Claim's Intake Wizard: every section of the real one, a saved draft, and Reject, Review or Retain. |
 | `devbox/nexus-books.js` | 167 | Nexus Books, the replica after QuickBooks Online: a real double-entry ledger with trust safeguards. |
-| `devbox/nexus-settle.js` | 124 | Nexus Settle, the replica after CASEpeer; also draws the month calendar (H.mgrid) nexus-docket.js uses. |
-| `devbox/nexus-manage.js` | 68 | Nexus Manage, the replica after Clio Manage: phone logs, trust requests, bills from draft to paid. |
+| `devbox/nexus-settle.js` | 147 | Nexus Settle, the replica after CASEpeer; also draws the month calendar (H.mgrid) nexus-docket.js uses. |
+| `devbox/nexus-manage.js` | 70 | Nexus Manage, the replica after Clio Manage: phone logs, trust requests, bills from draft to paid. |
 | `devbox/nexus-docket.js` | 82 | Nexus Docket, the replica after CloudLex: Matter Manager, Intake Manager and Client Messenger. |
 | `devbox/nexus-injury.js` | 234 | Nexus Injury, the replica after CASEpeer: treatment, bills, liens, costs, offers, the settlement worksheet and client trust. |
 | `devbox/nexus-petition.js` | 104 | Nexus Petition, the replica after Docketwise: receipts, priority dates, contacts and Smart Forms in four steps. |
@@ -141,9 +142,10 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/nexus-intake.js` | 139 | Nexus Intake, the replica after Lawmatics: lead pipeline, conflict check, consultations, intake forms, automations, campaigns, hiring a lead into a matter; H.fit fits it to the window. |
 | `devbox/nexus-pages.js` | 182 | The working pages and dialogs the case management prototypes share: leads, forms, automations, assistant, filings, payments, expenses, settings. |
 | `devbox/nexus-looks.js` | 77 | Nexus Stream's screens and Nexus Core's matter dashboard. |
-| `devbox/nexus-looks2.js` | 173 | The frame, home, lists, matter pages and pop-up forms of Nexus Connect, Dash, Capture, Flow and Desk. |
-| `devbox/skins-more.css` | 117 | The look of Nexus Claim, Nexus Books, Nexus Stream, the Nexus Core dashboard, the shared pages and nexus-looks2.js. |
-| `devbox/skins-new.css` | 53 | The look of Nexus Settle, Nexus Manage and Nexus Docket. |
+| `devbox/nexus-looks2.js` | 182 | The frame, home, lists, matter pages and pop-up forms of Nexus Connect, Dash, Capture, Flow and Desk. |
+| `devbox/nexus-desk.js` | 55 | Nexus Desk's matter list, Matter Type window and timesheet, after LEAP's public pictures. |
+| `devbox/skins-more.css` | 136 | The look of Nexus Claim, Nexus Books, Nexus Stream, the Nexus Core dashboard, the shared pages and nexus-looks2.js. |
+| `devbox/skins-new.css` | 56 | The look of Nexus Settle, Nexus Manage and Nexus Docket. |
 | `devbox/skins-late.css` | 47 | The look of Nexus Petition and Nexus Plan. |
 | `devbox/skins-intake.css` | 41 | The look of Nexus Intake, and its one-screen fit on a laptop. |
 | `devbox/medical.js` | 137 | The medical side: the Medical start group, the one mock clinic (patients, visits, claims, documents) and the blocks its three replicas share. |
@@ -151,6 +153,8 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/medical-chart.js` | 96 | Nexus Chart, the replica after eClinicalWorks. |
 | `devbox/medical-care.js` | 117 | Nexus Care, the replica after OpenEMR, with menus that change with the role. |
 | `devbox/medical.css` | 89 | The look of the start page groups outside the law firm and of the three medical replicas. |
+| `devbox/nexus-reach.js` | 178 | Nexus Reach, the client intake replica after HubSpot, in the Business tools start group. What it saves sits in `S.hs`. |
+| `devbox/skins-reach.css` | 53 | The look of Nexus Reach. |
 | `devbox/style.css` | 73 | The lab's styles, nested in `#lab`. |
 | `devbox/skins.css` | 99 | Seven replicas' own look: colors, menus, toolbars, after the vendors' published screens. |
 | `simulators/legal-rules.js` | 86 | LR: court deadline math shared by the Docket and Medical Records simulators — UTC date helpers, 2026–early-2028 federal holiday table, FRCP-6 and training-state counting methods, RULES library and compute() with step-by-step explanations. |
@@ -309,12 +313,13 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/smoke.cjs` | 53 | Opens 24 portal/simulator pages at desktop and phone width; fails on page errors, sideways scroll, missing Back button, portal links opening new tabs. |
 | `.github/scripts/trainees-on-evaluations.cjs` | 76 | 'Your trainees' calendars' table on Trainee Evaluations: per-track View & score links, search survives refresh, submission state per row, button opens the review, phone width. |
 | `.github/scripts/uptime.mjs` | 113 | Fetches 11 live sites (portal, 4 course Workers, CMS, LSH Atlas, LSH CommX, 2 JSON APIs, docket page), one 20 s retry each, prints a Markdown table, exit 1 on failure. |
-| `.github/workflows/checks.yml` | 208 | CI on every PR/push to main: 10 node API tests + wrangler build in one job, 10 Playwright browser tests in a second job. |
+| `.github/workflows/checks.yml` | 220 | CI on every PR/push to main: 10 node API tests + wrangler build in one job, 10 Playwright browser tests in a second job. |
 | `.github/workflows/uptime.yml` | 50 | Every 30 min (:07/:37) runs uptime.mjs against the live sites and opens/comments/closes a 'site-down' issue. |
 | `.github/scripts/attendance-days.mjs` | 32 | Attendance names each course's days as the course does (FT's 8 lessons, EA/PA's titles, CM's Case Flow days 11-15). |
 | `.github/scripts/calsim-scorecard.mjs` | 75 | The Mock Call scorecard API on SQLite: gateway secret only, the trainee found by batch and name. |
-| `.github/scripts/devbox.cjs` | 257 | LSH Devbox: every page of the sixteen replicas draws without an error or sideways scrolling (Nexus Intake fits 1366×768 without the page scrolling), a practice task counts only on the matter it names, each finished replica saves one score, and two trainees on one computer keep separate work. |
+| `.github/scripts/devbox.cjs` | 267 | LSH Devbox: every page of the sixteen replicas draws without an error or sideways scrolling (Nexus Intake fits 1366×768 without the page scrolling), a practice task counts only on the matter it names, each finished replica saves one score, and two trainees on one computer keep separate work. |
 | `.github/scripts/devbox-medical.cjs` | 112 | LSH Devbox, medical side: every page at three widths and in every role, all fifteen tasks through the screens, wrong entries refused, three scores saved, real names on the start page only. |
+| `.github/scripts/devbox-reach.cjs` | 91 | LSH Devbox, Business tools: every page at three widths, every button and panel, the five intake tasks with wrong entries refused, one score saved. |
 | `.github/scripts/email-practice-sender.mjs` | 57 | Email Replies' "send it to my inbox" (POST /api/email-practice) names who asked for the practice email from their account, not from the request body. |
 | `.github/scripts/email-scorecard.mjs` | 50 | The Email Replies scorecard: the same five metrics on every scenario, the score worked out here. |
 | `.github/scripts/email-targeting.cjs` | 103 | (browser) A course step opens the email practice it needs (?email=, ?inbox=). |
