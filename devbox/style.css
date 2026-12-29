@@ -55,7 +55,7 @@ dialog{border:0;border-radius:10px;padding:0;width:min(560px,calc(100vw - 24px))
 .prog{font-size:13px;font-weight:800;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:99px;padding:2px 8px;white-space:nowrap}
 .start :is(.ghead,.files,.sim-card) h2{text-transform:capitalize}.nx{grid-area:like;margin-top:5px;font-size:16px;font-weight:700;line-height:1.4;color:#1E2340;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,#fff);border-radius:0 8px 8px 0;padding:2px 9px}.nx b{font-weight:900}
 .sim-card h3.like{grid-area:name;align-self:center;font-size:26px;font-weight:900;line-height:1.05;letter-spacing:-.01em;color:#1E2340;overflow-wrap:break-word}.like small{font-size:.62em;font-weight:800;letter-spacing:0;display:inline-block}
-.sim-card:is(.sys,.gsys) p{grid-area:desc;margin:6px 0 0;font-size:15px;font-weight:600;color:#1e293b;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.sim-card:is(.sys,.gsys) p{grid-area:desc;align-self:start;margin:6px 0 0;font-size:15px;font-weight:600;color:#1e293b;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .foot2{grid-area:foot;display:flex;align-items:center;gap:6px;margin-top:6px}.foot2 .prog{margin-left:auto}
 .spec{min-width:0;font-size:13px;font-weight:800;color:#475569;line-height:1.2}
 .open{flex:none;font-size:14px;font-weight:800;color:#fff;border-radius:8px;padding:4px 10px;background:linear-gradient(180deg,#2a3058,#1E2340);box-shadow:inset 0 -2px 0 #DB8437,0 8px 16px -10px #1e2340}.open i{font-style:normal;color:#DB8437;margin-left:4px}
