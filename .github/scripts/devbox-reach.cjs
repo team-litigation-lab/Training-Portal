@@ -22,7 +22,7 @@ const server = http.createServer(async (req, res) => {
     const open = async width => {
         const ctx = await browser.newContext({ viewport: { width, height: 850 } }); if (!SHOTS) await ctx.route(x => x.hostname !== 'localhost', r => r.abort());
         const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => fail(`page error at ${p.url().split('#')[1] || 'start'}: ${e.message}`));
-        await p.goto(`http://localhost:${server.address().port}/devbox/index.html`, { waitUntil: 'load' }); await p.waitForSelector('#lab .gcards[data-g=business]'); return p;
+        await p.goto(`http://localhost:${server.address().port}/devbox/index.html`, { waitUntil: 'load' }); await p.waitForSelector('#lab .gcards[data-g=business]', { state: 'attached' }); return p;
     };
     const PAGES = ['home', 'contacts', 'companies', 'deals', 'tickets', 'lists', 'inbox', 'inbox-v1', 'inbox-v2', 'inbox-v6', 'tasks', 'forms', 'flows', 'dash', 'set', 'find', 'apps', 'ask', 'c-l1', 'c-l2-about', 'c-l4-rev', 'm-castellanos', 'm-castellanos-about', 'm-prescott', 'b-halv', 'b-coast-about', 'd-d1', 'd-d5-about', 'd-w0', 't-t1', 't-t2-about', 'c-gone'].map(h => 'reach-' + h);
     // 1. every page, at three widths side by side

@@ -32,7 +32,7 @@ const settle = p => p.evaluate(() => new Promise(r => setTimeout(() => requestAn
         if (!SHOTS) await ctx.route(x => x.hostname !== 'localhost', r => r.abort());
         const page = await ctx.newPage(); page.setDefaultTimeout(5000);
         page.on('pageerror', e => fail(`page error at ${page.url().split('#')[1] || 'start'}: ${e.message}`));
-        await page.goto(base + URL_, { waitUntil: 'load' }); await page.waitForSelector('#lab .gcards[data-g=sites]');
+        await page.goto(base + URL_, { waitUntil: 'load' }); await page.waitForSelector('#lab .gcards[data-g=sites]', { state: 'attached' });
         return page;
     };
     const SEARCH = { kind: 'party', from: 'party', ln: 'P', rc: { d: '12/08/2026', code: '', what: 'All Court Types Party Search', crit: 'Last Name: [P]', pg: 1, cost: .1 } };
@@ -93,7 +93,7 @@ const settle = p => p.evaluate(() => new Promise(r => setTimeout(() => requestAn
     };
     await Promise.all([records, marks].map(f => f().catch(e => fail(`${f.name}: ${e.message.split('\n').slice(0, 4).join(' ')}`))));
     for (const n of ['Records', 'Marks']) { const l = rows.filter(r => r.scenario === 'Nexus ' + n); if (l.length !== 1 || l[0].score !== 100 || l[0].simulator !== 'LSH Devbox') fail(`Nexus ${n}: expected one saved score of 100, got ${JSON.stringify(l.map(r => r.score))}`); }
-    if (SHOTS) { const p = await open(1440); await p.locator('.gcards[data-g=sites]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: SHOTS + '/start.png' }); const q = await open(375); for (const h of ['records-home', 'records-aparty', 'records-court-c1-q', 'marks-home', 'marks-sum-99561873']) { await q.evaluate(h => { location.hash = h; }, h); await q.waitForTimeout(200); await q.screenshot({ path: `${SHOTS}/phone-${h}.png` }); } }
+    if (SHOTS) { const p = await open(1440); await p.click('#lab [data-use=sites] summary'); await p.locator('.gcards[data-g=sites]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: SHOTS + '/start.png' }); const q = await open(375); for (const h of ['records-home', 'records-aparty', 'records-court-c1-q', 'marks-home', 'marks-sum-99561873']) { await q.evaluate(h => { location.hash = h; }, h); await q.waitForTimeout(200); await q.screenshot({ path: `${SHOTS}/phone-${h}.png` }); } }
     await browser.close(); server.close();
     if (failures.length) { console.error('LSH Devbox, legal websites:\n - ' + failures.join('\n - ')); process.exit(1); }
     console.log('LSH Devbox, legal websites: every page, search, task and score passed.');
