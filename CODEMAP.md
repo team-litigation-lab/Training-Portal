@@ -145,10 +145,10 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/skins-new.css` | 53 | The look of Nexus Settle, Nexus Manage and Nexus Docket. |
 | `devbox/skins-late.css` | 47 | The look of Nexus Petition and Nexus Plan. |
 | `devbox/medical.js` | 137 | The medical side: the Medical start group, the one mock clinic (patients, visits, claims, documents) and the blocks its three replicas share. |
-| `devbox/medical-med.js` | 160 | Nexus Med, the replica after AdvancedMD. |
-| `devbox/medical-chart.js` | 96 | Nexus Chart, the replica after eClinicalWorks. |
+| `devbox/medical-med.js` | 193 | Nexus Med, the replica after AdvancedMD. |
+| `devbox/medical-chart.js` | 114 | Nexus Chart, the replica after eClinicalWorks. |
 | `devbox/medical-care.js` | 117 | Nexus Care, the replica after OpenEMR, with menus that change with the role. |
-| `devbox/medical.css` | 89 | The look of the start page groups outside the law firm and of the three medical replicas. |
+| `devbox/medical.css` | 111 | The look of the start page groups outside the law firm and of the three medical replicas. |
 | `devbox/style.css` | 73 | The lab's styles, nested in `#lab`. |
 | `devbox/skins.css` | 99 | Seven replicas' own look: colors, menus, toolbars, after the vendors' published screens. |
 | `simulators/legal-rules.js` | 86 | LR: court deadline math shared by the Docket and Medical Records simulators — UTC date helpers, 2026–early-2028 federal holiday table, FRCP-6 and training-state counting methods, RULES library and compute() with step-by-step explanations. |
