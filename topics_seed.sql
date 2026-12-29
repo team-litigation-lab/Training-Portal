@@ -22,6 +22,7 @@ INSERT INTO topics (key, name, sort_order) VALUES
 ('AUTOMATION UPSKILL', 'Automation Upskill Track', 0),
 ('WEBSITE MANAGEMENT', 'Website Management Track', 0),
 ('FLASH CARDS', 'Flash Cards', 0),
+('AI PROFICIENCY TRAINING', 'AI Proficiency Training', 0),
 ('LITIGATION', 'Litigation Track', 14),
 ('MASS TORT', 'Mass Tort Track', 15),
 ('MEDSUM AND DEMAND', 'Medsum & Demand Track', 16),
