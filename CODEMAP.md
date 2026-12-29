@@ -49,7 +49,7 @@ The signed-in portal: LSH Academy Index, dashboard, progress, attendance, orient
 | `progress.html` | 138 | Admin Trainee Progress & Feedback shell: admin gate, styles and hero; all rendering lives in progress-records.js. Also the 👁 staff view, read-only (staff-view.js). |
 | `staff-report.html` | 157 | 🎓 Admin-only Staff CLE completion report over /api/staff-report: status, progress, score and completion date per person per staff course; filters, CSV (formula-injection quoting), print. Linked from the Staff CLE Index for admins. |
 | `survey.html` | 72 | 📝 Training Survey (trainee bar, System Management): TrainerPulse's survey framed in a Portal page, with the trainee's batch in its address; sizes the frame and scrolls to what the survey asks for. Signed-in only; nothing is saved on the Portal. |
-| `nexus-tour.html` | 129 | 🎬 Nexus Navigation Tour (first card, before the Legal VA Foundational Track): the orientation video with chapters and captions, from `tour/`; signed-in only. |
+| `nexus-tour.html` | 129 | 🎬 Nexus Navigation Tour (a text link above the tools on LSH Academy Index): the orientation video with chapters and captions, from `tour/`; signed-in only. |
 | `simulators.html` | 299 | LSH Elev8 hub: card grid from the SIMULATORS array plus recent results table (admin sees all trainees). |
 | `batch-picker.js` | 55 | Master Control → Program Access & Accounts: each trainee list shows a Batch dropdown and one batch at a time, instead of every batch's table stacked. |
 | `google-gate.js` | 73 | The @legalsupporthelp.com Google step on the two sign-in pages (trainee-login.html, admin-login.html); its config comes from /api/auth-config. |
