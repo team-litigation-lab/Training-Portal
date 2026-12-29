@@ -1,4 +1,4 @@
-// LSH Devbox: the mock case files. Every document in the ten matters, written out so a trainee can open it, read it and
+// LSH Devbox: the mock case files. Every document in the eleven matters, written out so a trainee can open it, read it and
 // take a fact from it into the CMS. All people, firms, numbers and records are fictional; the facts follow the practice-area courses.
 // Format: DOCS[matter id][file name] = [heading, text]. In the text, "Label: value" lines become rows, "- " a list, "a | b" a table.
 window.CMS_FILES = {
@@ -328,5 +328,99 @@ Home use: Velvet Crown No-Lye Relaxer, about every 8 weeks, summer 1991 to March
 Salon use: Crown & Glory Salon, Port Arthur, 2009 to 2022
 Client's words: "Last relaxer: March 2022. I stopped after that."
 Work: Transportation dispatcher, Neches Valley ISD. Off work 10/20/2023 to 12/29/2023.
-Case filed: 11/09/2026`]}
+Case filed: 11/09/2026`]},
+navarro: {
+'Bluegate offer letter, 12-07.pdf': ['Settlement offer', `From: Owen Tackett, Bluegate Mutual Insurance
+To: Atty. Gabriel Santoro, Santoro Injury Law Group
+Date: 12/07/2026
+Claim number: BG-26-118204
+Our insured: Curtis Pruitt
+Your client: Yesenia Navarro
+Offer: $32,500.00
+We received your demand dated 11/13/2026. After our review, Bluegate offers $32,500.00 to settle the bodily injury claim in full.
+We question the need for the pain management visits. This offer needs a signed release.`],
+'Valley Crest final lien letter.pdf': ['Final lien amount', `From: Valley Crest Health Plan, Recovery Unit
+Date: 12/04/2026
+Member: Yesenia Navarro
+Member number: VC-4471920
+Date of injury: 05/12/2026
+Amount the plan paid: $1,260.00
+Final lien after reduction: $840.00
+The plan will accept $840.00 as payment in full if it is paid within 90 days of this letter.`],
+'Records invoice, Arlington Regional.pdf': ['Invoice for medical records', `From: Arlington Regional Medical Center, Records Department
+Date: 12/03/2026
+Patient: Yesenia Navarro
+Invoice number: AR-20931
+Service: Certified copy of the emergency department chart
+Amount due: $68.50
+Bill to: Santoro Injury Law Group`],
+'Demand letter, 11-13.pdf': ['Policy limits demand (summary)', `From: Atty. Gabriel Santoro
+To: Owen Tackett, Bluegate Mutual Insurance
+Date: 11/13/2026
+Claim number: BG-26-118204
+Demand: $50,000.00, the policy limit
+Expires: 12/14/2026
+Bills claimed:
+Provider | Billed
+Magnolia Ambulance Service | $1,850.00
+Arlington Regional Medical Center | $6,420.00
+Canyon Crest Spine & Rehab | $5,200.00
+Sycamore Imaging Center | $1,950.00
+Orange Grove Pain & Spine | $3,875.00
+Total | $19,295.00
+Lost wages: $1,440.00`],
+'Orange Grove bill.pdf': ['Statement of account', `Provider: Orange Grove Pain & Spine
+Specialty: Pain management
+Phone: (951) 555-0177
+Patient: Yesenia Navarro
+Account number: OG-55310
+First visit: 07/15/2026
+Last visit: 10/28/2026
+Number of visits: 5
+Service | Charge
+New patient visit | $425.00
+Follow-up visits (4) | $950.00
+Cervical injection, 08/19/2026 | $2,500.00
+Total | $3,875.00
+Paid: $0.00
+Balance: $3,875.00
+Letter of protection: Signed 07/15/2026`],
+'Canyon Crest bill.pdf': ['Statement of account', `Provider: Canyon Crest Spine & Rehab
+Specialty: Chiropractic and physical therapy
+Patient: Yesenia Navarro
+First visit: 05/20/2026
+Last visit: 09/18/2026
+Number of visits: 26
+Total: $5,200.00
+Balance: $5,200.00
+Letter of protection: Signed 05/20/2026`],
+'Intake questionnaire.pdf': ['Injury intake questionnaire', `Date: 05/19/2026
+Client: Yesenia Navarro
+Date of birth: 04/18/1988
+Language: English and Spanish
+Date of accident: 05/12/2026, about 5:40 p.m.
+Place: Magnolia Avenue near Arlington Avenue, Riverside, CA
+What happened: She was stopped at a red light when a pickup hit her car from behind
+Injuries: Neck pain, low back pain and headaches
+Ambulance: Yes, to Arlington Regional Medical Center
+Employer: Crestline Packing Co.
+Time missed: 8 shifts at $180.00
+Health insurance: Valley Crest Health Plan
+Her auto insurer: Harbor Point Insurance, $5,000 medical payments coverage
+Prior neck or back injury: None
+How she found the firm: Referred by a friend`],
+'Police report 26-051277.pdf': ['Traffic collision report (summary)', `Report number: 26-051277
+Agency: Riverside Police Department
+Date and time: 05/12/2026, 5:42 p.m.
+Location: Magnolia Avenue near Arlington Avenue
+Driver 1: Curtis Pruitt, 2019 pickup
+Driver 2: Yesenia Navarro, 2017 sedan, stopped
+Cause: Driver 1 was following too closely and looked at his phone
+Citation: Driver 1 cited
+Witness: Tessa Lindqvist
+Injuries: Driver 2 taken by ambulance`],
+'Rear bumper photo.jpg': ['Photo: rear of the client’s car', `Taken: 05/13/2026 by the client
+Shows: Rear bumper pushed in, trunk lid bent, left tail light broken
+Damage level: Major
+Repair estimate: $6,980.00`]}
 };
