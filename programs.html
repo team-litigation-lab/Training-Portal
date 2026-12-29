@@ -94,9 +94,9 @@
        one-off for that one section. */
     .topic-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 1.1vh, 15px) 15px; }
     .topic-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-    /* A group of nine (Beyond-Legal Skills): five across, then four, with 📬 Your Daily Digest taking the last row's two slots. */
+    /* A group of nine (Beyond-Legal Skills): five across, then four, with the last card taking the last row's two slots. */
     @media (min-width: 1001px) { .topic-grid[style*="--cols:5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-        .topic-grid[style*="--cols:5"] > .tool-card:nth-child(9):last-child { grid-column: span 2; } }
+        .topic-grid[style*="--cols:5"] > .topic-card:nth-child(9):last-child { grid-column: span 2; } }
     .topic-group { margin-bottom: clamp(8px, 1.1vh, 12px); }
     .topic-group-head { display: flex; align-items: center; justify-content: center; text-align: center; gap: 14px; flex-wrap: nowrap; margin: 0 0 7px; }
     /* The group's name sits in a dark pill, and a thin muted orange rule runs out from both sides of it. */
@@ -107,7 +107,7 @@
     .topic-group-head::before { height: 3px; background: linear-gradient(90deg, rgba(219,132,55,0), #DB8437 18%, #DB8437); box-shadow: 0 0 10px rgba(219,132,55,.5); }
     .topic-group-head::after { height: 3px; background: linear-gradient(90deg, #DB8437, #DB8437 82%, rgba(219,132,55,0)); box-shadow: 0 0 10px rgba(219,132,55,.5); }
     /* A quiet signpost, so the track cards stay the main thing on the page: a pill in the Portal's navy (the same gradient
-       as the 📬 Daily Digest card), a thin muted orange edge, no glow, and slightly smaller capitals. */
+       as the 📬 Daily Digest button), a thin muted orange edge, no glow, and slightly smaller capitals. */
     .topic-group-head h2 { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; font-size: 15px; line-height: 1.15; font-weight: 800; margin: 0; padding: 4px 18px; color: rgba(255,255,255,.92); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
         background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 55%, var(--navy-mid) 100%); border: 1px solid rgba(249,115,22,.45); border-radius: 999px;
         box-shadow: 0 6px 14px -10px rgba(0,0,0,.55); }
@@ -287,19 +287,8 @@
     .topic-action-btn.primary { background: var(--navy); color: #f5c451; }   /* Enter Program: navy with gold words (the Index's accents are gold) */
     .topic-action-btn.request { background: var(--orange); color: #0f172a; }
     .topic-action-btn.disabled { background: #f1f5f9; color: #334155; cursor: default; }
-    /* 📬 Your Daily Digest: the Flash Cards card is one button that opens today's card in a popup (the popup's styles are below). */
-    .tool-card { padding: clamp(6px, 1vh - 2px, 12px); }
-    .tool-card .dd-open { grid-column: 1 / -1; grid-row: 1 / -1; align-self: stretch; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, .8vh, 9px);
-        border: 2px solid #ecc98a; border-radius: 10px; background: linear-gradient(135deg, #fffdf7 0%, #fdf2dc 45%, #f7dfb0 100%); color: var(--navy-deep); cursor: pointer; font: inherit; padding: 6px 10px; box-shadow: inset 5px 0 0 var(--orange); transition: transform .15s ease, box-shadow .15s ease; }
-    .tool-card .dd-open:hover { transform: translateY(-2px); box-shadow: inset 5px 0 0 var(--orange), 0 10px 20px -12px rgba(160,100,30,.45); }
-    /* no inner pill: the button fills the card with no frame, fill or edge of its own (the card's own frame is the only one) */
-    .tool-card:has(.dd-open) { padding: 0; }
-    .tool-card .dd-open { border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: inherit; padding: 8px 12px; }
-    .tool-card .dd-open:hover { transform: none; background: rgba(245,196,81,.10) !important; }
-    .tool-card .dd-open:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
-    .dd-open .dd-t { font-size: clamp(13px, 1.9vh, 20px); font-weight: 900; letter-spacing: .01em; white-space: nowrap; }
-    .dd-open .dd-c { font-size: clamp(10.5px, 1.3vh, 13px); font-weight: 800; color: #1E2340; background: linear-gradient(180deg, #fde7b0 0%, #f5c451 50%, #e0a43a 100%); border-radius: 999px; padding: 3px 14px; white-space: nowrap; }
-    /* The popup: today's one card (flashcards-data.js one()), a daily dose rather than a stack, in the banners' elite look:
+    /* 📬 The Daily Digest popup, opened by the floating 📬 Daily Digest button a trainee can drag anywhere (daily-digest-float.js).
+       Today's one card (flashcards-data.js one()), a daily dose rather than a stack, in the banners' elite look:
        a navy header with the gold title, the question, and the answer
        shown straight away (no Reveal button). */
     #dd-pop { position: fixed; inset: 0; z-index: 9000; display: none; align-items: center; justify-content: center; background: rgba(6,10,22,.62); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); padding: 16px; }
@@ -330,6 +319,12 @@
     .sim-banner { display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, var(--navy-deep), var(--navy-mid)); color: #fff; border-radius: 18px; padding: 18px 22px; margin-bottom: 28px; text-decoration: none; box-shadow: 0 10px 24px -14px rgba(8,18,38,.6); }
     .sim-banner:hover { transform: translateY(-2px); }
     .sim-banner-tx .tm { font-size: calc(.72em + 2pt); font-weight: 900; letter-spacing: 0; margin-left: .08em; vertical-align: baseline; position: relative; top: -.62em; line-height: 0; color: #f5c451; -webkit-text-fill-color: #f5c451; }   /* ™ on each tool's name: larger, in gold */
+    /* 🎬 The tour link: a navy pill with an orange edge and an orange button, so a new trainee sees it straight away */
+    .idx-tour { display: flex; width: fit-content; max-width: calc(100% - 24px); margin: 2px auto 10px; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 12px;
+      padding: 7px 8px 7px 18px; border: 2px solid var(--orange, #DB8437); border-radius: 999px; background: rgba(30,35,64,.94); box-shadow: 0 4px 14px rgba(8,18,42,.45);
+      font-size: 17px; line-height: 1.3; font-weight: 800; text-align: center; color: #fff; }
+    .idx-tour a { display: inline-block; padding: 6px 16px; border-radius: 999px; background: var(--orange, #DB8437); color: #1E2340; font-weight: 800; text-decoration: none; white-space: nowrap; }
+    .idx-tour a:hover { background: #f0a35a; color: #1E2340; } .idx-tour a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
     .sim-banner-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
     .sim-banner-row .sim-banner { margin-bottom: 0; padding: 10px 12px; gap: 10px; border-radius: 14px; }
     /* The name alone — these are signposts to four tools, not the tools'
@@ -383,15 +378,16 @@
     .sim-banner-tx { flex: 1; min-width: 0; text-align: center; } .sim-banner-tx b { display: block; font-size: 16px; text-transform: uppercase; letter-spacing: .06em; } .sim-banner-tx span { font-size: 13px; color: #c7d2fe; }
     .sim-banner-go { background: linear-gradient(180deg, #fde7b0 0%, #f5c451 50%, #e0a43a 100%); color: #1E2340; font-weight: 800; font-size: 12px; border-radius: 999px; padding: 8px 16px; white-space: nowrap; }
 
-    /* The top bar: the LSH logo, the page's name, and the pill bar (trainees, visitors, or the admin bar). */
-    .idx-top { --brand-panel: 200px; --brand-panel-sm: 162px; position: relative; z-index: 5; gap: 20px; padding: 8px 28px; background: var(--navy); border-bottom: 2px solid #e0a43a; }   /* a gold rule under the bar */
-    .idx-brand { flex-shrink: 0; margin-right: 72px; }
-    body .idx-top .idx-logo { height: 84px; width: auto; aspect-ratio: 646 / 397; display: block; }   /* the vector logo (sharp at any size), a size bigger */
-    .idx-title { flex: 0 1 auto; margin: 0 auto 0 0; font-size: clamp(16px, 2vw, 28px); font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+    /* The top bar: the LSH logo, the page's name, and the pill bar (trainees, visitors, or the admin bar). A size smaller than it was
+       (the owner, Dec 2026: "to give space"): a smaller logo and name, tighter pills and less air, so the cards start higher. */
+    .idx-top { --brand-panel: 200px; --brand-panel-sm: 162px; position: relative; z-index: 5; gap: 14px; padding: 6px 24px; background: var(--navy); border-bottom: 2px solid #e0a43a; }   /* a gold rule under the bar */
+    .idx-brand { flex-shrink: 0; margin-right: 40px; }
+    body .idx-top .idx-logo { height: 68px; width: auto; aspect-ratio: 646 / 397; display: block; }   /* the vector logo (sharp at any size), a size bigger */
+    .idx-title { flex: 0 1 auto; margin: 0 auto 0 0; font-size: clamp(16px, 1.7vw, 23px); font-weight: 900; letter-spacing: .07em; text-transform: uppercase; color: #fff; white-space: nowrap; }
     .idx-title span { background: linear-gradient(180deg, #fff3cf 0%, #f5c451 50%, #e0a43a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }   /* "Index" in LSH gold */
-    .idx-user { gap: 6px; }
-    .idx-user .pn-pill { font-size: 11.5px !important; padding: 5px 10px !important; }
-    .idx-user .pn-back { font-size: 12px; font-weight: 700; padding: 5px 10px !important; }
+    .idx-user { gap: 5px; }
+    .idx-user .pn-pill { font-size: 11.5px !important; padding: 4px 8px !important; }
+    .idx-user .pn-back { font-size: 12px; font-weight: 700; padding: 4px 8px !important; }
     @media (max-width: 1400px) { .idx-title { white-space: normal; max-width: 11em; line-height: 1.1; } }
     @media (max-width: 900px) { .idx-top { flex-wrap: wrap; } .idx-title { order: 2; flex-basis: auto; } .idx-user { order: 3; width: 100%; justify-content: flex-start; } }
     .pn-trainee-view { position: relative; z-index: 5; }
@@ -410,9 +406,9 @@
         /* every card the same height in all three sets (each set is two rows of cards): the groups share the height equally,
            so Beyond-Legal's cards are no taller than the others and the Personal Injury and Cross-Practice cards get their room */
         #idx-topics .topic-group, #idx-topics .topic-group.tg-beyond { flex: var(--rows, 1) 1 0 !important; }
-        body .idx-top { padding-top: 14px; padding-bottom: 14px; }
-        body .idx-title { font-size: clamp(20px, 2.35vw, 36px); }
-        @media (max-width: 1400px) { body .idx-title { font-size: clamp(18px, 1.75vw, 24px); white-space: nowrap; max-width: none; } }   /* a laptop: one line, beside the admin bar */
+        body .idx-top { padding-top: 9px; padding-bottom: 9px; }
+        body .idx-title { font-size: clamp(17px, 1.95vw, 30px); }
+        @media (max-width: 1400px) { body .idx-title { font-size: clamp(16px, 1.5vw, 20px); white-space: nowrap; max-width: none; } }   /* a laptop: one line, beside the admin bar */
         #idx-topics .topic-group .topic-grid { flex: 1 1 auto; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
         /* min-height:0 on the card and its title: without it a row can never shrink below the
            card's own content, so on a screen that is a little too short the last group was
@@ -440,16 +436,16 @@
        full text is on hover.*/
     @media (max-height: 940px) {
         .idx-wrap { padding: 10px 24px 10px; }
-        .idx-top { padding: 6px 24px; }
-        body .idx-top .idx-logo { height: 70px; }
+        .idx-top { padding: 5px 22px; }
+        body .idx-top .idx-logo { height: 58px; }
         .sim-banner-row { gap: 9px; margin-bottom: 9px; }
         .sim-banner-row .sim-banner { padding: 9px 11px; }
         .topic-card { padding: 8px 10px; gap: 6px; }
     }
     @media (max-height: 800px) {
-        .idx-top { padding: 5px 22px; gap: 16px; }
-        body .idx-top .idx-logo { height: 60px; }
-        .idx-user .pn-pill { font-size: 10.5px !important; padding: 4px 8px !important; }
+        .idx-top { padding: 4px 20px; gap: 12px; }
+        body .idx-top .idx-logo { height: 50px; }
+        .idx-user .pn-pill { font-size: 10.5px !important; padding: 3px 7px !important; }
         .sim-banner-row { gap: 8px; margin-bottom: 8px; }
         .sim-banner-row .sim-banner { padding: 7px 10px; gap: 9px; }
         .sim-banner-row .sim-banner-ic { width: 32px; height: 32px; font-size: 16px; }
@@ -466,8 +462,8 @@
     }
     @media (max-height: 730px) {
         .idx-wrap { padding: 8px 20px 8px; }
-        .idx-top { padding: 8px 20px; }
-        body .idx-top .idx-logo { height: 52px; }
+        .idx-top { padding: 4px 18px; }
+        body .idx-top .idx-logo { height: 44px; }
         .sim-banner-row { gap: 7px; margin-bottom: 7px; }
         .sim-banner-row .sim-banner { padding: 6px 9px; }
         .topic-grid { gap: 7px; }
@@ -505,7 +501,7 @@
     }
     /* 🧑‍💼 The Staff CLE Index (?index=staff): the staff courses only, so no tool banners and no request queue; cards at one steady
        height however many someone has, and the page scrolls when they are more than a screen. */
-    .staff-index .sim-banner-row, .staff-index #idx-queue-wrap { display: none; }
+    .staff-index .idx-tour, .staff-index .sim-banner-row, .staff-index #idx-queue-wrap { display: none; }
     .staff-index .staff-none { margin: 40px auto; padding: 18px 24px; max-width: 520px; text-align: center; background: #fff; color: #0f2148; border-radius: 12px; font-weight: 700; }
     @media (min-width: 1001px) and (min-height: 700px) {
         body.staff-index { height: auto !important; min-height: 100vh; overflow: visible !important; }
@@ -517,6 +513,7 @@
 <script src="/lsh-no-copy.js"></script>
 <script src="/lsh-no-copy-wire.js"></script>
 <script src="/flashcards-data.js"></script>
+<script src="/daily-digest-float.js"></script>
 <script src="/online-now.js"></script>
 <link rel="stylesheet" href="/theme.css">
 </head>
@@ -567,6 +564,8 @@
 </div>
 
 <div class="idx-wrap">
+    <!-- 🎬 The orientation video (nexus-tour.html): a line of text above the tools, not a card among the programs -->
+    <p class="idx-tour">🎬 New to LSH Nexus? <a href="/nexus-tour.html">▶ Watch the Nexus Navigation Tour</a></p>
     <div class="sim-banner-row">
     <a class="sim-banner" href="/kb.html">
         <span class="sim-banner-ic">📚</span>
@@ -687,7 +686,7 @@
         'AUTOMATION UPSKILL': 'Automation Upskill Track',
         'WEBSITE MANAGEMENT': 'Website Management Track',
         'FLASH CARDS': 'Flash Cards',
-        'NEXUS TOUR': 'Nexus Navigation Tour'
+        'AI PROFICIENCY TRAINING': 'AI Proficiency Training'
     };
 
     // 🎨 Each track's identity on the LSH Academy Index: [emblem, colour]. The colours are dark enough to read as text
@@ -705,17 +704,18 @@
         'FREE UPSKILL PROGRAMS': ['🚀', '#0e7490'], 'CLIENT INTERVIEW PREP': ['🎙', '#4338ca'], 'CALENDAR MANAGEMENT TRAINING': ['📅', '#1d4ed8'],
         'SOCIAL MEDIA MANAGEMENT': ['📣', '#c026d3'], 'BOOKKEEPING': ['📒', '#4d7c0f'], 'LEAD GENERATION OUTREACH': ['🎯', '#dc2626'],
         'AUTOMATION UPSKILL': ['⚡', '#ca8a04'], 'WEBSITE MANAGEMENT': ['🌐', '#2563eb'],
-        'NEXUS TOUR': ['🎬', '#1d4ed8']
+        'AI PROFICIENCY TRAINING': ['🤖', '#8a4b12']
     };
     // 🖼 Each emblem drawn from the site's own picture (img/tracks: Microsoft's Fluent emoji, MIT), not the computer's emoji
     // font: Windows 10, Windows 11, a Mac and a phone each draw 🧭 differently, so two trainees saw two different Indexes.
     const TRACK_IMG = { '🧭': 'compass', '🤝': 'handshake', '🩺': 'stethoscope', '🗂': 'dividers', '🏠': 'house', '💊': 'pill', '🔎': 'magnify',
         '💰': 'moneybag', '⚖️': 'scale', '🏭': 'factory', '💼': 'briefcase', '📜': 'scroll', '👪': 'family', '🌎': 'globeam', '💡': 'bulb',
-        '🏢': 'office', '🗓': 'spiralcal', '🚀': 'rocket', '🎙': 'mic', '📅': 'calendar', '📣': 'megaphone', '📒': 'ledger', '🌐': 'globe', '🎬': 'clapper' };
+        '🏢': 'office', '🗓': 'spiralcal', '🚀': 'rocket', '🎙': 'mic', '📅': 'calendar', '📣': 'megaphone', '📒': 'ledger', '🌐': 'globe', '🎬': 'clapper', '🤖': 'robot' };
     const TRACK_IMG_DIR = '/img/tracks/';
     const emblem = (e) => TRACK_IMG[e] ? `<img src="${TRACK_IMG_DIR + TRACK_IMG[e]}.svg" alt="" width="32" height="32" decoding="async">` : e;
     // Tracks taken off the Index (the trainer: "remove this"), even while the topics table still lists them.
-    const HIDDEN_TRACKS = ['LEAD GENERATION OUTREACH', 'AUTOMATION UPSKILL', 'LIEN NEGOTIATION'];   // (Lien Negotiator: the trainer, 3 Dec 2026)
+    // 🃏 Flash Cards' card made way for 🤖 AI Proficiency Training (the owner, Dec 2026): the Daily Digest is the floating 📬 button now.
+    const HIDDEN_TRACKS = ['LEAD GENERATION OUTREACH', 'AUTOMATION UPSKILL', 'LIEN NEGOTIATION', 'FLASH CARDS'];   // (Lien Negotiator: the trainer, 3 Dec 2026)
 
     // Programs shown on the index that aren't in the live topics table yet.
     // Added to the list only when the database doesn't already have the key,
@@ -732,23 +732,13 @@
         { key: 'SOCIAL MEDIA MANAGEMENT', name: 'Social Media Management Track', sort_order: 0 },
         { key: 'BOOKKEEPING', name: 'Bookkeeping Track', sort_order: 0 },
         { key: 'WEBSITE MANAGEMENT', name: 'Website Management Track', sort_order: 0 },
-        { key: 'FLASH CARDS', name: 'Flash Cards', sort_order: 0 },
-        // 🎬 The orientation video (nexus-tour.html): not a program, so there is nothing to request or approve
-        { key: 'NEXUS TOUR', name: 'Nexus Navigation Tour', sort_order: 0 }
+        // 🤖 AI Proficiency Training: Coming Soon (no course yet), in the slot the 📬 Daily Digest card had
+        { key: 'AI PROFICIENCY TRAINING', name: 'AI Proficiency Training', sort_order: 0 }
     ];
-    // Portal pages anyone can open from a card, with no access request: they live on this site.
-    // 🃏 Flash Cards: one flash card a day on its own card (decks in flashcards-data.js); flashcards.html has the full digest.
-    const PORTAL_TOOLS = { 'FLASH CARDS': '/flashcards.html' };
     // A track that is a page of this site, not a program site of its own: any signed-in person opens it, with no access request.
     // 🎙 Client Matching Essentials: the "Preparing for a Client" deck (client-matching/).
     const PORTAL_TRACKS = { 'CLIENT INTERVIEW PREP': '/client-matching/' };
-    const toolCard = (t) => `
-                <div class="topic-card tool-card">
-                    <button type="button" class="dd-open" onclick="openDailyDigest()" aria-haspopup="dialog" title="Today's flash card: one a day, a few minutes of the legal industry">
-                        <span class="dd-t">📬 Your Daily Digest</span><span class="dd-c">Click Here</span>
-                    </button>
-                </div>`;
-    // 📬 Your Daily Digest: a daily dose, not a stack. One card a day (flashcards-data.js one(): the same card for everyone
+    // 📬 Your Daily Digest (the floating 📬 button, daily-digest-float.js, opens it): a daily dose, not a stack. One card a day (flashcards-data.js one(): the same card for everyone
     // today, from the next deck in turn: Rules, Trivia, Terminologies, Process, FAQs), so trainees get familiar with the
     // legal industry a little at a time without leaving their training. A Terminologies card asks what its term means;
     // the answer (a short paragraph: what to do, why, and a tip) shows with the question (no Reveal button).
@@ -773,7 +763,7 @@
         pop.classList.add('open');
         const x = pop.querySelector('.dd-x'); if (x) x.focus();
     }
-    function closeDailyDigest() { const pop = document.getElementById('dd-pop'); if (pop) pop.classList.remove('open'); const b = document.querySelector('.tool-card .dd-open'); if (b) b.focus(); }
+    function closeDailyDigest() { const pop = document.getElementById('dd-pop'); if (pop) pop.classList.remove('open'); const b = document.getElementById('dd-float'); if (b) b.focus(); }
     // Shown first on the index, ahead of the progression, with a "Free" badge.
     const PINNED_PROGRAMS = ['FREE UPSKILL PROGRAMS'];
     // Tracks whose card has no animation (the glow, the bobbing emblem and the shine over the name)
@@ -967,10 +957,8 @@
             // the Free Upskill badge goes in the bottom row (.has-free), just before the status and the action
             return big + `<h3>${line}</h3>` + (PINNED_PROGRAMS.includes(t.key) ? '<span class="topic-free">Free Upskill</span>' : ''); };
         const cardFor = (t) => {
-            if (PORTAL_TOOLS[t.key]) return toolCard(t);
             if (t.key === 'STAFF CLE') return `${tkOpen(t, true)}${tkTitle(t)}<a class="topic-action-btn primary" href="/programs.html?index=staff" title="The self-paced courses for LSH staff">Open Index &rarr;</a></div>`;
             // 🎬 the orientation video, open to everyone who is signed in, right beside the Legal VA Foundational Track
-            if (t.key === 'NEXUS TOUR') return `${tkOpen(t, true)}${tkTitle(t)}<span class="topic-status approved">Start here</span><a class="topic-action-btn primary" href="/nexus-tour.html" title="Orientation video: how to find and use every feature of LSH Nexus">Watch Video &rarr;</a></div>`;
             if (PORTAL_TRACKS[t.key]) {
                 const out = session.userType === 'Public';
                 return `${tkOpen(t, true)}${tkTitle(t)}<span class="topic-status approved">Available</span><a class="topic-action-btn primary" href="${out ? '/trainee-login.html' : PORTAL_TRACKS[t.key]}">${out ? 'Log in to open' : 'Enter Program'} &rarr;</a></div>`;
@@ -1056,13 +1044,13 @@
     // The cards are grouped by practice area: everything personal injury is in one place.
     const TOPIC_GROUPS = [
         { title: 'Personal Injury Playbooks', note: '',
-          keys: ['NEXUS TOUR', 'STANDARD TRAINING', 'LIEN NEGOTIATION', 'MEDSUM AND DEMAND', 'CM TRAINING', 'PROPERTY DAMAGE', 'HEALTH SUBRO', 'LIEN VERIFICATION', 'SETTLEMENTS CLOSING'] },
+          keys: ['STANDARD TRAINING', 'LIEN NEGOTIATION', 'MEDSUM AND DEMAND', 'CM TRAINING', 'PROPERTY DAMAGE', 'HEALTH SUBRO', 'LIEN VERIFICATION', 'SETTLEMENTS CLOSING'] },
         { title: 'Cross-Practice Playbooks', note: '',
           keys: ['LITIGATION', 'MASS TORT', 'BUSINESS LAW', 'ESTATE PLANNING', 'FAMILY LAW', 'IMMIGRATION LAW', 'INTELLECTUAL PROPERTY LAW', 'REAL ESTATE LAW'] },
-        // (🧑‍💼 STAFF CLE, right below the Daily Digest: one card that opens the Staff CLE Index, for admins and staff granted a course there)
+        // (🧑‍💼 STAFF CLE, right below AI Proficiency Training: one card that opens the Staff CLE Index, for admins and staff granted a course there)
         { title: 'Beyond-Legal Skills Playbooks', note: '',
           keys: ['EA  PA TRAINING-OUTSOURCED MANP', 'FREE UPSKILL PROGRAMS', 'CLIENT INTERVIEW PREP',
-                 'FLASH CARDS', 'BOOKKEEPING', 'WEBSITE MANAGEMENT', 'SOCIAL MEDIA MANAGEMENT', 'STAFF CLE'] }   // (📬 Your Daily Digest in Social Media Management's old place, the trainer's swap)
+                 'AI PROFICIENCY TRAINING', 'BOOKKEEPING', 'WEBSITE MANAGEMENT', 'SOCIAL MEDIA MANAGEMENT', 'STAFF CLE'] }   // (🤖 AI Proficiency Training where 📬 Your Daily Digest was, now a floating button)
     ];
     // 🧑‍💼 The Staff CLE Index (this page at ?index=staff): only the staff editions, each the course's own site, self-paced. An admin is
     // sent all of them (api/topics.js), staff the ones they were granted (and, ticked Staff, Staff Foundational), a trainee none: then there is no card and nothing here.
@@ -1076,7 +1064,7 @@
     if (STAFF_INDEX) { document.body.classList.add('staff-index'); document.title = 'Staff CLE Index — LSH Nexus'; }
     // How many across, so a group's last row is not a stub. Four is the default
     // and the widest the cards look right at; three when the count divides by
-    // three and not by four. Personal Injury Playbooks' eight (seven tracks and the 🎬 Nexus Navigation Tour) reads 4 + 4;
+    // three and not by four. Personal Injury Playbooks' eight tracks read 4 + 4;
     // Cross-Practice Playbooks' eight stays 4 + 4; Beyond-Legal Skills' seven reads 4 + 3. A group of more than eight
     // takes two rows, five + four, so the directory still fits one screen.
     const columnsFor = (n) => (n > 8 ? Math.ceil(n / 2) : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4);

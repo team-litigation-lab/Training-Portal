@@ -265,10 +265,14 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/training-survey.cjs
-      - name: Nexus Navigation Tour (its card first, before the Legal VA Foundational Track, the video, its chapters and captions)
+      - name: Nexus Navigation Tour (its link above the tools, the video, its chapters and captions)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/nexus-tour.cjs
+      - name: Daily Digest is a floating button on LSH Academy Index (opens today's card, drags anywhere without opening, its spot kept after a reload, inside the window on a laptop and a phone) and its old card's slot is AI Proficiency Training, Coming Soon
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/daily-digest-float.cjs
       - name: Trainees' calendars on Trainee Evaluations (the table with View & score, search, each trainee's submission and a button into its review)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
