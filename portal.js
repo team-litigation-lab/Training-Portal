@@ -149,7 +149,9 @@ function attemptLogin(switched) {
                 fullName: rawUser.fullName || rawUser.full_name || [rawUser.first_name, rawUser.last_name].filter(Boolean).join(' '),
                 batchId: rawUser.batchId || rawUser.batch_id,
                 userType: rawUser.userType || rawUser.user_type,
-                username: rawUser.username
+                username: rawUser.username,
+                // 👁 the Staff sign-in (staff-login.html): the read-only partial admin view (staff-view.js); the server keeps it in the session
+                ...(rawUser.staffView ? { staffView: true } : {})
             };
 
             setSession(normalizedUser);
@@ -159,7 +161,7 @@ function attemptLogin(switched) {
             // CM Training dashboard is just one entry a trainee clicks
             // into from there, not the only destination this login serves.
             // ?next= : the page they asked for before signing in (LSH Academy Index sends visitors here).
-            let next = '/programs.html';
+            let next = normalizedUser.staffView ? '/core.html' : '/programs.html';
             // (a page on this site only, its query kept: a simulator a course opened, e.g. /simulators/gcal.html?program=FT&track=activity)
             try { const n = new URLSearchParams(location.search).get('next'); const u = n ? new URL(n, location.origin) : null;
                 if (u && /^\/(?![\/\\])/.test(n) && !/[\u0000-\u001f\u007f\\]/.test(n) && u.origin === location.origin && !/^\/[\/\\]/.test(u.pathname)) next = u.pathname + u.search; } catch (e) { /* the Directory then */ }
@@ -269,7 +271,7 @@ function submitPasswordPanel() {
         const u = document.getElementById('login-username'), p = document.getElementById('login-password');
         if (u) u.value = username;
         hidePasswordPanel();
-        if ((data.userType === 'Admin' || data.userType === 'Trainee') && data.userType !== currentPortalMode) {
+        if ((data.userType === 'Admin' || data.userType === 'Trainee') && data.userType !== (currentPortalMode === 'Staff' ? 'Trainee' : currentPortalMode)) {
             const href = data.userType === 'Admin' ? '/admin-login.html' : '/trainee-login.html';
             showToast('Password saved. Sign in on the ' + data.userType + ' sign-in.', 'success', 4000, { skipSound: true });
             const msg = document.getElementById('auth-login-msg');

@@ -135,7 +135,8 @@ function applySessionUI() {
     if (topName) topName.textContent = displayName;
     if (topRole) topRole.textContent = session.userType;
 
-    if (session.userType === 'Admin') {
+    // (👁 a Staff sign-in gets the admin layout too, read-only: staff-view.js hides every write control, the server refuses them)
+    if (session.userType === 'Admin' || session.staffView) {
         if (adminSidebar) adminSidebar.classList.remove('hidden');
         if (traineeSidebar) traineeSidebar.classList.add('hidden');
         document.body.classList.add('admin-merged');
@@ -280,9 +281,10 @@ function stopHeartbeat() {
 // 3. MASTER CONTROL (ADMIN)
 function openAdminDashboard() {
     const session = getSession();
-    if (!session || session.userType !== 'Admin') return;
+    if (!session || (session.userType !== 'Admin' && !session.staffView)) return;
     document.getElementById('master-control-page').classList.add('open');
     __currentViewLabel = MC_TAB_LABELS.overview;
+    if (session.staffView) return;   // 👁 the staff view opens only its read-only panels (no account list, no access requests)
     loadUsersData();
     loadOverviewStats();
     refreshAccessRequestBadge();

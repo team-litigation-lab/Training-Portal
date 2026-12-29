@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd();
-const PAGES = ['/index.html', '/programs.html', '/simulators.html', '/simulators/calsim.html', '/progress.html', '/core.html', '/registration.html', '/trainee-login.html', '/admin-login.html', '/blueprint.html', '/orientation.html?track=admin', '/referrals.html', '/attendance.html', '/system.html', '/survey.html', '/nexus-tour.html',
+const PAGES = ['/index.html', '/programs.html', '/simulators.html', '/simulators/calsim.html', '/progress.html', '/core.html', '/registration.html', '/trainee-login.html', '/admin-login.html', '/staff-login.html', '/blueprint.html', '/orientation.html?track=admin', '/referrals.html', '/attendance.html', '/system.html', '/survey.html', '/nexus-tour.html',
     '/simulators/email.html?program=CM', '/simulators/email-replies.html?program=CM', '/simulators/calendar.html?program=CM', '/simulators/gcal.html?program=FT', '/simulators/gcal.html?program=FT&track=cm', '/simulators/gcal.html?program=FT&track=ea', '/simulators/gcal-review.html', '/simulators/my-evaluations.html',
     '/simulators/docket.html?program=CM', '/simulators/records.html?program=CM', '/simulators/records.html', '/simulators/efiling.html?program=CM',
     '/simulators/drafting.html?program=CM', '/simulators/demand-packet.html?program=CM', '/simulators/drive.html?program=CM', '/simulators/medsum-lab/', '/simulators/immigration-tools/', '/devbox/', '/devbox/#core-m-castellanos', '/devbox/#file-delgado'];
@@ -19,7 +19,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(fs.readFileSync(f));
 });
 (async () => {
-    await new Promise(r => server.listen(0, r));
+    await new Promise(r => server.listen(Number(process.env.PORT) || 0, r));   // (PORT: a fixed port when several runs share a machine)
     const base = `http://localhost:${server.address().port}`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     const failures = [];

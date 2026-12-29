@@ -98,8 +98,25 @@ const PortalNav = {
     // TrainerPulse: the training team's dashboard (team-litigation-lab/TrainerPulse). It asks for its own password, so the link is
     // a plain one: no ticket, nothing about the trainer goes with it.
     TRAINERPULSE: 'https://trainerpulse.legalsupporthelp.workers.dev/',
+    // 👁 Is this tab signed in through the LSH Staff sign-in (staff-login.html)? The server keeps it in the session (staffView).
+    staffSession() { try { const s = JSON.parse(sessionStorage.getItem('LSH_SESSION_V1') || localStorage.getItem('LSH_SESSION_V1') || 'null'); return !!(s && s.staffView && s.userType !== 'Admin'); } catch (e) { return false; } },
+    // The staff view's top bar: only the read-only pages it opens (Master Control's watching panels, Trainee Monitoring, Attendance).
+    staffHtml(active, opts) {
+        opts = opts || {};
+        const pill = (id, href, label, title) => `<a class="pn-pill${active === id ? ' on' : ''}" href="${href}"${active === id ? ' aria-current="page"' : ''} title="${title}">${label}</a>`;
+        const backTo = opts.back === false ? '' : (opts.back || '/programs.html');
+        const back = backTo ? `<a class="pn-back" onclick="PortalNav.back('${backTo}')" title="Go back">← Back</a>` : '';
+        return back
+            + `<span class="pn-pill pn-staff-badge" title="Signed in through the LSH Staff sign-in: you can look, not change">👁 Staff view (read-only)</span>`
+            + pill('staff', '/core.html', 'Grades &amp; Online', 'The Grades Report, who is online and the activity logs')
+            + pill('monitor', '/progress.html', 'Trainee Monitoring', "Every trainee's progress and feedback in every program")
+            + pill('attendance', '/attendance.html', 'Attendance', 'Every program, batch by batch (read-only)')
+            + pill('directory', '/programs.html', 'LSH Academy Index', 'Your own programs, as a trainee')
+            + `<button type="button" class="pn-pill" onclick="PortalNav.logout()">Logout</button>`;
+    },
     // The admin top bar. active: 'orient' | 'sys' | 'monitor' | 'attendance' | 'referrals'; opts.back as in html()
     adminHtml(active, opts) {
+        if (PortalNav.staffSession()) return PortalNav.staffHtml(active, opts);   // (👁 the staff view: its own read-only bar)
         opts = opts || {};
         const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
         const pill = (id, href, label, title) => `<a class="pn-pill${active === id ? ' on' : ''}" href="${href}"${active === id ? ' aria-current="page"' : ''} title="${esc(title)}">${label}</a>`;
@@ -132,7 +149,8 @@ const PortalNav = {
             + (PortalNav.isMain(backTo) ? '' : pill('home', '/index.html?stay=1', 'Home', 'The LSH Nexus main page'))
             + pill('orient', '/blueprint.html', 'Blueprint', 'The Platform Blueprint: how the portal works')
             + (opts.signedIn
-                ? pill('mine', '/simulators/my-evaluations.html', 'My Evaluations', 'Your calendars in progress, submitted, and your trainer’s reports')
+                ? (PortalNav.staffSession() ? pill('staff', '/core.html', '👁 Staff view', 'The read-only staff view: grades, Trainee Monitoring, attendance, who is online') : '')
+                  + pill('mine', '/simulators/my-evaluations.html', 'My Evaluations', 'Your calendars in progress, submitted, and your trainer’s reports')
                   + pill('survey', '/survey.html', 'Training Survey', 'Tell us about your training: your trainers, the materials and LSH Nexus')
                   + `<button type="button" class="pn-pill" onclick="PortalNav.logout()">Logout</button>`
                 : pill('login', '/trainee-login.html', 'Log In', 'Log in once for every program'));
@@ -174,6 +192,7 @@ window.addEventListener('scroll', () => PortalNav.closeMenus(), true);
         @media (min-width:1200px) and (max-width:1439px){.sim-nav:has(.pn-tp){gap:6px !important;}.sim-nav:has(.pn-tp) .pn-pill,.sim-nav:has(.pn-tp) .pn-back{padding-left:9px !important;padding-right:9px !important;}}
         .pn-pill.on{background:#f97316;border-color:#f97316;color:#081226 !important;}
         .pn-sys{display:inline-flex;}
+        .pn-staff-badge{background:#DB8437 !important;border-color:#DB8437 !important;color:#1E2340 !important;cursor:default;white-space:nowrap;}
         .pn-menu{display:none;position:fixed;z-index:9500;min-width:250px;max-height:70vh;overflow-y:auto;padding:6px;background:#fff;border-radius:12px;box-shadow:0 18px 40px -12px rgba(8,18,38,.55);white-space:normal;}
         .pn-menu.open{display:block;}
         .pn-menu a{display:flex !important;align-items:center;gap:6px;padding:8px 12px !important;border-radius:8px;color:#0f2148 !important;font-size:13px !important;font-weight:600 !important;text-decoration:none;white-space:nowrap;}

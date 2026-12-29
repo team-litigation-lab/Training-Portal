@@ -261,7 +261,12 @@ export async function verifyGoogleCredential(env, credential) {
  * endpoint that returns or mutates real data — never trust a
  * username/batchId/userType sent in the request body or query string.
  */
-export async function requireSession(request, env, { adminOnly = false } = {}) {
+// allowStaffRead (👁 the LSH Staff sign-in's read-only partial admin view): on an adminOnly read, also lets in a session signed in
+// through /staff-login.html (login.js puts staffView: true in the signed token) whose account is still ticked Staff (users.is_staff,
+// read again on every call, so unticking ends it). Only for GET/HEAD: a write is never opened by it, even if the flag is passed.
+// The session it returns carries staffRead: true; its userType stays 'Trainee', so every inline `userType === 'Admin'` check
+// still refuses it.
+export async function requireSession(request, env, { adminOnly = false, allowStaffRead = false } = {}) {
     // CSRF: with SameSite=None the browser will attach this cookie to a cross-site request, so
     // the origin is checked here instead — at the one gate every endpoint that touches real
     // data already goes through.
@@ -306,6 +311,10 @@ export async function requireSession(request, env, { adminOnly = false } = {}) {
         }
     }
     if (adminOnly && payload.userType !== 'Admin') {
+        if (allowStaffRead && /^(GET|HEAD)$/i.test(request.method || 'GET') && payload.staffView === true && payload.userType === 'Trainee'
+            && await isStaffUser(env.DB, payload.username)) {
+            return { ok: true, session: { ...payload, staffRead: true } };
+        }
         return { ok: false, response: json({ success: false, error: 'Admin access required.' }, 403) };
     }
     return { ok: true, session: payload };

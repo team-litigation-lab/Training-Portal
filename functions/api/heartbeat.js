@@ -4,7 +4,8 @@ export async function onRequestGet({ request, env }) {
     // Who's currently online, their real name, and which case they're
     // viewing — that's admin dashboard info, not something every visitor
     // should be able to pull with no login at all.
-    const auth = await requireSession(request, env, { adminOnly: true });
+    // (👁 the Staff view reads it too: Online & Activity → Who's Online)
+    const auth = await requireSession(request, env, { adminOnly: true, allowStaffRead: true });
     if (!auth.ok) return auth.response;
 
     const { results } = await env.DB.prepare(
