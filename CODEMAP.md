@@ -368,11 +368,8 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/devbox-portals.cjs` | 132 | LSH Devbox, Medical records requests: every page of the seven sites at three widths, the twenty-five tasks of Nexus Patient, Order, Gather, Obtain and Sync with wrong entries refused, five scores saved. |
 | `.github/scripts/devbox-reach.cjs` | 99 | LSH Devbox, Business tools: every page at three widths, every button and panel, the five intake tasks with wrong entries refused, one score saved. |
 | `.github/scripts/devbox-ticket.cjs` | 110 | LSH Devbox, Client support: every page at three widths, every button and panel, the five help desk tasks with wrong entries refused, one score saved. |
-<<<<<<< HEAD
 | `.github/scripts/devbox-work.cjs` | 139 | LSH Devbox, work tools: every page at three widths, every button and panel, five tasks in each tool with wrong entries refused, one score each saved. Name a tool (`cards`, `grid`, `pages`) to run it alone. |
-=======
 | `.github/scripts/devbox-cases.cjs` | 102 | LSH Devbox, Nexus Advance, Classic and Board: every page and view at three widths, every button and panel, the fifteen tasks with wrong entries refused, three scores saved. |
->>>>>>> origin/main
 | `.github/scripts/email-practice-sender.mjs` | 57 | Email Replies' "send it to my inbox" (POST /api/email-practice) names who asked for the practice email from their account, not from the request body. |
 | `.github/scripts/email-scorecard.mjs` | 50 | The Email Replies scorecard: the same five metrics on every scenario, the score worked out here. |
 | `.github/scripts/email-targeting.cjs` | 103 | (browser) A course step opens the email practice it needs (?email=, ?inbox=). |
