@@ -53,7 +53,7 @@ const server = http.createServer(async (req, res) => {
     const p = await open(1360);
     const shot = n => SHOTS ? p.screenshot({ path: `${SHOTS}/${n}.png` }) : null;
     await shot('start');
-    if (await p.locator('.start > .files').count() || !await p.locator('.start > footer [data-a=reset]').count()) fail('the start page should end with its note and Start over, with no list of case files');
+    if (await p.locator('.start .files, .start table').count() || !await p.locator('.start > footer [data-a=reset]').count()) fail('the start page should end with its note and Start over, with no list of case files or patients');
     // the start page's groups: the first open and the rest closed, each heading with its count, every prototype once; the keyboard opens one, and it is still open after a reload
     const groups = () => p.evaluate(() => [...document.querySelectorAll('#lab details.use')].map(d => ({ k: d.dataset.use, open: d.open, said: parseInt(d.querySelector('.many').textContent, 10), n: d.querySelectorAll('.sys, .gsys').length, seen: [...d.querySelectorAll('.sys, .gsys')].filter(e => e.checkVisibility()).length })));
     { const g = await groups(), all = await p.evaluate(() => [...document.querySelectorAll('#lab details.use .sim-card[data-k]')].map(e => e.dataset.k)), known = await p.evaluate(() => [...Object.keys(window.CMSLab.SYSTEMS), ...window.CMSLab.GROUPS.flatMap(g => Object.keys(g.sys))]);
@@ -61,7 +61,15 @@ const server = http.createServer(async (req, res) => {
         if (all.length !== new Set(all).size || all.slice().sort().join() !== known.sort().join()) fail('the groups do not hold every prototype once: ' + all);
         await p.focus('#lab details[data-use=general] summary'); await p.keyboard.press('Enter'); await p.waitForFunction(() => Object.keys(localStorage).some(k => /^open-/.test(k))).catch(() => 0); await p.reload(); await p.waitForSelector('#lab .cards');
         const h = await groups(); if (h.filter(x => x.open).map(x => x.k).join() !== 'injury,general') fail('the page forgot which groups were open: ' + JSON.stringify(h));
-        await p.click('#lab .allg'); if ((await groups()).some(x => !x.open)) fail('Open all groups left one closed'); await shot('start-open'); }
+        await p.click('#lab .allg'); if ((await groups()).some(x => !x.open)) fail('Open all groups left one closed'); await shot('start-open');
+        // Open all groups floats at the bottom and can be dragged: it stays in view while the page scrolls, a drag moves it without pressing it, it cannot leave the window, and it is where it was left after a reload
+        const at = () => p.evaluate(() => { const r = document.querySelector('#lab .allg').getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, low: innerHeight - r.bottom, on: [...document.querySelectorAll('#lab details.use')].filter(d => d.open).length }; });
+        const pull = async (x, y) => { const b = await p.locator('#lab .allg').boundingBox(); await p.mouse.move(b.x + 40, b.y + 15); await p.mouse.down(); await p.mouse.move(b.x + 60, b.y + 5); await p.mouse.move(x, y, { steps: 4 }); await p.mouse.up(); };
+        const a = await at(); await p.evaluate(() => scrollTo(0, 700)); const b = await at(); if (!a.in || a.low > 40 || a.y !== b.y) fail('Open all groups does not float at the bottom: ' + JSON.stringify([a, b]));
+        await pull(400, 300); const c = await at(); if (Math.abs(c.x - 360) > 3 || Math.abs(c.y - 285) > 3 || c.on !== a.on) fail('dragging Open all groups went wrong: ' + JSON.stringify(c));
+        await pull(5, 5); if (!(await at()).in) fail('Open all groups can be dragged off the window'); await pull(1355, 700); await p.setViewportSize({ width: 375, height: 600 }); await p.waitForTimeout(150); if (!(await at()).in) fail('Open all groups is off a smaller window'); await p.setViewportSize({ width: 1360, height: 850 });
+        await p.waitForTimeout(150); const d = await at(); await p.reload(); await p.waitForSelector('#lab .cards'); const f = await at(); if (Math.abs(d.x - f.x) + Math.abs(d.y - f.y) > 3) fail('Open all groups forgot where it was left: ' + JSON.stringify([d, f]));
+        await p.click('#lab .allg'); if ((await at()).on || !(await at()).in) fail('Open all groups does not press after a drag'); await p.click('#lab .allg'); }
     // the start page is a Portal page: the theme, the hero with its logo, and cards that fill the window's width
     // (and again in a much wider lettering, for a network that blocks the web fonts)
     // (four cards across on a desktop; a short last row still fills the width)

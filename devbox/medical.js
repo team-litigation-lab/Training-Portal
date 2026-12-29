@@ -5,7 +5,7 @@ window.CMS_MED=window.CMS_MED||[];window.CMS_GROUPS=window.CMS_GROUPS||[];
 // the Medical group of the start page (lab.js draws every group the same way)
 window.CMS_GROUPS.push(H=>{const K=window.MED_KIT(H),{tbl,row,esc}=H;return {key:'medical',title:'Medical',icon:'🏥',kit:K,sys:Object.assign({},...window.CMS_MED.map(add=>add(H,K))),
  get lead(){return `The systems our medical provider clients use. Each opens its own copy of the same mock injury clinic, with the same ${K.C().pt.length} patients.`},
- extra:()=>`<section class="sim-card files"><h2><span aria-hidden="true">🗂️</span> Mock patients</h2>${tbl(['Patient','Case','Insurance','Attorney','Documents'],K.C().pt.map(p=>row([`<b>${esc(K.full(p))}</b>`,esc(p.acc.x),esc(K.INS[p.ins.c][0]),p.att?esc(p.att.firm):'None',p.docs.length?`<a href="#pfile-${p.id}">Read ${p.docs.length} document${p.docs.length>1?'s':''}</a>`:'None'])))}</section>`,
+ // (the start page no longer lists the patients: Sandy, December 2026. Every document opens in the patient's chart; this page keeps older links working)
  page:p=>{const q=p[0]==='pfile'&&K.P(p[1]);return q?{name:K.full(q)+' documents',html:K.patientFile(q)}:null}}});
 window.MED_KIT=H=>{
 const {esc,money,D,us,plus,save,toast,ask,shut,btn,ic,go,TODAY,A,F,tbl,row,did,docBody}=H;
