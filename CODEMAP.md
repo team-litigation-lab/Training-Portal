@@ -156,9 +156,12 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/medical-chart.js` | 114 | Nexus Chart, the replica after eClinicalWorks. |
 | `devbox/medical-care.js` | 117 | Nexus Care, the replica after OpenEMR, with menus that change with the role. |
 | `devbox/medical.css` | 111 | The look of the start page groups outside the law firm and of the three medical replicas. |
-| `devbox/sites.js` | 18 | The Legal websites start group and what its two sites share (saved state, option lists, downloads); each site adds itself through window.CMS_SITES. |
+| `devbox/sites.js` | 18 | The Legal websites start group and what its sites share (saved state, option lists, downloads); each site adds itself through window.CMS_SITES. |
 | `devbox/sites-records.js` | 198 | Nexus Records, the federal court records site after PACER: case and party search, saved items, receipts, and the court pages with dockets and documents. |
 | `devbox/sites-marks.js` | 111 | Nexus Marks, the trademark search after the USPTO's: basic and expert search, filters, tags, exports, summary, status and documents. |
+| `devbox/sites-recovery.js` | 295 | Nexus Recovery, the Medicare recovery site after CMS's portal: case listing, case page with its fourteen actions, claims disputes, authorizations, settlement, appeals. |
+| `devbox/sites-recovery-data.js` | 141 | Nexus Recovery's nine invented clients, their claims and letters, and the notes in the Medicare client file. |
+| `devbox/sites-recovery.css` | 45 | The look of Nexus Recovery. |
 | `devbox/sites.css` | 60 | The look of Nexus Records and Nexus Marks. |
 | `devbox/nexus-reach.js` | 190 | Nexus Reach, the client intake replica after HubSpot, in the Business tools start group. What it saves sits in `S.hs`. |
 | `devbox/nexus-reach-pages.js` | 109 | Nexus Reach's segments, forms, workflows (they run), dashboards, reports and help desk. |
@@ -329,6 +332,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/devbox-claim.cjs` | 60 | Nexus Claim, run by devbox.cjs: grids, both demo walk-throughs with the usual mistakes, every case page and pop-up at three widths. |
 | `.github/scripts/devbox-medical.cjs` | 112 | LSH Devbox, medical side: every page at three widths and in every role, all fifteen tasks through the screens, wrong entries refused, three scores saved, real names on the start page only. |
 | `.github/scripts/devbox-sites.cjs` | 100 | LSH Devbox, legal websites: every page at three widths, all ten tasks through the screens, wrong searches and codes refused, two scores saved, real names on the start page only. |
+| `.github/scripts/devbox-recovery.cjs` | 104 | LSH Devbox, Nexus Recovery: the five tasks and every other request through the screens, wrong entries refused, real-looking numbers cleared, one score saved. |
 | `.github/scripts/devbox-reach.cjs` | 96 | LSH Devbox, Business tools: every page at three widths, every button and panel, the five intake tasks with wrong entries refused, one score saved. |
 | `.github/scripts/email-practice-sender.mjs` | 57 | Email Replies' "send it to my inbox" (POST /api/email-practice) names who asked for the practice email from their account, not from the request body. |
 | `.github/scripts/email-scorecard.mjs` | 50 | The Email Replies scorecard: the same five metrics on every scenario, the score worked out here. |
