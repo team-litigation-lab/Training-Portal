@@ -335,13 +335,13 @@ To: Atty. Gabriel Santoro, Santoro Injury Law Group
 Date: 12/07/2026
 Claim number: BG-26-118204
 Our insured: Curtis Pruitt
-Your client: Marisol Navarro
+Your client: Yesenia Navarro
 Offer: $32,500.00
 We received your demand dated 11/13/2026. After our review, Bluegate offers $32,500.00 to settle the bodily injury claim in full.
 We question the need for the pain management visits. This offer needs a signed release.`],
 'Valley Crest final lien letter.pdf': ['Final lien amount', `From: Valley Crest Health Plan, Recovery Unit
 Date: 12/04/2026
-Member: Marisol Navarro
+Member: Yesenia Navarro
 Member number: VC-4471920
 Date of injury: 05/12/2026
 Amount the plan paid: $1,260.00
@@ -349,7 +349,7 @@ Final lien after reduction: $840.00
 The plan will accept $840.00 as payment in full if it is paid within 90 days of this letter.`],
 'Records invoice, Arlington Regional.pdf': ['Invoice for medical records', `From: Arlington Regional Medical Center, Records Department
 Date: 12/03/2026
-Patient: Marisol Navarro
+Patient: Yesenia Navarro
 Invoice number: AR-20931
 Service: Certified copy of the emergency department chart
 Amount due: $68.50
@@ -372,7 +372,7 @@ Lost wages: $1,440.00`],
 'Orange Grove bill.pdf': ['Statement of account', `Provider: Orange Grove Pain & Spine
 Specialty: Pain management
 Phone: (951) 555-0177
-Patient: Marisol Navarro
+Patient: Yesenia Navarro
 Account number: OG-55310
 First visit: 07/15/2026
 Last visit: 10/28/2026
@@ -387,7 +387,7 @@ Balance: $3,875.00
 Letter of protection: Signed 07/15/2026`],
 'Canyon Crest bill.pdf': ['Statement of account', `Provider: Canyon Crest Spine & Rehab
 Specialty: Chiropractic and physical therapy
-Patient: Marisol Navarro
+Patient: Yesenia Navarro
 First visit: 05/20/2026
 Last visit: 09/18/2026
 Number of visits: 26
@@ -395,7 +395,7 @@ Total: $5,200.00
 Balance: $5,200.00
 Letter of protection: Signed 05/20/2026`],
 'Intake questionnaire.pdf': ['Injury intake questionnaire', `Date: 05/19/2026
-Client: Marisol Navarro
+Client: Yesenia Navarro
 Date of birth: 04/18/1988
 Language: English and Spanish
 Date of accident: 05/12/2026, about 5:40 p.m.
@@ -414,7 +414,7 @@ Agency: Riverside Police Department
 Date and time: 05/12/2026, 5:42 p.m.
 Location: Magnolia Avenue near Arlington Avenue
 Driver 1: Curtis Pruitt, 2019 pickup
-Driver 2: Marisol Navarro, 2017 sedan, stopped
+Driver 2: Yesenia Navarro, 2017 sedan, stopped
 Cause: Driver 1 was following too closely and looked at his phone
 Citation: Driver 1 cited
 Witness: Tessa Lindqvist

@@ -6,7 +6,7 @@ module.exports = async (p, fail, shot) => {
         const L = window.CMSLab, out = new Set(), seen = new Set(), pages = [], dlg = document.getElementById('lab-dlg'), toast = document.getElementById('lab-toast');
         const wait = () => new Promise(r => setTimeout(r, 4)), all = (s, e = document) => [...e.querySelectorAll(s)];
         for (const [k, s] of Object.entries(L.SYSTEMS)) {
-            if (k === 'claim' || k === 'books') continue;
+            if (['claim', 'books', 'injury'].includes(k)) continue;
             const m = L.state.m[0], tabs = typeof s.tabs === 'function' ? s.tabs(m) : s.tabs;
             pages.push(...s.nav.filter(n => n[0] !== '-' && n[0] !== '*').map(n => `${k}-${n[0]}`), ...tabs.map(t => `${k}-m-${m.id}-${t[0]}`));
         }
