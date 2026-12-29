@@ -739,6 +739,9 @@
     // Portal pages anyone can open from a card, with no access request: they live on this site.
     // 🃏 Flash Cards: one flash card a day on its own card (decks in flashcards-data.js); flashcards.html has the full digest.
     const PORTAL_TOOLS = { 'FLASH CARDS': '/flashcards.html' };
+    // A track that is a page of this site, not a program site of its own: any signed-in person opens it, with no access request.
+    // 🎙 Client Matching Essentials: the "Preparing for a Client" deck (client-matching/).
+    const PORTAL_TRACKS = { 'CLIENT INTERVIEW PREP': '/client-matching/' };
     const toolCard = (t) => `
                 <div class="topic-card tool-card">
                     <button type="button" class="dd-open" onclick="openDailyDigest()" aria-haspopup="dialog" title="Today's flash card: one a day, a few minutes of the legal industry">
@@ -967,6 +970,10 @@
             if (t.key === 'STAFF CLE') return `${tkOpen(t, true)}${tkTitle(t)}<a class="topic-action-btn primary" href="/programs.html?index=staff" title="The self-paced courses for LSH staff">Open Index &rarr;</a></div>`;
             // 🎬 the orientation video, open to everyone who is signed in, right beside the Legal VA Foundational Track
             if (t.key === 'NEXUS TOUR') return `${tkOpen(t, true)}${tkTitle(t)}<span class="topic-status approved">Start here</span><a class="topic-action-btn primary" href="/nexus-tour.html" title="Orientation video: how to find and use every feature of LSH Nexus">Watch Video &rarr;</a></div>`;
+            if (PORTAL_TRACKS[t.key]) {
+                const out = session.userType === 'Public';
+                return `${tkOpen(t, true)}${tkTitle(t)}<span class="topic-status approved">Available</span><a class="topic-action-btn primary" href="${out ? '/trainee-login.html' : PORTAL_TRACKS[t.key]}">${out ? 'Log in to open' : 'Enter Program'} &rarr;</a></div>`;
+            }
             const built = SSO_PROGRAMS.includes(t.key);
             const myAccess = isAdmin ? null : __accessCache.find(a => a.topic_key === t.key);
             const status = isAdmin ? 'approved' : (myAccess ? myAccess.status.toLowerCase() : 'locked');

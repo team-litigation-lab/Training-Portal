@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Matching Essentials — LSH Nexus</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/simulators/sim.css">
+<!-- 🎙 Client Matching Essentials Track: "Preparing for a Client" (client interview and onboarding), the trainer's deck, one
+     slide at a time with its text below. Opened from its card under Beyond-Legal Skills on the LSH Academy Index
+     (programs.html PORTAL_TRACKS). Signed-in people only, the slides too (functions/_middleware.js PROTECTED).
+     Nothing is saved on the server: the last slide seen is kept in this browser. #12 opens slide 12. -->
+<style>
+    body { background: var(--navy); }
+    html, body { overflow-x: clip; }
+    .cm-wrap { max-width: max(760px, min(1280px, calc((100vh - 330px) * 1.778))); }
+    .cm-head { color: #fff; margin: 0 0 14px; }
+    .cm-head h1 { margin: 0; font-size: clamp(20px, 2.4vw, 28px); font-weight: 900; }
+    .cm-head p { margin: 4px 0 0; color: rgba(255,255,255,.75); font-size: 14px; }
+    .cm-secs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .cm-secs button, .cm-bar button { font: inherit; font-weight: 700; font-size: 13px; border-radius: 8px; border: 1px solid rgba(255,255,255,.28); background: var(--navy-deep); color: #fff; cursor: pointer; }
+    .cm-secs button { padding: 6px 11px; }
+    .cm-secs button[aria-current="true"] { background: var(--orange); color: var(--navy-deep); border-color: var(--orange); }
+    .cm-stage { background: #262626; border-radius: 10px; overflow: hidden; }
+    .cm-stage img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+    .cm-bar { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--navy-deep); }
+    .cm-bar button { padding: 9px 18px; min-height: 42px; }
+    .cm-bar button.main { background: var(--orange); color: var(--navy-deep); border-color: var(--orange); }
+    .cm-bar button:disabled { opacity: .4; cursor: default; }
+    .cm-secs button:focus-visible, .cm-bar button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .cm-count { flex: 1; text-align: center; color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .cm-stage:fullscreen { display: flex; flex-direction: column; border-radius: 0; }
+    .cm-stage:fullscreen img { flex: 1; min-height: 0; aspect-ratio: auto; }
+    .cm-text { margin-top: 14px; background: #fff; color: #1e293b; border-radius: 10px; padding: 18px 22px; }
+    .cm-text h2 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: var(--navy-deep); }
+    .cm-text p { margin: 0 0 8px; font-size: 16px; line-height: 1.55; max-width: 75ch; }
+    @media (max-width: 620px) { .cm-bar button { padding: 9px 12px; } #cm-full { display: none; } }
+</style>
+<script src="/portal-nav.js"></script>
+<script src="/lsh-no-copy.js"></script>
+<script src="/lsh-no-copy-wire.js"></script>
+<script src="/client-matching/slides-data.js"></script>
+<link rel="stylesheet" href="/theme.css">
+</head>
+<body class="portal-bg-dark">
+<div class="sim-top">
+    <a class="sim-brand" href="/programs.html"><img src="/lsh-logo-dark.svg" alt="Legal Support Help" width="75" height="46"><span>LSH Nexus<small>Client Matching Essentials</small></span></a>
+    <div class="sim-nav" id="cm-nav"></div>
+</div>
+<div class="sim-wrap cm-wrap">
+    <header class="cm-head"><h1>Preparing for a Client</h1><p>Client interview and onboarding</p></header>
+    <nav class="cm-secs" id="cm-secs" aria-label="Sections"></nav>
+    <div class="cm-stage" id="cm-stage">
+        <img id="cm-img" alt="" width="1920" height="1080">
+        <div class="cm-bar">
+            <button type="button" id="cm-prev">← Previous</button>
+            <span class="cm-count" id="cm-count"></span>
+            <button type="button" id="cm-full">Full screen</button>
+            <button type="button" class="main" id="cm-next">Next →</button>
+        </div>
+    </div>
+    <section class="cm-text" id="cm-text" aria-live="polite"></section>
+</div>
+<script>
+(function () {
+    // Who is signed in: the same admin / trainee bar as the other Portal pages
+    try {
+        const raw = sessionStorage.getItem('LSH_SESSION_V1') || localStorage.getItem('LSH_SESSION_V1');
+        const s = raw && raw !== 'null' ? JSON.parse(raw) : null;
+        const nav = document.getElementById('cm-nav');
+        if (s && s.userType === 'Admin') nav.innerHTML = PortalNav.adminHtml('', { back: '/programs.html' });
+        else if (s && s.userType === 'Trainee') nav.innerHTML = PortalNav.traineeHtml('', { back: '/programs.html', signedIn: true });
+        else nav.innerHTML = '<a class="pn-pill" href="/programs.html">← LSH Academy Index</a>';
+    } catch (e) { /* the page works without the bar */ }
+
+    const { sections, slides } = window.LSH_CLIENT_MATCHING, N = slides.length, KEY = 'LSH_CM_SLIDE';
+    const $ = (id) => document.getElementById(id);
+    const src = (n) => `/client-matching/slides/${String(n).padStart(2, '0')}.webp`;
+    const valid = (v) => { const n = parseInt(v, 10); return n >= 1 && n <= N ? n : 0; };
+    let saved = 0; try { saved = valid(localStorage.getItem(KEY)); } catch (e) { /* start at 1 */ }
+    let at = valid(location.hash.slice(1)) || saved || 1;
+
+    $('cm-secs').innerHTML = sections.map(([n, name]) => `<button type="button" data-go="${n}">${name}</button>`).join('');
+    function show(n) {
+        at = Math.min(N, Math.max(1, n));
+        const [title, paras] = slides[at - 1];
+        $('cm-img').src = src(at);
+        $('cm-img').alt = `Slide ${at}: ${title}`;
+        $('cm-count').textContent = `Slide ${at} of ${N}`;
+        $('cm-prev').disabled = at === 1; $('cm-next').disabled = at === N;
+        const box = $('cm-text'), h = document.createElement('h2'); h.textContent = title;
+        box.replaceChildren(h, ...paras.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+        const sec = sections.filter(([s]) => s <= at).pop()[0];
+        document.querySelectorAll('#cm-secs button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.go === sec)));
+        history.replaceState(null, '', '#' + at);
+        try { localStorage.setItem(KEY, at); } catch (e) { /* not saved */ }
+        if (at < N) new Image().src = src(at + 1);
+    }
+    $('cm-prev').onclick = () => show(at - 1);
+    $('cm-next').onclick = () => show(at + 1);
+    $('cm-secs').onclick = (ev) => { const b = ev.target.closest('[data-go]'); if (b) show(+b.dataset.go); };
+    $('cm-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('cm-stage').requestFullscreen();
+    document.addEventListener('fullscreenchange', () => { $('cm-full').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+    document.addEventListener('keydown', (ev) => {
+        if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        if (ev.key === 'ArrowRight' || ev.key === 'PageDown') { ev.preventDefault(); show(at + 1); }
+        else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); show(at - 1); }
+    });
+    window.addEventListener('hashchange', () => { const n = valid(location.hash.slice(1)); if (n && n !== at) show(n); });
+    show(at);
+})();
+</script>
+</body>
+</html>
