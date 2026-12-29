@@ -29,7 +29,7 @@ const seed=()=>{const ms=H.S.m.filter(m=>!/^n\d/.test(m.id)),L=H.X().leads.filte
    {id:'v6',ch:'Email',c:'',from:'offers@ranktop.example.com',s:'Get your firm to page one!!',own:'',st:'open',m:[{by:0,d:ago(1),x:'Pay today and your website will be first in every search.'}]}],
   views:[],hide:{},stg:{inq:'New Inquiry',conf:'Conflict Check',cons:'Consultation Scheduled',agr:'Agreement Sent',won:'Retained',lost:'Not Retained'},files:{},seen:[],pin:0,book:['contacts','deals','inbox'],
   wf:[{n:'Website form: create a call task',tr:'A visitor sends the website intake form',ac:'Create a call task due the next day',on:1,tg:'form'},{n:'New deal: create a conflict check task',tr:'A deal is created',ac:'Create a to-do named Run the conflict check',on:0,tg:'deal'}]}};
-const X=()=>H.S.hs=H.S.hs||seed(),mt=()=>H.S.m.filter(m=>!X().con.some(c=>c.id===m.id));
+const X=()=>window.CMS_HISTORY.more('hs',H.S.hs=H.S.hs||seed()),mt=()=>H.S.m.filter(m=>!X().con.some(c=>c.id===m.id));
 const KD={con:{one:'Contact',pl:'Contacts',v:'contacts',r:'c'},co:{one:'Company',pl:'Companies',v:'companies',r:'b'},deal:{one:'Deal',pl:'Deals',v:'deals',r:'d'},tic:{one:'Ticket',pl:'Tickets',v:'tickets',r:'t'}};
 const get=(k,i)=>X()[k].find(x=>x.id===i),stn=s=>X().stg[s],pill=s=>`<b class="stp" style="background:${COL[s]||'#e6e6e6'}">${esc(stn(s)||s)}</b>`;
 const L=(k,i,t)=>{const r=get(k,i);return r?`<a class="tl" href="#reach-${KD[k].r}-${r.id}">${esc(t||r.n)}</a>`:'--'};

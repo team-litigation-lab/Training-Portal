@@ -10,7 +10,7 @@ module.exports = async ({ p, go, act, dlg, expect, fail, shot }) => {
     await dlg({ amt: '912.40' }); await has('#lab .gr .tot', /\$48,000\.00/, 'the payment did not lower the balance');
     await p.fill('#lab [data-gf="1"] >> nth=0', 'golden'); if (await p.locator('#lab tr[data-mp]:visible').count() !== 1) fail('the grid filter did not filter');
     await go('claim-m-prescott-plan'); await act('saplan', ' >> nth=1'); await dlg({ i: '1' }); await go('claim-m-prescott-tasks'); await has('#lab .gr', /WorkPlan/, 'the WorkPlan added no tasks');
-    await go('claim-list'); await p.check('#lab .cbs input[value="Mass tort"]'); await p.click('#lab form[data-f=sacb] button.go'); if (await p.locator('#lab .gr tbody tr[data-ctx]').count() !== 1) fail('Case Browse did not find the one mass tort case');
+    await go('claim-list'); await p.check('#lab .cbs input[value="Mass tort"]'); await p.click('#lab form[data-f=sacb] button.go'); if (await p.locator('#lab .gr tbody tr[data-ctx]').count() !== 2) fail('Case Browse did not find the two mass tort cases');
     await expect('claim', 0, 'work that is not a practice task');
 
     // the pieces both walk-throughs use

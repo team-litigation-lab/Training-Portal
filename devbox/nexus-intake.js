@@ -41,7 +41,7 @@ const seed=()=>({n:20,leads:[
  camps:[{n:'December newsletter',ty:'Email',to:'All contacts',st:'Sent',d:ago(6),r:412,o:188,c:31},{n:'Estate plan check-up',ty:'Email',to:'Estate planning clients',st:'Scheduled',d:plus(TODAY,4),r:0,o:0,c:0},{n:'Consultation follow-up',ty:'Text',to:'Leads with a consultation held',st:'Draft',d:'',r:0,o:0,c:0}],
  tpl:[['Website contact form','Website'],['Family law intake questionnaire','Family law'],['Estate planning questionnaire','Estate planning'],['Immigration intake questionnaire','Immigration'],['Business dispute intake','Business and litigation']],
  docs:[['Engagement agreement, flat fee','E-signature'],['Engagement agreement, hourly','E-signature'],['Consultation confirmation letter','Letter'],['Not hired letter with referral list','Letter']]});
-const X=()=>H.S.lw=H.S.lw||seed(),L=id=>X().leads.find(l=>l.id===id),open=()=>X().leads.filter(l=>l.status==='Pending'),AU=id=>X().autos.find(a=>a.id===id);
+const X=()=>window.CMS_HISTORY.more('lw',H.S.lw=H.S.lw||seed()),L=id=>X().leads.find(l=>l.id===id),open=()=>X().leads.filter(l=>l.status==='Pending'),AU=id=>X().autos.find(a=>a.id===id);
 const hits=l=>[...conflict(l.n),...(l.opp?conflict(l.opp):[])],an=k=>AREAS[k]?.n||'Not set',pill=l=>`<span class="pill ${l.status==='Hired'?'ok':l.status==='Not hired'?'no':''}">${l.status}</span>`;
 const lk=l=>`<a href="#intake-lead-${l.id}">${esc(l.n)}</a>`,log=(l,k,s,x)=>l.log.unshift({d:TODAY,k,s,x,by:'You'});
 let VW='board',FT='All',WK=0,CT='All';A.lwvw=d=>{VW=d.k;render()};A.lwft=d=>{FT=d.k;render()};A.lwwk=d=>{WK=d.k==='0'?0:WK+ +d.k;render()};A.lwct=d=>{CT=d.k;render()};

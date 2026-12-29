@@ -6,11 +6,11 @@ const {TODAY,AREAS,SEED,mk,task,note,time}=window.CMS_DATA,FILES=window.CMS_FILE
 let KEY='lsh-cms-lab-1';   // (the signed-in person's username is added at boot, so two trainees on one computer never share work)
 const $=(s,r=document)=>r.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fresh=()=>({m:JSON.parse(JSON.stringify(SEED)),did:{},sent:{},timer:null,auto:[],open:['Manage'],slim:false,n:111});
+const fresh=()=>({m:JSON.parse(JSON.stringify(SEED)),did:{},sent:{},timer:null,auto:[],open:['Manage'],slim:false,n:111,hv:1});
 let ME='',S=fresh(),SYS=null,R={},undo=null;
 // (the prototypes' first keys, so practice saved before they were renamed still counts)
 const WAS={'clio':'core','actionstep':'flow','leap':'desk','filevine':'stream','mycase':'connect','smokeball':'capture','practicepanther':'dash'};
-const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.m)&&x.m.length)S={...fresh(),...x,m:[...x.m,...fresh().m.filter(n=>!x.m.some(o=>o.id===n.id))]};for(const o of [S.did,S.sent])for(const [k,n] of Object.entries(WAS))if(k in o){o[n]??=o[k];delete o[k]}}catch(e){}
+const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.m)&&x.m.length){S={...fresh(),...x,m:[...x.m,...fresh().m.filter(n=>!x.m.some(o=>o.id===n.id))]};if(!x.hv){const C=window.CMS_HISTORY;x.m.forEach(C.grow);if(S.px)C.px(S.px);if(S.bk)C.books(S.bk)}};for(const o of [S.did,S.sent])for(const [k,n] of Object.entries(WAS))if(k in o){o[n]??=o[k];delete o[k]}}catch(e){}
  // (a system whose practice tasks have changed starts its count again; scores already sent stay on the account)
  for(const [k,l] of Object.entries(S.did)){const s=ANY(k),n=s&&l.filter(x=>s.do.some(t=>t[0]===x));if(n&&n.length<l.length){S.did[k]=n;delete S.sent[k]}}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
