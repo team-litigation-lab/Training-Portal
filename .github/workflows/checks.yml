@@ -155,10 +155,6 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/devbox-ticket.cjs
-      - name: LSH Devbox, work tools (every page and button; five tasks in each tool; one score each saved)
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node .github/scripts/devbox-work.cjs
       - name: LSH Devbox, Nexus Advance, Classic and Board (every page and button; fifteen tasks; three scores saved)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
@@ -285,3 +281,21 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/blueprint.cjs
+  # (a job of its own too: six tools with every button pressed take about four minutes)
+  devbox-work:
+    name: LSH Devbox work tools in a browser
+    runs-on: ubuntu-24.04   # (Playwright 1.56 has no Chromium for ubuntu-latest, now 26.04)
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.56.1 jspdf@4.2.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: LSH Devbox, work tools (every page and button; five tasks in each tool; one score each saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-work.cjs
