@@ -1,6 +1,8 @@
 // LSH Devbox: the Legal websites group of the start page, for public websites legal staff use every day. Each site has a file of its own
-// (sites-records.js, sites-marks.js, sites-filing.js, sites-efile.js, sites-request.js, sites-retrieve.js), adds itself to window.CMS_SITES and draws its own pages. Every case, owner and number in them is invented.
+// (sites-records.js, sites-filing.js, sites-request.js and so on), adds itself to window.CMS_SITES and draws its own pages. The medical
+// records sites have a group of their own, Medical records requests. Every case, owner and number in them is invented.
 window.CMS_SITES=window.CMS_SITES||[];window.CMS_GROUPS=window.CMS_GROUPS||[];
+{let MEDREC;
 window.CMS_GROUPS.push(H=>{const {$,esc,toast,save,A,shut}=H;
 const K={
  // what each site remembers, beside the matters in the saved work
@@ -14,5 +16,7 @@ const K={
  CH:{}};
 A.siteout=d=>toast(`${d.t} opens another website on the real site. It is not part of this practice copy`);
 document.addEventListener('change',e=>{const d=e.target.dataset;if(d&&d.wc&&e.target.closest('#lab'))K.CH[d.wc]?.(e.target,d)});
-return {key:'sites',title:'Legal websites',icon:'🌐',sys:Object.assign({},...window.CMS_SITES.map(add=>add(H,K))),
- lead:'The websites legal staff use every day, with invented records that match the mock case files.'}});
+const ALL=Object.assign({},...window.CMS_SITES.map(add=>add(H,K))),MED=['request','retrieve','patient','order','gather','obtain','sync'],part=yes=>Object.fromEntries(Object.entries(ALL).filter(([k])=>MED.includes(k)===yes));
+MEDREC=({key:'medrec',title:'Medical records requests',icon:'📁',sys:part(true),lead:'The websites used to ask hospitals and clinics for a client’s records, with invented clients and orders already in them.'});
+return {key:'sites',title:'Legal websites',icon:'🌐',sys:part(false),lead:'The websites legal staff use every day, with invented records that match the mock case files.'}});
+window.CMS_GROUPS.push(()=>MEDREC)}

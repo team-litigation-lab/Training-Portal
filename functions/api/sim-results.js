@@ -1,6 +1,6 @@
 import { json, requireSession } from '../_utils.js';
 import { guardPublicSim, publicIdentity } from '../_sim-guard.js';
-import { courseTraineeId, ensureSimResultsTable, ftHome } from './call-results.js';
+import { courseTraineeId, ensureSimResultsTable, courseHome } from './call-results.js';
 import { COURSE_PROGRAMS } from '../_programs.js';
 
 // Simulator results (Call Simulator, Calendaring, …). The table is created on
@@ -27,7 +27,7 @@ export async function toCourseFor(env, username, program, row) {
     const u = await env.DB.prepare(`SELECT first_name, last_name, batch_id FROM users WHERE username = ?`).bind(username).first();
     if (!u || !u.first_name || !u.last_name) return null;
     let id = courseTraineeId(u.first_name, u.last_name, u.batch_id || '');
-    const prefix = c === 'FT' ? await ftHome(env.COURSE_KV, id) : COURSES[c];   // (🧑‍💼 staff taking the staff edition: theirs)
+    const prefix = await courseHome(env.COURSE_KV, id, COURSES[c]);   // (🧑‍💼 staff taking the staff edition: theirs)
     // (a record the course kept under an earlier id: <prefix>trainee-alias:<new id>, written by every course on a Batch ID change)
     // (or a record merged into another, 👥 Duplicate accounts: <prefix>merged:<id> = {into}; only when the course has no record
     // under the id itself, which is always theirs)
@@ -52,7 +52,7 @@ export async function toCourseFor(env, username, program, row) {
 // browser (what sim.js sends) while they are approved in it, else the one they were approved for last, else what the browser sent, else
 // the last one they passed. A trainee in none of FT, CM, PD and EA has no course store to write to: the Portal only.
 const OWN_COURSE_SIMULATORS = ['LSH Devbox'];
-const TOPIC_COURSE = Object.fromEntries(COURSE_PROGRAMS.map(p => [p.topic, { ft: 'FT', ftstaff: 'FT', cm: 'CM', pd: 'PD', eapa: 'EA' }[p.id]]).filter(e => e[1]));
+const TOPIC_COURSE = Object.fromEntries(COURSE_PROGRAMS.map(p => [p.topic, { ft: 'FT', ftstaff: 'FT', cm: 'CM', cmstaff: 'CM', pd: 'PD', pdstaff: 'PD', eapa: 'EA', eapastaff: 'EA' }[p.id]]).filter(e => e[1]));
 async function ownCourse(env, username, sent) {
     const raw = String(sent || '').trim().toUpperCase(), code = PROGRAM_ALIASES[raw] || raw;
     let rows = [];
