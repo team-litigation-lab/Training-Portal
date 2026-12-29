@@ -98,7 +98,7 @@ const TXT={
 'prescott|Records request letter.pdf':`From: Calder Whitmore Mass Tort Group\nDate: 12/07/2026\nRe: Tanya Prescott, claimant HR-2026-0417\nPlease send her complete chart, all dates, with bills.\nA signed authorization is enclosed.\n[ Compare this request with what the authorization allows. ]`,
 'whitlow|Patient intake form.pdf':`Patient: Andre Whitlow\nDate of birth: 02/27/2001\nReason for visit: Low back pain after basketball\nDate of injury: 12/05/2026\nInsurance: Brazos Valley Health Plan, BVH-30471125, through a parent`};
 // (each prototype keeps its own copy of the clinic, so work done in one never uses up a task in another)
-const C=()=>{const h=location.hash.slice(1).split('-')[0],k=['med','chart','care'].includes(h)?h:'med',m=H.S.md=H.S.md||{};return m[k]=m[k]||seed()};
+const C=()=>{const h=location.hash.slice(1).split('-')[0],k=['med','chart','care'].includes(h)?h:'med',m=H.S.md=H.S.md||{};return window.CMS_HISTORY.more('md',m[k]=m[k]||seed())};
 const P=id=>C().pt.find(p=>p.id===id),V=id=>C().vi.find(v=>v.id===id),CL=no=>C().cl.find(c=>c.no===no),AP=id=>C().ap.find(a=>a.id===id);
 const r2=n=>Math.round((+n||0)*100)/100;
 const name=p=>p.last.toUpperCase()+', '+p.first.toUpperCase(),full=p=>p.first+' '+p.last;

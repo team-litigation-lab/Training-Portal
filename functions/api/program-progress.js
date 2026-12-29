@@ -53,7 +53,23 @@ const PROGRAMS = [
     { id: 'ep', label: 'Estate Planning Law Training', prefix: 'ep:', days: 5, url: 'https://estateplanninglawtraining.legalsupporthelp.workers.dev/' },
     { id: 'mt', label: 'Mass Tort Training', prefix: 'mt:', days: 5, url: 'https://masstorttraining.legalsupporthelp.workers.dev/' },
     { id: 'comm', label: 'Communication Mastery Training', prefix: 'comm:', days: 11, unit: 'lessons', url: 'https://communicationsmastery.legalsupporthelp.workers.dev/' },
-    { id: 'ftstaff', label: 'Foundational Training (Staff)', prefix: 'ftstaff:', days: 8, unit: 'lessons', url: 'https://staffcle.legalsupporthelp.workers.dev/' }
+    { id: 'ftstaff', label: 'Foundational Training (Staff)', prefix: 'ftstaff:', days: 8, unit: 'lessons', url: 'https://staffcle.legalsupporthelp.workers.dev/' },
+    { id: 'blstaff', label: 'Business Law Training (Staff)', prefix: 'blstaff:', days: 5, url: 'https://businesslawtraining.legalsupporthelp.workers.dev/' },
+    { id: 'epstaff', label: 'Estate Planning Law Training (Staff)', prefix: 'epstaff:', days: 5, url: 'https://estateplanninglawtraining.legalsupporthelp.workers.dev/' },
+    { id: 'flstaff', label: 'Family Law Training (Staff)', prefix: 'flstaff:', days: 5, url: 'https://familylawtraining.legalsupporthelp.workers.dev/' },
+    { id: 'mtstaff', label: 'Mass Tort Training (Staff)', prefix: 'mtstaff:', days: 5, url: 'https://masstorttraining.legalsupporthelp.workers.dev/' },
+    { id: 'restaff', label: 'Real Estate Law Training (Staff)', prefix: 'restaff:', days: 5, url: 'https://realestatelawtraining.legalsupporthelp.workers.dev/' },
+    { id: 'hsstaff', label: 'Health Subrogation Training (Staff)', prefix: 'hsstaff:', days: 5, url: 'https://healthsubrotraining.legalsupporthelp.workers.dev/' },
+    { id: 'lnstaff', label: 'Lien Negotiator Training (Staff)', prefix: 'lnstaff:', days: 3, url: 'https://liennegotiatortraining.legalsupporthelp.workers.dev/' },
+    { id: 'lvstaff', label: 'Lien Verification Training (Staff)', prefix: 'lvstaff:', days: 3, url: 'https://lienverificationtraining.legalsupporthelp.workers.dev/' },
+    { id: 'csstaff', label: 'Settlement and Liens Specialist Training (Staff)', prefix: 'csstaff:', days: 5, url: 'https://closingspecialisttraining.legalsupporthelp.workers.dev/' },
+    { id: 'bkstaff', label: 'Bookkeeping Training (Staff)', prefix: 'bkstaff:', days: 5, url: 'https://bookkeepingtraining.legalsupporthelp.workers.dev/' },
+    { id: 'commstaff', label: 'Communication Mastery Training (Staff)', prefix: 'commstaff:', days: 11, unit: 'lessons', url: 'https://communicationsmastery.legalsupporthelp.workers.dev/' },
+    { id: 'eapastaff', label: 'EA / PA Training (Staff)', prefix: 'eapastaff:', days: 10, url: 'https://ea-pa-training.legalsupporthelp.workers.dev/' },
+    { id: 'cmstaff', label: 'Case Management Training (Staff)', prefix: 'cmstaff:', days: 5, dayIds: [11, 12, 13, 14, 15], url: 'https://case-management-training.legalsupporthelp.workers.dev/' },
+    { id: 'pdstaff', label: 'PD Claims Training (Staff)', prefix: 'pdstaff:', days: 5, url: 'https://propertydamageclaimstraining.legalsupporthelp.workers.dev/' },
+    { id: 'mdstaff', label: 'Medsum & Demand Training (Staff)', prefix: 'mdstaff:', days: 5, url: 'https://medsumanddemandtraining.legalsupporthelp.workers.dev/' },
+    { id: 'ipstaff', label: 'Intellectual Property Law Training (Staff)', prefix: 'ipstaff:', days: 5, url: 'https://intellectualpropertylawtraining.legalsupporthelp.workers.dev/' }
 ];
 
 // Workers KV allows 1,000 operations per request. Stay under it; if a very

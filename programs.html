@@ -503,6 +503,15 @@
         #idx-topics .topic-group .topic-grid { grid-auto-rows: minmax(78px, auto); }
         #idx-topics .chips-tight .topic-card.no-status .topic-action-btn.disabled { font-size: 8px !important; padding-left: 4px !important; padding-right: 4px !important; }   /* "Suspended: talk to your trainer" */
     }
+    /* 🧑‍💼 The Staff CLE Index (?index=staff): the staff courses only, so no tool banners and no request queue; cards at one steady
+       height however many someone has, and the page scrolls when they are more than a screen. */
+    .staff-index .sim-banner-row, .staff-index #idx-queue-wrap { display: none; }
+    .staff-index .staff-none { margin: 40px auto; padding: 18px 24px; max-width: 520px; text-align: center; background: #fff; color: #0f2148; border-radius: 12px; font-weight: 700; }
+    @media (min-width: 1001px) and (min-height: 700px) {
+        body.staff-index { height: auto !important; min-height: 100vh; overflow: visible !important; }
+        body.staff-index #idx-topics .topic-group { flex: 0 0 auto !important; margin-bottom: 18px; }
+        body.staff-index #idx-topics .topic-group .topic-grid { grid-auto-rows: minmax(92px, auto); }
+    }
 </style>
 <script src="/portal-nav.js"></script>
 <script src="/lsh-no-copy.js"></script>
@@ -581,7 +590,7 @@
     </a>
     <a class="sim-banner" id="devbox-banner" href="/devbox/">
         <span class="sim-banner-ic">🧪</span>
-        <span class="sim-banner-tx" title="Practice prototypes of fourteen case management systems, a client intake system and an accounting system, all opening the same eleven mock case files. Five checked tasks in each."><b>LSH Devbox</b></span>
+        <span class="sim-banner-tx" title="Practice prototypes of fourteen case management systems, a client intake system and an accounting system, all opening the same twenty-four mock case files. Five checked tasks in each."><b>LSH Devbox</b></span>
         <span class="sim-banner-go">Open →</span>
     </a>
     </div>
@@ -632,6 +641,23 @@
     const PROGRAM_NAMES = {
         'STANDARD TRAINING': 'Legal VA Foundational Track',
         'STAFF FOUNDATIONAL': 'Legal Foundational (Staff)',
+        'STAFF BUSINESS LAW': 'Business Law (Staff)',
+        'STAFF ESTATE PLANNING': 'Estate Planning Law (Staff)',
+        'STAFF FAMILY LAW': 'Family Law (Staff)',
+        'STAFF MASS TORT': 'Mass Tort (Staff)',
+        'STAFF REAL ESTATE LAW': 'Real Estate Law (Staff)',
+        'STAFF HEALTH SUBRO': 'Health Subro (Staff)',
+        'STAFF LIEN NEGOTIATION': 'Lien Negotiator (Staff)',
+        'STAFF LIEN VERIFICATION': 'Lien Verification (Staff)',
+        'STAFF SETTLEMENTS CLOSING': 'Settlement and Liens Specialist (Staff)',
+        'STAFF BOOKKEEPING': 'Bookkeeping (Staff)',
+        'STAFF FREE UPSKILL PROGRAMS': 'Communication Mastery (Staff)',
+        'STAFF EA  PA TRAINING-OUTSOURCED MANP': 'Executive/Personal Assistant (Staff)',
+        'STAFF CM TRAINING': 'Case Management (Staff)',
+        'STAFF PROPERTY DAMAGE': 'Property Damage Claims (Staff)',
+        'STAFF MEDSUM AND DEMAND': 'Medsum & Demand (Staff)',
+        'STAFF INTELLECTUAL PROPERTY LAW': 'Intellectual Property Law (Staff)',
+        'STAFF IMMIGRATION LAW': 'Immigration Law (Staff)',
         // The live topics table still carries the old "CM Training" / "Revised CM Training"
         // from before the rename; these put the full names on the cards without a migration.
         'CM TRAINING': 'Case Management Track',
@@ -666,7 +692,9 @@
     // 🎨 Each track's identity on the LSH Academy Index: [emblem, colour]. The colours are dark enough to read as text
     // on the white card (the name is drawn in its track's colour, with a light shimmer passing over it).
     const TRACK_LOOK = {
-        'STAFF FOUNDATIONAL': ['🧭', '#0f766e'], 'STANDARD TRAINING': ['🧭', '#1d4ed8'], 'LIEN NEGOTIATION': ['🤝', '#b45309'], 'MEDSUM AND DEMAND': ['🩺', '#be123c'],
+        'STAFF CLE': ['🎓', '#0f766e'], 'STAFF FOUNDATIONAL': ['🧭', '#0f766e'],
+        'STAFF BUSINESS LAW': ['💼', '#1e40af'], 'STAFF ESTATE PLANNING': ['📜', '#92400e'], 'STAFF FAMILY LAW': ['👪', '#be185d'], 'STAFF MASS TORT': ['🏭', '#9f1239'], 'STAFF REAL ESTATE LAW': ['🏢', '#166534'], 'STAFF HEALTH SUBRO': ['💊', '#7e22ce'], 'STAFF LIEN NEGOTIATION': ['🤝', '#b45309'], 'STAFF LIEN VERIFICATION': ['🔎', '#0369a1'], 'STAFF SETTLEMENTS CLOSING': ['💰', '#15803d'], 'STAFF BOOKKEEPING': ['📒', '#4d7c0f'], 'STAFF FREE UPSKILL PROGRAMS': ['🚀', '#0e7490'], 'STAFF EA  PA TRAINING-OUTSOURCED MANP': ['🗓', '#a16207'], 'STAFF CM TRAINING': ['🗂', '#0f766e'], 'STAFF PROPERTY DAMAGE': ['🏠', '#c2410c'], 'STAFF MEDSUM AND DEMAND': ['🩺', '#be123c'], 'STAFF INTELLECTUAL PROPERTY LAW': ['💡', '#6d28d9'], 'STAFF IMMIGRATION LAW': ['🌎', '#0e7490'],
+        'STANDARD TRAINING': ['🧭', '#1d4ed8'], 'LIEN NEGOTIATION': ['🤝', '#b45309'], 'MEDSUM AND DEMAND': ['🩺', '#be123c'],
         'CM TRAINING': ['🗂', '#0f766e'], 'REVISED CM TRAINING': ['🗂', '#0f766e'], 'PROPERTY DAMAGE': ['🏠', '#c2410c'],
         'HEALTH SUBRO': ['💊', '#7e22ce'], 'LIEN VERIFICATION': ['🔎', '#0369a1'], 'SETTLEMENTS CLOSING': ['💰', '#15803d'],
         'LITIGATION': ['⚖️', '#334155'], 'MASS TORT': ['🏭', '#9f1239'], 'BUSINESS LAW': ['💼', '#1e40af'],
@@ -817,6 +845,11 @@
             if (headingEl) headingEl.innerHTML = 'LSH Academy <span>Index</span> — Admin View';
             if (subheadEl) subheadEl.style.display = 'none';
         }
+        if (STAFF_INDEX) {
+            if (headingEl) headingEl.innerHTML = 'Staff CLE <span>Index</span>';
+            const bar = document.getElementById('idx-user'), was = bar && bar.querySelector('.pn-back');   // Back goes to the LSH Academy Index
+            if (bar) { if (was) was.remove(); bar.insertAdjacentHTML('afterbegin', '<a class="pn-back" href="/programs.html" title="Back to the LSH Academy Index">← Academy Index</a>'); }
+        }
 
         try {
             const res = await fetch('/api/topics', { credentials: 'include' });
@@ -927,6 +960,7 @@
             return big + `<h3>${line}</h3>` + (PINNED_PROGRAMS.includes(t.key) ? '<span class="topic-free">Free Upskill</span>' : ''); };
         const cardFor = (t) => {
             if (PORTAL_TOOLS[t.key]) return toolCard(t);
+            if (t.key === 'STAFF CLE') return `${tkOpen(t, true)}${tkTitle(t)}<a class="topic-action-btn primary" href="/programs.html?index=staff" title="The self-paced courses for LSH staff">Open Index &rarr;</a></div>`;
             const built = SSO_PROGRAMS.includes(t.key);
             const myAccess = isAdmin ? null : __accessCache.find(a => a.topic_key === t.key);
             const status = isAdmin ? 'approved' : (myAccess ? myAccess.status.toLowerCase() : 'locked');
@@ -1011,11 +1045,21 @@
           keys: ['STANDARD TRAINING', 'LIEN NEGOTIATION', 'MEDSUM AND DEMAND', 'CM TRAINING', 'PROPERTY DAMAGE', 'HEALTH SUBRO', 'LIEN VERIFICATION', 'SETTLEMENTS CLOSING'] },
         { title: 'Cross-Practice Playbooks', note: '',
           keys: ['LITIGATION', 'MASS TORT', 'BUSINESS LAW', 'ESTATE PLANNING', 'FAMILY LAW', 'IMMIGRATION LAW', 'INTELLECTUAL PROPERTY LAW', 'REAL ESTATE LAW'] },
-        // (🧑‍💼 STAFF FOUNDATIONAL, the staff edition, right below the Daily Digest: sent only to admins and staff granted it)
+        // (🧑‍💼 STAFF CLE, right below the Daily Digest: one card that opens the Staff CLE Index, for admins and staff granted a course there)
         { title: 'Beyond-Legal Skills Playbooks', note: '',
           keys: ['EA  PA TRAINING-OUTSOURCED MANP', 'FREE UPSKILL PROGRAMS', 'CLIENT INTERVIEW PREP',
-                 'FLASH CARDS', 'BOOKKEEPING', 'WEBSITE MANAGEMENT', 'SOCIAL MEDIA MANAGEMENT', 'STAFF FOUNDATIONAL'] }   // (📬 Your Daily Digest in Social Media Management's old place, the trainer's swap)
+                 'FLASH CARDS', 'BOOKKEEPING', 'WEBSITE MANAGEMENT', 'SOCIAL MEDIA MANAGEMENT', 'STAFF CLE'] }   // (📬 Your Daily Digest in Social Media Management's old place, the trainer's swap)
     ];
+    // 🧑‍💼 The Staff CLE Index (this page at ?index=staff): only the staff editions, each the course's own site, self-paced. An admin is
+    // sent all of them (api/topics.js), staff only the ones they were granted, a trainee none: then there is no card and nothing here.
+    const STAFF_INDEX = new URLSearchParams(location.search).get('index') === 'staff';
+    const isStaffTopic = (t) => /^STAFF /.test(t.key);
+    const STAFF_GROUPS = [
+        { title: 'Personal Injury Courses', note: '', keys: ['STAFF FOUNDATIONAL', 'STAFF LIEN NEGOTIATION', 'STAFF MEDSUM AND DEMAND', 'STAFF CM TRAINING', 'STAFF PROPERTY DAMAGE', 'STAFF HEALTH SUBRO', 'STAFF LIEN VERIFICATION', 'STAFF SETTLEMENTS CLOSING'] },
+        { title: 'Cross-Practice Courses', note: '', keys: ['STAFF MASS TORT', 'STAFF BUSINESS LAW', 'STAFF ESTATE PLANNING', 'STAFF FAMILY LAW', 'STAFF IMMIGRATION LAW', 'STAFF INTELLECTUAL PROPERTY LAW', 'STAFF REAL ESTATE LAW'] },
+        { title: 'Beyond-Legal Skills Courses', note: '', keys: ['STAFF EA  PA TRAINING-OUTSOURCED MANP', 'STAFF FREE UPSKILL PROGRAMS', 'STAFF BOOKKEEPING'] }
+    ];
+    if (STAFF_INDEX) { document.body.classList.add('staff-index'); document.title = 'Staff CLE Index — LSH Nexus'; }
     // How many across, so a group's last row is not a stub. Four is the default
     // and the widest the cards look right at; three when the count divides by
     // three and not by four. Personal Injury Playbooks' seven reads 4 + 3;
@@ -1024,9 +1068,13 @@
     const columnsFor = (n) => (n > 8 ? Math.ceil(n / 2) : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4);
 
     function groupedTopicsHtml(cardFor) {
-        const all = orderedTopics().filter(t => !HIDDEN_TRACKS.includes(t.key));
+        let all = orderedTopics().filter(t => !HIDDEN_TRACKS.includes(t.key));
+        const staff = all.filter(isStaffTopic);
+        if (STAFF_INDEX) all = staff.map(t => Object.assign({}, t, { name: t.name.replace(/ \(Staff\)$/, '') }));
+        else all = all.filter(t => !isStaffTopic(t)).concat(staff.length ? [{ key: 'STAFF CLE', name: 'Staff CLE' }] : []);
+        if (STAFF_INDEX && !all.length) return '<p class="staff-none">No staff course is open for you yet. Ask your administrator to add one.</p>';
         const used = new Set();
-        const sections = TOPIC_GROUPS.map(g => {
+        const sections = (STAFF_INDEX ? STAFF_GROUPS : TOPIC_GROUPS).map(g => {
             const cards = g.keys.map(k => all.find(t => t.key === k)).filter(Boolean);
             cards.forEach(t => used.add(t.key));
             return { title: g.title, note: g.note, cards };

@@ -6,13 +6,13 @@ const {TODAY,AREAS,SEED,mk,task,note,time}=window.CMS_DATA,FILES=window.CMS_FILE
 let KEY='lsh-cms-lab-1';   // (the signed-in person's username is added at boot, so two trainees on one computer never share work)
 const $=(s,r=document)=>r.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fresh=()=>({m:JSON.parse(JSON.stringify(SEED)),pi:JSON.parse(JSON.stringify(window.CMS_PI)),did:{},sent:{},timer:null,auto:[],open:['Manage'],slim:false,n:111});
+const fresh=()=>({m:JSON.parse(JSON.stringify(SEED)),pi:JSON.parse(JSON.stringify(window.CMS_PI)),did:{},sent:{},timer:null,auto:[],open:['Manage'],slim:false,n:111,hv:1});
 let ME='',S=fresh(),SYS=null,R={},undo=null;
 // (the prototypes' first keys, so practice saved before they were renamed still counts)
 const WAS={'clio':'core','actionstep':'flow','leap':'desk','filevine':'stream','mycase':'connect','smokeball':'capture','practicepanther':'dash'};
 // (Nexus Settle was combined into Nexus Injury: its practice tasks count there)
 const JOIN={settle:['injury',{cpemp:'emp'}]};
-const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.m)&&x.m.length)S={...fresh(),...x,m:[...x.m,...fresh().m.filter(n=>!x.m.some(o=>o.id===n.id))]};for(const o of [S.did,S.sent])for(const [k,n] of Object.entries(WAS))if(k in o){o[n]??=o[k];delete o[k]}
+const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.m)&&x.m.length){S={...fresh(),...x,m:[...x.m,...fresh().m.filter(n=>!x.m.some(o=>o.id===n.id))]};if(!x.hv){const C=window.CMS_HISTORY;x.m.forEach(C.grow);if(S.px)C.px(S.px);if(S.bk)C.books(S.bk)}}for(const o of [S.did,S.sent])for(const [k,n] of Object.entries(WAS))if(k in o){o[n]??=o[k];delete o[k]}
   for(const [k,[n,t]] of Object.entries(JOIN))if(S.did[k]){S.did[n]=[...new Set([...(S.did[n]||[]),...S.did[k].map(x=>t[x]||x)])];delete S.did[k];delete S.sent[k]}}catch(e){}
  // (a system whose practice tasks have changed starts its count again; scores already sent stay on the account)
  for(const [k,l] of Object.entries(S.did)){const s=ANY(k),n=s&&l.filter(x=>s.do.some(t=>t[0]===x));if(n&&n.length<l.length){S.did[k]=n;delete S.sent[k]}else if(s&&S.sent[k]===100&&l.length<s.do.length)delete S.sent[k]}};
@@ -355,8 +355,8 @@ dash:{n:'Nexus Dash',like:'PracticePanther',icon:'📊',fn:'Quick Entry',spec:'S
 // Systems kept in files of their own (nexus-claim.js, nexus-books.js, nexus-manage.js, nexus-docket.js, nexus-injury.js, nexus-firm.js, nexus-petition.js, nexus-plan.js, nexus-intake.js): each gets these helpers and hands back its entry.
 const H={SYSTEMS,docBody,LIVE:{},DO:{},AFTER:[],tbl,row,finder,nomatch,link,kv,owed,status,pageHead,newBtn,menu,clock,timerNote,stagePick,fieldGrid,taskForm,taskList,dateForm,dateList,partyForm,docForm,docList,timeForm,timeList,billBox,recent,seg,todo,hours,soon,segd,$,esc,M,money,D,fmt,us,plus,late,val,done,did,save,render,toast,ask,shut,btn,ic,I,na,go,A,F,AREAS,FILES,TODAY,TAB,VIEWS,OFF,docBtn,stage,opened,month,panel,task,note,conflict,report,auto,hay,noteForm,unb,time,av,SEG:()=>SEG,get ms(){return all()},get S(){return S},get R(){return R},get ME(){return ME}};
 for(const add of window.CMS_ADD||[])Object.assign(SYSTEMS,add(H));
-// Systems outside the law firm (medical.js) come in groups. Each group is H=>({key,title,icon,lead,sys,extra(),page(p)}): its systems draw their own
-// screens with view(p), extra() goes under its cards, and page(p) answers any address of its own that isn't a system (null if it isn't one).
+// Systems outside the law firm (medical.js) come in groups. Each group is H=>({key,title,icon,lead,sys,page(p)}): its systems draw their own
+// screens with view(p), and page(p) answers any address of its own that isn't a system (null if it isn't one).
 const GROUPS=(window.CMS_GROUPS||[]).map(g=>g(H)),OTHER=Object.assign({},...GROUPS.map(g=>g.sys)),ANY=k=>SYSTEMS[k]||OTHER[k];
 // The yellow bar names the real system beside the Nexus name, and so does its list (Sandy, December 2026: "add the original title here").
 const both=x=>`${x.n} (${x.like.replace(/ \((.*)\)$/,', $1')})`;
@@ -370,6 +370,7 @@ const USE=[['injury','Injury and mass tort firms','🩹','Cases built on treatme
  ['accounting','Accounting','🧾','The firm’s books, bank accounts and client trust money.',['books']],
  ['business','Client intake and CRM','🧲','Every new inquiry, from the first call to a signed client.',['intake']],
  ['support','Client support and help desk','🎧'],
+ ['work','Work management and team tools','🗂️'],
  ['medical','Medical providers','🏥']];
 const USES=()=>{const put=USE.flatMap(u=>u[4]||[]),all=l=>l.filter(k=>SYSTEMS[k]).map(k=>[k,SYSTEMS[k]]);
  return [...USE.map(([key,title,icon,lead,l=[]])=>{const g=GROUPS.find(g=>g.key===key);return {key,title,icon,lead:lead||g?.lead||'',g,own:all(key==='general'?[...l,...Object.keys(SYSTEMS).filter(k=>!put.includes(k))]:l)}}),...GROUPS.filter(g=>!USE.some(u=>u[0]===g.key)).map(g=>({...g,g,own:[]}))].map(u=>({...u,list:[...u.own,...Object.entries(u.g?.sys||{})]})).filter(u=>u.list.length)};
