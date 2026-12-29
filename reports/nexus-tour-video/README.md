@@ -16,7 +16,8 @@ when a screen changes enough that the video is wrong; it isn't part of the site 
    - on 8789, a stand-in for the Portal's `/api/verify-ticket` (LSH-Knowledge-Base's `tests/e2e.py` and lshringchannel's `tests/mock-gemini.js` each have one)
 
    `node capture.js` takes them all; `node capture.js prog hub` only those. The survey page shows TrainerPulse's live form (nothing is sent).
-3. **`build.py`** speaks the lines (Kokoro, a synthetic voice, Apache 2.0), moves the camera, and writes the files. Its header says what
+3. **`build.py`** speaks the lines (Kokoro, a synthetic voice, Apache 2.0), mixes in the music, moves the camera, and writes the files.
+   `SAY` and `LETTERS` in it say how names and letters (V A, A I) are pronounced. **`music.py`** composes the music, so it needs no licence. Its header says what
    it needs. The mp4 must stay under 25 MiB, Cloudflare Pages' limit for a file; the last step encodes it to fit.
 
 LSH CaseWorX is shown from the Index and from the Foundational Track's Know Your Tools page: its own site isn't in a repository here.

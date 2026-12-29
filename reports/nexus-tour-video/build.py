@@ -1,19 +1,23 @@
 """Step 2 of 2: work/beats.json + work/shots/*.png -> tour/nexus-tour.mp4, .vtt, .webp and chapters.json.
    KOKORO=<folder with kokoro-v1.0.onnx and voices-v1.0.bin> FONT=<IBM Plex Sans Bold .ttf> python build.py
 Needs ffmpeg and: pip install kokoro-onnx soundfile opencv-python-headless pillow numpy
-The narration is a synthetic voice (Kokoro, Apache 2.0): nobody is recorded."""
+The narration is a synthetic voice (Kokoro, Apache 2.0): nobody is recorded. music.py plays the music."""
 import hashlib, json, os, re, subprocess
 from concurrent.futures import ProcessPoolExecutor
 import cv2, numpy as np, soundfile as sf
+import music
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__)); WORK = HERE + '/work'; OUT = os.path.join(HERE, '../../tour')
 W, H, FPS, VOICE = 1920, 1080, 30, 'af_heart'
 GAP, CH_GAP, MOVE, FADE = .45, .75, .8, .35          # seconds: after a line, after a chapter, a camera move, a change of screen
+INTRO, OUTRO = 2.2, 4.                                # seconds of music before the first word and after the last
+UNDER, ALONE = -33, -24                               # the music's loudness in dB, under the voice (which is at -16) and without it
 LIMIT = 25 * 1024 * 1024                              # Cloudflare Pages refuses a bigger file
-# (VA is left as written: Kokoro says it "V A"; spelled "V A" it reads the A as the word "a")
 SAY = [('LSH', 'L S H'), ('Elev8', 'Elevate'), ('CommX', 'Comm X'), ('CaseWorX', 'Case Works'), ('LOR', 'L O R'),
-       ('PDF', 'P D F'), ('Batch ID', 'Batch I D'), ('E-Filing', 'E filing'), ('Medsum', 'Med Sum'), ('Devbox', 'Dev Box'), ('AI', 'A I')]
+       ('PDF', 'P D F'), ('Batch ID', 'Batch I D'), ('E-Filing', 'E filing'), ('Medsum', 'Med Sum'), ('Devbox', 'Dev Box')]
+# Said letter by letter, as sounds: written "V A", the voice reads the A as the word "a"
+LETTERS = [('vˌiːˈeɪ', 'vˈiː ˈeɪ'), ('ˌeɪˈaɪ', 'ˈeɪ ˈaɪ')]; SPELLED = r'\b(VA|AI)\b'
 beats = json.load(open(WORK + '/beats.json'))
 
 def speak():
@@ -22,10 +26,13 @@ def speak():
     for b in beats:
         t = b['say'].replace('’', "'")
         for a, c in SAY: t = re.sub(r'\b' + re.escape(a) + r'\b', c, t)
-        f = f"{WORK}/voice/{hashlib.sha1((VOICE + t).encode()).hexdigest()[:16]}.wav"
+        spell = re.findall(SPELLED, t); f = f"{WORK}/voice/{hashlib.sha1((VOICE + t + str(LETTERS if spell else '')).encode()).hexdigest()[:16]}.wav"
         if not os.path.exists(f):
             k = k or Kokoro(os.environ['KOKORO'] + '/kokoro-v1.0.onnx', os.environ['KOKORO'] + '/voices-v1.0.bin')
-            s, r = k.create(t, voice=VOICE, speed=1.0, lang='en-us'); sf.write(f, s, r)
+            sounds = k.tokenizer.phonemize(t, 'en-us')
+            for a, c in LETTERS: sounds = sounds.replace(a, c)
+            assert sum(sounds.count(c) for _, c in LETTERS) >= len(spell), 'not spelled out: ' + sounds
+            s, r = k.create(sounds if spell else t, voice=VOICE, speed=1.0, lang='en-us', is_phonemes=bool(spell)); sf.write(f, s, r)
         b['wav'] = f; b['voice'] = sf.info(f).duration
 
 def camera(b):   # the part of the 1600x900 page to show: (centre x, centre y, zoom)
@@ -98,23 +105,34 @@ def captions():   # two short lines at most, timed by their share of the sentenc
             d = b['voice'] * len(p) / total; out += [f'{stamp(t)} --> {stamp(t + d)}', p, '']; t += d
     return '\n'.join(out)
 
+def level(x): return 20 * np.log10(np.sqrt(np.mean(np.square(x))) + 1e-9)
+
+def mix(seconds):   # the voice at an even loudness, and the music, which steps back whenever someone speaks
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', WORK + '/voice.wav', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', str(music.RATE), '-ac', '1', WORK + '/even.wav'], check=True)
+    voice, r = sf.read(WORK + '/even.wav', dtype='float32'); bed = music.bed(seconds); n = bed.shape[1]; voice = np.pad(voice[:n], (0, max(0, n - len(voice))))
+    bed *= 10 ** (-level(bed) / 20); t = np.arange(0, seconds, .01); talk = np.zeros(len(t))
+    for b in beats: talk[(t > b['start'] - .5) & (t < b['start'] + b['voice'] + .5)] = 1     # (joins the short gaps, so it doesn't pump)
+    talk = np.convolve(np.pad(talk, 30, 'edge'), np.hanning(61) / np.hanning(61).sum(), 'valid')
+    gain = 10 ** (np.interp(np.arange(n) / r, t, ALONE + (UNDER - ALONE) * talk) / 20)
+    out = voice + bed * gain; assert np.abs(out).max() < 1; sf.write(WORK + '/sound.wav', out.T, r)
+
 def main():
     speak(); t = 0.
     for i, b in enumerate(beats):
-        lead = FADE if i == 0 or beats[i - 1]['shot'] != b['shot'] else .15; end = i + 1 == len(beats)
-        b['frames'] = round((lead + b['voice'] + (1.5 if end else CH_GAP if beats[i + 1].get('ch') else GAP)) * FPS); b['at'] = t; b['start'] = t + lead; t += b['frames'] / FPS
+        lead = INTRO if i == 0 else FADE if beats[i - 1]['shot'] != b['shot'] else .15; end = i + 1 == len(beats)
+        b['frames'] = round((lead + b['voice'] + (OUTRO if end else CH_GAP if beats[i + 1].get('ch') else GAP)) * FPS); b['at'] = t; b['start'] = t + lead; t += b['frames'] / FPS
     print(f'{len(beats)} beats, {t / 60:.1f} minutes', flush=True)
     rate = 24000; track = np.zeros(int(t * rate) + rate, np.float32)
     for b in beats: s, r = sf.read(b['wav'], dtype='float32'); assert r == rate; o = int(b['start'] * rate); track[o:o + len(s)] += s
-    sf.write(WORK + '/voice.wav', track[:int(t * rate)], rate)
+    sf.write(WORK + '/voice.wav', track[:int(t * rate)], rate); mix(t)
     os.makedirs(WORK + '/seg', exist_ok=True); os.makedirs(OUT, exist_ok=True); cv2.setNumThreads(1)
     with ProcessPoolExecutor(os.cpu_count()) as ex: segs = list(ex.map(segment, range(len(beats))))
     open(WORK + '/list.txt', 'w').write(''.join(f"file '{s}'\n" for s in segs)); mp4 = OUT + '/nexus-tour.mp4'
     # Two passes to a set size, so the whole video fits under the limit however long it gets
-    rate = int(LIMIT * .9 * 8 / t) - 80000; two = ['-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-b:v', str(rate), '-g', '300', '-pix_fmt', 'yuv420p', '-passlogfile', WORK + '/pass']
+    rate = int(LIMIT * .9 * 8 / t) - 100000; two = ['-c:v', 'libx264', '-preset', 'medium', '-tune', 'animation', '-b:v', str(rate), '-g', '300', '-pix_fmt', 'yuv420p', '-passlogfile', WORK + '/pass']
     join = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', WORK + '/list.txt']
     subprocess.run([*join, *two, '-pass', '1', '-an', '-f', 'null', os.devnull], check=True)
-    subprocess.run([*join, '-i', WORK + '/voice.wav', *two, '-pass', '2', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-ac', '1', '-c:a', 'aac', '-b:a', '80k', '-movflags', '+faststart', mp4], check=True)
+    subprocess.run([*join, '-i', WORK + '/sound.wav', *two, '-pass', '2', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', mp4], check=True)
     open(OUT + '/nexus-tour.vtt', 'w').write(captions())
     json.dump([{'t': round(b['at'], 1), 'name': b['ch']} for b in beats if b.get('ch')], open(OUT + '/chapters.json', 'w'), indent=1)
     Image.open(WORK + '/shots/title.png').convert('RGB').resize((1280, 720), Image.LANCZOS).save(OUT + '/nexus-tour.webp', quality=82)

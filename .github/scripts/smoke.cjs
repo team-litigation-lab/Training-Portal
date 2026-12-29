@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd();
-const PAGES = ['/index.html', '/programs.html', '/simulators.html', '/simulators/calsim.html', '/progress.html', '/core.html', '/registration.html', '/trainee-login.html', '/admin-login.html', '/staff-login.html', '/blueprint.html', '/orientation.html?track=admin', '/referrals.html', '/attendance.html', '/system.html', '/survey.html', '/nexus-tour.html',
+const PAGES = ['/index.html', '/programs.html', '/simulators.html', '/simulators/calsim.html', '/progress.html', '/staff-report.html', '/core.html', '/registration.html', '/trainee-login.html', '/admin-login.html', '/staff-login.html', '/blueprint.html', '/orientation.html?track=admin', '/referrals.html', '/attendance.html', '/system.html', '/survey.html', '/nexus-tour.html',
     '/simulators/email.html?program=CM', '/simulators/email-replies.html?program=CM', '/simulators/calendar.html?program=CM', '/simulators/gcal.html?program=FT', '/simulators/gcal.html?program=FT&track=cm', '/simulators/gcal.html?program=FT&track=ea', '/simulators/gcal-review.html', '/simulators/my-evaluations.html',
     '/simulators/docket.html?program=CM', '/simulators/records.html?program=CM', '/simulators/records.html', '/simulators/efiling.html?program=CM',
     '/simulators/drafting.html?program=CM', '/simulators/demand-packet.html?program=CM', '/simulators/drive.html?program=CM', '/simulators/medsum-lab/', '/simulators/immigration-tools/', '/devbox/', '/client-matching/', '/devbox/#core-m-castellanos', '/devbox/#file-delgado'];
@@ -35,7 +35,7 @@ const server = http.createServer((req, res) => {
                 const nav = await page.evaluate(async (path) => {
                     await new Promise(r => setTimeout(r, 1300));   // the safety-net Back button appears ~1.5 s after load
                     const back = [...document.querySelectorAll('.pn-back, .back-link')].some(a => { const r = a.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
-                    const PORTAL = /^\/(index|programs|simulators|progress|core|blueprint|referrals|attendance|survey|nexus-tour)\.html$|^\/(simulators|devbox)\//;
+                    const PORTAL = /^\/(index|programs|simulators|progress|core|blueprint|referrals|attendance|survey|nexus-tour|staff-report)\.html$|^\/(simulators|devbox)\//;
                     const newTab = [...document.querySelectorAll('a[target="_blank"]')].map(a => { try { return new URL(a.getAttribute('href'), location.href); } catch (e) { return null; } })
                         .filter(u => u && u.origin === location.origin && PORTAL.test(u.pathname)).map(u => u.pathname);
                     return { back, newTab, home: /^\/(index\.html)?$/.test(path) };
