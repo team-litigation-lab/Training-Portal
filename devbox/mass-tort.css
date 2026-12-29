@@ -5,6 +5,8 @@
 .mtpk{display:grid;gap:12px;margin:0;padding:0;list-style:none}.mtpk li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}.mtpk li>b{flex:1 1 260px;overflow-wrap:anywhere}.mtpk span{display:flex;gap:8px}
 .mtx{font-size:17px;line-height:1.45;color:var(--ink);
  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ /* (holds the hidden column names, so a wide table scrolls by itself and never the page) */
+ .scroll{position:relative}
  main{display:grid;gap:14px;align-content:start;grid-template-columns:minmax(0,1fr);padding:18px 22px 40px}main>*{min-width:0}h1{font-size:25px}h2{font-size:19px}h3{font-size:17px}ul,ol{margin:0;padding:0;list-style:none}
  input:not([type=checkbox]),select,textarea{font-size:16px;font-weight:600;padding:7px 10px}label{font-weight:700}
  .lk{border:0;background:none;padding:0;min-height:0;color:var(--ac);text-decoration:underline;font-weight:700;display:inline}.non{color:var(--mut)}.late{color:#b3261e;font-weight:800}
