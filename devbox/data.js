@@ -1,4 +1,4 @@
-// LSH Devbox: practice areas and the ten fictional matters every replica opens.
+// LSH Devbox: practice areas and the eleven fictional matters every replica opens.
 window.CMS_DATA = (() => {
 const TODAY='2026-12-08';
 const AREAS={
@@ -36,7 +36,12 @@ const AREAS={
   stages:[['Intake screen',['Complete the exposure questionnaire','Send the retainer and authorization']],['Records',['Request medical records','Request proof of product use']],['Filed',['Save the filed complaint','Log the case number']],['Fact sheet',['Draft the plaintiff fact sheet','Client verifies the answers']],['Discovery or bellwether',['Track the case management orders','Update medical records']],['Settlement and liens',['Verify each lien','Prepare the settlement statement for review']]],
   forms:['Plaintiff Fact Sheet','HIPAA Authorization','Short Form Complaint','Retainer agreement','Records request letter'],
   chain:['Date the case was filed',[[30,'Fact sheet draft to the attorney'],[45,'Client verification'],[60,'Fact sheet due']]],
-  vit:['Litigation','Injury','Product use','Claimant ID']}
+  vit:['Litigation','Injury','Product use','Claimant ID']},
+ pi:{n:'Personal injury',firm:'Santoro Injury Law Group',atty:'Gabriel Santoro',
+  stages:[['Intake',['Send the retainer and HIPAA authorization','Request the police report']],['Treating',['Send letters of representation to every insurer','Call the client for a treatment update']],['Pending Demand',['Request the final records and bills','Confirm every provider and balance']],['Demand Prepped',['Assemble the demand package','Send the demand to the attorney for review']],['Demanded',['Calendar the demand expiration date','Confirm the adjuster received the demand']],['Settlement Negotiations',['Log every offer the day it arrives','Send the offer to the attorney']],['Settled',['Send the release to the attorney','Ask for the settlement check']],['Litigation',['Calendar the service and response dates','Track discovery requests']],['Lien Negotiations',['Request final lien amounts','Ask providers for reductions']],['Disbursement',['Prepare the settlement breakdown','Send it to the attorney for approval']],['Closed',[]]],
+  forms:['Letter of Representation','HIPAA Authorization','Medical Records Request','Demand Letter','Settlement Breakdown'],
+  chain:['Date of the accident',[[30,'Treatment check-in with the client'],['m18','Attorney statute review'],['m24','Statute of limitations']]],
+  vit:['Date of loss','Insurance','Policy limits','Statute']}
 };
 const mk=(id,area,no,client,name,stage,o)=>({id,area,no,client,name,stage,rate:150,trust:0,tags:[],bills:[],msgs:[],forms:{},...o});
 const task=(t,due,done)=>({t,due,done:!!done,who:'You'});
@@ -125,7 +130,16 @@ mk('prescott','masstort','00110','Tanya Prescott','Prescott, Hair Relaxer MDL 30
  dates:[['2026-12-18','Corrected fact sheet draft to the attorney']],
  tasks:[task('Call Tanya back: keep the relaxer box','2026-12-08'),task('Send corrected authorizations to sign','2026-12-11'),task('Document gap list to Atty. Calder','2026-12-08')],
  docs:[['Coastal Drug purchase history.pdf','Product use','2026-12-07'],['Intake questionnaire.pdf','Firm','2026-02-24'],['Pathology report.pdf','Medical','2023-09-12'],['Operative report.pdf','Medical','2023-10-24'],['Relaxer box photo.jpg','Product use','2026-03-05'],['Hospital bill.pdf','Financial','2026-03-05']],
- notes:[note('2026-12-08','Handoff','Fact sheet preparation starts today. Log everything the same day.','M. Bell')],time:[],msgs:[{by:'client',x:'Can I throw out the old box now that you have a picture?',d:'2026-12-04'}]})
+ notes:[note('2026-12-08','Handoff','Fact sheet preparation starts today. Log everything the same day.','M. Bell')],time:[],msgs:[{by:'client',x:'Can I throw out the old box now that you have a picture?',d:'2026-12-04'}]}),
+mk('navarro','pi','00100','Yesenia Navarro','Navarro v. Pruitt',4,{phone:'(951) 555-0134',email:'yesenia.navarro@example.com',opp:'Curtis Pruitt',tags:['Auto accident'],
+ desc:'Rear-end collision on May 12, 2026 in Riverside, California. Treatment is finished, the demand is out and the insurer has made its first offer.',
+ f:{'Claim':[['Date of loss','05/12/2026'],['Insurance','Bluegate Mutual Insurance'],['Claim number','BG-26-118204'],['Policy limits','$50,000 per person'],['Statute','05/12/2028']],'Client':[['Date of birth','04/18/1988'],['Employer','Crestline Packing Co.'],['Lost wages','$1,440.00'],['Health insurance','Valley Crest Health Plan']]},
+ p:[['Client','Yesenia Navarro','Plaintiff, Riverside, CA'],['Opposing party','Curtis Pruitt','Driver who hit her'],['Adjuster','Owen Tackett','Bluegate Mutual Insurance'],['Provider','Canyon Crest Spine & Rehab','Letter of protection'],['Provider','Orange Grove Pain & Spine','Letter of protection'],['Witness','Tessa Lindqvist','Was in the next lane']],
+ dates:[['2026-12-14','Demand expires'],['2028-05-12','Statute of limitations']],
+ tasks:[task('Log the Bluegate offer and send it to Atty. Santoro','2026-12-08'),task('Enter the Orange Grove bill','2026-12-07'),task('Call Yesenia with a case update','2026-12-10'),task('Send the letters of representation','2026-05-20',1)],
+ docs:[['Bluegate offer letter, 12-07.pdf','Correspondence','2026-12-07'],['Valley Crest final lien letter.pdf','Liens','2026-12-04'],['Records invoice, Arlington Regional.pdf','Costs','2026-12-03'],['Demand letter, 11-13.pdf','Correspondence','2026-11-13'],['Orange Grove bill.pdf','Medical','2026-11-06'],['Canyon Crest bill.pdf','Medical','2026-09-25'],['Intake questionnaire.pdf','Firm','2026-05-19'],['Police report 26-051277.pdf','Police report','2026-05-18'],['Rear bumper photo.jpg','Photos','2026-05-13']],
+ notes:[note('2026-12-08','Handoff','The Bluegate offer came in yesterday and is not logged. The Orange Grove bill, the lien letter and the records invoice are in Documents but not entered yet.','M. Bell'),note('2026-11-13','Demand sent','Policy limits demand sent to Owen Tackett. It expires December 14.','M. Bell'),note('2026-10-30','Client call','Yesenia finished treatment on October 28. Her neck still aches after long shifts.','M. Bell')],
+ time:[],msgs:[{by:'client',x:'Did the insurance company answer yet? How much will I get?',d:'2026-12-07'}]})
 ];
 
 return {TODAY,AREAS,SEED,mk,task,note,time};
