@@ -163,6 +163,9 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/nexus-reach.js` | 190 | Nexus Reach, the client intake replica after HubSpot, in the Business tools start group. What it saves sits in `S.hs`. |
 | `devbox/nexus-reach-pages.js` | 82 | Nexus Reach's segments, forms, workflows (they run), dashboards, reports and help desk. |
 | `devbox/skins-reach.css` | 64 | The look of Nexus Reach. |
+| `devbox/nexus-ticket.js` | 202 | Nexus Ticket, the help desk replica after Zendesk, in the Client support start group: home, views, tickets, customers, organizations. What it saves sits in `S.zd`. |
+| `devbox/nexus-ticket-pages.js` | 48 | Nexus Ticket's knowledge base, reports and Admin Center (macros, triggers, reply targets). |
+| `devbox/skins-ticket.css` | 58 | The look of Nexus Ticket. |
 | `devbox/style.css` | 77 | The lab's styles, nested in `#lab`. |
 | `devbox/skins.css` | 99 | Seven replicas' own look: colors, menus, toolbars, after the vendors' published screens. |
 | `simulators/legal-rules.js` | 86 | LR: court deadline math shared by the Docket and Medical Records simulators — UTC date helpers, 2026–early-2028 federal holiday table, FRCP-6 and training-state counting methods, RULES library and compute() with step-by-step explanations. |
@@ -330,6 +333,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/devbox-medical.cjs` | 112 | LSH Devbox, medical side: every page at three widths and in every role, all fifteen tasks through the screens, wrong entries refused, three scores saved, real names on the start page only. |
 | `.github/scripts/devbox-sites.cjs` | 100 | LSH Devbox, legal websites: every page at three widths, all ten tasks through the screens, wrong searches and codes refused, two scores saved, real names on the start page only. |
 | `.github/scripts/devbox-reach.cjs` | 96 | LSH Devbox, Business tools: every page at three widths, every button and panel, the five intake tasks with wrong entries refused, one score saved. |
+| `.github/scripts/devbox-ticket.cjs` | 110 | LSH Devbox, Client support: every page at three widths, every button and panel, the five help desk tasks with wrong entries refused, one score saved. |
 | `.github/scripts/email-practice-sender.mjs` | 57 | Email Replies' "send it to my inbox" (POST /api/email-practice) names who asked for the practice email from their account, not from the request body. |
 | `.github/scripts/email-scorecard.mjs` | 50 | The Email Replies scorecard: the same five metrics on every scenario, the score worked out here. |
 | `.github/scripts/email-targeting.cjs` | 103 | (browser) A course step opens the email practice it needs (?email=, ?inbox=). |
