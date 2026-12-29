@@ -1,0 +1,18 @@
+// LSH Devbox: the Legal websites group of the start page, for public websites legal staff use every day. Each site has a file of its own
+// (sites-records.js, sites-marks.js), adds itself to window.CMS_SITES and draws its own pages. Every case, owner and number in them is invented.
+window.CMS_SITES=window.CMS_SITES||[];window.CMS_GROUPS=window.CMS_GROUPS||[];
+window.CMS_GROUPS.push(H=>{const {$,esc,toast,save,A,shut}=H;
+const K={
+ // what each site remembers, beside the matters in the saved work
+ st:(k,seed)=>{const s=H.S.site=H.S.site||{};return s[k]=s[k]||seed()},
+ opts:(l,v,first)=>(first!=null?`<option value="">${first}</option>`:'')+l.map(o=>{const [k,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(t)}</option>`}).join(''),
+ out:(t,c='',h='')=>`<button type="button" class="lk ${c}" data-a="siteout" data-t="${esc(t)}">${h||esc(t)}</button>`,
+ // a named file for the trainee's own computer
+ file:(n,t)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)},
+ csv:rows=>rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n'),
+ now:()=>new Date().toLocaleTimeString('en-US',{hour12:false}),
+ CH:{}};
+A.siteout=d=>toast(`${d.t} opens another website on the real site. It is not part of this practice copy`);
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d&&d.wc&&e.target.closest('#lab'))K.CH[d.wc]?.(e.target,d)});
+return {key:'sites',title:'Legal websites',icon:'🌐',sys:Object.assign({},...window.CMS_SITES.map(add=>add(H,K))),
+ lead:'The public websites legal staff search every day, with invented records that match the mock case files.'}});
