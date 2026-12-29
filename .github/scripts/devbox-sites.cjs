@@ -40,7 +40,7 @@ const settle = p => p.evaluate(() => new Promise(r => setTimeout(() => requestAn
     await Promise.all([1360, 700, 375].map(async w => {
         const p = await open(w);
         const bad = await p.evaluate(async q => {
-            const G = window.CMSLab.GROUPS.find(g => g.key === 'sites'), st = window.CMSLab.state, out = [], NAMES = /\bPACER\b|MSPRP|Secondary Payer Recovery|CM\/ECF|\bUSPTO\b|\bPCL\b|TESS|TSDR/i, lab = document.getElementById('lab');
+            const G = window.CMSLab.GROUPS.find(g => g.key === 'sites'), st = window.CMSLab.state, out = [], NAMES = /\bPACER\b|MSPRP|Secondary Payer Recovery|CM\/ECF|\bUSPTO\b|\bPCL\b|TESS|TSDR|ChartSwap|Datavant|Ciox|Smart ?Request|DigitalOwl|PayPal/i, lab = document.getElementById('lab');
             const see = async h => {
                 location.hash = h; await new Promise(r => setTimeout(r, 6));
                 if (document.documentElement.scrollWidth > innerWidth + 1) out.push(h + ' scrolls sideways');
@@ -49,7 +49,7 @@ const settle = p => p.evaluate(() => new Promise(r => setTimeout(() => requestAn
                 const c = lab.cloneNode(true); c.querySelectorAll('.like').forEach(e => e.remove()); { const n = NAMES.exec(c.textContent); if (n) out.push(`${h} names a real site: ${c.textContent.slice(Math.max(0, n.index - 20), n.index + 30)}`); }
                 if (h !== 'start' && (lab.querySelector('main')?.innerText || '').trim().length < 20) out.push(h + ' is empty');
             };
-            await see('start'); if (lab.querySelectorAll('.gcards[data-g=sites] .gsys').length !== Object.keys(G.sys).length) out.push('the Legal websites group should show every site');
+            await see('start'); if (lab.querySelectorAll('.gcards[data-g=sites] .gsys').length !== Object.keys(G.sys).length) out.push('the Legal websites group should have a card for each site');
             await see('records'); await see('marks'); st.site.records.q = q; st.site.records.sc = [{ id: 'c1', x: 'Ours' }]; st.site.records.ss = [{ id: 1, n: 'Last Name: [P]', d: '12/08/2026 09:00', q }];
             for (const [k, s] of Object.entries(G.sys)) for (const h of s.pages()) await see(`${k}-${h}`);
             for (const x of [false, true]) for (const v of ['grid', 'list', 'row']) { Object.assign(st.site.marks, { q: 'kestr*', k: 'wm', x, v, op: ['st', 'cl', 'so', 'cf'] }); await see('marks'); await see('marks-results'); }

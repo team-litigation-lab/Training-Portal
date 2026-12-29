@@ -170,6 +170,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/devbox-recovery.cjs
+      - name: LSH Devbox, medical records request sites (ten tasks with wrong entries refused; two scores saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-medrec.cjs
       - name: LSH Devbox, Business tools (every page and button; five intake tasks; one score saved)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
