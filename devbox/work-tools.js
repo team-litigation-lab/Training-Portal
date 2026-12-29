@@ -1,5 +1,6 @@
 // LSH Devbox, Work management: the start group of the famous work tools, and the blocks they share. Each tool adds itself through window.CMS_WORK
-// (work-cards.js after Trello, work-grid.js after monday.com, work-pages.js after Notion) and keeps what it saves in S.wk[its key].
+// (work-cards.js after Trello, work-grid.js after monday.com, work-pages.js after Notion, work-projects.js after Asana, work-spaces.js after
+// ClickUp, work-channels.js after Slack) and keeps what it saves in S.wk[its key].
 // A tool's practice tasks are read from its saved work after every change (W.ok), so a task counts however the trainee got there.
 (window.CMS_GROUPS=window.CMS_GROUPS||[]).push(H=>{
 const {$,esc,M,fmt,plus,D,did,save,render,toast,A,F,I,ic,AREAS,TODAY}=H;
@@ -44,7 +45,14 @@ const MO={};Z.mon=d=>{MO[d.k]=d.n==='0'?0:(MO[d.k]||0)+ +d.n;render()};
 const month=(k,items)=>{const t=D(TODAY.slice(0,8)+'01');t.setMonth(t.getMonth()+(MO[k]||0));const y=t.getFullYear(),m=t.getMonth(),n=new Date(y,m+1,0).getDate(),p=String(m+1).padStart(2,'0');let c='<div class="off"></div>'.repeat(t.getDay());for(let i=1;i<=n;i++){const d=`${y}-${p}-${String(i).padStart(2,'0')}`,l=items.filter(x=>x[0]===d);c+=`<div class="${d===TODAY?'now':''} ${l.length?'':'none'}"><b>${i}</b>${l.map(x=>x[1]).join('')}</div>`}
  return `<div class="wmon"><header><h2>${t.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h2><span class="sp"></span>${b('‹','mon',`data-k="${k}" data-n="-1"`,'','Previous month')}${b('Today','mon',`data-k="${k}" data-n="0"`)}${b('›','mon',`data-k="${k}" data-n="1"`,'','Next month')}</header><div class="wcal">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<i>${x}</i>`).join('')}${c}</div></div>`};
 const bars=(l,max=Math.max(1,...l.map(x=>x[1])))=>`<div class="wbars">${l.map(([n,v,c])=>`<div><span>${esc(n)}</span><i><u style="width:${v/max*100}%;background:${c}"></u></i><b>${v}</b></div>`).join('')}</div>`;
-const W={H,Z,C,DROP,b,menu,opt,dm,ago,when,say,X,jobs,files,fileBtn,ok,typed,clear,move,month,bars,face,nm,PPL,ATT,ME,st:{},use:k=>{SYS=k},ment:PPL.map(n=>'@'+nm(n))};
+// A menu of people to mention in the box with that id, a date to click, and one person to choose
+Z.wment=d=>{const t=document.getElementById(d.box);t.value=(t.value+' @'+nm(d.n)+' ').trimStart();t.dispatchEvent(new Event('input',{bubbles:true}));t.parentElement.closest('form').querySelectorAll('details').forEach(x=>x.open=false);t.focus()};
+const at=(box,c='lft')=>menu(ic('wat'),PPL.filter(n=>n!==ME).map(n=>b(face(n)+esc(nm(n)),'wment',`data-box="${box}" data-n="${esc(n)}"`)).join(''),c,'Mention someone');
+const date=(k,d,v,l,t=dm(v))=>`<span class="wdt ${v&&v<TODAY?'late':v===TODAY?'now':''}"><span>${v?t:ic('cal')}</span><input type="date" data-wc="${k}" ${d} value="${v||''}" aria-label="${esc(l)}" title="${esc(l)}"></span>`;
+const one=(k,d,v,l,full)=>menu(v?face(v)+(full?esc(nm(v)):''):`<i class="wno">${ic('user')}</i>${full?'No assignee':''}`,`<b>Assignee</b>${PPL.map(n=>b(face(n)+esc(nm(n)),k,`${d} data-n="${esc(n)}" aria-pressed="${n===v}"`)).join('')}${v?b(ic('wx')+'Remove assignee',k,`${d} data-n=""`):''}`,'wone lft',`${l}: ${v?nm(v):'nobody'}`);
+// A panel whose saved answer is checked against the practice tasks
+const dlg=(h,l,f,...r)=>H.dlg(h,l,v=>{const o=f(v);if(Array.isArray(o))check();return o},...r);
+const W={H,Z,C,DROP,dlg,at,date,one,b,menu,opt,dm,ago,when,say,X,jobs,files,fileBtn,ok,typed,clear,move,month,bars,face,nm,PPL,ATT,ME,st:{},use:k=>{SYS=k},ment:PPL.map(n=>'@'+nm(n))};
 const T=Object.assign({},...(window.CMS_WORK||[]).map(f=>f(H,W)));
 for(const k in T){const v=T[k].view;T[k].view=p=>{SYS=k;return `<div class="wk">${v(p)}</div>`}}
 return {key:'work',title:'Work management and team tools',icon:'🗂️',lead:'Boards, pages and task lists that offices everywhere use to run their work.',sys:T};
