@@ -137,6 +137,8 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/nexus-claim-data.js` | 67 | Nexus Claim's opening records: the eight made-up injury cases turned into its grids, what the shared matters leave empty, and the Add Insurance window. |
 | `devbox/nexus-wizard.js` | 89 | Nexus Claim's Intake Wizard: every section of the real one, a saved draft, and Reject, Review or Retain. |
 | `devbox/nexus-books.js` | 167 | Nexus Books, the replica after QuickBooks Online: a real double-entry ledger with trust safeguards. |
+| `devbox/nexus-claim-more.js` | 29 | Nexus Claim's Accounting Beta, Project Details and Admin pages. |
+| `devbox/nexus-books-more.js` | 54 | Nexus Books' Rules, Contractors, Mileage, Payment links, Employees, Payroll, Sales tax and Upload transactions, on the same ledger. |
 | `devbox/nexus-manage.js` | 82 | Nexus Manage, the replica after Clio Manage: phone logs, trust requests, bills from draft to paid. |
 | `devbox/nexus-docket.js` | 100 | Nexus Docket, the replica after CloudLex: Matter Manager, Intake Manager and Client Messenger; also draws the month calendar (H.mgrid) nexus-plan.js uses. |
 | `devbox/nexus-injury.js` | 258 | Nexus Injury, the replica after CASEpeer: treatment, bills, liens, costs, offers, the settlement worksheet and client trust. |
@@ -363,6 +365,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/workflows/uptime.yml` | 50 | Every 30 min (:07/:37) runs uptime.mjs against the live sites and opens/comments/closes a 'site-down' issue. |
 | `.github/scripts/attendance-days.mjs` | 32 | Attendance names each course's days as the course does (FT's 8 lessons, EA/PA's titles, CM's Case Flow days 11-15). |
 | `.github/scripts/calsim-scorecard.mjs` | 75 | The Mock Call scorecard API on SQLite: gateway secret only, the trainee found by batch and name. |
+| `.github/scripts/devbox-crawl.cjs` | 99 | LSH Devbox crawler: finds every prototype by itself, opens every page and presses every button, menu and form; fails on an error, a dead button, hidden or unreadable text, or a page that only describes itself. |
 | `.github/scripts/devbox.cjs` | 270 | LSH Devbox: every page of the eighteen replicas draws without an error or sideways scrolling (Nexus Intake fits 1366×768 without the page scrolling), a practice task counts only on the matter it names, each finished replica saves one score, and two trainees on one computer keep separate work. |
 | `.github/scripts/devbox-claim.cjs` | 74 | Nexus Claim, run by devbox.cjs: grids, both demo walk-throughs with the usual mistakes, every case page and pop-up at three widths. |
 | `.github/scripts/devbox-medical.cjs` | 112 | LSH Devbox, medical side: every page at three widths and in every role, all fifteen tasks through the screens, wrong entries refused, three scores saved, real names on the start page only. |

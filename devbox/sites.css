@@ -1,7 +1,7 @@
 /* LSH Devbox: the looks of Nexus Records (sites-records.js) and Nexus Marks (sites-marks.js). Nested in #lab like style.css. */
 #lab{
 .gsys[data-k=records]{--c:#005a9e}.gsys[data-k=marks]{--c:#1f6b2a}
-@media(min-width:1001px){.gcards[data-g=sites]{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}}
+@media(min-width:1001px){.gcards[data-g=sites]{grid-template-columns:repeat(12,minmax(0,1fr));.gsys{grid-column:span 3}.gsys:nth-child(4n+1):nth-last-child(2),.gsys:nth-child(4n+1):nth-last-child(2)+.gsys{grid-column:span 6}.gsys:nth-child(4n+1):nth-last-child(3),.gsys:nth-child(4n+1):nth-last-child(3)~.gsys{grid-column:span 4}.gsys:nth-child(4n+1):last-child{grid-column:1/-1}}}
 button.lk{border:0;background:none;padding:0;min-height:0;font:inherit;line-height:inherit;color:#0b3fd0;text-decoration:underline;display:inline;text-align:left}
 :is([data-sys=records],[data-sys=marks]){--font:"Public Sans";--rad:4px;--ink:#111;--line:#a9aeb1;font-size:17px}
 .appw .gi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
