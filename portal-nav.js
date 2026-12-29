@@ -77,6 +77,7 @@ const PortalNav = {
         ['Bookkeeping Track', '/api/launch?program=BOOKKEEPING&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
         ['Estate Planning Law Track', '/api/launch?program=ESTATE%20PLANNING&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
         ['Mass Tort Track', '/api/launch?program=MASS%20TORT&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
+        ['Communication Mastery Track', '/api/launch?program=FREE%20UPSKILL%20PROGRAMS&to=blueprint'],   // (no Blueprint of its own yet: opens the course)
         ['🗂 LSH CaseWorX', '/api/launch?tool=cms&to=blueprint'],
         ['☎️ LSH CommX', '/api/launch?tool=ringchannel&to=blueprint'],
         ['📚 LSH Atlas', '/api/launch?tool=kb&to=blueprint']

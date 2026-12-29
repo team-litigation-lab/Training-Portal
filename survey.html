@@ -15,7 +15,8 @@
      and answers live there, and nothing is saved on the Portal. The summary is TrainerPulse → Survey Summary.
      This page gives it the trainee's batch (in the address, after the #, so it is on no server's log; never the name, which is
      optional in the survey) and the height it needs, so it scrolls with the page instead of in a box of its own.
-     Signed-in people only (functions/_middleware.js MEMBER_PAGES), from Training Survey in the trainee bar (portal-nav.js). -->
+     Signed-in people only (functions/_middleware.js MEMBER_PAGES), from Training Survey in the trainee bar (portal-nav.js).
+     No lsh-no-copy.js on this page: its watermark would write the trainee's name across a survey that is answered without one. -->
 <style>
     html, body { overflow-x: clip; }
     body { min-height: 100vh; display: flex; flex-direction: column; }   /* the footer at the foot of a short step too */
@@ -26,8 +27,6 @@
     @media (max-width: 760px) { .sim-wrap.ts-wrap { padding: 8px 2px 24px; } .ts-note { margin: 6px 10px; } }
 </style>
 <script src="/portal-nav.js"></script>
-<script src="/lsh-no-copy.js"></script>
-<script src="/lsh-no-copy-wire.js"></script>
 <link rel="stylesheet" href="/theme.css">
 </head>
 <body>
