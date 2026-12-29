@@ -48,6 +48,8 @@ export const SSO_PROGRAMS = {
     'ESTATE PLANNING': 'https://estateplanninglawtraining.legalsupporthelp.workers.dev/',
     // (five days on the standard LSH course engine, with the Case Digest Library: Portal sign-in, records in the shared course KV under mt:)
     'MASS TORT': 'https://masstorttraining.legalsupporthelp.workers.dev/',
+    // (Communication Mastery, Free Upskill: eleven lessons on the standard LSH course engine, its decks embedded from Canva: Portal sign-in, records in the shared course KV under comm:)
+    'FREE UPSKILL PROGRAMS': 'https://communicationsmastery.legalsupporthelp.workers.dev/',
     // (the staff edition of Standard Foundational Training, self-paced: the staffcle repo, records under ftstaff:)
     'STAFF FOUNDATIONAL': 'https://staffcle.legalsupporthelp.workers.dev/'
 };
