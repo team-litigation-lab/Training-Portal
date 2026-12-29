@@ -856,6 +856,7 @@
             if (headingEl) headingEl.innerHTML = 'Staff CLE <span>Index</span>';
             const bar = document.getElementById('idx-user'), was = bar && bar.querySelector('.pn-back');   // Back goes to the LSH Academy Index
             if (bar) { if (was) was.remove(); bar.insertAdjacentHTML('afterbegin', '<a class="pn-back" href="/programs.html" title="Back to the LSH Academy Index">← Academy Index</a>'); }
+            if (bar && session.userType === 'Admin' && !asTrainee) bar.querySelector('.pn-back').insertAdjacentHTML('afterend', '<a class="pn-pill" href="/staff-report.html" title="Who has finished each staff course, and when">Completion Report</a>');
         }
 
         try {
