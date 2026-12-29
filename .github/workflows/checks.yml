@@ -143,6 +143,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/devbox-medrec.cjs
+      - name: LSH Devbox, Medical records requests (every page at three widths; twenty-five more tasks; five scores saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-portals.cjs
       - name: LSH Devbox, Business tools (every page and button; five intake tasks; one score saved)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
@@ -151,6 +155,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/devbox-ticket.cjs
+      - name: LSH Devbox, Nexus Advance, Classic and Board (every page and button; fifteen tasks; three scores saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-cases.cjs
 
   # (a job of its own, beside the Devbox tests: it opens every prototype by itself, new ones too)
   devbox-crawl:

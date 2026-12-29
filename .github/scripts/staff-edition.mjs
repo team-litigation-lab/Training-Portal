@@ -44,7 +44,29 @@ const call = async (first, last, program) => (await (await calls.onRequestPost({
 ck(await call('Stella', 'Staff', 'FT') === 'ftstaff:callsim:stella-staff--b100126', 'a staff call does not reach the staff course');
 ck(await call('Tina', 'Trainee', 'FT') === 'ft:callsim:tina-trainee--b100126', 'a trainee\'s call left the trainee course');
 ck(new URLSearchParams(launch.callsQuery(new URLSearchParams('program=FTSTAFF&line=Reception'))).get('program') === 'FT', 'Ring Channel is sent a program it does not know');
+for (const [p, pre, st] of [['CM', 'cm:', 'cmstaff:'], ['PD', 'pd:', 'pdstaff:'], ['EA', '', 'eapastaff:']]) {
+    kv.set(`${st}trainee:stella-staff--b100126`, '{}');
+    ck(await sim('stella', p) === `${st}simresults:stella-staff--b100126` && await sim('tina', p) === `${pre}simresults:tina-trainee--b100126`, `${p}: a simulator result went to the wrong course`);
+}
+ck(await call('Stella', 'Staff', 'CM') === 'cmstaff:callsim:stella-staff--b100126' && await call('Tina', 'Trainee', 'CM') === 'cm:callsim:tina-trainee--b100126', 'a CM call went to the wrong course');
 kv.set('ftstaff:lorassign:stella-staff--b100126', '{"case":2}'); kv.set('ft:lorassign:tina-trainee--b100126', '{"case":3}');
 ck((await drafts.assignedCase(env, 'stella')).case === 2 && (await drafts.assignedCase(env, 'tina')).case === 3, 'the LOR case is read from the wrong course');
+// every other staff edition is the course's own site, opened by a ticket for STAFF <topic>: the same rules, its own records
+const others = Object.keys(launch.SSO_PROGRAMS).filter(k => k.startsWith('STAFF ') && k !== KEY);
+ck(others.length >= 17, 'staff editions are missing from launch.js');
+for (const key of others) {
+    const go = async (who) => { const r = await launch.onRequestGet({ request: req('/api/launch?program=' + encodeURIComponent(key), who), env }); return { status: r.status, at: r.headers.get('Location') || '' }; };
+    ck(launch.SSO_PROGRAMS[key] === launch.SSO_PROGRAMS[key.slice(6)], `${key}: not the course's own address`);
+    ck((await list('boss')).includes(key), `${key}: an admin is not sent it`);
+    ck(!(await list('tina')).includes(key) && !(await list('stella')).includes(key), `${key}: someone not granted it is sent it`);
+    ck(await act('stella', { action: 'REQUEST_ACCESS', topicKey: key }) === 403 && (await go('stella')).status === 403, `${key}: opens or can be requested without a grant`);
+    ck(await act('boss', { action: 'GRANT', traineeUsername: 'stella', topicKey: key }) === 200, `${key}: an admin cannot grant it`);
+    const g = await go('stella'), t = g.at && JSON.parse(Buffer.from(new URL(g.at).searchParams.get('ticket').split('.')[0], 'base64url').toString());
+    ck(g.status === 302 && g.at.startsWith(launch.SSO_PROGRAMS[key]) && t.p === key, `${key}: granted staff cannot open it: ${g.status}`);
+}
+// the Staff CLE Index (programs.html?index=staff) has a card for each, and the LSH Academy Index one card that opens it
+const page = fs.readFileSync('programs.html', 'utf8'), groups = page.slice(page.indexOf('const STAFF_GROUPS'), page.indexOf('];', page.indexOf('const STAFF_GROUPS')));
+for (const key of [KEY, ...others]) ck(groups.includes(`'${key}'`), `${key}: no card on the Staff CLE Index`);
+ck(page.includes("'STAFF CLE'] }") && page.includes('href="/programs.html?index=staff"'), 'the LSH Academy Index has no Staff CLE card');
 if (failures.length) { console.error('Staff edition FAILED:\n - ' + failures.join('\n - ')); process.exit(1); }
 console.log('Staff edition: hidden from trainees, granted by an admin, opened with its own ticket; staff results go to the staff course and trainees\' stay in theirs.');

@@ -3,7 +3,7 @@
 // (/api/program-progress?program=<id>) and lists its trainees batch by batch.
 // A batch can be archived (hidden, its records kept in a snapshot) and
 // reopened or restored from the "Archived batches" list.
-const PROGRAM_ORDER = ['ft', 'eapa', 'cm', 'pd', 'md', 'ln', 'cs', 'hs', 'lv', 'fl', 'bl', 're', 'bk', 'ip', 'ep', 'mt', 'comm', 'ftstaff'];   // every program the server keeps progress for, in its order (program-progress.js); attendance.html has the same tabs but no ftstaff (the staff edition takes no attendance; program-lists.mjs checks both)
+const PROGRAM_ORDER = ['ft', 'eapa', 'cm', 'pd', 'md', 'ln', 'cs', 'hs', 'lv', 'fl', 'bl', 're', 'bk', 'ip', 'ep', 'mt', 'comm', 'ftstaff', 'blstaff', 'epstaff', 'flstaff', 'mtstaff', 'restaff', 'hsstaff', 'lnstaff', 'lvstaff', 'csstaff', 'bkstaff', 'commstaff', 'eapastaff', 'cmstaff', 'pdstaff', 'mdstaff', 'ipstaff'];   // every program the server keeps progress for, in its order (program-progress.js); attendance.html has the same tabs but no staff editions (they take no attendance; program-lists.mjs checks both)
 const P = { data: null, cache: {}, snaps: {}, tab: 'people', program: (() => { try { return localStorage.getItem('pg-program') || 'ft'; } catch (e) { return 'ft'; } })(),
     status: 'active', batch: '', q: '', sort: 'recent', open: {}, closed: {}, archOpen: false,
     fb: { day: '', status: '', batch: '', q: '' } };
