@@ -1,4 +1,4 @@
-// LSH Devbox, the Legal websites (Nexus Records, Nexus Marks, Nexus Filing and Nexus eFile): every page draws at three widths without an error, a broken value or sideways
+// LSH Devbox, the Legal websites (Nexus Records, Nexus Marks, Nexus Filing and Nexus eFile; the two records request sites have devbox-medrec.cjs): every page draws at three widths without an error, a broken value or sideways
 // scrolling; the real sites are named on the start page only; a wrong search, case, document or client code never counts; all twenty practice tasks
 // can be done through the screens; and each site saves one score.
 // Usage: node .github/scripts/devbox-sites.cjs   (from the repository root; needs `npm i playwright`; SHOTS=folder also takes pictures)
@@ -40,7 +40,7 @@ const settle = p => p.evaluate(() => new Promise(r => setTimeout(() => requestAn
     await Promise.all([1360, 700, 375].map(async w => {
         const p = await open(w);
         const bad = await p.evaluate(async q => {
-            const G = window.CMSLab.GROUPS.find(g => g.key === 'sites'), st = window.CMSLab.state, out = [], NAMES = /\bPACER\b|CM\/ECF|\bECF\b|\bUSPTO\b|\bPCL\b|TESS|TSDR|Odyssey|Tyler|eFileCA|File & Serve/i, lab = document.getElementById('lab');
+            const G = window.CMSLab.GROUPS.find(g => g.key === 'sites'), st = window.CMSLab.state, out = [], NAMES = /\bPACER\b|CM\/ECF|\bECF\b|\bUSPTO\b|\bPCL\b|TESS|TSDR|Odyssey|Tyler|eFileCA|File & Serve|ChartSwap|Datavant|Ciox|Smart ?Request|DigitalOwl|PayPal/i, lab = document.getElementById('lab');
             const see = async h => {
                 location.hash = h; await new Promise(r => setTimeout(r, 6));
                 if (document.documentElement.scrollWidth > innerWidth + 1) out.push(h + ' scrolls sideways');
