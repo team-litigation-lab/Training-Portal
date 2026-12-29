@@ -12,14 +12,14 @@ import { personKeyOf } from './call-results.js';
 // listed as Not started.
 //
 // One rule for every course. Completed = every day (or lesson) finished AND every Knowledge Check passed, at the course's pass mark:
-//   • Foundational, EA / PA, Case Management, PD, Medsum and Intellectual Property mark a day done only when its Knowledge Check
+//   • Foundational, EA / PA, Case Management, PD, Medsum, Intellectual Property and Immigration mark a day done only when its Knowledge Check
 //     is passed (70), so done is enough;
 //   • the other courses mark a day done when its steps are gone through, and keep the Knowledge Check's best score in
 //     progress:<id>.practice["<…>-check"] (80 passes). A finished course with one below that, or not taken, is "Check not passed";
 //   • Lien Negotiator and Communication Mastery have no Knowledge Checks: finishing every day or lesson completes them.
-// Immigration Law keeps staff progress in the person's browser only, so it can't be reported: tracked: false.
+// A staff course that program-progress.js doesn't read keeps no records here: tracked: false, and its people show as Not tracked.
 export const CHECK_PASS = 80;
-const DONE_IS_PASSED = new Set(['ftstaff', 'eapastaff', 'cmstaff', 'pdstaff', 'mdstaff', 'ipstaff']);
+const DONE_IS_PASSED = new Set(['ftstaff', 'eapastaff', 'cmstaff', 'pdstaff', 'mdstaff', 'ipstaff', 'ilstaff']);
 
 const num = (v) => typeof v === 'number' && Number.isFinite(v);
 const avg = (xs) => xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null;

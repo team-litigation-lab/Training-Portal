@@ -39,7 +39,9 @@ The signed-in portal: LSH Academy Index, dashboard, progress, attendance, orient
 | `control-room.css` | 207 | The control-room design shared by System Management and the admin pages its cards open (core.html's Master Control, referrals.html, progress.html, /api/ai-usage, /api/admin-password-check): section pills, engineered cards, blue-gold framed panels, the admin bar wrapping on a phone. |
 | `mc-directory.js` | 190 | Master Control 🧭 Dashboard & Directory (core.html): every admin feature in one grouped table with live status, Open and ⓘ How to use pop-outs; adds the same How to use bar to every panel. |
 | `flashcards.html` | 128 | 🃏 Flash Cards Daily Digest (the full page; LSH Academy Index opens today's card from its floating 📬 button): one card a day from Rules, Trivia, Terminologies, Process and FAQs decks; signed-in only. |
-| `client-matching/index.html` | 118 | 🎙 Client Matching Essentials Track (Beyond-Legal Skills card): the "Preparing for a Client" deck, one slide at a time with its text (`slides-data.js`, `slides/NN.webp`); signed-in only, slides included. |
+| `client-matching/index.html` | 113 | 🎙 Client Matching Essentials Track (Beyond-Legal Skills card): the "Preparing for a Client" deck, one slide at a time with its text (`slides-data.js`, `slides/NN.webp`); signed-in only, slides included. |
+| `client-matching/questions.html` | 96 | 🎙 The track's Interview Questions tab: common client interview questions by legal role, with talking points and a sample answer (`questions-data.js`). |
+| `client-matching/mock.html` | 38 | 🎙 The track's Mock Interview tab (`mock.js`, `mock.css`): one AI client or a panel of three, voice or typing, then scored feedback; only the score and summary are saved (`/api/sim-results`). |
 | `portal-nav.js` | 301 | Shared nav: PortalNav.html/adminHtml top bars, System Management menu, trainee-view switch, logout, injected styles, floating Back-button safety net. PortalNav.staffSession/staffHtml: the 👁 staff view's own read-only top bar (adminHtml hands over to it); the trainee bar's 👁 Staff view pill for that session. |
 | `lsh-no-copy.js` | 159 | 🛡 Shared with every LSH course (same file in each repo): off until `lshNoCopy.setUser({ role, name })`; for a trainee a watermark with their name and the date, no copy/cut/right-click/drag/select outside form fields (the course's own draggable="true" drag-and-drop still works), no print/Save/View Source, Print Screen and visible screenshot shortcuts blank the page. |
 | `lsh-no-copy-wire.js` | 41 | Turns lsh-no-copy.js on for a signed-in Trainee on the trainee pages (programs, flashcards, blueprint, simulators, devbox, core.html; not on survey.html, which is answered without a name): follows the tab's `LSH_SESSION_V1` (sign-in, /api/me restore, Log Out); an Admin, also viewing as trainee, and a visitor stay unrestricted. A 👁 staff-view session on core.html reads like a trainer's there (no watermark). |
@@ -83,7 +85,8 @@ Standalone data/deck modules and repo-level config.
 | `daily-digest-float.js` | 117 | 📬 Daily Digest on LSH Academy Index: a floating button for signed-in users that opens today's card (programs.html `openDailyDigest`); drag it anywhere (mouse or touch), kept inside the window, its spot remembered per browser (localStorage `lsh-dd-pos`). |
 | `reports/nexus-tour-video/scenes.js` | 93 | The Nexus Navigation Tour's script: each sentence, its screen and what it points at. |
 | `reports/nexus-tour-video/capture.js` | 126 | Photographs the tour's screens with a made-up trainee (Playwright); not part of the site. |
-| `reports/nexus-tour-video/build.py` | 119 | Speaks, films and captions the tour into `tour/`; run by hand. |
+| `reports/nexus-tour-video/build.py` | 141 | Speaks, films and captions the tour into `tour/`; run by hand. |
+| `reports/nexus-tour-video/VOICEOVER_SCRIPT.md` | 118 | The tour's voice-over to record over the silent `tour/nexus-tour.mp4`: each line timed to its screen. |
 | `reports/blueprint-video/build.js` | 158 | Builds the LSH Nexus blueprint video by hand (Playwright frames + ffmpeg); not part of the site. |
 | `reports/blueprint-video/scenes.js` | 234 | The blueprint video's scenes: title, points, mock screen and voice-over each. |
 
@@ -140,7 +143,7 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/files.js` | 426 | The lab's mock case files, every document written out; window.CMS_FILES. |
 | `devbox/history.js` | 384 | Thirteen more matters with their documents, the history of the first eleven, older finished work for the clinic, Reach, Ticket, Intake and eFile, and how saved work gets it once; window.CMS_HISTORY. |
 | `devbox/injury-cases.js` | 97 | Eight more made-up injury cases, for the replicas of injury-only systems; window.CMS_PI. |
-| `devbox/lab.js` | 429 | The lab: state per username, shared blocks, seven of the eighteen replicas, practice checks and the score. |
+| `devbox/lab.js` | 423 | The lab: state per username, shared blocks, seven of the eighteen replicas, practice checks and the score. |
 | `devbox/path.js` | 80 | The client paths: the engine (the bar, the start row, the pages, starting over) and the injury path, twelve steps with one invented client through Nexus Intake, Injury, Request and Recovery. |
 | `devbox/path-family.js` | 38 | The family law client path: twelve steps with a second invented client through Nexus Intake, Connect, Books and eFile. |
 | `devbox/nexus-claim.js` | 207 | Nexus Claim, the replica after SmartAdvocate: the frame, the case menu, the grids and the firm-wide pages; adds itself through window.CMS_ADD. |
@@ -415,7 +418,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/sso-audience.mjs` | 132 | A sign-in ticket is for one program or tool (p) and carries the full registered name; launch.js lists every program of _programs.js. |
 | `.github/scripts/sso-frame.mjs` | 75 | A simulator in a frame beside a lesson stays signed in; its cookie cannot be used cross-site. |
 | `.github/scripts/staff-edition.mjs` | 95 | Staff editions (COURSE-PROGRAMS.md "Staff editions"): hidden from trainees, granted by an admin or (Staff Foundational) open to an account only an admin ticked Staff, results to the staff course. |
-| `.github/scripts/staff-report.mjs` | 78 | 🎓 The completion report's figures and who may read them. |
+| `.github/scripts/staff-report.mjs` | 82 | 🎓 The completion report's figures and who may read them. |
 | `.github/scripts/staff-report.cjs` | 40 | 🎓 The completion report page in a browser. |
 | `.github/scripts/staff-login.mjs` | 184 | 👁 The LSH Staff sign-in: only accounts ticked Staff (the plain message for a trainee; an admin to the Admin sign-in; the Trainee sign-in still gives a Staff account the plain trainee session); the staff session reads program-progress, attendance, heartbeat, activity-logs and core/progress/attendance pages, and gets 403 on every admin write and other admin read; GET-only; unticking ends it; admins and trainees unchanged. |
 | `.github/scripts/submission-marks.mjs` | 92 | ✓ / ✗ per question on a trainee's graded submission, without handing them the answer key. |

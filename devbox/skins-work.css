@@ -1,7 +1,6 @@
 /* LSH Devbox: the look of the work tools (work-*.js). Colors sampled from the public pictures listed in SIMULATORS.md: Trello's blue board, grey lists and purple Inbox; monday.com's blue buttons, lilac frame and status colors; Notion's warm greys and tag colors. */
 #lab{
-.gcards[data-g=work]{grid-template-columns:repeat(3,minmax(0,1fr))}.gsys[data-k=cards]{--c:#1868db}.gsys[data-k=grid]{--c:#6161ff}.gsys[data-k=pages]{--c:#37352f}
-@media(max-width:1000px){.gcards[data-g=work]{grid-template-columns:minmax(0,1fr)}}
+.gsys[data-k=cards]{--c:#1868db}.gsys[data-k=grid]{--c:#6161ff}.gsys[data-k=pages]{--c:#37352f}
 .wk{position:relative;height:var(--h,700px);overflow:hidden;font-size:16px;line-height:1.4;
 .sp{flex:1}.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}h1{font-size:23px}h2{font-size:17px}h3{font-size:16px}h4{margin:0;font-size:14px;color:var(--mut)}small{font-size:14px;line-height:1.35}hr{border:0;border-top:1px solid var(--line);width:100%}
 input,select,textarea{font-size:16px;font-weight:600}button{font-size:15.5px;min-height:34px;padding:6px 11px;gap:7px}

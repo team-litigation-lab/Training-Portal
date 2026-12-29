@@ -87,7 +87,7 @@ const bad = ([t, d]) => t === 'error' || t === 'broken value' || t === 'nearly e
     || t === 'DEAD' && !FINE.test(d) || t === 'covered' && !UNDER.test(d) || t === 'low contrast' && parseFloat(d.match(/" ([\d.]+) /)[1]) < 1.6;
 (async () => {
     await new Promise(r => server.listen(0, r)); const base = `http://localhost:${server.address().port}`, failures = [], sum = { n: 0, routes: 0, clicks: 0 };
-    const open = async browser => { const ctx = await browser.newContext({ viewport: { width: W, height: 850 } }); await ctx.route(x => x.hostname !== 'localhost', r => r.abort()); const p = await ctx.newPage(); p.on('dialog', d => d.dismiss()); await p.goto(base + '/devbox/index.html#start'); await p.waitForSelector('#lab .cards'); return p; };
+    const open = async browser => { const ctx = await browser.newContext({ viewport: { width: W, height: 850 } }); await ctx.route(x => x.hostname !== 'localhost', r => r.abort()); const p = await ctx.newPage(); p.on('dialog', d => d.dismiss()); await p.goto(base + '/devbox/index.html#start'); await p.waitForSelector('#lab .drops'); return p; };
     // (a browser each, so the crawls really do run side by side)
     const first = await chromium.launch(), p0 = await open(first), all = await p0.evaluate(() => [...Object.keys(window.CMSLab.SYSTEMS), ...window.CMSLab.GROUPS.flatMap(g => Object.keys(g.sys))]); await first.close();
     const [part, of] = (process.env.SHARD || '1/1').split('/').map(Number);
