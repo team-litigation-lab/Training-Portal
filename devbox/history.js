@@ -363,7 +363,18 @@ const add=(l,x)=>l.push(...x),MORE_OF={
   add(x.appts,[{l:'lw8',ty:'Initial consultation',d:'2026-10-23',t:'11:00',len:'30 minutes',who:'Rebecca Langford',loc:'Phone'},{l:'lw9',ty:'Initial consultation',d:'2026-08-25',t:'13:30',len:'45 minutes',who:'Eleanor Hollister',loc:'Office'},{l:'lw10',ty:'Initial consultation',d:'2026-05-19',t:'09:00',len:'45 minutes',who:'Elena Whitmore',loc:'Office'}])},
  ef:x=>{const a=x.env.at(-1),b=x.cases[0];if(!a||!b)return;const per=(t,g,l,at='')=>({t,k:'p',f:g,m:'',l,at}),no='26PDFL00714',t='Marriage of Pemberton',ps=()=>[per('Petitioner','Harriet','Pemberton',a.fa),per('Respondent','Julian','Pemberton')],fl=(code,lead)=>({...copy(a.fs[0]),code,lead,st:'Accepted'});
   x.cases.push({no,t,loc:b.loc,cat:b.cat,ty:b.ty,ps:ps()});x.env.push({id:16880412,d:'2026-06-08',tm:'2:20 PM',no,t,loc:b.loc,cat:b.cat,ty:b.ty,ps:ps(),sv:[],pay:'card',res:0,fa:a.fa,fee:0,fs:[fl('Proof of Service of Summons','Proof of service, Pemberton.pdf')]},{id:16861907,d:'2026-05-29',tm:'9:47 AM',no,t,loc:b.loc,cat:b.cat,ty:b.ty,ps:ps(),sv:[],pay:'card',res:0,fa:a.fa,fee:435,fs:[fl('Petition for Dissolution','Petition FL-100, Pemberton.pdf'),fl('Summons','Summons FL-110, Pemberton.pdf')]})}};
-return {more:(k,x)=>{if(!x.hv){x.hv=1;MORE_OF[k](x)}return x},grow,pi,own:(k,id)=>past(own[k],id),
+// (the later matters in the words of Nexus Advance and Nexus Classic, see FILL in nexus-casedata.js, and the costs of Nexus Board, EX in nexus-board.js)
+const cased=(m,firm)=>{const p=pi[m.id],V=(c,amt,from,to,prov,memo,o={})=>({c,amt,red:0,from,to,prov,memo,party:'',ref:'',tx:[],...o}),r2=n=>Math.round(n*100)/100,ps=k=>m.p.filter(x=>k.test(x[0]));
+ const costs=p?p.cost.map(([d,who,ty,amt])=>V('CASEEXP',amt,d,d,who,ty,{tx:[{d,by:firm,to:who,amt,ty:'Check',ref:''}]})):(m.exp||[]).map(e=>V('CASEEXP',e.amt,e.d,e.d,'',e.x,{tx:[{d:e.d,by:firm,to:'',amt:e.amt,ty:'Check',ref:''}]}));
+ const o={val:costs,cns:ps(/counsel/i).map(x=>({n:x[1],firm:x[2],for:m.opp,ph:'',em:'',x:''})),wit:[...ps(/witness/i).map(x=>({n:x[1],k:/expert/i.test(x[0])?'Expert':'Witness',ph:'',d:'',x:x[2]}))],cs:{cld:m.closed||''}};
+ if(!p)return o;const med=p.med.filter(x=>x.amt),off=p.dem?p.dem.offers:[];
+ return {...o,val:[...med.map(x=>V('MEDICAL',x.amt,x.from,x.to||'',x.prov,x.sp+(x.vis>1?', '+x.vis+' visits':''),x.paid?{red:r2(x.amt-x.paid),tx:[{d:x.to||x.from,by:'Medicare',to:x.prov,amt:x.paid,ty:'Transfer',ref:''}]}:m.closed?{tx:[{d:'2025-07-07',by:'Client trust account',to:x.prov,amt:x.amt,ty:'Trust',ref:''}]}:{})),...costs],
+  ins:[{insd:p.def,co:p.ins,ty:'Liability',pol:'',cl:p.claim,adj:p.adj,per:+p.lim||'',occ:'',x:''},{insd:m.client,co:p.hi[0],ty:'Health',pol:p.hi[1],cl:'',adj:'',per:'',occ:'',x:p.hi[2]?'Asks to be paid back from any settlement.':''}],
+  neg:p.dem?[{d:p.dem.d,k:'Demand',amt:p.dem.amt,who:'Gabriel Santoro',to:p.adj+', '+p.ins,x:'Expires '+p.dem.ex.slice(5,7)+'/'+p.dem.ex.slice(8)+'/'+p.dem.ex.slice(0,4)+'.'},...off.map(([amt,d,won],i)=>({d,k:'Offer',amt,who:p.adj,to:'Gabriel Santoro',x:won?'Accepted by the client.':i<off.length-1?'Turned down.':'Waiting for the client’s answer.'}))]:[],
+  rec:p.med.map(x=>({prov:x.prov,k:'Medical records and bills',req:'',got:'',st:x.rec})),
+  inc:{place:p.place,time:'',how:p.facts,inj:p.inj.map(x=>x.join(': ')).join('. '),veh:'',amb:''},cs:{doi:p.doi,cls:off.some(x=>x[2])?'SET':'NEG',ref:'Referral',cld:m.closed||'',dem:p.dem?p.dem.d:''},who:{[m.client]:{dob:p.dob,hi:p.hi[0]}}}};
+const board=m=>({ex:(m.exp||[]).map(e=>({d:e.d,x:e.x,amt:e.amt,...(e.b?{b:1}:{})}))});
+return {cased,board,more:(k,x)=>{if(!x.hv){x.hv=1;MORE_OF[k](x)}return x},grow,pi,own:(k,id)=>past(own[k],id),
  // the firm's pages: rows are added below what is there
  px:o=>{const x=copy(px);for(const k in x)if(Array.isArray(x[k]))o[k]=[...(o[k]||[]),...x[k]];else o[k]??=x[k];o.hv=1;return o},
  // the books: each invoice and payment is a balanced entry

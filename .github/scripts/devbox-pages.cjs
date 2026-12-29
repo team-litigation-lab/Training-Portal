@@ -1,12 +1,13 @@
 // LSH Devbox, part of devbox.cjs: the menu items and small buttons shared by the case management prototypes (devbox/nexus-pages.js,
 // nexus-looks.js). First every one of them is pressed and its dialog filled in and saved; then the flows that matter, end to end.
+// Nexus Claim, Books, Injury, Petition, Plan, Advance, Classic and Board have checks of their own and are left out here.
 // p is a signed-in Devbox page of its own, fail records a problem, shot(name) takes a screenshot when they are wanted.
 module.exports = async (p, fail, shot) => {
     const dead = await p.evaluate(async () => {
         const L = window.CMSLab, out = new Set(), seen = new Set(), pages = [], dlg = document.getElementById('lab-dlg'), toast = document.getElementById('lab-toast');
         const wait = () => new Promise(r => setTimeout(r, 4)), all = (s, e = document) => [...e.querySelectorAll(s)];
         for (const [k, s] of Object.entries(L.SYSTEMS)) {
-            if (['claim', 'books', 'injury', 'petition', 'plan'].includes(k)) continue;
+            if (['claim', 'books', 'injury', 'petition', 'plan', 'advance', 'classic', 'board'].includes(k)) continue;
             const m = L.state.m[0], tabs = typeof s.tabs === 'function' ? s.tabs(m) : s.tabs;
             pages.push(...s.nav.filter(n => n[0] !== '-' && n[0] !== '*').map(n => `${k}-${n[0]}`), ...tabs.map(t => `${k}-m-${m.id}-${t[0]}`));
         }

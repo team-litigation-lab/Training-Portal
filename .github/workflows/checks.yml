@@ -151,6 +151,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/devbox-ticket.cjs
+      - name: LSH Devbox, Nexus Advance, Classic and Board (every page and button; fifteen tasks; three scores saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-cases.cjs
 
   smoke:
     name: Smoke test in a browser
