@@ -527,6 +527,23 @@ export async function usernameTaken(db, username, exceptId = null) {
     return !!row;
 }
 
+// 🧑‍💼 Staff marker: users.is_staff (1 = LSH staff; still a Trainee account, so tickets keep working). The column is added the
+// first time it is needed (an admin opening the account list or saving an account), so existing rows read 0 and nothing breaks.
+let staffColumnReady = false;
+export async function ensureStaffColumn(db) {
+    if (staffColumnReady) return;
+    try { await db.prepare(`ALTER TABLE users ADD COLUMN is_staff INTEGER DEFAULT 0`).run(); staffColumnReady = true; }
+    catch (e) { if (/duplicate column/i.test(String(e && e.message))) staffColumnReady = true; /* else: tried again next time */ }
+}
+// The staff editions a Staff-ticked account opens without a grant (api/topics.js and api/launch.js); every other staff edition still
+// needs one. (Here rather than in _programs.js because launch.js reads only this file.)
+export const STAFF_OPEN_TOPICS = ['STAFF FOUNDATIONAL'];
+// Is this account ticked Staff? (no column yet, no account, or 0: no)
+export async function isStaffUser(db, username) {
+    try { const r = await db.prepare(`SELECT is_staff FROM users WHERE username = ?`).bind(String(username || '')).first(); return !!(r && Number(r.is_staff) === 1); }
+    catch (e) { return false; }
+}
+
 /* =====================================================================
    ACTIVITY LOGGING
    ===================================================================== */

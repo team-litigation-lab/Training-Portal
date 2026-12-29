@@ -1,4 +1,4 @@
-import { json, requireSession, buildFullName } from '../_utils.js';
+import { json, requireSession, buildFullName, ensureStaffColumn } from '../_utils.js';
 import { autoSweep } from '../_ft-block.js';
 import { autoPurgeRevoked } from '../_purge.js';
 
@@ -11,16 +11,20 @@ export async function onRequestGet({ request, env, waitUntil }) {
     // 🧹 and whatever older revocations left behind (their activity log, drafts…) is cleared, also in the background
     try { await autoPurgeRevoked(env, waitUntil); } catch (e) { /* never stops the list */ }
 
+    // 🧑‍💼 the Staff marker's column (users.is_staff) is added here the first time, so the list can show it
+    await ensureStaffColumn(env.DB);
     try {
         // Fetch all accounts from env.DB, excluding passwords
-        const { results } = await env.DB.prepare(`
+        const cols = (staff) => `
             SELECT 
                 id, first_name, mi, last_name, suffix,
                 email, user_type, batch_id, username, status,
-                training_start_date, created_at
+                training_start_date, created_at${staff ? ', is_staff' : ''}
             FROM users 
             ORDER BY created_at ASC
-        `).all();
+        `;
+        // (were the column still missing, the list shows without it)
+        const { results } = await env.DB.prepare(cols(true)).all().catch(() => env.DB.prepare(cols(false)).all());
 
         // Format names cleanly for frontend grouping
         const formattedUsers = (results || []).map(u => ({
@@ -28,7 +32,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
             fullName: buildFullName(u),
             userType: u.user_type || 'Trainee',
             batchId: u.batch_id || 'UNASSIGNED',
-            trainingStartDate: u.training_start_date || null
+            trainingStartDate: u.training_start_date || null,
+            isStaff: Number(u.is_staff) === 1
         }));
 
         return json(formattedUsers);

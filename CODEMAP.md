@@ -29,7 +29,7 @@ The signed-in portal: LSH Academy Index, dashboard, progress, attendance, orient
 
 | File | Lines | What it is |
 |---|---|---|
-| `app.js` | 3359 | Core dashboard script: session/heartbeat, view switching, Master Control (users, registrations, logs, monitoring, program access), activities/lectures/submissions CRUD, grading, PDF reports, leaderboard/progress, toasts, celebration. |
+| `app.js` | 3362 | Core dashboard script: session/heartbeat, view switching, Master Control (users, registrations, logs, monitoring, program access; the 🧑‍💼 Staff checkbox in Edit and its Staff tag in Users and Program Access), activities/lectures/submissions CRUD, grading, PDF reports, leaderboard/progress, toasts, celebration. |
 | `attendance.html` | 375 | The one place attendance is taken — admin attendance per program/batch/day: debounced autosave with retry, batch summaries, CSV export, Google Sheet sync setup helper. The courses' own Admin → 🕘 Attendance tabs were removed in favour of this page. |
 | `core.html` | 1185 | Admin dashboard (CM Training workspace + Master Control): sidebars, views, modals, overlays (pause/alert/lock), deck/lecture viewer panes, hash deep links into Master Control tabs. |
 | `blueprint.html` | 351 | Platform Blueprint: the two tracks, with the deck itself drawn by `lsh-blueprint.js` (the shared Blueprint engine) — the former Platform Orientation. |
@@ -242,14 +242,14 @@ Login/session plumbing, user management, site lock/pause/alert, logs and monitor
 |---|---|---|
 | `functions/_middleware.js` | 154 | Pages middleware: front-door redirect for signed-in people, server-side gating of admin pages and /simulators/*, call-sim redirect to CMS launch. |
 | `functions/_sim-guard.js` | 56 | Guard for simulator endpoints: requires a Portal session, site-lock check, same-origin check, per-IP rate limit; plus publicIdentity() for self-reported names. |
-| `functions/_utils.js` | 697 | Shared helpers: json(), HMAC session tokens/cookies, heartbeat liveness, requireSession, site state, Master Account credentials, password hashing/normalizing, login throttle, batch IDs, tombstones, activity log, Gemini AI review. |
+| `functions/_utils.js` | 721 | Shared helpers: json(), HMAC session tokens/cookies, heartbeat liveness, requireSession, site state, Master Account credentials, password hashing/normalizing, login throttle, batch IDs, tombstones, the Staff marker (ensureStaffColumn adds users.is_staff; isStaffUser; STAFF_OPEN_TOPICS), activity log, Gemini AI review. |
 | `functions/access-control.js` | 168 | Server-rendered admin-only Pause/Lock page (HTML inlined in the Function so non-admins never receive the markup). |
 | `functions/api/admin-password-check.js` | 93 | Admin-only GET/POST page that tests the typed admin password against every platform's admin sign-in. |
 | `functions/api/alert.js` | 73 | GET active alert (public); POST set / DELETE stop an alert (admin), logged to env.DB activity_log. |
 | `functions/api/announcement.js` | 60 | GET public announcement ticker text; POST/DELETE set or clear it (admin), stored in TRAINING_DB site_settings. |
 | `functions/api/create-user.js` | 111 | POST /api/create-user (admin): a trainer makes an account for someone — same checks as registration, creates a Pending users row for an administrator to approve. |
 | `functions/api/heartbeat.js` | 82 | GET who's-online list (admin); POST session heartbeat upsert with lighter-than-requireSession checks. |
-| `functions/api/launch.js` | 247 | GET /api/launch: opens a program or tool for the signed-in person with a short-lived signed SSO ticket (trainee/admin/system variants), plus landing/?to= routing, callsQuery and messagesQuery (the CMS's 💬 Client Messaging). |
+| `functions/api/launch.js` | 270 | GET /api/launch: opens a program or tool for the signed-in person with a short-lived signed SSO ticket (trainee/admin/system variants; a Staff-ticked account opens STAFF_OPEN_TOPICS without a grant), plus landing/?to= routing, callsQuery and messagesQuery (the CMS's 💬 Client Messaging). |
 | `functions/api/live.js` | 28 | GET /api/live: one-request aggregation of site-state, alert and pings for every open page's 20s poll. |
 | `functions/api/login.js` | 160 | POST /api/login for Trainee and Admin portals: password verify, legacy-hash upgrade, throttle, master-account path, status checks, session cookie + heartbeat seed. |
 | `functions/api/logout.js` | 25 | POST /api/logout: logs the logout, deletes the heartbeat row, clears the cookie; deliberately skips requireSession. |
@@ -266,8 +266,8 @@ Login/session plumbing, user management, site lock/pause/alert, logs and monitor
 | `functions/api/ticket-login.js` | 87 | POST /api/ticket-login: signs a trainee in to the Portal from a course's signed ticket, so a simulator a course opens doesn't ask them to log in again — the same step _middleware.js does for a page's own ?ticket=. Each ticket signs in once (sso_used_tickets). |
 | `functions/api/update-access.js` | 42 | POST /api/update-access (admin): Suspend / Reactivate an approved account. |
 | `functions/api/update-status.js` | 44 | POST /api/update-status (admin): Approve / Reject a pending registration, assigning a Batch ID on approval; an Admin / Trainer registration is the Master Account's to decide. |
-| `functions/api/update-user.js` | 94 | POST /api/update-user (admin): edit batch/name/email/username/password; moves username-keyed data across TRAINING_DB tables and kills open sessions. |
-| `functions/api/users.js` | 38 | GET /api/users (admin): all accounts without passwords, with formatted names. |
+| `functions/api/update-user.js` | 101 | POST /api/update-user (admin): edit batch/name/email/username/password and the 🧑‍💼 Staff marker (isStaff → users.is_staff, the only place it is written); moves username-keyed data across TRAINING_DB tables and kills open sessions. |
+| `functions/api/users.js` | 43 | GET /api/users (admin): all accounts without passwords, with formatted names and isStaff (adds the users.is_staff column the first time). |
 | `functions/api/verify-ticket.js` | 72 | POST /api/verify-ticket: verifies a Portal SSO ticket for sites that don't hold the shared secret (CMS, LSH CommX fallback). |
 | `functions/_ft-block.js` | 266 | Program Access → Revoke / Suspend puts the trainee on that program's block list (<prefix>access:blocked) in the course KV; every program of _programs.js (PROGRAM_PREFIX). |
 | `functions/_purge.js` | 303 | Revoke: the person's whole record collected and filed first, then taken out of the Portal and every program's KV (keyOfTrainee). |
@@ -310,7 +310,7 @@ Sim results and reviews, program progress, attendance, the AI gateway and its bu
 | `functions/api/sim-ai.js` | 31 | AI endpoint for the Portal's own simulators: session (or guardPublicSim) then runAi with the shared budget. |
 | `functions/api/sim-results.js` | 134 | Sim results store (D1 simulator_results): POST saves a run, GET returns admin's latest 200 or the user's own 50. |
 | `functions/api/submissions.js` | 296 | Activity submissions: trainee SUBMIT with server-side objective grading (auto-finalize unless essay), waitUntil AI review, admin GRADE. |
-| `functions/api/topics.js` | 219 | Topic/program access control: public topic list when signed out (unless locked), trainee REQUEST_ACCESS, admin GRANT/APPROVE/DENY/MARK_PASSED with upserts and logging. |
+| `functions/api/topics.js` | 226 | Topic/program access control: public topic list when signed out (unless locked), staff editions only to admins, grantees and (STAFF_OPEN_TOPICS) Staff-ticked accounts, trainee REQUEST_ACCESS, admin GRANT/APPROVE/DENY/MARK_PASSED with upserts and logging. |
 | `functions/_ft-facilitator-dna.js` | 34 | The facilitator's feedback DNA: the default voice of every AI reviewer, written from the facilitator's own evaluations. |
 | `functions/api/calsim-scorecard.js` | 98 | The Calendar Management Mock Call scorecard shared with the Foundational Training (its Worker and CommX call it with the gateway secret). |
 
@@ -394,7 +394,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/signed-in-name.cjs` | 49 | Master Control's "Signed in as" (app.js applySessionUI) escapes the account's name like every other name app.js shows. |
 | `.github/scripts/sso-audience.mjs` | 132 | A sign-in ticket is for one program or tool (p) and carries the full registered name; launch.js lists every program of _programs.js. |
 | `.github/scripts/sso-frame.mjs` | 75 | A simulator in a frame beside a lesson stays signed in; its cookie cannot be used cross-site. |
-| `.github/scripts/staff-edition.mjs` | 50 | Staff editions (COURSE-PROGRAMS.md "Staff editions"): hidden from trainees, granted by an admin, results to the staff course. |
+| `.github/scripts/staff-edition.mjs` | 95 | Staff editions (COURSE-PROGRAMS.md "Staff editions"): hidden from trainees, granted by an admin or (Staff Foundational) open to an account only an admin ticked Staff, results to the staff course. |
 | `.github/scripts/submission-marks.mjs` | 92 | ✓ / ✗ per question on a trainee's graded submission, without handing them the answer key. |
 | `.github/scripts/username-case.mjs` | 68 | Usernames match without regard to capitals. |
 

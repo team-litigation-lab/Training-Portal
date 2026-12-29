@@ -707,7 +707,7 @@ function renderUserRow(u, isTrainer) {
     const safeName = escapeHtml(escapeJs(u.fullName));   // JS-escape first: escapeHtml turns ' into &#39;, which the attribute decodes back, so escaping after would be a no-op (O'Brien broke the onclick)
     const hasBatch = u.batchId && u.batchId !== 'UNASSIGNED';
     return `<tr>
-        <td class="pa-who"><div class="pa-name">${escapeHtml(u.fullName)}</div></td>
+        <td class="pa-who"><div class="pa-name">${escapeHtml(u.fullName)}${u.isStaff ? ' <span class="mc-pill approved" title="Ticked Staff: opens Staff Foundational without a grant (Edit to change)">Staff</span>' : ''}</div></td>
         <td>${escapeHtml(u.username)}</td>
         <td class="mc-sub">${escapeHtml(u.email || '')}</td>
         ${isTrainer ? '' : `<td>${hasBatch ? escapeHtml(batchLabel(u.batchId)) : '<span class="pa-none">No Batch yet</span>'}</td>`}
@@ -3166,7 +3166,7 @@ function renderProgramAccess() {
         const grant = grantable.length
             ? `<div class="pa-grant"><select id="pa-add-${u.id}" aria-label="Program to grant ${escapeHtml(u.fullName)}">${grantable.map(t => `<option value="${escapeHtml(t.key)}">${escapeHtml(paName(t.key))}</option>`).join('')}</select><button class="btn-primary" onclick="paSet('${escapeHtml(u.username)}', document.getElementById('pa-add-${u.id}').value, 'GRANT')">Grant access</button></div>`
             : '';
-        const who = `<td class="pa-who" rowspan="${Math.max(owned.length, 1)}"><div class="pa-name">${escapeHtml(u.fullName)}</div><div class="pa-user">${escapeHtml(u.username)}${u.status === 'Suspended' ? ' <span class="mc-pill suspended">account suspended</span>' : ''}</div>${grant}</td>`;
+        const who = `<td class="pa-who" rowspan="${Math.max(owned.length, 1)}"><div class="pa-name">${escapeHtml(u.fullName)}${u.isStaff ? ' <span class="mc-pill approved" title="Ticked Staff: opens Staff Foundational without a grant (Edit to change)">Staff</span>' : ''}</div><div class="pa-user">${escapeHtml(u.username)}${u.status === 'Suspended' ? ' <span class="mc-pill suspended">account suspended</span>' : ''}</div>${grant}</td>`;
         if (!owned.length) return `<tr class="pa-first">${who}<td colspan="3" class="pa-none">No program access yet.</td></tr>`;
         return owned.map((x, i) => `<tr class="${i === 0 ? 'pa-first' : ''}">${i === 0 ? who : ''}<td class="pa-prog">${escapeHtml(paName(x.t.key))}</td><td><span class="mc-pill ${paPillClass(x.st)}">${escapeHtml(paPillText(x.st))}</span></td><td class="mc-actions">${actionsFor(u, x.t.key, x.st)}</td></tr>`).join('');
     };
@@ -3251,7 +3251,7 @@ function openAccessRequests() {
 window.openAccessRequests = openAccessRequests;
 
 
-// ===== Edit an account: Batch ID, name, email, username, new password (functions/api/update-user.js) =====
+// ===== Edit an account: Batch ID, name, email, username, new password, 🧑‍💼 Staff (functions/api/update-user.js) =====
 function canEditUser(u) {
     const me = getSession();
     // Any trainer edits any account, a trainee's or another trainer's; nobody edits the Master Account here.
@@ -3270,6 +3270,7 @@ function openEditUser(id) {
         ${f('username', 'Username', u.username, 'text', 'Changing it moves their grades, submissions and program access to the new username, and signs them out.')}
         ${f('batch', 'Batch ID', u.batchId === 'UNASSIGNED' ? '' : batchLabel(u.batchId), 'text', 'Changing the Batch ID changes who the programs think this trainee is: a program that already has them under the old Batch ID will start a new record under the new one.')}
         ${f('password', 'New password (leave blank to keep)', '', 'password', 'At least 8 characters, any of them. Signs them out.')}
+        ${u.userType === 'Admin' ? '' : `<label style="display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13px;font-weight:700;color:#0f2148;cursor:pointer;"><input id="eu-staff" type="checkbox"${u.isStaff ? ' checked' : ''}> 🧑‍💼 Staff</label><div style="font-size:10.5px;color:#94a3b8;margin-top:3px;">LSH staff: they see and open Staff Foundational (Staff CLE) without a grant. Other staff courses still need one in Program Access.</div>`}
         <div id="eu-error" style="color:#b91c1c;font-size:12px;font-weight:700;margin-top:10px;display:none;"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
             <button class="btn-ghost" style="padding:8px 14px;font-size:11px;border-radius:6px;" onclick="document.getElementById('edit-user-overlay').remove()">Cancel</button>
@@ -3290,6 +3291,8 @@ async function saveEditUser(id) {
     // (the box shows the batch without the old trainee number: left as it is, the stored Batch ID isn't touched)
     if (v('batch').toUpperCase() !== String(oldBatch).toUpperCase() && v('batch').toUpperCase() !== batchLabel(oldBatch).toUpperCase()) payload.batchId = v('batch');
     if (document.getElementById('eu-password').value) payload.password = document.getElementById('eu-password').value;
+    const staffBox = document.getElementById('eu-staff');   // 🧑‍💼 Staff (users.is_staff, saved by api/update-user.js)
+    if (staffBox && staffBox.checked !== !!u.isStaff) payload.isStaff = staffBox.checked;
     if (Object.keys(payload).length === 1) { document.getElementById('edit-user-overlay').remove(); return; }
     if (payload.batchId !== undefined && !confirm('Change this trainee\'s Batch ID?\n\nPrograms that already know them under the old Batch ID will treat them as a new trainee under the new one.')) return;
     const err = document.getElementById('eu-error'); err.style.display = 'none';
