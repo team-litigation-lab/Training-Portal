@@ -91,7 +91,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
         // 🧑‍💼 ticked Staff: the open staff editions read Approved without a grant (a row an admin made, e.g. Suspended, still wins)
         if (await isStaffUser(env.DB, auth.session.username)) {
             try { list = await addStaffTopics(db, list); } catch (e) { /* the rest of the list still shows */ }
-            myAccess = myAccess.concat(STAFF_OPEN_TOPICS.filter(k => !myAccess.some(a => a.topic_key === k)).map(k => ({ topic_key: k, status: 'Approved', staff: true })));
+            myAccess = myAccess.concat(STAFF_OPEN_TOPICS.filter(k => !myAccess.some(a => a.topic_key === k)).map(k => ({ topic_key: k, status: 'Approved' })));
         }
         return json({ success: true, topics: withoutStaff(list, myAccess), access: myAccess, programs: LAUNCHABLE }, 200, noCache);
     } catch (err) {
