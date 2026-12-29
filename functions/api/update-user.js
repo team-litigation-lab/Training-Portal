@@ -10,7 +10,7 @@ import { json, canonicalBatch, requireSession, hashPassword, isUsernameTombstone
 //   - A new Batch ID is what the programs are told at launch: a program that already knows this trainee under the old Batch ID
 //     will see them as a new trainee under the new one. The admin screen warns about it before saving.
 //   - 🧑‍💼 isStaff ticks the account Staff (users.is_staff): it opens STAFF FOUNDATIONAL without a grant (_utils.js STAFF_OPEN_TOPICS).
-//     Only here, behind the admin check above: no trainee endpoint writes it.
+//     Only here, behind the admin check above: no trainee endpoint writes it. An admin account can't be ticked (400).
 const PASSWORD_RE = /^[\s\S]{8,128}$/;   // as at registration (api/register.js): 8+ characters, any of them
 const USERNAME_RE = /^[A-Za-z0-9_]{3,30}$/;
 const NAME_RE = /^[\p{L}][\p{L}\p{M} .'\-]{0,59}$/u;
@@ -70,6 +70,8 @@ export async function onRequestPost({ request, env }) {
     if (body.isStaff !== undefined) {
         await ensureStaffColumn(db);
         const v = body.isStaff === true || body.isStaff === 1 || body.isStaff === '1' ? 1 : 0;
+        // (as Edit shows it: the box is for Trainee accounts only; an admin already sees and opens everything)
+        if (v === 1 && user.user_type === 'Admin') return json({ success: false, error: "An admin account can't be ticked Staff: Staff is for trainee accounts. An admin already sees and opens everything." }, 400);
         if (v !== (Number(user.is_staff) === 1 ? 1 : 0)) { set.is_staff = v; changed.push(v ? 'staff on' : 'staff off'); }
     }
     if (!changed.length) return json({ success: true, changed: [] });
