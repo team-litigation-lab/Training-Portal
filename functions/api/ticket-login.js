@@ -16,7 +16,7 @@ import { verifyTicket, TOOL_AUDIENCES, traineeAccount } from './verify-ticket.js
 //     no account, more than one, or a pending, rejected, revoked or suspended one: refused, never guessed.
 // Every ticket signs in once (spendTicket below): a copy, from browser history, a shared screen or a forwarded link, can't sign
 // anyone in again inside its 5 minutes.
-// The session is the same as /api/login's (it lasts until 8 hours without activity: SESSION_IDLE_SECONDS; the heartbeat seeded).
+// The session is the same as /api/login's (how long it lasts: idleLimitSeconds; the heartbeat seeded).
 // The Portal session for a course's ticket: { user, cookie } or { status, code, error }. functions/_middleware.js uses it for a
 // simulator page opened with ?ticket= (it signs the trainee in before the page is sent, then drops the ticket from the address).
 // A ticket's first use here: true, and its signature is remembered until well after the ticket has expired (10 minutes: a ticket
