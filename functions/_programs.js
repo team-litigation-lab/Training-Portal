@@ -26,6 +26,7 @@ export const COURSE_PROGRAMS = [
     { topic: 'BOOKKEEPING', id: 'bk', label: 'Bookkeeping Training', prefix: 'bk:' },
     { topic: 'ESTATE PLANNING', id: 'ep', label: 'Estate Planning Law Training', prefix: 'ep:' },
     { topic: 'MASS TORT', id: 'mt', label: 'Mass Tort Training', prefix: 'mt:' },
+    { topic: 'FREE UPSKILL PROGRAMS', id: 'comm', label: 'Communication Mastery Training', prefix: 'comm:' },
     // 🧑‍💼 staff editions (staff: true): the self-paced copies for LSH staff, with nothing a trainer runs (STAFF_TOPICS below)
     { topic: 'STAFF FOUNDATIONAL', id: 'ftstaff', label: 'Foundational Training (Staff)', prefix: 'ftstaff:', staff: true }
 ];

@@ -105,7 +105,7 @@ const server = http.createServer(async (req, res) => {
     };
     await Promise.all([med, chart, care].map(f => f().catch(e => fail(`${f.name}: ${e.message.split('\n').slice(0, 4).join(' ')}`))));
     for (const n of ['Med', 'Chart', 'Care']) { const l = rows.filter(r => r.scenario === 'Nexus ' + n); if (l.length !== 1 || l[0].score !== 100 || l[0].simulator !== 'LSH Devbox') fail(`Nexus ${n}: expected one saved score of 100, got ${JSON.stringify(l.map(r => r.score))}`); }
-    if (SHOTS) { const p = await open(1440); await p.locator('.ghead').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: SHOTS + '/start.png', fullPage: true }); const q = await open(375); for (const h of ['med-sched', 'chart-hub-tolliver', 'care-pt-pratt']) { await q.evaluate(h => { location.hash = h; }, h); await q.waitForTimeout(200); await q.screenshot({ path: `${SHOTS}/phone-${h}.png` }); } }
+    if (SHOTS) { const p = await open(1440); await p.locator('.ghead').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: SHOTS + '/start.png', fullPage: true }); const q = await open(375); for (const h of ['med-sched', 'chart-hub-tolliver', 'care-pt-pratt']) { await q.evaluate(h => { location.hash = h; }, h); await q.waitForTimeout(200); await q.screenshot({ path: `${SHOTS}/phone-${h}.png` }); } }
     await browser.close(); server.close();
     if (failures.length) { console.error('LSH Devbox, medical side:\n - ' + failures.join('\n - ')); process.exit(1); }
     console.log('LSH Devbox, medical side: every page, document, task, role and score passed.');

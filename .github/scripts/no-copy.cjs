@@ -3,7 +3,8 @@
 // box still takes typing and pasting. An Admin (a trainer, also in "view as trainee") and a signed-out visitor keep the page as it was.
 // Checks: the trainee's session restored from /api/me on Email Replies (a page opened in a new tab) and one already in the tab
 // (Simulators); the watermark names the trainee; copy / right-click / dragging lesson text refused (a course's draggable="true" drag still works), typing / paste / copy in the reply box
-// allowed; Log Out takes the watermark away; an Admin's page has no watermark and can copy.
+// allowed; Log Out takes the watermark away; an Admin's page has no watermark and can copy; the Training Survey, answered
+// without a name, never shows a trainee theirs.
 // Usage: node .github/scripts/no-copy.cjs   (from the repository root; needs `npm i playwright`)
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
@@ -120,6 +121,17 @@ const refused = ([sel, type]) => {
     await page.goto(base + '/blueprint.html', { waitUntil: 'load' });
     await page.waitForTimeout(300);
     check(!(await page.evaluate(mark)), 'a signed-out visitor has no watermark');
+    await page.context().close();
+
+    // 5. The Training Survey: a trainee answers it without a name, so theirs is not written across it (and it shows no course material).
+    me = TRAINEE;
+    page = await newPage();
+    await page.goto(base + '/lsh-no-copy.js');
+    await page.evaluate((s) => sessionStorage.setItem('LSH_SESSION_V1', JSON.stringify(s)), TRAINEE);
+    await page.goto(base + '/survey.html', { waitUntil: 'load' });
+    await page.waitForSelector('#ts-nav a', { timeout: 5000 }).catch(() => {});
+    check(await page.locator('#ts-nav', { hasText: 'Training Survey' }).count() === 1, 'the Training Survey opens for a signed-in trainee');
+    check(!(await page.evaluate(mark)), 'the Training Survey has no watermark with the trainee\'s name');
     await page.context().close();
 
     await browser.close(); server.close();
