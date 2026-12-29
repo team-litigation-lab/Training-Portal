@@ -1,12 +1,12 @@
 // LSH Devbox: Nexus Intake, the client intake and marketing system laid out after Lawmatics (see SIMULATORS.md): a dark side menu,
 // a pipeline of people who are not clients yet, intake forms, automations, consultations and campaigns. Its own data sits in S.lw;
-// a lead marked Hired becomes one of the shared matters. It also fits its pages to the window (H.fit), as nexus-record.js does.
+// a lead marked Hired becomes one of the shared matters. Its pages fit the window (H.fit): only its own panes scroll.
 (window.CMS_ADD=window.CMS_ADD||[]).push(H=>{
 const {$,esc,M,money,D,fmt,us,plus,did,save,render,toast,btn,ic,I,na,go,A,F,AREAS,TODAY,tbl,row,finder,nomatch,link,docList,stage,opened,note,conflict,av,hay,dlg,say,P,b,panel,taskList,timerNote,kv,stagePick}=H;
 Object.assign(I,{funnel:'M3 4h18l-7 8v6l-4 2v-8z',mega:'M3 10v4h3l7 4V6L6 10zM16 9a4 4 0 010 6M19 6a8 8 0 010 12',form:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3'});
 // (the window's height minus what sits above and below the replica, so each page fits on one screen and only its own panes scroll)
 H.fit=()=>{const s=$('#lab-sys'),a=s&&s.querySelector('.appw.fit');if(!a)return;const f=document.querySelector('.lsh-footer'),set=v=>s.style.setProperty('--fit',Math.ceil(v)+'px');let v=a.getBoundingClientRect().top+scrollY+(f?f.getBoundingClientRect().height:0);set(v);const o=document.documentElement.scrollHeight-innerHeight;if(o>0&&innerWidth>900)set(v+o)};
-H.AFTER.push(()=>{const a=$('#lab .appw');if(a)a.classList.toggle('fit',['intake','record'].includes($('#lab-sys').dataset.sys));H.fit()});addEventListener('resize',()=>H.fit());
+H.AFTER.push(()=>{const a=$('#lab .appw');if(a)a.classList.toggle('fit',$('#lab-sys').dataset.sys==='intake');H.fit()});addEventListener('resize',()=>H.fit());
 const ago=n=>plus(TODAY,-n),me=()=>H.ME||'You',areas=Object.entries(AREAS).map(([k,a])=>[k,a.n]),atty=Object.values(AREAS).map(a=>a.atty);
 const STG=['New lead','Contacted','Qualified','Consultation scheduled','Consultation held','Engagement sent','Hired'];
 const seed=()=>({n:20,leads:[

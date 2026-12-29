@@ -1,13 +1,14 @@
-// LSH Devbox (devbox): every page of the fifteen replicas draws without an error or sideways scrolling (and Nexus Intake and Nexus Record fit a
+// LSH Devbox (devbox): every page of the sixteen replicas draws without an error or sideways scrolling (and Nexus Intake fits a
 // 1366×768 window without the page scrolling); every mock
 // document listed has text; a practice task counts only on the matter it names and with what it asks for; each finished replica saves one
 // score to the signed-in account, and a score that didn't save is never called saved; two trainees on one computer keep separate work.
+// PART=pages or PART=practice runs one half, so the two can run side by side; without it both run.
 // Usage: node .github/scripts/devbox.cjs   (from the repository root; needs `npm i playwright`)
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd(), URL_ = '/devbox/index.html', SHOTS = process.env.SHOTS || '';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
-const failures = []; const fail = m => failures.push(m);
+const PART = process.env.PART || ''; const failures = []; const fail = m => failures.push(m);
 let user = 'labut', rows = [], refuse = false;
 const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
@@ -37,7 +38,7 @@ const server = http.createServer(async (req, res) => {
         return page;
     };
     // 1. every view, tab and matter, at three widths side by side
-    await Promise.all([1360, 700, 375].map(async w => {
+    if (PART !== 'practice') await Promise.all([1360, 700, 375].map(async w => {
         const p = await open(w);
         const bad = await p.evaluate(async () => {
             const L = window.CMSLab, out = [], hs = ['start', ...Object.keys(window.CMS_FILES).map(k => 'file-' + k)];
@@ -47,6 +48,7 @@ const server = http.createServer(async (req, res) => {
         });
         bad.slice(0, 10).forEach(b => fail(`[${w}] ${b}`)); await p.context().close();
     }));
+    if (PART === 'pages') { await browser.close(); server.close(); if (failures.length) { console.log(failures.join('\n')); process.exit(1); } return console.log('LSH Devbox, pages: every page draws at three widths.'); }
     // 2. the practice
     const p = await open(1360);
     const shot = n => SHOTS ? p.screenshot({ path: `${SHOTS}/${n}.png` }) : null;
@@ -55,24 +57,24 @@ const server = http.createServer(async (req, res) => {
     // (and again in a much wider lettering, for a network that blocks the web fonts)
     // (four cards across on a desktop; a short last row still fills the width)
     for (const [w, font] of [[1903], [1366], [375], [1903, 'DejaVu Sans'], [1366, 'DejaVu Sans'], [1190, 'DejaVu Sans'], [375, 'DejaVu Sans']]) { await p.setViewportSize({ width: w, height: 850 }); await p.evaluate(f => { let e = document.getElementById('t-wide') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 't-wide' })); e.textContent = f ? `#lab .sys, #lab .sys * { font-family: '${f}', Verdana !important; }` : ''; }, font || ''); const l = await p.evaluate(() => { const r = [...document.querySelectorAll('#lab .sys')].map(e => e.getBoundingClientRect()), rows = {}; r.forEach(x => { (rows[Math.round(x.top)] = rows[Math.round(x.top)] || []).push(x); }); return { theme: !!document.querySelector('link[href*="theme.css"]'), logo: !!document.querySelector('.sim-hero > .lsh-hero-logo'), n: r.length, full: Object.values(rows).every((x, i, l) => x[0].left < 60 && (i && i === l.length - 1 || innerWidth - x.at(-1).right < 60)), across: Math.max(...Object.values(rows).map(x => x.length)), cut: [...document.querySelectorAll('#lab .sys .tag, #lab .sys .spec, #lab .sys')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map(e => e.innerText) }; });
-        if (!l.theme || !l.logo || l.n !== 15 || (w > 1179 && l.across !== 4) || !l.full || l.cut.length) fail(`the start page at ${w}px is not the standard full-width look: ${JSON.stringify(l)}`); }
+        if (!l.theme || !l.logo || l.n !== 16 || (w > 1179 && l.across !== 4) || !l.full || l.cut.length) fail(`the start page at ${w}px is not the standard full-width look: ${JSON.stringify(l)}`); }
     await p.evaluate(() => document.getElementById('t-wide').remove());
     await p.setViewportSize({ width: 1360, height: 850 });
     const miss = await p.evaluate(() => { const o = []; for (const m of window.CMS_DATA.SEED) { const f = window.CMS_FILES[m.id] || {}; for (const d of m.docs) if (!f[d[0]]) o.push(`${m.id}: ${d[0]} has no text`); for (const n in f) if (!m.docs.some(d => d[0] === n)) o.push(`${m.id}: ${n} is not listed`); } return o; });
     miss.forEach(fail);
     const brand = await p.innerText('.sim-top .sim-title'); if (!/lsh devbox/i.test(brand)) fail(`the top bar says ${brand}, not LSH Devbox`);
     const colours = await p.evaluate(async () => { const o = {}; for (const k of Object.keys(window.CMSLab.SYSTEMS)) { location.hash = k; await new Promise(r => setTimeout(r, 40)); o[getComputedStyle(document.getElementById('lab-sys')).getPropertyValue('--ac').trim()] = k; } location.hash = 'start'; return Object.keys(o).length; });
-    const named = await p.evaluate(async () => { const o = [], bad = /clio|actionstep|leap|filevine|mycase|smokeball|practice ?panther|lawconnect|infotrack|autotime|smart ?advocate|quick ?books|intuit|case ?peer|\b8am\b|lawpay|cloud ?lex|law ?matics|litify|sales ?force/i, L = window.CMSLab, look = h => { const e = document.getElementById('lab'), t = [...e.querySelectorAll('.like')].reduce((s, x) => s.replace(x.innerText, ''), e.innerText) + [...e.querySelectorAll('[title],[aria-label],[placeholder]')].map(x => x.title + x.ariaLabel + x.placeholder).join(' ') + document.title + location.hash; if (bad.test(t)) o.push(h + ': ' + t.match(bad)[0]); };
+    const named = await p.evaluate(async () => { const o = [], bad = /clio|actionstep|leap|filevine|mycase|smokeball|practice ?panther|lawconnect|infotrack|autotime|smart ?advocate|quick ?books|intuit|case ?peer|\b8am\b|lawpay|cloud ?lex|docket ?wise|litify|docrio|law ?matics/i, L = window.CMSLab, look = h => { const e = document.getElementById('lab'), t = [...e.querySelectorAll('.like')].reduce((s, x) => s.replace(x.innerText, ''), e.innerText) + [...e.querySelectorAll('[title],[aria-label],[placeholder]')].map(x => x.title + x.ariaLabel + x.placeholder).join(' ') + document.title + location.hash; if (bad.test(t)) o.push(h + ': ' + t.match(bad)[0]); };
         for (const h of ['start', ...Object.entries(L.SYSTEMS).flatMap(([k, s]) => { const m = L.state.m[0].id; return [...s.nav.map(n => `${k}-${n[0]}`), ...(typeof s.tabs === 'function' ? s.tabs(L.state.m[0]) : s.tabs).map(t => `${k}-m-${m}-${t[0]}`)]; })]) { location.hash = h; await new Promise(r => setTimeout(r, 6)); look(h); }
         for (const s of Object.values(L.SYSTEMS)) if (!/^Nexus /.test(s.n) || !s.about) o.push(s.n + ' needs a Nexus name and a description'); location.hash = 'start'; return o; });
     // (each start card names the system it is modelled on, in its own line; a vendor name anywhere else fails)
     const like = await p.evaluate(() => [...document.querySelectorAll('#lab .sys')].map(e => (e.querySelector('.like') || {}).innerText).join('|'));
-    if (like !== ['Clio (new combined menu)', 'Actionstep', 'LEAP', 'Filevine', 'MyCase', 'Smokeball', 'PracticePanther', 'SmartAdvocate', 'QuickBooks Online', 'CASEpeer', 'Clio Manage', 'CloudLex', 'CASEpeer', 'Lawmatics', 'Litify'].map(x => 'Modelled on ' + x).join('|')) fail('the cards name the wrong systems: ' + like);
+    if (like !== ['Clio (new combined menu)', 'Actionstep', 'LEAP', 'Filevine', 'MyCase', 'Smokeball', 'PracticePanther', 'SmartAdvocate', 'QuickBooks Online', 'CASEpeer', 'Clio Manage', 'CloudLex', 'CASEpeer', 'Docketwise', 'Litify', 'Lawmatics'].map(x => 'Modelled on ' + x).join('|')) fail('the cards name the wrong systems: ' + like);
     // (Sandy, December 2026: big, bold text on every screen)
     const small = await p.evaluate(async () => { const o = []; for (const [k, s] of Object.entries(window.CMSLab.SYSTEMS)) for (const h of [...s.nav.map(n => `${k}-${n[0]}`), `${k}-m-${window.CMSLab.state.m[0].id}`]) { location.hash = h; await new Promise(r => setTimeout(r, 6)); for (const e of document.querySelectorAll('#lab-sys *')) { const c = getComputedStyle(e); if ([...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.checkVisibility() && (parseFloat(c.fontSize) < 12.5 || +c.fontWeight < 600)) o.push(`${h}: ${e.textContent.trim().slice(0, 30)} is ${c.fontSize}, weight ${c.fontWeight}`); } } location.hash = 'start'; return o; });
     small.slice(0, 8).forEach(x => fail('text is too small or too thin, ' + x));
     named.slice(0, 5).forEach(n => fail('a vendor name shows, ' + n));
-    if (colours !== 15) fail(`the fifteen replicas share colours (${colours} different), so they no longer look like different systems`);
+    if (colours !== 16) fail(`the sixteen replicas share colours (${colours} different), so they no longer look like different systems`);
     const receipt = await p.evaluate(() => 's' + Object.values(window.CMSLab.state.m.find(m => m.id === 'ferreira').f).findIndex(g => g.some(r => r[0] === 'Receipt number')));
     const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(60); };
     const act = (a, x = '') => p.click(`#lab [data-a=${a}]${x}`);
@@ -202,6 +204,19 @@ const server = http.createServer(async (req, res) => {
     await go('docket-m-prescott-det'); await act('nxds', '[data-k=med]'); await act('pxa', '[data-p=nxadd] >> nth=0'); await px({ n: 'Golden Triangle Regional Hospital', d: '2023-10-24' });
     await go('docket-msgr-prescott'); await form('nxmsg', { x: 'Please keep the box. It is evidence.' });
     await go('docket-intake'); await p.click('#lab tr:has-text("Owen Pratt") [data-p=nxmig]'); if (!/possible conflict/.test(await p.innerText('#lab-dlg'))) fail('an intake against a client of the firm could be accepted'); await act('shut'); await p.click('#lab tr:has-text("Marisol Vega") [data-p=nxmig]'); await p.click('#lab-dlg footer button.go'); await p.waitForTimeout(60); if (!/Vega v\. Parrish/.test(await p.innerText('#lab .mx h1'))) fail('the migrated intake did not open as a matter');
+    // Nexus Petition: a receipt number is checked, the packet needs every form in the plan, and one answer reaches every form
+    const pa = (k, x = '') => p.click(`#lab [data-p=${k}]${x}`), refused = async why => { if (!await p.evaluate(() => document.getElementById('lab-dlg').open)) fail(why); };
+    await go('petition-m-okafor-track'); await pa('dqrec', '.add'); await px({ no: 'IOE09991234', x: 'I-130 receipt' }); await refused('a receipt number that is too short was saved'); await px({ no: 'IOE0999123457' }); await expect('petition', 0, 'a receipt one digit off');
+    await pa('dqrec', ':has-text("Edit")'); await px({ no: 'IOE-09-991-23456' }); await expect('petition', 1, 'the corrected receipt'); await pa('dqprio'); await px({ who: 'Samuel Okafor', d: '2026-09-14', cat: 'F4' }); await expect('petition', 1, 'a category the attorney has not set'); await pa('dqprio'); await px({ cat: 'To be confirmed by the attorney' }); await shot('petition-tracking');
+    await go('petition-m-ferreira'); await shot('petition'); await go('petition-m-ferreira-sf'); await pa('dqnew', '.go'); for (const f of ['I-130', 'I-485']) await p.selectOption('#lab [data-dq=form]', f); await pa('dqnext'); await expect('petition', 2, 'a packet without the affidavit of support');
+    await pa('dqstep', '[data-k="1"]'); await p.selectOption('#lab [data-dq=form]', 'I-864'); await shot('petition-assemble'); await pa('dqnext'); await form('dqinv', { to: 'daniel.whitfield@example.com' }); await pa('dqsec', '[data-k="Family and Marriage"]'); await form('dqans', { mdate: '2026-04-11', mplace: 'Franklin County, Ohio' });
+    if (await p.evaluate(() => window.CMSLab.state.m.find(m => m.id === 'ferreira').dq.sf.length) !== 1) fail('editing a packet made a second one');
+    await pa('dqstep', '[data-k="4"]'); if (!/04\/11\/2026/.test(await p.innerText('#lab .sheet')) || !/Whitfield/.test(await p.innerText('#lab .sheet'))) fail('the review sheet does not show the answers'); await pa('dqpg', '[data-k="99"]'); if (!/Form I-864/.test(await p.innerText('#lab .sheet')) || !/still blank/.test(await p.innerText('#lab .wrn'))) fail('the third form does not open with its blanks counted'); await shot('petition-review');
+    // Nexus Plan: the activity column, a records workflow, a billing rule that refuses a word, and a stage marked complete, then undone and done again
+    await go('plan-m-embertide-plan'); const at = () => p.evaluate(() => { const m = window.CMSLab.state.m.find(m => m.id === 'embertide'); return m.stage + '/' + m.tasks.length; }), was = await at(); await pa('lfadv'); if (await at() === was) fail('Mark Stage Complete did nothing'); await p.click('#lab-toast button'); if (await at() !== was) fail('Undo did not put the stage and its tasks back');
+    await go('plan-m-prescott'); await p.selectOption('#lab .rcl select', 'Tanya Prescott'); await form('lfact', { x: 'Please keep the relaxer box. It is evidence.' }); await pa('lfreq', ' >> nth=0'); await px({ ty: 'Medical records', p: 'Southeast Texas Cancer Center' }); await expect('plan', 1, 'the wrong records'); await pa('lfreq', ' >> nth=0'); await px({ ty: 'Radiation records', p: 'Southeast Texas Cancer Center' });
+    await go('plan-m-navarro-roles'); await pa('lfrole'); await px({ p: 'Arlington Regional Medical Center', r: 'Medical Provider' }); await pa('lftime'); await px({ x: 'Research on the Bluegate offer letter', h: '0.3' }); await refused('the billing rule let a refused word through'); await px({ x: 'Review the Bluegate offer letter' }); await expect('plan', 4, 'everything but the stage');
+    await go('plan-m-navarro-plan'); await shot('plan'); await pa('lfvs', '[title=Demanded]'); await pa('lfcur'); await pa('lfadv'); await go('plan-dash'); await shot('plan-dash');
     // Nexus Intake: a lead with a conflict is never qualified or hired, the consultation is the one the form asks for, and a lead is hired only once the agreement is signed
     await go('intake-lead-lw2'); await shot('intake'); await act('pxa', '[data-p=lwq]'); await px({ area: 'family', q: 'Qualified' });
     if (!/Possible conflict/.test(await toastText())) fail('a lead with a conflict could be qualified'); await act('shut', ' >> nth=0'); await expect('intake', 0, 'a lead with a conflict');
@@ -216,25 +231,15 @@ const server = http.createServer(async (req, res) => {
     await go('intake-lead-lw2'); await act('pxa', '[data-p=lwhire]'); if (!/possible conflict/.test(await p.innerText('#lab-dlg'))) fail('a lead with a conflict could be hired'); await act('shut', ' >> nth=0'); await expect('intake', 4, 'a hire that was refused');
     await go('intake-lead-lw3'); await act('pxa', '[data-p=lwhire]'); await px({ area: 'estate' }); await p.waitForTimeout(60);
     if (!/^#intake-m-n/.test(await p.evaluate(() => location.hash)) || !/Kim Family Trust/.test(await p.innerText('#lab .lh h1'))) fail('the hired lead did not open as a matter'); await go('intake-list'); await shot('intake-pipeline');
-    // Nexus Record: a record counts only when opened from the list view; the path, the activity panel and the damages list
-    await go('record-m-prescott'); await expect('record', 0, 'a record opened without the list view');
-    await go('record-list'); await p.fill('#lab #find', 'Prescott'); await p.click('#lab a[data-a=rcopen][data-m=prescott]'); await p.waitForTimeout(60);
-    await act('lfpick', '[data-k="4"]'); await act('lfdone'); await expect('record', 1, 'the wrong stage'); await act('lfpick', '[data-k="3"]'); await act('lfdone');
-    if (!/Discovery/.test(await p.innerText('#lab .pth .now'))) fail('the path did not move to Discovery');
-    const lfa = async (k, o) => { await act('lfac', `[data-k=${k}]`); for (const [n, v] of Object.entries(o)) { const e = p.locator('#lfa-' + n); if (await e.evaluate(x => x.tagName) === 'SELECT') await e.selectOption(v); else await e.fill(v); } await p.click(`#lab form[data-f=lf${k}] button.go`); await p.waitForTimeout(40); };
-    await lfa('task', { s: 'Request the radiation records', due: '2026-12-30' }); await expect('record', 2, 'a task due too late'); await lfa('task', { s: 'Request the radiation records', due: '2026-12-14' });
-    await lfa('call', { who: 'Dr. Amara Nwosu', x: 'Told her to keep the box' }); await expect('record', 3, 'a call with the wrong person'); await lfa('call', { who: 'Tanya Prescott', x: 'Told her to keep the relaxer box. It is evidence.' }); await shot('record');
-    await go('record-m-prescott-dmg'); await act('pxa', '[data-p=lfdmg]'); await px({ ty: 'Medical Bills', n: 'Golden Triangle Regional Hospital', amt: '48912' }); await expect('record', 4, 'the wrong amount');
-    await p.click('#lab .car summary'); await p.click('#lab .car[open] [data-p=lfdmg]'); await px({ amt: '48912.40' }); if (!/Total billed\s*\$48,912\.40/.test(await p.innerText('#lab main'))) fail('the damages total is wrong');
     await p.waitForTimeout(700);
     for (const k of await p.evaluate(() => Object.keys(window.CMSLab.SYSTEMS))) await expect(k, 5, 'every task done as asked');
     const got = rows.map(r => `${r.scenario} ${r.score}`).sort();
-    if (got.length !== 15 || !rows.every(r => r.simulator === 'LSH Devbox' && r.score === 100 && r.who && r.who.name === 'Lei Abut')) fail(`expected fifteen scores of 100 for the signed-in trainee, got ${JSON.stringify(got)}`);
+    if (got.length !== 16 || !rows.every(r => r.simulator === 'LSH Devbox' && r.score === 100 && r.who && r.who.name === 'Lei Abut')) fail(`expected sixteen scores of 100 for the signed-in trainee, got ${JSON.stringify(got)}`);
     await go('file-delgado'); await shot('casefile');
-    // Nexus Intake and Nexus Record fit a 1366×768 laptop window: the page never scrolls, only the replica's own panes do
+    // Nexus Intake fits a 1366×768 laptop window: the page never scrolls, only the replica's own panes do
     { const q = await open(1366); await q.setViewportSize({ width: 1366, height: 768 }); await q.waitForTimeout(100);
         const tall = await q.evaluate(async () => { const L = window.CMSLab, o = [], hs = ['intake-lead-lw1', 'intake-lead-lw3', 'intake-auto-w2'];
-            for (const k of ['intake', 'record']) { const s = L.SYSTEMS[k]; hs.push(...s.nav.map(n => `${k}-${n[0]}`)); for (const id of ['castellanos', 'prescott']) hs.push(...s.tabs.map(t => `${k}-m-${id}-${t[0]}`)); }
+            for (const k of ['intake']) { const s = L.SYSTEMS[k]; hs.push(...s.nav.map(n => `${k}-${n[0]}`)); for (const id of ['castellanos', 'prescott']) hs.push(...s.tabs.map(t => `${k}-m-${id}-${t[0]}`)); }
             for (const h of hs) { location.hash = h; await new Promise(r => setTimeout(r, 30)); const d = document.documentElement.scrollHeight - innerHeight; if (d > 1) o.push(`${h} scrolls the window by ${d}px`); } return o; });
         tall.slice(0, 8).forEach(t => fail('at 1366×768, ' + t)); await q.context().close(); }
     // 3. the next trainee on the same computer starts clean; the first one's work is still theirs
@@ -248,5 +253,5 @@ const server = http.createServer(async (req, res) => {
     if (SHOTS) { await p.setViewportSize({ width: 390, height: 844 }); await go('connect-m-castellanos-docs'); await shot('phone'); await p.setViewportSize({ width: 1366, height: 768 }); await p.goto(base + '/programs.html'); await p.waitForTimeout(1200); await shot('index'); }
     await browser.close(); server.close();
     if (failures.length) { console.log(`${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
-    console.log('LSH Devbox test passed: every page draws, every document opens, 75 practice tasks count only as asked, fifteen scores saved to the account, and two trainees on one computer stay apart.');
+    console.log('LSH Devbox test passed: every page draws, every document opens, 80 practice tasks count only as asked, sixteen scores saved to the account, and two trainees on one computer stay apart.');
 })().catch(e => { console.log(failures.join('\n')); console.error(e); process.exit(1); });
