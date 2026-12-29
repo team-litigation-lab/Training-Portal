@@ -112,7 +112,7 @@ globalThis.fetch = async (url, init) => { sent.push({ url: String(url), body: JS
 await sc.onRequestGet({ request: new Request('https://x/api/sso-check', { headers: { cookie: `lsh_session=${admin}` } }), env });
 globalThis.fetch = realFetch;
 for (const [key, url] of Object.entries(launch.SSO_PROGRAMS)) {
-    const s = sent.find((x) => x.url === url + 'api/auth/portal');
+    const s = sent.find((x) => x.url === url + 'api/auth/portal' && x.body.p === key);   // a staff edition shares its course's address
     if (!s || s.body.r !== 's' || s.body.p !== key) fail(`the Sign-in check's ticket for ${key} should name it: ${JSON.stringify(s)}`);
 }
 

@@ -39,13 +39,15 @@ export function courseTraineeId(first, last, batch) {
 export function personKeyOf(name, batch) {
     return courseTraineeId(String(name || '').replace(/\s+/g, ' ').trim(), '', canonicalBatch(batch) || String(batch || '').trim());
 }
-// 🧑‍💼 Foundational has a staff edition (staffcle, ftstaff:) on the same simulators and phone lines, which report as FT.
-// Someone with a record in the staff edition is staff taking it (an admin grants it), so their FT results go there; everyone else's
-// go to the trainee course as they always did. Given one id, or every form of one.
-export async function ftHome(kv, ids) {
-    for (const id of [].concat(ids)) for (const kind of ['trainee', 'trainee-alias', 'merged']) if (await kv.get(`ftstaff:${kind}:${id}`)) return 'ftstaff:';
-    return 'ft:';
+// 🧑‍💼 These courses have a staff edition (<prefix>staff:) on the same simulators and phone lines, which report as FT, CM, PD or EA.
+// Someone with a record in a staff edition is staff taking it (an admin grants it), so their results there go to it; everyone else's
+// go to the trainee course as they always did. home: the trainee course's prefix. Given one id, or every form of one.
+export async function courseHome(kv, ids, home) {
+    const staff = (home || 'eapa:').replace(':', 'staff:');
+    for (const id of [].concat(ids)) for (const kind of ['trainee', 'trainee-alias', 'merged']) if (await kv.get(`${staff}${kind}:${id}`)) return staff;
+    return home;
 }
+export const ftHome = (kv, ids) => courseHome(kv, ids, 'ft:');
 // Where a call counts in its course: a Standard Training call by its lesson, the others by their line.
 export const courseSlot = (call) => call.program === 'FT' && call.lesson ? `lesson${call.lesson}` : `line:${call.line}`;
 export function addCall(record, traineeId, call) {
@@ -105,7 +107,7 @@ export async function onRequestPost({ request, env }) {
     let course = null;
     if (env.COURSE_KV) {
         let id = courseTraineeId(first, last, batch);
-        const prefix = call.program === 'FT' ? await ftHome(env.COURSE_KV, id) : COURSES[call.program].prefix;
+        const prefix = await courseHome(env.COURSE_KV, id, COURSES[call.program].prefix);
         // a trainee whose record a course kept under an earlier id (EA / PA's linked record, a Batch ID change: every course
         // writes <prefix>trainee-alias:<new id> = <kept id>) gets the result on that record
         // (only when the course has no record under the id itself: a record of that id is always theirs)

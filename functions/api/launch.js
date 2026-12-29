@@ -51,7 +51,26 @@ export const SSO_PROGRAMS = {
     // (Communication Mastery, Free Upskill: eleven lessons on the standard LSH course engine, its decks embedded from Canva: Portal sign-in, records in the shared course KV under comm:)
     'FREE UPSKILL PROGRAMS': 'https://communicationsmastery.legalsupporthelp.workers.dev/',
     // (the staff edition of Standard Foundational Training, self-paced: the staffcle repo, records under ftstaff:)
-    'STAFF FOUNDATIONAL': 'https://staffcle.legalsupporthelp.workers.dev/'
+    'STAFF FOUNDATIONAL': 'https://staffcle.legalsupporthelp.workers.dev/',
+    // (the other staff editions are the course's own site: the ticket's STAFF topic opens it self-paced, on the staff's own records
+    // under <prefix>staff:, js/lsh-staff.js and editionEnv in each course's worker.js),
+    'STAFF BUSINESS LAW': 'https://businesslawtraining.legalsupporthelp.workers.dev/',
+    'STAFF ESTATE PLANNING': 'https://estateplanninglawtraining.legalsupporthelp.workers.dev/',
+    'STAFF FAMILY LAW': 'https://familylawtraining.legalsupporthelp.workers.dev/',
+    'STAFF MASS TORT': 'https://masstorttraining.legalsupporthelp.workers.dev/',
+    'STAFF REAL ESTATE LAW': 'https://realestatelawtraining.legalsupporthelp.workers.dev/',
+    'STAFF HEALTH SUBRO': 'https://healthsubrotraining.legalsupporthelp.workers.dev/',
+    'STAFF LIEN NEGOTIATION': 'https://liennegotiatortraining.legalsupporthelp.workers.dev/',
+    'STAFF LIEN VERIFICATION': 'https://lienverificationtraining.legalsupporthelp.workers.dev/',
+    'STAFF SETTLEMENTS CLOSING': 'https://closingspecialisttraining.legalsupporthelp.workers.dev/',
+    'STAFF BOOKKEEPING': 'https://bookkeepingtraining.legalsupporthelp.workers.dev/',
+    'STAFF FREE UPSKILL PROGRAMS': 'https://communicationsmastery.legalsupporthelp.workers.dev/',
+    'STAFF EA  PA TRAINING-OUTSOURCED MANP': 'https://ea-pa-training.legalsupporthelp.workers.dev/',
+    'STAFF CM TRAINING': 'https://case-management-training.legalsupporthelp.workers.dev/',
+    'STAFF PROPERTY DAMAGE': 'https://propertydamageclaimstraining.legalsupporthelp.workers.dev/',
+    'STAFF MEDSUM AND DEMAND': 'https://medsumanddemandtraining.legalsupporthelp.workers.dev/',
+    'STAFF INTELLECTUAL PROPERTY LAW': 'https://intellectualpropertylawtraining.legalsupporthelp.workers.dev/',
+    'STAFF IMMIGRATION LAW': 'https://immigrationlawtraining.legalsupporthelp.workers.dev/'
 };
 // Shared tools that aren't programs: any signed-in, approved person opens them (no program access to request).
 // ringchannel is LSH Ring Channel (the lshringchannel repo), the VOIP phone for trainer-led mock calls and the home of the

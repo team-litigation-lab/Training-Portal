@@ -28,7 +28,24 @@ export const COURSE_PROGRAMS = [
     { topic: 'MASS TORT', id: 'mt', label: 'Mass Tort Training', prefix: 'mt:' },
     { topic: 'FREE UPSKILL PROGRAMS', id: 'comm', label: 'Communication Mastery Training', prefix: 'comm:' },
     // 🧑‍💼 staff editions (staff: true): the self-paced copies for LSH staff, with nothing a trainer runs (STAFF_TOPICS below)
-    { topic: 'STAFF FOUNDATIONAL', id: 'ftstaff', label: 'Foundational Training (Staff)', prefix: 'ftstaff:', staff: true }
+    { topic: 'STAFF FOUNDATIONAL', id: 'ftstaff', label: 'Foundational Training (Staff)', prefix: 'ftstaff:', staff: true },
+    { topic: 'STAFF BUSINESS LAW', id: 'blstaff', label: 'Business Law Training (Staff)', prefix: 'blstaff:', staff: true },
+    { topic: 'STAFF ESTATE PLANNING', id: 'epstaff', label: 'Estate Planning Law Training (Staff)', prefix: 'epstaff:', staff: true },
+    { topic: 'STAFF FAMILY LAW', id: 'flstaff', label: 'Family Law Training (Staff)', prefix: 'flstaff:', staff: true },
+    { topic: 'STAFF MASS TORT', id: 'mtstaff', label: 'Mass Tort Training (Staff)', prefix: 'mtstaff:', staff: true },
+    { topic: 'STAFF REAL ESTATE LAW', id: 'restaff', label: 'Real Estate Law Training (Staff)', prefix: 'restaff:', staff: true },
+    { topic: 'STAFF HEALTH SUBRO', id: 'hsstaff', label: 'Health Subrogation Training (Staff)', prefix: 'hsstaff:', staff: true },
+    { topic: 'STAFF LIEN NEGOTIATION', id: 'lnstaff', label: 'Lien Negotiator Training (Staff)', prefix: 'lnstaff:', staff: true },
+    { topic: 'STAFF LIEN VERIFICATION', id: 'lvstaff', label: 'Lien Verification Training (Staff)', prefix: 'lvstaff:', staff: true },
+    { topic: 'STAFF SETTLEMENTS CLOSING', id: 'csstaff', label: 'Settlement and Liens Specialist Training (Staff)', prefix: 'csstaff:', staff: true },
+    { topic: 'STAFF BOOKKEEPING', id: 'bkstaff', label: 'Bookkeeping Training (Staff)', prefix: 'bkstaff:', staff: true },
+    { topic: 'STAFF FREE UPSKILL PROGRAMS', id: 'commstaff', label: 'Communication Mastery Training (Staff)', prefix: 'commstaff:', staff: true },
+    { topic: 'STAFF EA  PA TRAINING-OUTSOURCED MANP', id: 'eapastaff', label: 'EA / PA Training (Staff)', prefix: 'eapastaff:', staff: true },
+    { topic: 'STAFF CM TRAINING', id: 'cmstaff', label: 'Case Management Training (Staff)', prefix: 'cmstaff:', staff: true },
+    { topic: 'STAFF PROPERTY DAMAGE', id: 'pdstaff', label: 'PD Claims Training (Staff)', prefix: 'pdstaff:', staff: true },
+    { topic: 'STAFF MEDSUM AND DEMAND', id: 'mdstaff', label: 'Medsum & Demand Training (Staff)', prefix: 'mdstaff:', staff: true },
+    { topic: 'STAFF INTELLECTUAL PROPERTY LAW', id: 'ipstaff', label: 'Intellectual Property Law Training (Staff)', prefix: 'ipstaff:', staff: true },
+    { topic: 'STAFF IMMIGRATION LAW', id: 'ilstaff', label: 'Immigration Law Training (Staff)', prefix: 'ilstaff:', staff: true }
 ];
 // The staff editions' topics. They aren't in topics_seed.sql: /api/topics adds a missing one to the topics table the first time
 // an admin opens it. Only admins, and people an admin has granted one, are sent it: a trainee never sees it and can't request it.
