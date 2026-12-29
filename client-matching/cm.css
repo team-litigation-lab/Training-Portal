@@ -1,17 +1,13 @@
-/* 🎙 Client Matching Essentials: what its three pages share (slides, questions, mock interview) */
-body { background: var(--navy); }
+/* 🎙 Client Matching Essentials: what its three pages share (slides, questions, mock interview). The look itself is the Portal's
+   standard page (sim.css + theme.css: .sim-top, .sim-hero, .sim-card, .sim-btn); this file only adds the tabs and small fixes. */
 html, body { overflow-x: clip; }
-.cm-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; border-bottom: 1px solid rgba(255,255,255,.22); }
-.cm-tabs a { padding: 10px 14px; color: rgba(255,255,255,.82); font-weight: 700; font-size: 15px; text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
-.cm-tabs a:hover { color: #fff; }
-.cm-tabs a[aria-current="page"] { color: #fff; border-bottom-color: var(--orange); }
-.cm-tabs a:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
-.cm-head { color: #fff; margin: 0 0 14px; }
-.cm-head h1 { margin: 0; font-size: clamp(20px, 2.4vw, 28px); font-weight: 900; }
-.cm-head p { margin: 4px 0 0; color: rgba(255,255,255,.75); font-size: 15px; line-height: 1.5; max-width: 75ch; }
-.cm-btn { font: inherit; font-weight: 700; font-size: 15px; min-height: 44px; padding: 9px 18px; border-radius: 8px; border: 1px solid #94a3b8; background: #fff; color: var(--navy-deep); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-.cm-btn.main { background: var(--orange); border-color: var(--orange); }
-.cm-btn:disabled { opacity: .45; cursor: default; }
-.cm-btn:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.sim-wrap { color: #1e293b; }
+.cm-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; border-bottom: 2px solid #fff; }
+.cm-tabs a { padding: 10px 14px; color: #1e293b; font-weight: 800; font-size: 15px; text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.cm-tabs a:hover, .cm-tabs a[aria-current="page"] { color: var(--navy); border-bottom-color: var(--orange); }
+.cm-tabs a:focus-visible, .sim-btn:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+.sim-wrap .sim-btn { min-height: 42px; font-size: 14px; padding: 9px 20px; }
+.sim-btn[hidden] { display: none; }
+.sim-wrap .sim-card:hover { transform: none; }   /* (panels to read and work in, not links) */
+.sim-wrap .sim-hero p { font-size: 16px; }
 @media (max-width: 620px) { .cm-tabs a { padding: 9px 8px; font-size: 14px; } }
-.cm-btn[hidden] { display: none; }

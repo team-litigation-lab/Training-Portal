@@ -14,28 +14,28 @@
 <!-- 🎙 Client Matching Essentials Track: common client interview questions by legal role (questions-data.js). #intake opens a role.
      Signed-in people only (functions/_middleware.js PROTECTED). Nothing is saved. -->
 <style>
-    .cq { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 22px; align-items: start; }
-    .cq-roles { display: grid; gap: 2px; }
-    .cq-roles button { font: inherit; font-size: 15px; font-weight: 600; text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: rgba(255,255,255,.88); cursor: pointer; }
-    .cq-roles button:hover { background: rgba(255,255,255,.09); }
-    .cq-roles button[aria-current="true"] { background: var(--orange); color: var(--navy-deep); font-weight: 800; }
-    .cq-roles button:focus-visible { outline: 3px solid #fff; outline-offset: -1px; }
+    .cq { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .cq-roles { display: grid; gap: 2px; padding: 12px; }
+    .cq-roles button { font: inherit; font-size: 15px; font-weight: 600; text-align: left; padding: 9px 12px; border: 0; border-radius: 10px; background: transparent; color: #1e293b; cursor: pointer; }
+    .cq-roles button:hover { background: rgba(15,33,72,.08); }
+    .cq-roles button[aria-current="true"] { background: var(--navy); color: #f5c451; font-weight: 800; }
+    .cq-roles button:focus-visible { outline: 3px solid var(--navy); outline-offset: 1px; }
     .cq-pick { display: none; }
-    .cq-main { background: #fff; color: #1e293b; border-radius: 10px; padding: 22px 26px; min-width: 0; }
+    .cq-main { padding: 24px 28px; min-width: 0; }
     .cq-top { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-    .cq-top h2 { margin: 0; font-size: 22px; font-weight: 800; color: var(--navy-deep); }
-    .cq-main > p { margin: 0 0 14px; font-size: 16px; line-height: 1.55; max-width: 70ch; }
-    .cq-main details { border-top: 1px solid #dbe2ea; }
+    .cq-top h2 { margin: 0; font-size: 23px; font-weight: 800; color: var(--navy-deep); }
+    .cq-main > p { margin: 0 0 14px; font-size: 16px; line-height: 1.55; }
+    .cq-main details { border-top: 1px solid #b6c2d1; }
     .cq-main summary { padding: 14px 4px; font-size: 17px; font-weight: 700; line-height: 1.4; color: var(--navy-deep); cursor: pointer; }
-    .cq-main summary:focus-visible { outline: 3px solid var(--orange); outline-offset: -2px; }
-    .cq-a { padding: 0 4px 18px 22px; max-width: 72ch; font-size: 16px; line-height: 1.6; }
-    .cq-a h3 { margin: 12px 0 2px; font-size: 14px; font-weight: 800; color: #9a3412; }
-    .cq-a p, .cq-a ul { margin: 0; } .cq-a ul { padding-left: 20px; }
+    .cq-main summary:focus-visible { outline: 3px solid var(--navy); outline-offset: -2px; }
+    .cq-a { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 36px; padding: 0 4px 20px 22px; font-size: 16px; line-height: 1.6; }
+    .cq-a h3 { margin: 6px 0 2px; font-size: 14px; font-weight: 800; color: #9a3412; }
+    .cq-a p, .cq-a ul { margin: 0 0 8px; } .cq-a ul { padding-left: 20px; }
     @media (max-width: 860px) {
-        .cq { grid-template-columns: minmax(0, 1fr); gap: 14px; } .cq-roles { display: none; }
-        .cq-pick { display: block; color: #fff; font-weight: 700; font-size: 15px !important; text-transform: none; letter-spacing: normal; }
-        .cq-pick select { display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 16px; padding: 11px; border-radius: 8px; border: 1px solid #94a3b8; background: #fff; color: #1e293b; }
-        .cq-main { padding: 18px 16px; } .cq-a { padding-left: 4px; }
+        .cq { grid-template-columns: minmax(0, 1fr); } .cq .cq-roles { display: none; }
+        .cq .cq-pick { display: block; margin: 0; color: #1e293b; font-weight: 800; font-size: 15px !important; text-transform: none; letter-spacing: normal; }
+        .cq-pick select { display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 16px; padding: 11px; border-radius: 10px; border: 1px solid #94a3b8; background: #fff; color: #1e293b; }
+        .cq-main { padding: 18px 16px; } .cq-a { grid-template-columns: minmax(0, 1fr); padding-left: 4px; }
     }
 </style>
 <script src="/portal-nav.js"></script>
@@ -44,18 +44,18 @@
 <script src="/client-matching/questions-data.js"></script>
 <link rel="stylesheet" href="/theme.css">
 </head>
-<body class="portal-bg-dark">
+<body>
 <div class="sim-top">
-    <a class="sim-brand" href="/programs.html"><img src="/lsh-logo-dark.svg" alt="Legal Support Help" width="75" height="46"><span>LSH Nexus<small>Client Matching Essentials</small></span></a>
+    <a class="sim-brand" href="/programs.html"><img src="/lsh-logo-dark.svg" alt="Legal Support Help" width="75" height="46"><span class="sim-title">🎙 Client Matching</span></a>
     <div class="sim-nav" id="cm-nav"></div>
 </div>
 <div class="sim-wrap">
+    <section class="sim-hero"><div class="eyebrow">Client Matching Essentials</div><h1>💬 Interview Questions by Role</h1><p>Say your own answer out loud first, then open the question to compare. Use the talking points as your framework; don’t memorize the sample.</p></section>
     <nav class="cm-tabs" aria-label="Client Matching Essentials"><a href="/client-matching/">Slides</a><a href="/client-matching/questions.html" aria-current="page">Interview Questions</a><a href="/client-matching/mock.html">Mock Interview</a></nav>
-    <header class="cm-head"><h1>Common Interview Questions by Role</h1><p>Say your own answer out loud first, then open the question to compare. Use the talking points as your framework; don’t memorize the sample.</p></header>
     <div class="cq">
-        <nav class="cq-roles" id="cq-roles" aria-label="Roles"></nav>
+        <nav class="sim-card cq-roles" id="cq-roles" aria-label="Roles"></nav>
         <label class="cq-pick">Role<select id="cq-pick"></select></label>
-        <section class="cq-main" id="cq-main" aria-live="polite"></section>
+        <section class="sim-card cq-main" id="cq-main" aria-live="polite"></section>
     </div>
 </div>
 <script>
@@ -79,11 +79,11 @@
         const r = all.find(x => x.id === id) || all[0];
         document.querySelectorAll('#cq-roles button').forEach(b => b.setAttribute('aria-current', String(b.dataset.role === r.id)));
         $('cq-pick').value = r.id;
-        $('cq-main').innerHTML = `<div class="cq-top"><h2>${esc(r.name)}</h2><a class="cm-btn main" href="/client-matching/mock.html${r === all[0] ? '' : '?role=' + r.id}">Practice in a mock interview</a></div>
+        $('cq-main').innerHTML = `<div class="cq-top"><h2>${esc(r.name)}</h2><a class="sim-btn orange" href="/client-matching/mock.html${r === all[0] ? '' : '?role=' + r.id}">Practice in a mock interview</a></div>
             <p>${esc(r.about)}</p>` + r.qs.map(([q, want, points, sample]) => `<details><summary>${esc(q)}</summary><div class="cq-a">
-            <h3>What the client is listening for</h3><p>${esc(want)}</p>
-            <h3>Talking points</h3><ul>${points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
-            <h3>Sample answer</h3><p>${esc(sample)}</p></div></details>`).join('');
+            <div><h3>What the client is listening for</h3><p>${esc(want)}</p>
+            <h3>Talking points</h3><ul>${points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
+            <div><h3>Sample answer</h3><p>${esc(sample)}</p></div></div></details>`).join('');
         history.replaceState(null, '', '#' + r.id);
     }
     $('cq-roles').onclick = (ev) => { const b = ev.target.closest('[data-role]'); if (b) show(b.dataset.role); };

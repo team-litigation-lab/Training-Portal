@@ -114,19 +114,22 @@
         buttons();
     }
 
+    // the page's banner: what the interview is, then the firm, then the feedback
+    function banner(h, p) { document.querySelector('.sim-hero h1').textContent = h; document.querySelector('.sim-hero p').textContent = p; }
+
     // ---- setup ----------------------------------------------------------------------------------------------------------
     function setup() {
         S.phase = 'setup';
+        banner('🎥 Mock Client Interview', 'Practice a live interview with an AI client. Answer out loud or by typing, then get a score and specific feedback.');
         const role = S.role || (D.roles.find(r => r.id === new URLSearchParams(location.search).get('role')) || D.roles[0]).id;
-        $('mk').innerHTML = `<header class="cm-head"><h1>Mock Client Interview</h1><p>Practice a live interview with an AI client. Answer out loud or by typing, then get a score and specific feedback.</p></header>
-        <form class="mk-card" id="mk-form"><div class="mk-setup">
+        $('mk').innerHTML = `<form class="sim-card mk-card" id="mk-form"><div class="mk-setup">
             <fieldset><legend>Who interviews you</legend>${Object.entries(FORMATS).map(([k, f]) => `<label class="mk-opt"><input type="radio" name="format" value="${k}" ${k === (S.format || 'warm') ? 'checked' : ''}><span><b>${f.name}</b>${f.note}</span></label>`).join('')}</fieldset>
             <div><label class="mk-field">Role you’re interviewing for<select name="role">${D.roles.map(r => `<option value="${r.id}" ${r.id === role ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
             <label class="mk-field" style="display:block;margin-top:18px">Length<select name="length">${Object.entries(LENGTHS).map(([k, n]) => `<option value="${k}" ${+k === (S.length || 8) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
             <label class="mk-opt" style="margin-top:18px"><input type="checkbox" name="sound" ${S.sound === false || !synth ? '' : 'checked'} ${synth ? '' : 'disabled'}><span><b>Interviewers speak out loud</b>Use a headset, as you would in the real interview.</span></label>
             <label class="mk-opt"><input type="checkbox" name="captions" ${S.captions === false ? '' : 'checked'}><span><b>Show the conversation as text</b>Turn it off to practice listening.</span></label></div>
         </div>
-        <div class="mk-go"><button class="cm-btn main" type="submit">Join the interview</button><p class="mk-note">${Rec ? 'When you use the microphone, your browser may send the audio to its maker (Google, for Chrome) to turn it into text.' : 'This browser can’t turn speech into text, so you’ll type your answers. Chrome or Edge on a computer lets you speak.'} Your answers go to the Portal’s AI. Your score and its summary are saved with your simulator results, where trainers can see them; the conversation isn’t.</p></div></form>`;
+        <div class="mk-go"><button class="sim-btn orange" type="submit">Join the interview</button><p class="mk-note">${Rec ? 'When you use the microphone, your browser may send the audio to its maker (Google, for Chrome) to turn it into text.' : 'This browser can’t turn speech into text, so you’ll type your answers. Chrome or Edge on a computer lets you speak.'} Your answers go to the Portal’s AI. Your score and its summary are saved with your simulator results, where trainers can see them; the conversation isn’t.</p></div></form>`;
         $('mk-form').onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target); start(f.get('role'), f.get('format'), +f.get('length'), !!f.get('sound'), !!f.get('captions')); };
         Sim.label('Mock Interview · Setup');
     }
@@ -139,18 +142,18 @@
         const nOwn = Math.min(r.qs.length, Math.ceil((length - 2) * 0.6)), nCommon = length - 2 - nOwn;
         const plan = shuffle(shuffle(r.qs).slice(0, nOwn).concat(shuffle(D.common.slice(1, -1)).slice(0, nCommon))).map(q => q[0]);
         Object.assign(S, { phase: 'call', role, format, length, sound, captions, r, firm, cast: FORMATS[format].who.map(k => PEOPLE[k]), plan, log: [], answers: 0, ended: false, busy: false, micMs: 0, talkMs: 0, spoken: 0, retry: false, saved: false, run: (S.run || 0) + 1, at: Date.now(), review: null });
+        banner('🎥 ' + firm[0], `${r.name} interview, ${firm[1]}`);
         const me = (Sim.session().fullName || 'You').split(' ')[0];
         const ini = (n) => n.split(' ').map(x => x[0]).join('').slice(0, 2);
-        $('mk').innerHTML = `<header class="cm-head"><h1>${esc(firm[0])}</h1><p>${esc(r.name)} interview, ${esc(firm[1])}</p></header>
-        <div class="mk-call"><div>
+        $('mk').innerHTML = `<div class="mk-call"><div>
             <div class="mk-tiles" style="--rows:${S.cast.length > 1 ? 2 : 1}">${S.cast.map(p => `<div class="mk-tile" data-id="${p.id}"><div class="mk-face" style="background:${p.color}">${ini(p.name)}</div><div class="mk-name"><span>${p.name}, ${p.title}</span></div></div>`).join('')}
                 <div class="mk-tile" data-id="me"><div class="mk-face" style="background:#475569">${esc(ini(me))}</div><video id="mk-video" autoplay muted playsinline hidden></video><div class="mk-name"><span>${esc(me)} (you)</span></div></div></div>
             <div class="mk-status"><span id="mk-status" role="status"></span><span id="mk-clock"></span></div>
-            <div class="mk-answer"><label class="mk-field" for="mk-text" style="margin:0">Your answer</label><textarea id="mk-text" maxlength="${TYPED_MAX}" style="margin-top:6px"></textarea>
-                <div class="mk-btns"><button type="button" class="cm-btn" id="mk-mic" ${Rec ? '' : 'hidden'}></button><button type="button" class="cm-btn main" id="mk-send">Send answer</button><button type="button" class="cm-btn" id="mk-cam"></button><button type="button" class="cm-btn" id="mk-again">Repeat</button><button type="button" class="cm-btn end" id="mk-end">End interview</button></div>
+            <div class="sim-card mk-answer"><label class="mk-field" for="mk-text" style="margin:0">Your answer</label><textarea id="mk-text" maxlength="${TYPED_MAX}" style="margin-top:6px"></textarea>
+                <div class="mk-btns"><button type="button" class="sim-btn ghost" id="mk-mic" ${Rec ? '' : 'hidden'}></button><button type="button" class="sim-btn orange" id="mk-send">Send answer</button><button type="button" class="sim-btn ghost" id="mk-cam"></button><button type="button" class="sim-btn ghost" id="mk-again">Repeat</button><button type="button" class="sim-btn ghost end" id="mk-end">End interview</button></div>
                 <p class="mk-err" id="mk-err" role="alert" hidden></p></div>
         </div>
-        <aside class="mk-log" id="mk-log" ${captions ? '' : 'hidden'}><h2>Conversation</h2></aside></div>`;
+        <aside class="sim-card mk-log" id="mk-log" ${captions ? '' : 'hidden'}><h2>Conversation</h2></aside></div>`;
         if (!captions) document.querySelector('.mk-call').style.gridTemplateColumns = 'minmax(0,1fr)';
         $('mk-mic').onclick = () => { if (want) stopMic(); else startMic(); };
         $('mk-send').onclick = send; $('mk-cam').onclick = camera;
@@ -171,7 +174,7 @@
         $('mk-mic').disabled = off; $('mk-mic').textContent = want ? 'Stop microphone' : 'Speak your answer'; $('mk-mic').classList.toggle('rec', want);
         $('mk-cam').textContent = S.cam ? 'Turn camera off' : 'Turn camera on';
         $('mk-again').disabled = S.busy || !S.log.some(m => m.role === 'model');
-        $('mk-end').textContent = S.ended ? 'See my feedback' : 'End interview'; $('mk-end').classList.toggle('main', S.ended); $('mk-end').classList.toggle('end', !S.ended);
+        $('mk-end').textContent = S.ended ? 'See my feedback' : 'End interview'; $('mk-end').className = S.ended ? 'sim-btn orange' : 'sim-btn ghost end';
         $('mk-status').textContent = S.busy ? (S.cast.length > 1 ? 'The panel is listening…' : `${S.cast[0].name.split(' ')[0]} is listening…`) : S.ended ? 'The interview has ended.' : want ? 'Listening to you. Send when you’ve finished.' : '';
     }
     function system() {
@@ -233,7 +236,7 @@ NOW: ${stage}`;
             if (S.run !== run || S.phase !== 'call') return;
             S.busy = false; S.retry = true; buttons();
             error(`The interviewer couldn’t answer. ${e.message || ''} `);
-            const b = document.createElement('button'); b.type = 'button'; b.className = 'cm-btn'; b.textContent = 'Try again'; b.onclick = turn; $('mk-err').append(b);
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'sim-btn ghost'; b.textContent = 'Try again'; b.onclick = turn; $('mk-err').append(b);
         }
     }
     function add(rows) {
@@ -254,18 +257,18 @@ NOW: ${stage}`;
     const PARTS = [['direct', 'Direct, clear answers'], ['role', 'Knowledge of the role'], ['professional', 'Professional communication'], ['positive', 'Honest, positive framing'], ['closing', 'Introduction and closing']];
     function finish() {
         hush(); stopMic(); stopCam(); S.phase = 'review'; S.run++;
-        window.scrollTo(0, 0); Sim.label('Mock Interview · Feedback');
+        window.scrollTo(0, 0); Sim.label('Mock Interview · Feedback'); banner('📝 Your interview feedback', `${S.r.name}, ${FORMATS[S.format].name}`);
         if (S.answers < 3) {
-            $('mk').innerHTML = `<div class="mk-card"><h2>Too short to score</h2><p>Answer at least three questions to get feedback. Nothing was saved.</p>${again()}</div>`; wire(); return;
+            $('mk').innerHTML = `<div class="sim-card mk-card"><h2>Too short to score</h2><p>Answer at least three questions to get feedback. Nothing was saved.</p>${again()}</div>`; wire(); return;
         }
         review();
     }
-    const again = () => `<div class="mk-btns" style="margin-top:20px"><button type="button" class="cm-btn main" id="mk-new">Start another interview</button><a class="cm-btn" href="/client-matching/questions.html#${S.role}">Review questions for this role</a></div>`;
+    const again = () => `<div class="mk-btns" style="margin-top:20px"><button type="button" class="sim-btn orange" id="mk-new">Start another interview</button><a class="sim-btn ghost" href="/client-matching/questions.html#${S.role}">Review questions for this role</a></div>`;
     function wire() { if ($('mk-new')) $('mk-new').onclick = () => { setup(); window.scrollTo(0, 0); }; }
     const script = () => S.log.filter(m => !m.hidden).map(m => m.role === 'user' ? `CANDIDATE: ${m.text}` : m.lines.map(l => `${S.cast.find(p => p.id === l.id).name.toUpperCase()}: ${l.text}`).join('\n')).join('\n').slice(-34000);
     async function review() {
         const run = S.run;
-        $('mk').innerHTML = `<div class="mk-card"><h2>Preparing your feedback</h2><p role="status">Reading your answers. This can take up to a minute.</p></div>`;
+        $('mk').innerHTML = `<div class="sim-card mk-card"><h2>Preparing your feedback</h2><p role="status">Reading your answers. This can take up to a minute.</p></div>`;
         try {
             const r = await Sim.ai({
                 json: true, maxTokens: 2500,
@@ -284,7 +287,7 @@ Give 2 to 4 items in "fix", most important first. Speak to the trainee as "you".
             S.review = r; result(r);
         } catch (e) {
             if (S.run !== run) return;
-            $('mk').innerHTML = `<div class="mk-card"><h2>Your feedback isn’t ready</h2><p class="mk-err">${esc(e.message || 'Something went wrong.')}</p><div class="mk-btns"><button type="button" class="cm-btn main" id="mk-retry">Try again</button></div><p class="mk-note" style="margin-top:12px">Your answers are kept while this page stays open.</p></div>`;
+            $('mk').innerHTML = `<div class="sim-card mk-card"><h2>Your feedback isn’t ready</h2><p class="mk-err">${esc(e.message || 'Something went wrong.')}</p><div class="mk-btns"><button type="button" class="sim-btn orange" id="mk-retry">Try again</button></div><p class="mk-note" style="margin-top:12px">Your answers are kept while this page stays open.</p></div>`;
             $('mk-retry').onclick = review;
         }
     }
@@ -294,7 +297,7 @@ Give 2 to 4 items in "fix", most important first. Speak to the trainee as "you".
         const said = PHRASES.filter(([re]) => mine.some(t => re.test(t.replace(/’/g, "'")))).map(x => x[1]);
         if (mine.some(t => PAY.test(t))) said.push('You talked about pay. If the client brings it up, say your LSH coordinator can help with that, and return to the role.');
         const arr = (v) => (Array.isArray(v) ? v : []).filter(Boolean), wpm = S.talkMs > 20000 && S.spoken > 40 ? Math.round(S.spoken / (S.talkMs / 60000)) : 0;
-        $('mk').innerHTML = `<header class="cm-head"><h1>Your interview feedback</h1><p>${esc(S.r.name)}, ${esc(FORMATS[S.format].name)}</p></header><div class="mk-card">
+        $('mk').innerHTML = `<div class="sim-card mk-card">
             <div class="mk-score"><div class="mk-total">${total}<small> / 100</small></div><div class="mk-bars">${pts.map(([n, v]) => `<span>${n}</span><i><i style="width:${v * 5}%"></i></i><span>${v}/20</span>`).join('')}</div></div>
             <p>${esc(r.summary)}</p>
             ${arr(r.well).length ? `<h3>What went well</h3><ul>${arr(r.well).slice(0, 3).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
@@ -302,7 +305,7 @@ Give 2 to 4 items in "fix", most important first. Speak to the trainee as "you".
             ${said.length || wpm ? `<h3>From the slides</h3><ul>${said.map(t => `<li>${esc(t)}</li>`).join('')}${wpm ? `<li>You spoke at about ${wpm} words a minute. ${wpm > 170 ? 'Slow down a little.' : wpm < 95 ? 'Try to keep a steadier flow.' : 'That’s a comfortable pace.'}</li>` : ''}</ul>` : ''}
             ${r.next ? `<h3>Practice next</h3><p>${esc(r.next)}</p>` : ''}
             <p class="mk-note">This score is AI feedback for practice. Your trainer’s feedback comes first.</p>${again()}</div>
-            <div class="mk-log" style="height:auto;max-height:none;margin-top:14px" id="mk-log"><h2>Conversation</h2></div>`;
+            <div class="sim-card mk-log" style="height:auto;max-height:none;margin-top:14px" id="mk-log"><h2>Conversation</h2></div>`;
         S.log.filter(m => !m.hidden).forEach(m => m.role === 'user' ? add([['You', m.text, 'me']]) : add(m.lines.map(l => [S.cast.find(p => p.id === l.id).name, l.text, ''])));
         wire();
         if (!S.saved) { S.saved = true; Sim.saveResult({ simulator: 'Mock Client Interview', program: 'PORTAL', scenario: `${S.r.name} · ${S.cast.length > 1 ? 'Panel' : S.cast[0].title}`, score: total, summary: String(r.summary || ''), details: { scores: r.scores, questions: S.answers } }); }
