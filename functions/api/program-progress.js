@@ -69,7 +69,8 @@ export const PROGRAMS = [
     { id: 'cmstaff', label: 'Case Management Training (Staff)', prefix: 'cmstaff:', days: 5, dayIds: [11, 12, 13, 14, 15], url: 'https://case-management-training.legalsupporthelp.workers.dev/' },
     { id: 'pdstaff', label: 'PD Claims Training (Staff)', prefix: 'pdstaff:', days: 5, url: 'https://propertydamageclaimstraining.legalsupporthelp.workers.dev/' },
     { id: 'mdstaff', label: 'Medsum & Demand Training (Staff)', prefix: 'mdstaff:', days: 5, url: 'https://medsumanddemandtraining.legalsupporthelp.workers.dev/' },
-    { id: 'ipstaff', label: 'Intellectual Property Law Training (Staff)', prefix: 'ipstaff:', days: 5, url: 'https://intellectualpropertylawtraining.legalsupporthelp.workers.dev/' }
+    { id: 'ipstaff', label: 'Intellectual Property Law Training (Staff)', prefix: 'ipstaff:', days: 5, url: 'https://intellectualpropertylawtraining.legalsupporthelp.workers.dev/' },
+    { id: 'ilstaff', label: 'Immigration Law Training (Staff)', prefix: 'ilstaff:', days: 5, url: 'https://immigrationlawtraining.legalsupporthelp.workers.dev/' }
 ];
 
 // Workers KV allows 1,000 operations per request. Stay under it; if a very

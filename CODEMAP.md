@@ -410,7 +410,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/sso-audience.mjs` | 132 | A sign-in ticket is for one program or tool (p) and carries the full registered name; launch.js lists every program of _programs.js. |
 | `.github/scripts/sso-frame.mjs` | 75 | A simulator in a frame beside a lesson stays signed in; its cookie cannot be used cross-site. |
 | `.github/scripts/staff-edition.mjs` | 95 | Staff editions (COURSE-PROGRAMS.md "Staff editions"): hidden from trainees, granted by an admin or (Staff Foundational) open to an account only an admin ticked Staff, results to the staff course. |
-| `.github/scripts/staff-report.mjs` | 78 | 🎓 The completion report's figures and who may read them. |
+| `.github/scripts/staff-report.mjs` | 82 | 🎓 The completion report's figures and who may read them. |
 | `.github/scripts/staff-report.cjs` | 40 | 🎓 The completion report page in a browser. |
 | `.github/scripts/staff-login.mjs` | 184 | 👁 The LSH Staff sign-in: only accounts ticked Staff (the plain message for a trainee; an admin to the Admin sign-in; the Trainee sign-in still gives a Staff account the plain trainee session); the staff session reads program-progress, attendance, heartbeat, activity-logs and core/progress/attendance pages, and gets 403 on every admin write and other admin read; GET-only; unticking ends it; admins and trainees unchanged. |
 | `.github/scripts/submission-marks.mjs` | 92 | ✓ / ✗ per question on a trainee's graded submission, without handing them the answer key. |

@@ -33,7 +33,7 @@ ck((await ask('', null)).status === 401 && (await ask('?courses=lvstaff', 'ana')
 const page = async (who) => { const r = await mw.onRequest({ request: req('/staff-report.html', who), env, next: async () => new Response('page') }); return r.status; };
 ck(await page('boss') === 200 && await page('ana') === 302 && await page(null) === 302 && await page('ben') === 302, 'the page is not admins only');
 const base = (await ask('')).body.courses;
-ck(base.length === programs.COURSE_PROGRAMS.filter(p => p.staff).length && base.filter(c => !c.tracked).map(c => c.id).join() === 'ilstaff', `every staff course should be listed and only Immigration untracked: ${base.filter(c => !c.tracked).map(c => c.id)}`);
+ck(base.length === programs.COURSE_PROGRAMS.filter(p => p.staff).length && base.every(c => c.tracked && c.days), `every staff course should be listed and tracked: ${base.filter(c => !c.tracked).map(c => c.id)}`);
 ck((await ask('?courses=lv')).status === 400 && (await ask('?courses=lvstaff,nope')).status === 400, 'a trainee course or an unknown one is accepted');
 
 // a course on the shared engine: done = steps gone through, the check's score is in progress:<id>
@@ -67,7 +67,11 @@ ck(r.status === 'in-progress' && r.done === 0, `a failed check is a start, not a
 const L = {}; for (let n = 1; n <= 11; n++) L[n] = D(1, false);
 set('commstaff:trainee:ana-cruz--s1', { id: 'ana-cruz--s1', name: 'Ana Cruz', batch: 'S1', dayProgress: L }); r = (await row('commstaff', 'Ana Cruz'))[0];
 ck(r.status === 'completed' && r.unit === 'lessons' && r.total === 11 && r.average === null, `Communication Mastery: ${JSON.stringify(r)}`);
-r = await row('ilstaff', 'Ana Cruz'); ck(r.length === 1 && r[0].status === 'not-tracked', 'Immigration should say it is not tracked');
+// Immigration Law (its worker/staff.js): a day is done once its check is passed (70)
+const im = (n) => Object.fromEntries([1, 2, 3, 4, 5].map((d) => [d, d <= n ? { step: 20, score: 80, done: true, doneAt: `2026-12-1${d}T10:00:00.000Z` } : { step: 4, score: 60 }]));
+r = await row('ilstaff', 'Ana Cruz'); ck(r.length === 1 && r[0].status === 'not-started', 'Immigration, given and never opened: should be Not started');
+for (const [n, want] of [[4, 'in-progress'], [5, 'completed']]) { set('ilstaff:trainee:ana-cruz--s1', { id: 'ana-cruz--s1', name: 'Ana Cruz', batch: 'S1', dayProgress: im(n) }); r = await row('ilstaff', 'Ana Cruz');
+    ck(r.length === 1 && r[0].status === want && r[0].done === n && r[0].completedAt === (n === 5 ? '2026-12-15T10:00:00.000Z' : null), `Immigration, ${n} of 5: ${JSON.stringify(r)}`); }
 r = await row('ftstaff', 'Ben Diaz'); ck(r.length === 1 && r[0].status === 'not-started', 'an account ticked Staff has Foundational without a grant and should be listed');
 ck((await row('ftstaff', 'Ana Cruz')).length === 0, 'someone never given Foundational is listed');
 // too much to read: said, never silent; and under Cloudflare's 1,000 a request
