@@ -30,7 +30,7 @@ const server = http.createServer(async (req, res) => {
         if (!SHOTS) await ctx.route(x => x.hostname !== 'localhost', r => r.abort());
         const page = await ctx.newPage(); page.setDefaultTimeout(5000);
         page.on('pageerror', e => fail(`page error at ${page.url().split('#')[1] || 'start'}: ${e.message}`));
-        await page.goto(base + URL_, { waitUntil: 'load' }); await page.waitForSelector('#lab .gcards[data-g=medical]');
+        await page.goto(base + URL_, { waitUntil: 'load' }); await page.waitForSelector('#lab .gcards[data-g=medical]', { state: 'attached' });
         return page;
     };
     // 1. every page of the three, as every role, at three widths side by side
@@ -50,7 +50,7 @@ const server = http.createServer(async (req, res) => {
             for (const [k, s] of Object.entries(L.MED)) for (const h of s.pages()) await see(`${k}-${h}`);
             for (const r of ['receptionist', 'accountant', 'clinician', 'admin']) { L.state.md.care.role = r; for (const h of L.MED.care.pages()) await see('care-' + h); }
             for (const e of ['.gcards[data-g=medical] .gsys', '.ghead']) if (!(location.hash = 'start', await new Promise(r => setTimeout(r, 20)), lab.querySelector(e))) out.push('start page has no ' + e);
-            const g = lab.querySelector('.cards').getBoundingClientRect(), m = lab.querySelector('.gcards[data-g=medical]').getBoundingClientRect(); if (m.top < g.bottom) out.push('the Medical group is not below the legal one');
+            lab.querySelectorAll('details.use').forEach(d => { d.open = true; }); const g = lab.querySelector('.cards').getBoundingClientRect(), m = lab.querySelector('.gcards[data-g=medical]').getBoundingClientRect(); if (m.top < g.bottom) out.push('the Medical group is not below the legal one');
             if (lab.querySelectorAll('.gcards[data-g=medical] .gsys').length !== 3) out.push('the Medical group should have three cards');
             for (const q of L.KIT.C().pt) for (const d of q.docs) if (L.KIT.paper(q, d[0]).includes('added this file by name only')) out.push(`${q.id}: ${d[0]} has no text`);
             return out;

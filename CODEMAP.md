@@ -129,7 +129,7 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/index.html` | 58 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
 | `devbox/data.js` | 146 | The lab's practice areas (stages, forms, deadline chains) and eleven fictional matters; window.CMS_DATA. |
 | `devbox/files.js` | 426 | The lab's mock case files, every document written out; window.CMS_FILES. |
-| `devbox/lab.js` | 388 | The lab: state per username, shared blocks, seven of the fifteen replicas, practice checks and the score. |
+| `devbox/lab.js` | 401 | The lab: the start page's groups (`USE`), state per username, shared blocks, seven of the fifteen replicas, practice checks and the score. |
 | `devbox/nexus-claim.js` | 186 | Nexus Claim, the replica after SmartAdvocate; adds itself through window.CMS_ADD. |
 | `devbox/nexus-wizard.js` | 89 | Nexus Claim's Intake Wizard: every section of the real one, a saved draft, and Reject, Review or Retain. |
 | `devbox/nexus-books.js` | 167 | Nexus Books, the replica after QuickBooks Online: a real double-entry ledger with trust safeguards. |
@@ -153,7 +153,7 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/medical.css` | 89 | The look of the start page groups outside the law firm and of the three medical replicas. |
 | `devbox/nexus-reach.js` | 178 | Nexus Reach, the client intake replica after HubSpot, in the Business tools start group. What it saves sits in `S.hs`. |
 | `devbox/skins-reach.css` | 53 | The look of Nexus Reach. |
-| `devbox/style.css` | 73 | The lab's styles, nested in `#lab`. |
+| `devbox/style.css` | 77 | The lab's styles, nested in `#lab`. |
 | `devbox/skins.css` | 99 | Seven replicas' own look: colors, menus, toolbars, after the vendors' published screens. |
 | `simulators/legal-rules.js` | 86 | LR: court deadline math shared by the Docket and Medical Records simulators — UTC date helpers, 2026–early-2028 federal holiday table, FRCP-6 and training-state counting methods, RULES library and compute() with step-by-step explanations. |
 | `simulators/records-data.js` | 234 | Records scenario data: MR_CLOCK (the collection opens on the current system date, rolled to an open day; the attorney's date 29 business days out; a whole-week shift that moves the case file with it, or 0 under ?anchor=authored), MR_CASE (every clinical date as authored) and MR_D (the shift and the ways the prose says a date) — the brief, intake list, chart and bill prose, bill line dates and planted findings are all built from them; plus the John Doe scenario, MR_TYPES, 14 providers (incl. hidden anes/river, prior whc/mig, decoy derm/pharm) and MR_FINDINGS (6 real problems + 3 decoys). Each bill a provider produces carries its itemized `lines` (date of service, CPT code, description, charge), totalling to the figure the delivery states. |
@@ -315,7 +315,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/workflows/uptime.yml` | 50 | Every 30 min (:07/:37) runs uptime.mjs against the live sites and opens/comments/closes a 'site-down' issue. |
 | `.github/scripts/attendance-days.mjs` | 32 | Attendance names each course's days as the course does (FT's 8 lessons, EA/PA's titles, CM's Case Flow days 11-15). |
 | `.github/scripts/calsim-scorecard.mjs` | 75 | The Mock Call scorecard API on SQLite: gateway secret only, the trainee found by batch and name. |
-| `.github/scripts/devbox.cjs` | 246 | LSH Devbox: every page of the fifteen replicas draws without an error or sideways scrolling, a practice task counts only on the matter it names, each finished replica saves one score, and two trainees on one computer keep separate work. |
+| `.github/scripts/devbox.cjs` | 254 | LSH Devbox: the start page's groups open, close and are remembered, every page of the fifteen replicas draws without an error or sideways scrolling, a practice task counts only on the matter it names, each finished replica saves one score, and two trainees on one computer keep separate work. |
 | `.github/scripts/devbox-medical.cjs` | 112 | LSH Devbox, medical side: every page at three widths and in every role, all fifteen tasks through the screens, wrong entries refused, three scores saved, real names on the start page only. |
 | `.github/scripts/devbox-reach.cjs` | 91 | LSH Devbox, Business tools: every page at three widths, every button and panel, the five intake tasks with wrong entries refused, one score saved. |
 | `.github/scripts/email-practice-sender.mjs` | 57 | Email Replies' "send it to my inbox" (POST /api/email-practice) names who asked for the practice email from their account, not from the request body. |
