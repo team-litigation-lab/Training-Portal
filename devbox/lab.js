@@ -18,7 +18,7 @@ const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.is
  for(const [k,l] of Object.entries(S.did)){const s=ANY(k),n=s&&l.filter(x=>s.do.some(t=>t[0]===x));if(n&&n.length<l.length){S.did[k]=n;delete S.sent[k]}else if(s&&S.sent[k]===100&&l.length<s.do.length)delete S.sent[k]}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Injury-only systems (PION) also show the made-up injury cases of injury-cases.js (S.pi). Every other system has only the shared matters (S.m).
-const PION=['injury'],hurt=m=>/^(pi|masstort)$/.test(m.area),all=()=>PION.includes(SYS)?[...S.m.filter(hurt),...S.pi,...S.m.filter(m=>!hurt(m))]:S.m;
+const PION=['injury','claim'],hurt=m=>/^(pi|masstort)$/.test(m.area),all=()=>PION.includes(SYS)?[...S.m.filter(hurt),...S.pi,...S.m.filter(m=>!hurt(m))]:S.m;
 const M=id=>all().find(m=>m.id===id);
 const money=n=>(n<0?'-$':'$')+Math.abs(Number(n||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const D=iso=>new Date(iso+'T12:00:00');
