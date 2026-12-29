@@ -252,9 +252,9 @@ const server = http.createServer(async (req, res) => {
     await act('pxa', '[data-p=lwq]'); await px({ area: 'family', q: 'Qualified' });
     await act('pxa', '[data-p=lwappt][data-i]'); await px({ ty: 'Initial consultation', d: '2026-12-10', t: '10:00', who: 'Elena Whitmore' }); await expect('intake', 1, 'a consultation at the wrong time');
     await act('pxa', '[data-p=lwappt][data-i]'); await px({ ty: 'Initial consultation', d: '2026-12-10', t: '16:00', who: 'Elena Whitmore' });
-    await act('pxa', '[data-p=lwenr][data-i]'); await px({ a: 'w3' }); await expect('intake', 2, 'the wrong automation'); await act('pxa', '[data-p=lwenr][data-i]'); await px({ a: 'w2' });
+    await p.click('#lab .qa summary'); await act('pxa', '[data-p=lwenr][data-i]'); await px({ a: 'w3' }); await expect('intake', 2, 'the wrong automation'); await p.click('#lab .qa summary'); await act('pxa', '[data-p=lwenr][data-i]'); await px({ a: 'w2' });
     if (!/Family law intake questionnaire\s*Sent/.test(await p.innerText('#lab main'))) fail('the automation did not send the intake questionnaire');
-    await form('lwlog', { s: 'Hearing', x: 'Hearing on 12/22/2026' }); await expect('intake', 3, 'the wrong hearing date'); await form('lwlog', { s: 'Hearing', x: 'Hearing notice: Dept. 5, 12/21/2026, 8:30 a.m.' }); await shot('intake-lead');
+    await go('intake-lead-lw1-notes'); await form('lwlog', { s: 'Hearing', x: 'Hearing on 12/22/2026' }); await expect('intake', 3, 'the wrong hearing date'); await form('lwlog', { s: 'Hearing', x: 'Hearing notice: Dept. 5, 12/21/2026, 8:30 a.m.' }); await shot('intake-lead');
     await go('intake-lead-lw4'); await act('pxa', '[data-p=lwhire]'); if (!/not signed/.test(await p.innerText('#lab-dlg'))) fail('a lead with an unsigned agreement could be hired'); await act('shut', ' >> nth=0');
     await go('intake-lead-lw2'); await act('pxa', '[data-p=lwhire]'); if (!/possible conflict/.test(await p.innerText('#lab-dlg'))) fail('a lead with a conflict could be hired'); await act('shut', ' >> nth=0'); await expect('intake', 4, 'a hire that was refused');
     await go('intake-lead-lw3'); await act('pxa', '[data-p=lwhire]'); await px({ area: 'estate' }); await p.waitForTimeout(60);
