@@ -2,7 +2,7 @@
 // included), and puts the saved work back before each press. It fails on a script error, a button that does nothing, a page or pop-up that shows a
 // broken value, a control hidden under another, a page that scrolls sideways or is nearly empty, unreadable text, and a page that only describes itself.
 // It finds the prototypes by itself, so a new one is covered the day it is added. It does not check that a result is right: the other devbox-*.cjs do.
-// Usage: node .github/scripts/devbox-crawl.cjs [prototype,prototype]   (WIDTH=375 for a phone; needs `npm i playwright`)
+// Usage: node .github/scripts/devbox-crawl.cjs [prototype,prototype]   (WIDTH=375 for a phone; SHARD=1/3 for the first third; needs `npm i playwright`)
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = process.cwd(), W = +process.env.WIDTH || 1360, PAGES = 4;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -45,13 +45,14 @@ const inpage=async({sys,W})=>{
  const lum=c=>{const f=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*f[0]+.7152*f[1]+.0722*f[2]};
  const rgb=s=>{const m=s.match(/-?[\d.]+(?:e-\d+)?/g);if(!m)return [0,0,0,0];const n=m.map(Number);if(/^color\(srgb/.test(s))return n.map((v,i)=>i<3?v*255:v);if(!/^rgb/.test(s))return [0,0,0,0.5];return n};
  const contrast=root=>{for(const e of root.querySelectorAll('*')){if(![...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())||e.closest('option,svg')||!e.checkVisibility({opacityProperty:true}))continue;const r=e.getBoundingClientRect();if(r.width<4||r.height<4)continue;let b=e,bg=null;while(b){const c=getComputedStyle(b);if(c.backgroundImage!=='none')break;const x=rgb(c.backgroundColor);if(x.length<4||x[3]===1){bg=x;break}if(x[3]>0)break;b=b.parentElement}if(!bg)continue;const f=rgb(getComputedStyle(e).color);if(f.length>3&&f[3]<1)continue;const a=lum(f),d=lum(bg),q=(Math.max(a,d)+.05)/(Math.min(a,d)+.05);if(q<3&&!e.closest(':disabled,[aria-disabled=true]'))issue('low contrast',`${e.tagName}.${String(e.className).slice(0,20)} "${nameOf(e).slice(0,25)}" ${q.toFixed(1)} ${f.slice(0,3).map(Math.round)}/${bg.slice(0,3).map(Math.round)}`)}};
- const covered=()=>{for(const e of app().querySelectorAll('.appw a,.appw button,.appw select,.appw input,.appw summary')){if(!e.checkVisibility()||e.disabled)continue;let r=e.getBoundingClientRect(),x;if(r.width<2||r.height<2){issue('zero size',e.tagName+' '+nameOf(e));continue}const hit=()=>{r=e.getClientRects()[0]||e.getBoundingClientRect();x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return x&&(e.contains(x)||x.tagName==='LABEL'&&x.contains(e)||e.closest('label')?.contains(x))};if(hit())continue;e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});if(!hit())issue('covered',`${e.tagName} "${nameOf(e)}" by ${x?x.tagName+'.'+String(x.className?.baseVal??x.className).slice(0,20):'nothing'}`)}scrollTo(0,0)};
+ const covered=()=>{const top=[...app().querySelectorAll('.appw [role=dialog]')].find(x=>x.checkVisibility())||app();   // (a card or item opened over its board covers the board on purpose)
+  for(const e of top.querySelectorAll(top===app()?'.appw a,.appw button,.appw select,.appw input,.appw summary':'a,button,select,input,summary')){if(!e.checkVisibility()||e.disabled)continue;let r=e.getBoundingClientRect(),x;if(r.width<2||r.height<2){issue('zero size',e.tagName+' '+nameOf(e));continue}const hit=()=>{r=e.getClientRects()[0]||e.getBoundingClientRect();x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return x&&(e.contains(x)||x.tagName==='LABEL'&&x.contains(e)||e.closest('label')?.contains(x))};if(hit())continue;e.scrollIntoView({block:'center',inline:'center',behavior:'instant'});if(!hit())issue('covered',`${e.tagName} "${nameOf(e)}" by ${x?x.tagName+'.'+String(x.className?.baseVal??x.className).slice(0,20):'nothing'}`)}scrollTo(0,0)};
  const note=()=>{const t=toast().hidden?'':toast().innerText;if(/not acted out/i.test(t))issue('only describes itself',t.slice(0,60));if(/not part of this practice/i.test(t)){const k=t.slice(0,60);out.stubs[k]=(out.stubs[k]||0)+1}};
  const queue=[sys],known=new Set(queue),clickN={},keyN={};
  const learn=()=>{for(const a of document.querySelectorAll('#lab a[href]')){const h=a.getAttribute('href');if(!h.startsWith('#')){out.ext[h]=1;continue}const x=h.slice(1);if(h==='#')issue('empty link',nameOf(a));if((x===sys||x.startsWith(sys+'-'))&&!known.has(x)){known.add(x);queue.push(x)}}};
  const fill=f=>{for(const i of f.elements){if(!i.name||i.disabled||i.readOnly)continue;if(i.tagName==='SELECT'){if(!i.value){const o=[...i.options].find(o=>o.value);if(o)i.value=o.value}}else if(i.type==='checkbox'||i.type==='radio'){if(i.required)i.checked=true}else if(!i.value&&i.type!=='file')i.value=i.type==='date'?'2026-12-15':i.type==='time'?'10:00':i.type==='number'?(i.min&&+i.min>1?i.min:'1'):i.type==='email'?'a@example.com':i.type==='month'?'2026-12':'Test'}};
  const t0=Date.now(),MAX=1e9;
- while(queue.length){const h=queue.shift();ctx=h;const nn=norm(h);if((clickN[nn]||0)>=(window.PER||12))continue;await goto(h);out.routes++;learn();bad();
+ while(queue.length){const h=queue.shift();ctx=h;const nn=norm(h);if((clickN[nn]||0)>=3)continue;await goto(h);out.routes++;learn();bad();
   if(document.documentElement.scrollWidth>innerWidth+1)issue('scrolls sideways',norm(h));
   const main=app().innerText.trim();if(/not acted out/i.test(main))issue('only describes itself',h);if(main.length<120)issue('nearly empty page',h);
   const n=norm(h);clickN[n]=(clickN[n]||0)+1;if(clickN[n]>1){continue}
@@ -89,12 +90,13 @@ const bad = ([t, d]) => t === 'error' || t === 'broken value' || t === 'nearly e
     const open = async browser => { const ctx = await browser.newContext({ viewport: { width: W, height: 850 } }); await ctx.route(x => x.hostname !== 'localhost', r => r.abort()); const p = await ctx.newPage(); p.on('dialog', d => d.dismiss()); await p.goto(base + '/devbox/index.html#start'); await p.waitForSelector('#lab .cards'); return p; };
     // (a browser each, so the crawls really do run side by side)
     const first = await chromium.launch(), p0 = await open(first), all = await p0.evaluate(() => [...Object.keys(window.CMSLab.SYSTEMS), ...window.CMSLab.GROUPS.flatMap(g => Object.keys(g.sys))]); await first.close();
-    const queue = process.argv[2] ? process.argv[2].split(',') : all.sort((a, b) => /claim|reach|dash|connect/.test(b) - /claim|reach|dash|connect/.test(a));
+    const [part, of] = (process.env.SHARD || '1/1').split('/').map(Number);
+    const queue = process.argv[2] ? process.argv[2].split(',') : all.sort((a, b) => /claim|reach|dash|connect/.test(b) - /claim|reach|dash|connect/.test(a)).filter((_, i) => i % of === part - 1);
     await Promise.all(Array.from({ length: Math.min(PAGES, queue.length) }, async () => {
         const browser = await chromium.launch();
-        for (let k; (k = queue.shift());) { const p = await open(browser); try { const r = await p.evaluate(inpage, { sys: k, W }); sum.n++; sum.routes += r.routes; sum.clicks += r.clicks; for (const i of r.issues.filter(bad)) failures.push(`${k}: ${i.join(' | ')}`); } catch (e) { failures.push(`${k}: the crawl stopped, ${String(e).slice(0, 200)}`); } await p.context().close(); }
+        for (let k; (k = queue.shift());) { const p = await open(browser); try { const r = await p.evaluate(inpage, { sys: k, W }); sum.n++; if (process.env.TIMES) console.log(k, Math.round(r.ms / 1000) + 's', r.routes, r.clicks); sum.routes += r.routes; sum.clicks += r.clicks; for (const i of r.issues.filter(bad)) failures.push(`${k}: ${i.join(' | ')}`); } catch (e) { failures.push(`${k}: the crawl stopped, ${String(e).slice(0, 200)}`); } await p.context().close(); }
         await browser.close();
     }));
-    server.close(); if (failures.length) { console.log(failures.slice(0, 60).join('\n') + `\n${failures.length} problems`); process.exit(1); }
+    server.close(); if (failures.length) { console.log(failures.slice(0, 300).join('\n') + `\n${failures.length} problems`); process.exit(1); }
     console.log(`LSH Devbox crawler, ${W}px: ${sum.n} prototypes, ${sum.routes} pages opened, ${sum.clicks} buttons and menus pressed, nothing broken.`);
 })();

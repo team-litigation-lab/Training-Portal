@@ -166,9 +166,13 @@ jobs:
 
   # (a job of its own, beside the Devbox tests: it opens every prototype by itself, new ones too)
   devbox-crawl:
-    name: LSH Devbox crawler
+    name: LSH Devbox crawler, part ${{ matrix.part }} of 4
     runs-on: ubuntu-24.04   # (Playwright 1.56 has no Chromium for ubuntu-latest, now 26.04)
-    timeout-minutes: 20
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -181,6 +185,7 @@ jobs:
       - name: Every page, link, button, menu and form of every prototype (no error, nothing dead, hidden, empty or unreadable)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          SHARD: ${{ matrix.part }}/4
         run: node .github/scripts/devbox-crawl.cjs
 
   smoke:

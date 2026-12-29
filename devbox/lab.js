@@ -162,7 +162,7 @@ const F={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&b.closest('#lab'))A[b.dataset.a]?.(b.dataset);if(!e.target.closest('details.menu'))document.querySelectorAll('#lab details.menu[open]').forEach(d=>d.open=false)});
 document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.f||!f.closest('#lab'))return;e.preventDefault();const v=Object.fromEntries(new FormData(f));for(const k in v)if(typeof v[k]==='string')v[k]=v[k].trim();if([...f.querySelectorAll('[required]')].some(i=>!i.value.trim()))return toast('Fill in the required boxes first');F[f.dataset.f](M(f.dataset.m),v,f)});
-document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.wc)return;   // (the work tools answer their own controls, and may name a column "stage")
  if(d.c==='task'){const m=M(d.m);m.tasks[+d.i].done=t.checked;done(t.checked?'check':'',t.checked?'Task done':'Task reopened',m,'Completed task: '+m.tasks[+d.i].t)}
  if(d.c==='field'){const m=M(d.m);m.f[d.g][+d.i][1]=t.value;did('field',m,{f:m.f[d.g][+d.i][0],v:t.value.trim()});auto(m,'Updated '+m.f[d.g][+d.i][0]);save();count();toast('Saved')}
  if(d.c==='stage'){const m=M(d.m),i=+t.value,l=SYS==='stream'?AREAS[m.area].stages[i][1]:[];setStage(m,i,l);done('stage',l.length?`Phase changed. The taskflow added ${l.length} tasks`:'Moved to '+stage(m),m,'',{i})}
