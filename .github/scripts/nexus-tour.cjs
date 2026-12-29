@@ -1,5 +1,5 @@
-// 🎬 The Nexus Navigation Tour: its card on the LSH Academy Index (programs.html) and its page (nexus-tour.html).
-// Checks: the card is right beside the Legal VA Foundational Track, with nothing to request, and opens the page; the page plays the
+// 🎬 The Nexus Navigation Tour: its link on the LSH Academy Index (programs.html) and its page (nexus-tour.html).
+// Checks: the link is one line of text above the tools, not a card among the programs, and opens the page; the page plays the
 // video whatever part is asked for (the test server, like Cloudflare Pages, never answers part of a file); a chapter jumps to its
 // place and is marked; the captions are there and end with the video; a video that doesn't load offers Try again; the files are
 // small enough for Cloudflare Pages (25 MiB each).
@@ -37,11 +37,12 @@ const server = http.createServer((req, res) => {
     };
     let p = await open(1440);
     await p.goto(base + '/programs.html'); await p.waitForSelector('.topic-card.tk');
-    const names = await p.$$eval('.tg-pi .topic-card h3', x => x.map(h => h.textContent));
-    check(names[0] === 'Nexus Navigation Tour' && names[1] === 'Legal VA Foundational Track', 'the tour should come first, right before the Legal VA Foundational Track: ' + names.join(', '));
-    const card = p.locator('.topic-card', { hasText: 'Nexus Navigation Tour' });
-    check(await card.locator('button').count() === 0, 'there should be nothing to request on the tour');
-    await card.locator('a').click(); await p.waitForURL('**/nexus-tour.html');
+    const cards = await p.$$eval('.topic-card', x => x.map(c => c.textContent));
+    check(cards.length > 0 && !cards.some(c => /Nexus Navigation Tour/.test(c)), 'the tour should not be a card among the programs');
+    const link = p.locator('.idx-tour a'); check(/Nexus Navigation Tour/.test(await link.textContent()), 'the tour link should name the tour');
+    const at = await p.evaluate(() => ['.idx-tour', '.sim-banner-row'].map(q => document.querySelector(q).getBoundingClientRect()).map(r => [r.top, r.bottom]));
+    check(at[0][1] <= at[1][0] + 1, 'the tour link should be above the tools');
+    await link.click(); await p.waitForURL('**/nexus-tour.html');
 
     const canPlay = await p.evaluate(() => !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"'));
     await p.waitForSelector('.nt-ch'); check(await p.locator('.nt-ch').count() === chapters.length, 'every chapter should be listed');

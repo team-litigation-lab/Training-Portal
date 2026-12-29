@@ -259,7 +259,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/training-survey.cjs
-      - name: Nexus Navigation Tour (its card first, before the Legal VA Foundational Track, the video, its chapters and captions)
+      - name: Nexus Navigation Tour (its link above the tools, the video, its chapters and captions)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/nexus-tour.cjs
