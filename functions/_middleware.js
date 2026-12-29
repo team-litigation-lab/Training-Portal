@@ -11,6 +11,10 @@ const ADMIN_PAGES = [/^\/(core|attendance|progress|referrals|system)(\.html)?\/?
     // The attendance Google Sheet's Apps Script (attendance.html's 📋 Copy the sheet script): for the trainers who set the sheet up.
     // It holds no secret (the feed key is typed into the sheet), but it is trainer material and stays off the public site.
     /^\/attendance-sync\.gs$/i];
+// 👁 Of those, the pages the LSH Staff sign-in's read-only view opens (requireSession allowStaffRead: a staffView session of an account
+// still ticked Staff): Master Control (only its watching panels show: staff-view.js), Trainee Monitoring and Attendance. Referrals,
+// System Management, the trainer material and the sheet script stay the admins'.
+const STAFF_PAGES = [/^\/(core|attendance|progress)(\.html)?\/?$/i];
 // LSH Academy Index is for signed-in people: a visitor who opens it (or presses "Access LSH Academy Index" on the main
 // page) is sent to the trainee sign-in, and comes back here once signed in. The main page itself stays public.
 const MEMBER_PAGES = [/^\/programs(\.html)?\/?$/i, /^\/flashcards(\.html)?\/?$/i, /^\/survey(\.html)?\/?$/i];   // 🃏 Flash Cards (Daily Digest) and 📝 the Training Survey too
@@ -28,7 +32,7 @@ const CALL_SIMULATOR = /^\/simulators\/call(\.html)?\/?$/i;
 // in. This looks at the signed cookie, not the heartbeat (a person coming back from a program, with the Portal tab closed, has a
 // valid cookie and a stale heartbeat), and restarts the heartbeat so the Portal treats them as signed in again. A locked site and
 // a revoked account get the sign-in page.
-const FRONT_DOORS = [/^\/trainee-login(\.html)?\/?$/i, /^\/admin-login(\.html)?\/?$/i];
+const FRONT_DOORS = [/^\/trainee-login(\.html)?\/?$/i, /^\/admin-login(\.html)?\/?$/i, /^\/staff-login(\.html)?\/?$/i];
 async function signedInPerson(request, env) {
     const session = await verifySessionToken(getCookie(request, 'lsh_session'), env.SESSION_SECRET);
     if (!session) return null;
@@ -94,12 +98,14 @@ async function gate(context) {
             // A trainee who wants to sign in as an admin must see the admin sign-in, so only an admin is sent on from it.
             const person = await signedInPerson(request, env);
             const adminDoor = /^\/admin-login(\.html)?\/?$/i.test(path);
+            // 👁 the Staff sign-in: only a staff-view session is sent on (to the staff view); anyone else can sign in on it
+            const staffDoor = /^\/staff-login(\.html)?\/?$/i.test(path);
             // back to the page that sent them here (a simulator a course opened), else LSH Academy Index
             // (only a path on this site: the browser drops tabs and line breaks from an address, so '/<TAB>/evil' would be
             // '//evil', another site; the address is resolved here as the browser will and must stay on this origin)
             const nxt = new URL(request.url).searchParams.get('next') || '';
-            const to = sameSitePath(nxt, request.url) || '/programs.html';
-            if (person && (!adminDoor || person.userType === 'Admin')) return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store' } });
+            const to = sameSitePath(nxt, request.url) || (staffDoor ? '/core.html' : '/programs.html');
+            if (person && (staffDoor ? person.staffView === true : (!adminDoor || person.userType === 'Admin'))) return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store' } });
         } catch (e) { /* any trouble: show the page as usual */ }
     }
     if (request.method === 'GET' && MEMBER_PAGES.some((re) => re.test(path))) {
@@ -108,7 +114,7 @@ async function gate(context) {
         if (!who) return new Response(null, { status: 302, headers: { Location: '/trainee-login.html?next=' + encodeURIComponent(path), 'Cache-Control': 'no-store' } });
     }
     if (ADMIN_PAGES.some((re) => re.test(path))) {
-        const admin = await requireSession(request, env, { adminOnly: true });
+        const admin = await requireSession(request, env, { adminOnly: true, allowStaffRead: STAFF_PAGES.some((re) => re.test(path)) });
         if (admin.ok) {
             const res = await next();
             const out = new Response(res.body, res);

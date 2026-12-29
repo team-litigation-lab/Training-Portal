@@ -105,12 +105,12 @@
 </head>
 <body class="portal-bg-dark cr-page">
 <script>
-    // Admins only (the API checks the session too). Anyone else goes to admin sign-in.
+    // Admins only, and the 👁 LSH Staff sign-in's read-only view (staff-view.js) (the API checks the session too). Anyone else goes to admin sign-in.
     (function () {
         try {
             const raw = sessionStorage.getItem('LSH_SESSION_V1') || localStorage.getItem('LSH_SESSION_V1');
             const s = raw && raw !== 'null' ? JSON.parse(raw) : null;
-            if (!s || s.userType !== 'Admin') window.location.replace('/admin-login.html');
+            if (!s || (s.userType !== 'Admin' && !s.staffView)) window.location.replace('/admin-login.html');
         } catch (e) { window.location.replace('/admin-login.html'); }
     })();
 </script>
@@ -133,5 +133,6 @@
 <script src="/app.js"></script>
 <script src="/portal.js"></script>
 <script src="/progress-records.js"></script>
+<script src="/staff-view.js"></script>
 </body>
 </html>

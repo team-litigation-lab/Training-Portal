@@ -118,11 +118,12 @@
                     .catch(function () { return null; })
                     .then(function (d) {
                         const u = d && d.user;
-                        if (u && u.userType === 'Admin') { sessionStorage.setItem('LSH_SESSION_V1', JSON.stringify(u)); window.location.replace(window.location.href); }
+                        // (👁 a Staff sign-in's session too: the read-only staff view, staff-view.js)
+                        if (u && (u.userType === 'Admin' || u.staffView)) { sessionStorage.setItem('LSH_SESSION_V1', JSON.stringify(u)); window.location.replace(window.location.href); }
                         else if (u) window.location.replace('/programs.html');
                         else window.location.replace('/admin-login.html');
                     });
-            } else if (s.userType !== 'Admin') {
+            } else if (s.userType !== 'Admin' && !s.staffView) {
                 sessionStorage.removeItem('LSH_SESSION_V1'); localStorage.removeItem('LSH_SESSION_V1');
                 window.location.replace('/programs.html');
             }
@@ -1146,6 +1147,8 @@
     <script src="/online-activity.js"></script>
     <script src="/grades-report.js"></script>
     <script src="/pw-check.js"></script>
+    <!-- 👁 the LSH Staff sign-in's read-only view: only the watching panels, every write control hidden (staff-view.js) -->
+    <script src="/staff-view.js"></script>
     <!-- 📄 A revoked trainee's record as a PDF, "<First Last> - <Batch>.pdf" (records-pdf.js; app.js revokeUser): filed on the Drive, or downloaded -->
     <script src="/records-pdf.js"></script>
     <script src="/refresh-all.js"></script>

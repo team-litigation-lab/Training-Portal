@@ -1,4 +1,4 @@
-import { googleRequired, verifyGoogleCredential, json, logActivity, verifyPassword, isLegacyPlaintext, upgradePasswordHash, createSessionToken, sessionCookie, upsertSessionHeartbeat, buildFullName, MASTER_USERNAME, verifyMasterCredentials, normalizePassword, loginBlocked, loginFailed, needsNewPassword, findUserByUsername, AMBIGUOUS_USERNAME_MESSAGE, SESSION_MAX_SECONDS, passwordStamp } from '../_utils.js';
+import { googleRequired, verifyGoogleCredential, json, logActivity, verifyPassword, isLegacyPlaintext, upgradePasswordHash, createSessionToken, sessionCookie, upsertSessionHeartbeat, buildFullName, MASTER_USERNAME, verifyMasterCredentials, normalizePassword, loginBlocked, loginFailed, needsNewPassword, findUserByUsername, AMBIGUOUS_USERNAME_MESSAGE, SESSION_MAX_SECONDS, passwordStamp, isStaffUser } from '../_utils.js';
 
 // An approved account made without a password (the trainers' accounts): whatever was typed in the password box,
 // the sign-in page asks them to choose their password (portal.js -> POST /api/set-password).
@@ -17,7 +17,11 @@ export async function onRequestPost({ request, env }) {
     }
 
     const { portalMode } = body;
-    if (portalMode !== 'Trainee' && portalMode !== 'Admin') {
+    // 'Staff' (/staff-login.html): the LSH Staff sign-in. The same Trainee accounts and passwords, but only an account an admin
+    // ticked Staff (users.is_staff); its session carries staffView: true, the read-only partial admin view (requireSession's
+    // allowStaffRead). A Staff account signing in as 'Trainee' gets the plain trainee session, as before.
+    const staffMode = portalMode === 'Staff';
+    if (portalMode !== 'Trainee' && portalMode !== 'Admin' && !staffMode) {
         return json({ success: false, error: 'Invalid portal selection.' }, 400);
     }
     // 🔐 a @legalsupporthelp.com Google account first (the rule is on with GOOGLE_CLIENT_ID, _utils.js), before any password is
@@ -38,7 +42,7 @@ export async function onRequestPost({ request, env }) {
     }
     const wrong = async () => { await loginFailed(db, request, attempted); return json({ success: false, error: 'Incorrect username or password.' }, 401); };
 
-    if (portalMode === 'Trainee') {
+    if (portalMode === 'Trainee' || staffMode) {
         // Trainees sign in here once, with their username and password, and open each
         // training program from LSH Academy Index (/api/launch hands them over).
         // A name alone isn't enough: it can be guessed, and two trainees can share one.
@@ -126,7 +130,13 @@ export async function onRequestPost({ request, env }) {
         return json({ success: false, error: 'Your access has been revoked or suspended by an administrator.' }, 403);
     }
 
-    await logActivity(db, user.username, user.batch_id, 'login', gEmail ? 'google ' + gEmail : null);
+    // 👁 the Staff sign-in: only for an account an admin ticked Staff (after the status checks, so a pending or revoked account
+    // hears about that first). Nothing is signed in when it isn't.
+    if (staffMode && !(await isStaffUser(db, user.username))) {
+        return json({ success: false, code: 'NOT_STAFF', error: "This account isn't marked Staff. Ask an admin to tick Staff for you." }, 403);
+    }
+
+    await logActivity(db, user.username, user.batch_id, 'login', [staffMode ? 'staff view' : '', gEmail ? 'google ' + gEmail : ''].filter(Boolean).join(' · ') || null);
     const fullNameOut = user.id === 'MASTER' ? 'System Administrator' : buildFullName(user);
 
     // Seed heartbeat so immediate subsequent requests pass the grace window
@@ -145,6 +155,7 @@ export async function onRequestPost({ request, env }) {
             userType: dbUserType,
             fullName: fullNameOut,
             ...(gEmail ? { gEmail } : {}),
+            ...(staffMode ? { staffView: true } : {}),
             // 🔑 the password this session was signed in with (a new password ends it: _utils.js passwordStamp)
             ...(user.id === 'MASTER' ? {} : { pw: await passwordStamp(env, user.password) })
         },
@@ -153,7 +164,7 @@ export async function onRequestPost({ request, env }) {
 
     const { password: _pw, ...safeUser } = user;
     return json(
-        { success: true, user: { ...safeUser, fullName: fullNameOut, userType: dbUserType } },
+        { success: true, user: { ...safeUser, fullName: fullNameOut, userType: dbUserType, ...(staffMode ? { staffView: true } : {}) } },
         200,
         { 'Set-Cookie': sessionCookie(token, SESSION_MAX_SECONDS) }
     );

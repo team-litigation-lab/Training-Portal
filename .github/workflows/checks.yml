@@ -102,6 +102,8 @@ jobs:
         run: node --no-warnings .github/scripts/sim-results.mjs
       - name: Staff editions (hidden from trainees, granted by an admin, results kept in the staff course)
         run: node --no-warnings .github/scripts/staff-edition.mjs
+      - name: LSH Staff sign-in (only accounts ticked Staff; a read-only view of Grades, Trainee Monitoring, Attendance and who's online; every admin write refused)
+        run: node --no-warnings .github/scripts/staff-login.mjs
       - name: Backup Drive (the CM course's structure, graded automatically and scored; built in the trainee's own Google Drive; tokens sealed; trainers read only)
         run: node --no-warnings .github/scripts/drive-backup.mjs
       - name: Email Replies is scored on the five fixed scorecard metrics
@@ -221,6 +223,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/signed-in-name.cjs
+      - name: LSH Staff sign-in in a browser (on every sign-in page; a plain trainee told the account isn't marked Staff; the read-only staff view with its badge and no write control; admins unchanged)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/staff-view.cjs
       - name: Whose score is it (every simulator page records the signed-in trainee's score under their own account, never a name from the link or the browser)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
