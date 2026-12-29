@@ -341,7 +341,7 @@ actually behind its own lettering. Worth re-running after a visual change.
 
 ## 🎬 Nexus Navigation Tour
 
-The trainee's orientation video: every feature of LSH Nexus, what it is for and where to find it. Its card sits beside the Legal VA Foundational Track on LSH Academy Index and opens **`/nexus-tour.html`**, for everyone who is signed in: it isn't a program, so there is nothing to request or approve.
+The trainee's orientation video: every feature of LSH Nexus, what it is for and where to find it. Its card comes first in Personal Injury Playbooks on LSH Academy Index, just before the Legal VA Foundational Track, and opens **`/nexus-tour.html`**, for everyone who is signed in: it isn't a program, so there is nothing to request or approve.
 
 - **Chapters** beside the video jump to a part, captions are on by default, and it goes on from where the person stopped (kept in that browser only).
 - **The files are in `tour/`** (the video, captions, poster and chapters), sent to signed-in people only (`functions/_middleware.js` `MEMBER_PAGES`). The page fetches the video whole and plays it from memory, because Cloudflare Pages doesn't answer a request for part of a file.
