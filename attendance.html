@@ -63,12 +63,25 @@
 </head>
 <body>
 <script>
-    // Admins only, and the 👁 LSH Staff sign-in's read-only view (staff-view.js) (the API checks the session too). Anyone else goes to admin sign-in.
+    // Admins only, and the 👁 LSH Staff sign-in's read-only view (staff-view.js) (the API checks the session too). A trainee goes to
+    // LSH Academy Index. A new tab (a bookmark, a middle-click) has the signed cookie but no copy of the person in this tab's storage:
+    // ask /api/me first, as core.html does, so a signed-in admin or staff member isn't sent to a sign-in page.
     (function () {
         try {
             const raw = sessionStorage.getItem('LSH_SESSION_V1') || localStorage.getItem('LSH_SESSION_V1');
             const s = raw && raw !== 'null' ? JSON.parse(raw) : null;
-            if (!s || (s.userType !== 'Admin' && !s.staffView)) window.location.replace('/admin-login.html');
+            if (!s) {
+                document.documentElement.style.visibility = 'hidden';
+                fetch('/api/me', { credentials: 'include', cache: 'no-store' })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .catch(function () { return null; })
+                    .then(function (d) {
+                        const u = d && d.user;
+                        if (u && (u.userType === 'Admin' || u.staffView)) { sessionStorage.setItem('LSH_SESSION_V1', JSON.stringify(u)); window.location.replace(window.location.href); }
+                        else if (u) window.location.replace('/programs.html');
+                        else window.location.replace('/admin-login.html');
+                    });
+            } else if (s.userType !== 'Admin' && !s.staffView) window.location.replace('/admin-login.html');
         } catch (e) { window.location.replace('/admin-login.html'); }
     })();
 </script>
@@ -129,7 +142,7 @@ async function load() {
     try {
         const res = await fetch(`/api/attendance?program=${encodeURIComponent(program)}&date=${date}`, { credentials: 'include' });
         const data = await res.json().catch(() => ({}));
-        if (res.status === 401 || res.status === 403) { window.location.replace('/admin-login.html'); return; }
+        if (res.status === 401 || res.status === 403) { window.location.replace(PortalNav.signInAfter(res.status, data.code)); return; }   // (👁 a staff-view tab: the Staff sign-in, saying why)
         if (seq !== A.seq) return;
         if (!res.ok || !data.success) throw new Error(data.error || `Couldn’t load the attendance (${res.status}).`);
         (data.batches || []).forEach(b => {

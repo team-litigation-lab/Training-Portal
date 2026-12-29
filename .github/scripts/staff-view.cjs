@@ -7,7 +7,9 @@
 //     with no Server Logs, and the panel tabs are only the watching ones;
 //   - Trainee Monitoring: the badge, the data, and no Archive / Restore / Save to Drive; Attendance: the badge, every box turned off,
 //     no "Mark the rest Present"; nothing in the staff view writes (no POST, PUT, PATCH or DELETE leaves the page);
-//   - an admin's Master Control is unchanged (People & Access and Archive batch still there, no badge).
+//   - an admin's Master Control is unchanged (People & Access and Archive batch still there, no badge);
+//   - Trainee Monitoring and Attendance opened in a new tab by a staff member ask /api/me and stay; a staff view signed out after
+//     8 hours without activity, or no longer ticked Staff, goes back to the Staff sign-in, which says why (an admin to the Admin sign-in).
 // SHOTS=<dir> also saves the sign-in page and the staff view at 1366×768.
 // Usage: node .github/scripts/staff-view.cjs   (from the repository root; needs `npm i playwright`)
 const { chromium } = require('playwright');
@@ -21,7 +23,7 @@ const PROGRESS = { success: true, connected: true, programs: [{ id: 'ft', label:
     trainees: [{ id: 'tina-trainee--b100126', name: 'Tina Trainee', batch: 'B100126', program: 'ft', programLabel: 'Standard Foundational Training', status: 'Approved', daysDone: 3, daysTotal: 8, kcAvg: 88, practiceAvg: 90, days: {} }], traineeFeedback: [] };
 const ATTENDANCE = { success: true, connected: true, programs: [{ id: 'ft', label: 'Standard Foundational Training' }], program: 'ft', date: today, lessons: [],
     batches: [{ batch: 'B100126', key: 'b100126', trainees: [{ id: 'tina-trainee--b100126', name: 'Tina Trainee' }], record: null, day: 3, training: '', checkins: {} }] };
-let writes = [], loginBody = null;
+let writes = [], loginBody = null, me = null, refuse = 0;   // me: what /api/me answers; refuse: 401 (idle) or 403 (unticked) on the staff reads and beats
 const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     const send = (o, code) => { res.writeHead(code || 200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
@@ -34,6 +36,9 @@ const server = http.createServer((req, res) => {
         return;
     }
     if (u.pathname.startsWith('/api/') && req.method !== 'GET' && !['/api/heartbeat', '/api/logout'].includes(u.pathname)) writes.push(req.method + ' ' + u.pathname);
+    if (u.pathname === '/api/me') return me ? send({ success: true, user: me }) : send({ success: false, code: 'NOT_AUTHENTICATED' }, 401);
+    if (refuse === 401 && ['/api/program-progress', '/api/attendance', '/api/heartbeat'].includes(u.pathname)) return send({ success: false, code: 'SESSION_EXPIRED', error: 'You were signed out of the staff view after 8 hours without activity. Sign in again to carry on.' }, 401);
+    if (refuse === 403 && ['/api/program-progress', '/api/attendance'].includes(u.pathname)) return send({ success: false, error: 'Admin access required.' }, 403);
     if (u.pathname === '/api/program-progress') return send(PROGRESS);
     if (u.pathname === '/api/attendance') return send(ATTENDANCE);
     if (u.pathname === '/api/heartbeat' && req.method === 'GET') return send([{ username: 'tina', full_name: 'Tina Trainee', batch_id: 'B100126', user_type: 'Trainee', current_case: 'Dashboard', last_seen: new Date().toISOString() }]);
@@ -134,6 +139,34 @@ const SHOTS = process.env.SHOTS || '';
     page = await open(ctx, '/progress.html');
     check(await visible(page, '.pg-arch-btn') && !(await visible(page, '.lsh-staff-note')), 'an admin still has Archive batch on Trainee Monitoring');
     await page.close(); await ctx.close();
+
+    // 5. A new tab (no copy of the session in it) asks /api/me, as core.html does, and stays; it isn't sent to the Admin sign-in
+    me = STAFF;
+    for (const p of ['/progress.html', '/attendance.html']) {
+        ctx = await ctxAs(null); page = await open(ctx, p); await page.waitForTimeout(800);
+        check(new URL(page.url()).pathname === p && await visible(page, '.lsh-staff-note'), `${p} opened in a new tab by a staff member stays, as the staff view (ended on ${new URL(page.url()).pathname})`);
+        await ctx.close();
+    }
+    me = null;
+
+    // 6. Signed out after 8 hours without activity, or no longer ticked Staff: back to the Staff sign-in, which says why
+    const backTo = async (p, code, why, said) => {
+        refuse = code; ctx = await ctxAs(STAFF); page = await open(ctx, p);
+        await page.waitForURL('**/staff-login.html**', { timeout: 8000 }).catch(() => {});
+        const at = new URL(page.url());
+        check(at.pathname === '/staff-login.html' && at.searchParams.get('why') === why && at.searchParams.get('next') === p, `a staff view refused ${code} on ${p} goes to the Staff sign-in saying why (ended on ${at.pathname}${at.search})`);
+        check(said.test(await page.textContent('#auth-login-msg').catch(() => '')) && await visible(page, '#auth-login-msg'), `the Staff sign-in says why (${why})`);
+        check(!(await page.evaluate(() => sessionStorage.getItem('LSH_SESSION_V1'))), 'the old copy of the staff session is dropped');
+        await ctx.close(); refuse = 0;
+    };
+    await backTo('/progress.html', 401, 'idle', /8 hours without activity/);
+    await backTo('/attendance.html', 403, 'notstaff', /no longer marked Staff/);
+    await backTo('/core.html', 401, 'idle', /8 hours without activity/);   // (core.html: its heartbeat is refused)
+    // an admin refused on Trainee Monitoring still goes to the Admin sign-in
+    refuse = 401; ctx = await ctxAs(ADMIN); page = await open(ctx, '/progress.html');
+    await page.waitForURL('**/admin-login.html**', { timeout: 8000 }).catch(() => {});
+    check(new URL(page.url()).pathname === '/admin-login.html', `an admin refused on Trainee Monitoring goes to the Admin sign-in (ended on ${new URL(page.url()).pathname})`);
+    await ctx.close(); refuse = 0;
 
     check(errors.length === 0, `no page errors: ${errors.join(' | ')}`);
     await browser.close(); server.close();

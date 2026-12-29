@@ -87,5 +87,20 @@
     // per page type.
     const AUTH_PAGE_TYPE = 'staff-login';
 </script>
+<script>
+    // Why the staff view sent this person back here (_middleware.js adminPageRefused, PortalNav.signInAfter): said plainly, and the
+    // tab's old copy of the session dropped so nothing on this page keeps acting on it.
+    (function () {
+        const WHY = {
+            idle: 'You were signed out of the staff view after 8 hours without activity. Sign in again to carry on.',
+            notstaff: "This account is no longer marked Staff, so the staff view is closed. Ask an admin to tick Staff for you."
+        };
+        const why = WHY[new URLSearchParams(location.search).get('why')];
+        if (!why) return;
+        try { sessionStorage.removeItem('LSH_SESSION_V1'); localStorage.removeItem('LSH_SESSION_V1'); } catch (e) { /* nothing kept */ }
+        const msg = document.getElementById('auth-login-msg');
+        if (msg) { msg.textContent = why; msg.className = 'auth-msg info'; msg.style.display = ''; }
+    })();
+</script>
 </body>
 </html>

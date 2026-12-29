@@ -1,4 +1,4 @@
-import { json, getCookie, verifySessionToken, getSiteState, upsertSessionHeartbeat, buildFullName, sessionGoogleOk, googleNeededMessage, sessionPasswordCurrent, PASSWORD_CHANGED_MESSAGE } from '../_utils.js';
+import { json, getCookie, verifySessionToken, getSiteState, upsertSessionHeartbeat, buildFullName, sessionGoogleOk, googleNeededMessage, sessionPasswordCurrent, PASSWORD_CHANGED_MESSAGE, staffViewIdle, STAFF_IDLE_MESSAGE } from '../_utils.js';
 
 // Who is signed in on this browser? GET /api/me → { success: true, user: { username, fullName, userType, batchId } } or 401.
 // A page opened in a new tab (coming back from a program, or a bookmark) has the signed cookie but no copy of the person in the
@@ -9,6 +9,8 @@ export async function onRequestGet({ request, env }) {
     if (!session) return json({ success: false, code: 'NOT_AUTHENTICATED' }, 401, { 'Cache-Control': 'no-store' });
     if (!sessionGoogleOk(env, session)) return json({ success: false, code: 'GOOGLE_REQUIRED', error: googleNeededMessage(env) }, 401, { 'Cache-Control': 'no-store' });
     if ((await getSiteState(env.DB)).locked) return json({ success: false, code: 'SITE_LOCKED' }, 423, { 'Cache-Control': 'no-store' });
+    // 👁 a staff-view session idle past the admins' 8 hours has ended: answering would restart its heartbeat from the cookie alone
+    if (await staffViewIdle(env.DB, session)) return json({ success: false, code: 'SESSION_EXPIRED', error: STAFF_IDLE_MESSAGE }, 401, { 'Cache-Control': 'no-store' });
     let fullName = session.fullName || session.username;
     // 👁 a Staff sign-in's session (login.js staffView), while the account is still ticked Staff: the page shows the staff view
     let staffView = false;

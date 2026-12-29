@@ -100,6 +100,13 @@ const PortalNav = {
     TRAINERPULSE: 'https://trainerpulse.legalsupporthelp.workers.dev/',
     // 👁 Is this tab signed in through the LSH Staff sign-in (staff-login.html)? The server keeps it in the session (staffView).
     staffSession() { try { const s = JSON.parse(sessionStorage.getItem('LSH_SESSION_V1') || localStorage.getItem('LSH_SESSION_V1') || 'null'); return !!(s && s.staffView && s.userType !== 'Admin'); } catch (e) { return false; } },
+    // Where an admin page sends this tab when the server refused it (status, code): a staff-view tab to the Staff sign-in, saying why
+    // (?why=idle: 8 hours without activity; ?why=notstaff: no longer ticked Staff) and coming back here after; anyone else to the Admin sign-in.
+    signInAfter(status, code) {
+        if (!PortalNav.staffSession()) return '/admin-login.html';
+        const why = code === 'SESSION_EXPIRED' ? 'idle' : status === 403 ? 'notstaff' : '';
+        return '/staff-login.html?' + (why ? 'why=' + why + '&' : '') + 'next=' + encodeURIComponent(location.pathname + location.search);
+    },
     // The staff view's top bar: only the read-only pages it opens (Master Control's watching panels, Trainee Monitoring, Attendance).
     staffHtml(active, opts) {
         opts = opts || {};
