@@ -321,7 +321,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/calsim-scorecard.mjs` | 75 | The Mock Call scorecard API on SQLite: gateway secret only, the trainee found by batch and name. |
 | `.github/scripts/devbox.cjs` | 246 | LSH Devbox: every page of the fifteen replicas draws without an error or sideways scrolling, a practice task counts only on the matter it names, each finished replica saves one score, and two trainees on one computer keep separate work. |
 | `.github/scripts/devbox-medical.cjs` | 112 | LSH Devbox, medical side: every page at three widths and in every role, all fifteen tasks through the screens, wrong entries refused, three scores saved, real names on the start page only. |
-| `.github/scripts/devbox-sites.cjs` | 98 | LSH Devbox, legal websites: every page at three widths, all ten tasks through the screens, wrong searches and codes refused, two scores saved, real names on the start page only. |
+| `.github/scripts/devbox-sites.cjs` | 100 | LSH Devbox, legal websites: every page at three widths, all ten tasks through the screens, wrong searches and codes refused, two scores saved, real names on the start page only. |
 | `.github/scripts/devbox-reach.cjs` | 91 | LSH Devbox, Business tools: every page at three widths, every button and panel, the five intake tasks with wrong entries refused, one score saved. |
 | `.github/scripts/email-practice-sender.mjs` | 57 | Email Replies' "send it to my inbox" (POST /api/email-practice) names who asked for the practice email from their account, not from the request body. |
 | `.github/scripts/email-scorecard.mjs` | 50 | The Email Replies scorecard: the same five metrics on every scenario, the score worked out here. |
