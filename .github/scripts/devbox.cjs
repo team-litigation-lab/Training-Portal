@@ -140,7 +140,7 @@ const server = http.createServer(async (req, res) => {
     // Nexus Books: the ledger always balances, trust money is guarded, and the five tasks
     await go('books-bank'); await p.selectOption('#lab [data-id=f1][data-k=cat]', 'court'); await act('bkpost', '[data-id=f1]'); await expect('books', 0, 'a charge posted to no client');
     await act('bktb', '[data-k=Posted]'); await act('bkundo'); await act('bktb', '[data-k=Pending]'); await p.selectOption('#lab [data-id=f1][data-k=m]', 'halvorsen'); await act('bkpost', '[data-id=f1]'); await act('bkpost', '[data-id=f2]'); await act('bkex', '[data-id=f4]');
-    await go('books-inv'); await act('bknew', ' >> nth=-1'); await p.selectOption('#bk-m', 'castellanos'); await act('bkut', ' >> nth=0'); if (await p.innerText('#bk-tot') !== '$60.00') fail('the invoice total is ' + await p.innerText('#bk-tot')); await shot('books-invoice'); await p.click('#lab-dlg footer button.go >> nth=-1'); await p.waitForTimeout(60);
+    await go('books-inv'); await p.click('#lab .bh [data-a=bknew][data-k=invoice]'); await p.selectOption('#bk-m', 'castellanos'); await act('bkut', ' >> nth=0'); if (await p.innerText('#bk-tot') !== '$60.00') fail('the invoice total is ' + await p.innerText('#bk-tot')); await shot('books-invoice'); await p.click('#lab-dlg footer button.go >> nth=-1'); await p.waitForTimeout(60);
     await go('books-trustl'); const check = async o => { await act('bknew', '[data-k=check][data-tr]'); await dlg(o); };
     await check({ who: 'Practice Firm', m: 'okafor', amt: '60' }); if (!/Never spend one client/.test(await toastText())) fail('one client’s trust money paid for another'); await act('shut', ' >> nth=0');
     await check({ who: 'Practice Firm', m: 'castellanos', amt: '60' });
@@ -148,7 +148,7 @@ const server = http.createServer(async (req, res) => {
     await go('books-recon'); await p.fill('#rc-b', '5925'); await p.fill('#rc-d', '2026-11-30'); await p.click('form[data-f=bkrs] button.go'); await act('bkfin'); if (!/must be \$0\.00/.test(await toastText())) fail('an unbalanced reconciliation finished');
     for (const i of [0, 1]) await p.check(`#lab [data-c=bkr] >> nth=${i}`); await act('bkfin');
     const led = await p.evaluate(() => { const b = window.CMSLab.state.bk, s = a => b.tx.flatMap(t => t.p).filter(p => !a || p[0] === a).reduce((x, p) => x + Math.round(p[1] * 100), 0); return { all: s(), trust: s('trust'), owed: s('ctl'), ar: s('ar') }; });
-    if (led.all || led.trust !== 183000 || led.trust + led.owed || led.ar) fail('the ledger does not balance: ' + JSON.stringify(led));
+    if (led.all || led.trust !== 183000 || led.trust + led.owed || led.ar !== 560250) fail('the ledger does not balance: ' + JSON.stringify(led));
     await go('books-reports-bs'); await shot('books'); const bs = (await p.innerText('#lab .rep')).match(/Total for Assets\s+(\S+)[\s\S]*Liabilities and Equity\s+(\S+)/); if (!bs || bs[1] !== bs[2]) fail('the balance sheet does not balance: ' + (bs || []).slice(1));
     const px = async o => { for (const [k, v] of Object.entries(o)) { const e = p.locator('#px-' + k); if (await e.evaluate(x => x.tagName) === 'SELECT') await e.selectOption(v); else await e.fill(v); } await p.click('#lab-dlg footer button.go'); await p.waitForTimeout(40); };
     const pick = async (menu, n) => { await p.click(`#lab ${menu} summary`); await p.click(`#lab ${menu} button:text-is("${n}")`); await p.waitForTimeout(30); };

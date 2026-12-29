@@ -129,6 +129,7 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/index.html` | 90 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
 | `devbox/data.js` | 146 | The lab's practice areas (stages, forms, deadline chains) and eleven fictional matters; window.CMS_DATA. |
 | `devbox/files.js` | 426 | The lab's mock case files, every document written out; window.CMS_FILES. |
+| `devbox/history.js` | 384 | Thirteen more matters with their documents, the history of the first eleven, older finished work for the clinic, Reach, Ticket, Intake and eFile, and how saved work gets it once; window.CMS_HISTORY. |
 | `devbox/injury-cases.js` | 97 | Eight more made-up injury cases, for the replicas of injury-only systems; window.CMS_PI. |
 | `devbox/lab.js` | 413 | The lab: state per username, shared blocks, seven of the eighteen replicas, practice checks and the score. |
 | `devbox/nexus-claim.js` | 207 | Nexus Claim, the replica after SmartAdvocate: the frame, the case menu, the grids and the firm-wide pages; adds itself through window.CMS_ADD. |
