@@ -1,6 +1,6 @@
 // LSH Devbox, the medical records request sites (Nexus Request and Nexus Retrieve): all ten practice tasks can be done through the screens, a wrong
 // provider, authorization, date, invoice or request never counts, and each site saves one score. Their pages are drawn at three widths by
-// devbox-sites.cjs, with the other Legal websites.
+// devbox-portals.cjs, with the other records sites.
 // Usage: node .github/scripts/devbox-medrec.cjs   (from the repository root; needs `npm i playwright`; SHOTS=folder also takes pictures)
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
@@ -32,7 +32,7 @@ const settle = p => p.evaluate(() => new Promise(r => setTimeout(() => requestAn
         if (!SHOTS) await ctx.route(x => x.hostname !== 'localhost', r => r.abort());
         const page = await ctx.newPage(); page.setDefaultTimeout(5000);
         page.on('pageerror', e => fail(`page error at ${page.url().split('#')[1] || 'start'}: ${e.message}`));
-        await page.goto(base + URL_, { waitUntil: 'load' }); await page.waitForSelector('#lab .gcards[data-g=sites]', { state: 'attached' });
+        await page.goto(base + URL_, { waitUntil: 'load' }); await page.waitForSelector('#lab .gcards[data-g=medrec]', { state: 'attached' });
         return page;
     };
     const kit = async sys => {
@@ -72,7 +72,7 @@ const settle = p => p.evaluate(() => new Promise(r => setTimeout(() => requestAn
     };
     await Promise.all([request, retrieve].map(f => f().catch(e => fail(`${f.name}: ${e.message.split('\n').slice(0, 4).join(' ')}`))));
     for (const n of ['Request', 'Retrieve']) { const l = rows.filter(r => r.scenario === 'Nexus ' + n); if (l.length !== 1 || l[0].score !== 100 || l[0].simulator !== 'LSH Devbox') fail(`Nexus ${n}: expected one saved score of 100, got ${JSON.stringify(l.map(r => r.score))}`); }
-    if (SHOTS) { const p = await open(1440); await p.click('#lab [data-use=sites] summary'); await p.locator('.gcards[data-g=sites]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: SHOTS + '/start.png' }); const q = await open(375); for (const h of ['request', 'request-form-mag', 'retrieve', 'retrieve-new']) { await q.evaluate(h => { location.hash = h; }, h); await q.waitForTimeout(200); await q.screenshot({ path: `${SHOTS}/phone-${h}.png` }); } }
+    if (SHOTS) { const p = await open(1440); await p.click('#lab [data-use=medrec] summary'); await p.locator('.gcards[data-g=medrec]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: SHOTS + '/start.png' }); const q = await open(375); for (const h of ['request', 'request-form-mag', 'retrieve', 'retrieve-new']) { await q.evaluate(h => { location.hash = h; }, h); await q.waitForTimeout(200); await q.screenshot({ path: `${SHOTS}/phone-${h}.png` }); } }
     await browser.close(); server.close();
     if (failures.length) { console.error('LSH Devbox, medical records request sites:\n - ' + failures.join('\n - ')); process.exit(1); }
     console.log('LSH Devbox, medical records request sites: every task, wrong entry and score passed.');
