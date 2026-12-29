@@ -11,7 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); WORK = HERE + '/work'; OUT = 
 W, H, FPS, VOICE = 1920, 1080, 30, 'af_heart'
 GAP, CH_GAP, MOVE, FADE = .45, .75, .8, .35          # seconds: after a line, after a chapter, a camera move, a change of screen
 LIMIT = 25 * 1024 * 1024                              # Cloudflare Pages refuses a bigger file
-SAY = [('LSH', 'L S H'), ('Elev8', 'Elevate'), ('CommX', 'Comm X'), ('CaseWorX', 'Case Works'), ('Legal VA', 'Legal V A'), ('LOR', 'L O R'),
+# (VA is left as written: Kokoro says it "V A"; spelled "V A" it reads the A as the word "a")
+SAY = [('LSH', 'L S H'), ('Elev8', 'Elevate'), ('CommX', 'Comm X'), ('CaseWorX', 'Case Works'), ('LOR', 'L O R'),
        ('PDF', 'P D F'), ('Batch ID', 'Batch I D'), ('E-Filing', 'E filing'), ('Medsum', 'Med Sum'), ('Devbox', 'Dev Box'), ('AI', 'A I')]
 beats = json.load(open(WORK + '/beats.json'))
 
