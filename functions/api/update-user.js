@@ -1,6 +1,6 @@
-import { json, canonicalBatch, requireSession, hashPassword, isUsernameTombstoned, logActivity, MASTER_USERNAME, buildFullName, usernameTaken, passwordStamp, createSessionToken, sessionCookie, upsertSessionHeartbeat, SESSION_MAX_SECONDS } from '../_utils.js';
+import { json, canonicalBatch, requireSession, hashPassword, isUsernameTombstoned, logActivity, MASTER_USERNAME, buildFullName, usernameTaken, passwordStamp, createSessionToken, sessionCookie, upsertSessionHeartbeat, SESSION_MAX_SECONDS, ensureStaffColumn } from '../_utils.js';
 
-// POST /api/update-user { userId, batchId?, username?, email?, firstName?, lastName?, password? }  (admins only)
+// POST /api/update-user { userId, batchId?, username?, email?, firstName?, lastName?, password?, isStaff? }  (admins only)
 //
 // Lets an admin correct an account: its Batch ID, its name and email, its username and a new password. Only the fields sent are changed.
 //   - Any admin may edit any account, a Trainee's or another Admin's; nobody edits the Master Account here (its credentials are the admin password secret).
@@ -9,6 +9,8 @@ import { json, canonicalBatch, requireSession, hashPassword, isUsernameTombstone
 //     session carries its password's fingerprint, _utils.js passwordStamp). An admin changing their own keeps this browser signed in.
 //   - A new Batch ID is what the programs are told at launch: a program that already knows this trainee under the old Batch ID
 //     will see them as a new trainee under the new one. The admin screen warns about it before saving.
+//   - 🧑‍💼 isStaff ticks the account Staff (users.is_staff): it opens STAFF FOUNDATIONAL without a grant (_utils.js STAFF_OPEN_TOPICS).
+//     Only here, behind the admin check above: no trainee endpoint writes it.
 const PASSWORD_RE = /^[\s\S]{8,128}$/;   // as at registration (api/register.js): 8+ characters, any of them
 const USERNAME_RE = /^[A-Za-z0-9_]{3,30}$/;
 const NAME_RE = /^[\p{L}][\p{L}\p{M} .'\-]{0,59}$/u;
@@ -65,6 +67,11 @@ export async function onRequestPost({ request, env }) {
         if (!PASSWORD_RE.test(String(body.password))) return json({ success: false, error: 'Password must be at least 8 characters long (up to 128). Any characters are fine.' }, 400);
         set.password = await hashPassword(String(body.password)); passwordChanged = true; changed.push('password');
     }
+    if (body.isStaff !== undefined) {
+        await ensureStaffColumn(db);
+        const v = body.isStaff === true || body.isStaff === 1 || body.isStaff === '1' ? 1 : 0;
+        if (v !== (Number(user.is_staff) === 1 ? 1 : 0)) { set.is_staff = v; changed.push(v ? 'staff on' : 'staff off'); }
+    }
     if (!changed.length) return json({ success: true, changed: [] });
 
     const cols = Object.keys(set);
@@ -90,5 +97,5 @@ export async function onRequestPost({ request, env }) {
         headers['Set-Cookie'] = sessionCookie(await createSessionToken({ ...keep, username: fresh.username, pw: await passwordStamp(env, fresh.password) }, env.SESSION_SECRET), SESSION_MAX_SECONDS);
         await upsertSessionHeartbeat(db, { username: fresh.username, fullName: buildFullName(fresh), batchId: fresh.batch_id, userType: session.userType });
     }
-    return json({ success: true, changed, user: { id: fresh.id, username: fresh.username, email: fresh.email, batchId: fresh.batch_id, fullName: buildFullName(fresh) } }, 200, headers);
+    return json({ success: true, changed, user: { id: fresh.id, username: fresh.username, email: fresh.email, batchId: fresh.batch_id, fullName: buildFullName(fresh), isStaff: Number(fresh.is_staff) === 1 } }, 200, headers);
 }

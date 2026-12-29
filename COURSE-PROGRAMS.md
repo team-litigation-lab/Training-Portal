@@ -48,11 +48,19 @@ A staff edition is a self-paced copy of a course for LSH staff, with nothing a t
 (`STAFF FOUNDATIONAL`, `ftstaff:`, a site of its own: the staffcle repo). Every other one is the course's **own site**: the
 topic is `STAFF <the course's topic>`, `launch.js` sends it to the course's address, and the course's `worker.js` (`editionEnv`)
 keeps those records under `<prefix>staff:` while `js/lsh-staff.js` takes out what a trainer runs. No new Worker, secret or
-repository is needed. The LSH Academy Index shows one **Staff CLE** card (admins, and staff granted a course); it opens the Staff CLE Index, the same
+repository is needed. The LSH Academy Index shows one **Staff CLE** card (admins, staff granted a course, and accounts ticked Staff); it opens the Staff CLE Index, the same
 page at `programs.html?index=staff`, whose cards are `STAFF_GROUPS` in `programs.html`. Publish the course first, then its line here: an older course refuses the ticket. Immigration Law keeps staff progress in the browser only, as it does a trainee's. Simulator and call results a course sends as FT, CM, PD or EA go to the staff record of someone who has one (`courseHome` in `call-results.js`). It follows the checklist above, except:
 
 - `staff: true` in `functions/_programs.js`. `/api/topics` adds its topic to the database, shows it only to admins and to people
   granted it, and refuses a request for it: an admin grants it in Program Access.
+- **The Staff checkbox.** An admin ticks 🧑‍💼 Staff on a person in Master Control → Users → Edit (saved by the admin-only
+  `/api/update-user` as `isStaff`, into `users.is_staff`; no trainee endpoint writes it). The account stays a `Trainee`, so its
+  tickets are unchanged. A ticked account sees and opens the topics in `STAFF_OPEN_TOPICS` (`functions/_utils.js`: today only
+  `STAFF FOUNDATIONAL`) without a grant (`/api/topics` sends them as Approved, `/api/launch` lets them through); every other staff
+  edition still needs a grant, and an access row an admin made (Suspended, say) still wins. The Users and Program Access lists
+  show a **Staff** tag. The column is added on the live D1 the first time an admin opens the account list or saves an account
+  (`ensureStaffColumn` in `functions/_utils.js`: `ALTER TABLE users ADD COLUMN is_staff INTEGER DEFAULT 0`); until then every
+  account reads as not Staff.
 - It is not in `functions/_attendance.js`: staff learn at their own pace, so no attendance is taken.
 - The simulators and phone lines report its results as the original course's (`FT`). `ftHome` (`functions/api/call-results.js`)
   sends them to the staff edition for anyone with a record there.

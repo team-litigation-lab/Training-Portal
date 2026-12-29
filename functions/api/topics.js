@@ -1,4 +1,4 @@
-import { json, requireSession, logActivity, getSiteState } from '../_utils.js';
+import { json, requireSession, logActivity, getSiteState, isStaffUser, STAFF_OPEN_TOPICS } from '../_utils.js';
 import { PROGRAM_PREFIX, STAFF_TOPICS, programBlock, programUnblock, programSweepClosed, ftSweep, autoSweep } from '../_ft-block.js';
 
 // Topic access: a trainee only sees "Approved" for topics an
@@ -13,7 +13,8 @@ import { PROGRAM_PREFIX, STAFF_TOPICS, programBlock, programUnblock, programSwee
 // .github/scripts/sso-audience.mjs checks launch.js's SSO_PROGRAMS has exactly these keys.
 const LAUNCHABLE = Object.keys(PROGRAM_PREFIX);
 
-// 🧑‍💼 Staff editions: only an admin, or someone an admin has granted one, is sent it.
+// 🧑‍💼 Staff editions: only an admin, or someone an admin has granted one, is sent it (and an account ticked Staff, users.is_staff,
+// is sent _utils.js STAFF_OPEN_TOPICS as if granted: the trainee branch of onRequestGet).
 const STAFF_KEYS = STAFF_TOPICS.map(t => t.key);
 const withoutStaff = (topics, access) => (topics || []).filter(t => !STAFF_KEYS.includes(t.key) || (access || []).some(a => a.topic_key === t.key));
 async function addStaffTopics(db, topics) {
@@ -83,10 +84,16 @@ export async function onRequestGet({ request, env, waitUntil }) {
         }
 
         // Trainee: just their own access rows.
-        const { results: myAccess } = await db.prepare(
+        const { results: rows } = await db.prepare(
             `SELECT topic_key, status FROM trainee_topic_access WHERE trainee_username = ?`
         ).bind(auth.session.username).all();
-        return json({ success: true, topics: withoutStaff(topics, myAccess), access: myAccess || [], programs: LAUNCHABLE }, 200, noCache);
+        let myAccess = rows || [], list = topics || [];
+        // 🧑‍💼 ticked Staff: the open staff editions read Approved without a grant (a row an admin made, e.g. Suspended, still wins)
+        if (await isStaffUser(env.DB, auth.session.username)) {
+            try { list = await addStaffTopics(db, list); } catch (e) { /* the rest of the list still shows */ }
+            myAccess = myAccess.concat(STAFF_OPEN_TOPICS.filter(k => !myAccess.some(a => a.topic_key === k)).map(k => ({ topic_key: k, status: 'Approved', staff: true })));
+        }
+        return json({ success: true, topics: withoutStaff(list, myAccess), access: myAccess, programs: LAUNCHABLE }, 200, noCache);
     } catch (err) {
         return json({ success: false, error: err.message }, 500, noCache);
     }

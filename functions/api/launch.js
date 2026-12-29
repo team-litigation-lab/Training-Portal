@@ -1,4 +1,4 @@
-import { requireSession, b64url, isMaster, buildFullName } from '../_utils.js';
+import { requireSession, b64url, isMaster, buildFullName, isStaffUser, STAFF_OPEN_TOPICS } from '../_utils.js';
 
 // Opens a training program for the signed-in trainee or administrator, with no second sign-in there.
 //
@@ -253,7 +253,9 @@ async function launch({ request, env }) {
 
     // Same rule the directory shows: the trainee needs approved (or passed) access to this program.
     // Program access lives in TRAINING_DB (with the topics), not in DB (accounts and sessions).
-    const access = isTool ? { status: 'Approved' } : await env.TRAINING_DB.prepare(`SELECT status FROM trainee_topic_access WHERE trainee_username = ? AND topic_key = ?`).bind(auth.session.username, program).first();
+    const granted = isTool ? { status: 'Approved' } : await env.TRAINING_DB.prepare(`SELECT status FROM trainee_topic_access WHERE trainee_username = ? AND topic_key = ?`).bind(auth.session.username, program).first();
+    // 🧑‍💼 an account ticked Staff (users.is_staff) opens the open staff editions without a grant; a row an admin made still wins
+    const access = granted || (!isTool && STAFF_OPEN_TOPICS.includes(program) && await isStaffUser(env.DB, auth.session.username) ? { status: 'Approved' } : null);
     if (access && String(access.status).startsWith('Suspended')) {
         return page(403, 'Access suspended', 'An administrator has suspended your access to this program for now. Please talk to your trainer.');
     }
