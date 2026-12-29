@@ -1,6 +1,6 @@
 /* LSH Devbox: the look of Nexus Reach. The older HubSpot theme: navy top menu, orange buttons, teal links, small corners. */
 #lab{
-.gcards[data-g=business]{grid-template-columns:minmax(0,1fr)}.gsys[data-k=reach]{--c:#e04e27}
+.gsys[data-k=reach]{--c:#e04e27}
 [data-sys=reach]{--ac:#00798c;--soft:#eaf0f6;--bg:#fff;--line:#cbd6e2;--ink:#33475b;--mut:#516f90;--rad:3px;--font:Lexend;--late:#a31523;color:#33475b;
 .vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.od{color:#a31523;font-weight:800}
 .ic{width:22px;height:22px}h1{font-size:27px;font-weight:700}h2{font-size:21px;font-weight:700}h3{font-size:18px;font-weight:700}b,strong,th{font-weight:700}
