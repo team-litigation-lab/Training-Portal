@@ -664,7 +664,7 @@ function applySiteStateUI(state) {
 // and isn't expected to define AUTH_PAGE_TYPE at all, so this silently
 // does nothing there.
 //
-//   - trainee-login / registration: the actual form fields are replaced
+//   - trainee-login / staff-login / registration: the actual form fields are replaced
 //     with a "site is locked" message, not just covered by an overlay —
 //     removing the fields themselves is the point (a locked site
 //     shouldn't invite someone to fill out a form that can't succeed).
@@ -673,7 +673,7 @@ function applySiteStateUI(state) {
 //     unlock form that only accepts the Master Account, reusing the same
 //     attemptUnlock() the full-screen lock-overlay uses everywhere else.
 function applyAuthPageLockState(state) {
-    if (typeof AUTH_PAGE_TYPE === 'undefined') return; // not one of the 3 lock-aware auth pages
+    if (typeof AUTH_PAGE_TYPE === 'undefined') return; // not one of the lock-aware auth pages (trainee-login, staff-login, admin-login, registration)
 
     const formContent = document.getElementById('auth-form-content');
     const lockedNotice = document.getElementById('auth-locked-notice');
@@ -691,7 +691,7 @@ function applyAuthPageLockState(state) {
         return;
     }
 
-    // trainee-login and registration
+    // trainee-login, staff-login and registration
     if (formContent) formContent.style.display = state.locked ? 'none' : '';
     if (lockedNotice) lockedNotice.style.display = state.locked ? '' : 'none';
 }
