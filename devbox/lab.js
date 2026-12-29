@@ -366,6 +366,7 @@ const NUM={7:'Seven',8:'Eight',9:'Nine',10:'Ten',11:'Eleven',12:'Twelve',13:'Thi
 // The start page sorts every prototype by what it is used for (Sandy, December 2026). A group opens and closes, and stays as the trainee left it.
 // A system in none of these lists goes with the general practice ones; a group from window.CMS_GROUPS that isn't named here comes last under its own title.
 const USE=[['injury','Injury and mass tort firms','🩹','Cases built on treatment, medical bills, liens and settlement.',['stream','claim','injury','docket','plan','advance','classic']],
+ ['mass','Mass tort tools','💊'],
  ['general','General practice firms','⚖️','Family, estate, property, business and other everyday matters.',['core','manage','flow','desk','connect','capture','dash','board']],
  ['immigration','Immigration firms','🛂','Petitions, government forms and receipt tracking.',['petition']],
  ['accounting','Accounting','🧾','The firm’s books, bank accounts and client trust money.',['books']],
