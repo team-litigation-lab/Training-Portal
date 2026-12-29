@@ -38,6 +38,7 @@ Number: 2:24-cv-07731
 Filed: October 21, 2024
 Counterclaim: Breach of warranty
 Redwood Cider Works alleges that about one can in four from two shipments had liner defects, and that Coastline was told in writing.`};
+K.cases=CASES;   // (sites-filing.js files into the same cases)
 const cs=id=>CASES.find(c=>c.id===id),dks=c=>c.dk||(c.dk=[[c.f,1,c.ct==='Bankruptcy'?`Chapter ${c.ch} Voluntary Petition for Non-Individuals`:c.ct==='Appellate'?'Case docketed. Notice of Appeal':`COMPLAINT filed by ${c.p[0][0]}`,24],[plus(c.f,1),2,c.ct==='Civil'?'CIVIL Cover Sheet':'Notice of Case Opening',2],...(c.c?[[c.c,18,'ORDER closing case',1]]:[])]);
 const ecfno=c=>{const [,o,y,t,n]=c.no.match(/(\d+):(\d{4})([a-z]+)(\d+)/);return `${o}:${y.slice(2)}-${t}-${n}`};
 const C=()=>K.st('records',()=>({code:'',ss:[],sc:[],bill:[],q:null,cols:['nos','c'],fs:0,home:'',nid:1}));
