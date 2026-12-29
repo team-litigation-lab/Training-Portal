@@ -80,7 +80,7 @@ const commit=(id,st)=>{const nw=id==='new',t=nw?NEWT():t0(id),d=dr(t);
  if(nw||af==='stay'||home){nw?go('ticket','t',t.id):render()}else{drop1('t-'+t.id);const nx=af==='next'&&uns(X().t).find(o=>o!==t&&(o.as==='You'||!o.as));save();go('ticket',...(nx?['t',nx.id]:['views']))}
  toast(word)};
 Z.submit=d=>commit(d.i,d.st);
-Z.take=d=>{const x=dr(d.i==='new'?NEWT():t0(d.i));x.gr='Client Support';x.as='You';if(x.st==='New'&&d.i!=='new')x.st='Open';save();render()};
+Z.take=d=>{const x=dr(d.i==='new'?NEWT():t0(d.i));x.gr='Client Support';x.as='You';if(x.st==='New'&&d.i!=='new')x.st='Open';save();render();toast('Assigned to you')};
 Z.follow=d=>{const t=t0(d.i),i=t.fw.indexOf('You');i<0?t.fw.push('You'):t.fw.splice(i,1);save();render();toast(i<0?'You are following this ticket':'You stopped following this ticket')};
 Z.mode=d=>{const x=dr(d.i==='new'?NEWT():t0(d.i));x.pub=+d.v;save();render();$('#z-x')?.focus()};
 Z.after=d=>{X().after=d.v;save();render()};Z.ctx=d=>{X().ctx=X().ctx===d.v?'':d.v;save();render()};
