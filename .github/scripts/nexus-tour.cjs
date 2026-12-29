@@ -38,7 +38,7 @@ const server = http.createServer((req, res) => {
     let p = await open(1440);
     await p.goto(base + '/programs.html'); await p.waitForSelector('.topic-card.tk');
     const names = await p.$$eval('.tg-pi .topic-card h3', x => x.map(h => h.textContent));
-    check(names[0] === 'Legal VA Foundational Track' && names[1] === 'Nexus Navigation Tour', 'the tour should be right beside the Legal VA Foundational Track: ' + names.join(', '));
+    check(names[0] === 'Nexus Navigation Tour' && names[1] === 'Legal VA Foundational Track', 'the tour should come first, right before the Legal VA Foundational Track: ' + names.join(', '));
     const card = p.locator('.topic-card', { hasText: 'Nexus Navigation Tour' });
     check(await card.locator('button').count() === 0, 'there should be nothing to request on the tour');
     await card.locator('a').click(); await p.waitForURL('**/nexus-tour.html');
