@@ -383,15 +383,16 @@
     .sim-banner-tx { flex: 1; min-width: 0; text-align: center; } .sim-banner-tx b { display: block; font-size: 16px; text-transform: uppercase; letter-spacing: .06em; } .sim-banner-tx span { font-size: 13px; color: #c7d2fe; }
     .sim-banner-go { background: linear-gradient(180deg, #fde7b0 0%, #f5c451 50%, #e0a43a 100%); color: #1E2340; font-weight: 800; font-size: 12px; border-radius: 999px; padding: 8px 16px; white-space: nowrap; }
 
-    /* The top bar: the LSH logo, the page's name, and the pill bar (trainees, visitors, or the admin bar). */
-    .idx-top { --brand-panel: 200px; --brand-panel-sm: 162px; position: relative; z-index: 5; gap: 20px; padding: 8px 28px; background: var(--navy); border-bottom: 2px solid #e0a43a; }   /* a gold rule under the bar */
-    .idx-brand { flex-shrink: 0; margin-right: 72px; }
-    body .idx-top .idx-logo { height: 84px; width: auto; aspect-ratio: 646 / 397; display: block; }   /* the vector logo (sharp at any size), a size bigger */
-    .idx-title { flex: 0 1 auto; margin: 0 auto 0 0; font-size: clamp(16px, 2vw, 28px); font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+    /* The top bar: the LSH logo, the page's name, and the pill bar (trainees, visitors, or the admin bar). A size smaller than it was
+       (the owner, Dec 2026: "to give space"): a smaller logo and name, tighter pills and less air, so the cards start higher. */
+    .idx-top { --brand-panel: 200px; --brand-panel-sm: 162px; position: relative; z-index: 5; gap: 14px; padding: 6px 24px; background: var(--navy); border-bottom: 2px solid #e0a43a; }   /* a gold rule under the bar */
+    .idx-brand { flex-shrink: 0; margin-right: 40px; }
+    body .idx-top .idx-logo { height: 68px; width: auto; aspect-ratio: 646 / 397; display: block; }   /* the vector logo (sharp at any size), a size bigger */
+    .idx-title { flex: 0 1 auto; margin: 0 auto 0 0; font-size: clamp(16px, 1.7vw, 23px); font-weight: 900; letter-spacing: .07em; text-transform: uppercase; color: #fff; white-space: nowrap; }
     .idx-title span { background: linear-gradient(180deg, #fff3cf 0%, #f5c451 50%, #e0a43a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }   /* "Index" in LSH gold */
-    .idx-user { gap: 6px; }
-    .idx-user .pn-pill { font-size: 11.5px !important; padding: 5px 10px !important; }
-    .idx-user .pn-back { font-size: 12px; font-weight: 700; padding: 5px 10px !important; }
+    .idx-user { gap: 5px; }
+    .idx-user .pn-pill { font-size: 11.5px !important; padding: 4px 8px !important; }
+    .idx-user .pn-back { font-size: 12px; font-weight: 700; padding: 4px 8px !important; }
     @media (max-width: 1400px) { .idx-title { white-space: normal; max-width: 11em; line-height: 1.1; } }
     @media (max-width: 900px) { .idx-top { flex-wrap: wrap; } .idx-title { order: 2; flex-basis: auto; } .idx-user { order: 3; width: 100%; justify-content: flex-start; } }
     .pn-trainee-view { position: relative; z-index: 5; }
@@ -410,9 +411,9 @@
         /* every card the same height in all three sets (each set is two rows of cards): the groups share the height equally,
            so Beyond-Legal's cards are no taller than the others and the Personal Injury and Cross-Practice cards get their room */
         #idx-topics .topic-group, #idx-topics .topic-group.tg-beyond { flex: var(--rows, 1) 1 0 !important; }
-        body .idx-top { padding-top: 14px; padding-bottom: 14px; }
-        body .idx-title { font-size: clamp(20px, 2.35vw, 36px); }
-        @media (max-width: 1400px) { body .idx-title { font-size: clamp(18px, 1.75vw, 24px); white-space: nowrap; max-width: none; } }   /* a laptop: one line, beside the admin bar */
+        body .idx-top { padding-top: 9px; padding-bottom: 9px; }
+        body .idx-title { font-size: clamp(17px, 1.95vw, 30px); }
+        @media (max-width: 1400px) { body .idx-title { font-size: clamp(16px, 1.5vw, 20px); white-space: nowrap; max-width: none; } }   /* a laptop: one line, beside the admin bar */
         #idx-topics .topic-group .topic-grid { flex: 1 1 auto; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
         /* min-height:0 on the card and its title: without it a row can never shrink below the
            card's own content, so on a screen that is a little too short the last group was
@@ -440,16 +441,16 @@
        full text is on hover.*/
     @media (max-height: 940px) {
         .idx-wrap { padding: 10px 24px 10px; }
-        .idx-top { padding: 6px 24px; }
-        body .idx-top .idx-logo { height: 70px; }
+        .idx-top { padding: 5px 22px; }
+        body .idx-top .idx-logo { height: 58px; }
         .sim-banner-row { gap: 9px; margin-bottom: 9px; }
         .sim-banner-row .sim-banner { padding: 9px 11px; }
         .topic-card { padding: 8px 10px; gap: 6px; }
     }
     @media (max-height: 800px) {
-        .idx-top { padding: 5px 22px; gap: 16px; }
-        body .idx-top .idx-logo { height: 60px; }
-        .idx-user .pn-pill { font-size: 10.5px !important; padding: 4px 8px !important; }
+        .idx-top { padding: 4px 20px; gap: 12px; }
+        body .idx-top .idx-logo { height: 50px; }
+        .idx-user .pn-pill { font-size: 10.5px !important; padding: 3px 7px !important; }
         .sim-banner-row { gap: 8px; margin-bottom: 8px; }
         .sim-banner-row .sim-banner { padding: 7px 10px; gap: 9px; }
         .sim-banner-row .sim-banner-ic { width: 32px; height: 32px; font-size: 16px; }
@@ -466,8 +467,8 @@
     }
     @media (max-height: 730px) {
         .idx-wrap { padding: 8px 20px 8px; }
-        .idx-top { padding: 8px 20px; }
-        body .idx-top .idx-logo { height: 52px; }
+        .idx-top { padding: 4px 18px; }
+        body .idx-top .idx-logo { height: 44px; }
         .sim-banner-row { gap: 7px; margin-bottom: 7px; }
         .sim-banner-row .sim-banner { padding: 6px 9px; }
         .topic-grid { gap: 7px; }
