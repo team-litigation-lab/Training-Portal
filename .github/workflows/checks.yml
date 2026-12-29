@@ -162,7 +162,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/devbox-medical.cjs
-      - name: LSH Devbox, legal websites (every page; fifteen tasks; three scores saved)
+      - name: LSH Devbox, legal websites (every page; twenty tasks; four scores saved)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/devbox-sites.cjs

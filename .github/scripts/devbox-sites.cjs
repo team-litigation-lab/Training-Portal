@@ -1,5 +1,5 @@
-// LSH Devbox, the Legal websites (Nexus Records, Nexus Marks and Nexus Filing): every page draws at three widths without an error, a broken value or sideways
-// scrolling; the real sites are named on the start page only; a wrong search, case, document or client code never counts; all fifteen practice tasks
+// LSH Devbox, the Legal websites (Nexus Records, Nexus Marks, Nexus Filing and Nexus eFile): every page draws at three widths without an error, a broken value or sideways
+// scrolling; the real sites are named on the start page only; a wrong search, case, document or client code never counts; all twenty practice tasks
 // can be done through the screens; and each site saves one score.
 // Usage: node .github/scripts/devbox-sites.cjs   (from the repository root; needs `npm i playwright`; SHOTS=folder also takes pictures)
 const { chromium } = require('playwright');
@@ -40,7 +40,7 @@ const settle = p => p.evaluate(() => new Promise(r => setTimeout(() => requestAn
     await Promise.all([1360, 700, 375].map(async w => {
         const p = await open(w);
         const bad = await p.evaluate(async q => {
-            const G = window.CMSLab.GROUPS.find(g => g.key === 'sites'), st = window.CMSLab.state, out = [], NAMES = /\bPACER\b|CM\/ECF|\bECF\b|\bUSPTO\b|\bPCL\b|TESS|TSDR/i, lab = document.getElementById('lab');
+            const G = window.CMSLab.GROUPS.find(g => g.key === 'sites'), st = window.CMSLab.state, out = [], NAMES = /\bPACER\b|CM\/ECF|\bECF\b|\bUSPTO\b|\bPCL\b|TESS|TSDR|Odyssey|Tyler|eFileCA|File & Serve/i, lab = document.getElementById('lab');
             const see = async h => {
                 location.hash = h; await new Promise(r => setTimeout(r, 6));
                 if (document.documentElement.scrollWidth > innerWidth + 1) out.push(h + ' scrolls sideways');
@@ -57,7 +57,7 @@ const settle = p => p.evaluate(() => new Promise(r => setTimeout(() => requestAn
         }, SEARCH);
         bad.slice(0, 12).forEach(b => fail(`[${w}] ${b}`)); await p.context().close();
     }));
-    // 2. the ten tasks, through the screens; each site in a browser of its own
+    // 2. the twenty tasks, through the screens; each site in a browser of its own
     const kit = async sys => {
         const p = await open(1360), t = { p };
         t.go = async h => { await p.evaluate(h => { location.hash = h; }, `${sys}-${h}`); await settle(p); };
@@ -67,7 +67,7 @@ const settle = p => p.evaluate(() => new Promise(r => setTimeout(() => requestAn
         t.done = async (k, yes) => { await settle(p); const l = await p.evaluate(s => window.CMSLab.state.did[s] || [], sys); if (l.includes(k) !== yes) fail(`${sys}: ${k} ${yes ? 'did not count' : 'counted with a wrong entry'}`); };
         t.shot = async n => { if (SHOTS) { await p.waitForTimeout(250); await p.screenshot({ path: `${SHOTS}/${sys}-${n}.png` }); } };
         t.count = async (n, what) => { const g = await p.locator('#lab .rh em').innerText(); if (g !== String(n)) fail(`records: ${what} found ${g}, expected ${n}`); };
-        t.close = async () => { for (let i = 0; i < 40 && !rows.some(r => r.scenario === 'Nexus ' + sys[0].toUpperCase() + sys.slice(1)); i++) await p.waitForTimeout(100); await p.context().close(); };
+        t.close = async () => { for (let i = 0; i < 40 && !rows.some(r => r.scenario === (sys === 'efile' ? 'Nexus eFile' : 'Nexus ' + sys[0].toUpperCase() + sys.slice(1))); i++) await p.waitForTimeout(100); await p.context().close(); };
         return t;
     };
     const records = async () => {
@@ -122,9 +122,38 @@ const settle = p => p.evaluate(() => new Promise(r => setTimeout(() => requestAn
         await t.go('mail'); await t.act('cfml1'); await settle(p); await t.act('cfes'); await t.fill('cfem', { e: 'casefilings@calderwhitmore.example' }); await p.check('#lab [name=how][value=filing]'); await p.check('#lab [name=fmt][value=HTML]'); await t.shot('email'); await next('cfem'); await t.act('cfret'); await t.done('mail', false); await t.act('cfml2'); await t.done('mail', true);
         await t.go('log'); await t.shot('log'); await t.go('docket-c1'); await t.shot('docket'); await t.go('search'); await t.fill('cfsr', { q: 'service' }); await t.send('cfsr'); await said(/Certificate of Service/, 'the event search does not work'); await t.close();
     };
-    await Promise.all([records, marks, filing].map(f => f().catch(e => fail(`${f.name}: ${e.message.split('\n').slice(0, 4).join(' ')}`))));
-    for (const n of ['Records', 'Marks', 'Filing']) { const l = rows.filter(r => r.scenario === 'Nexus ' + n); if (l.length !== 1 || l[0].score !== 100 || l[0].simulator !== 'LSH Devbox') fail(`Nexus ${n}: expected one saved score of 100, got ${JSON.stringify(l.map(r => r.score))}`); }
-    if (SHOTS) { const p = await open(1440); await p.click('#lab [data-use=sites] summary'); await p.locator('.gcards[data-g=sites]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: SHOTS + '/start.png' }); const q = await open(375); for (const h of ['records-home', 'records-aparty', 'records-court-c1-q', 'marks-home', 'marks-sum-99561873', 'filing-civil', 'filing-ev-1-mot']) { await q.evaluate(h => { location.hash = h; }, h); await q.waitForTimeout(200); await q.screenshot({ path: `${SHOTS}/phone-${h}.png` }); } }
+    const efile = async () => {
+        const t = await kit('efile'), { p } = t, said = async (re, what) => { if (!re.test(await p.innerText('#lab main'))) fail(`efile: ${what} (${(await p.innerText('#lab main')).slice(0, 160).replace(/\n/g, ' ')})`); };
+        // every step is also looked at on a phone
+        const phone = async () => { await p.setViewportSize({ width: 375, height: 800 }); const w = await p.evaluate(() => [document.documentElement.scrollWidth > innerWidth + 1, /undefined|NaN|\[object/.test(document.getElementById('lab').innerText), location.hash]); if (w[0]) fail(`efile: ${w[2]} scrolls sideways on a phone`); if (w[1]) fail(`efile: ${w[2]} shows a broken value`); await p.setViewportSize({ width: 1360, height: 900 }); };
+        const next = async () => { await phone(); await t.act('efnext'); await settle(p); }, at = async (n, what) => { if (!new RegExp(`-${n}$`).test(p.url())) fail(`efile: ${what} (at ${p.url().split('#')[1]})`); };
+        const pick = async (k, v) => { await p.selectOption('#ef-' + k, v); await settle(p); };
+        const use = async (k, n) => { await t.act('efpick', `[data-k="${k}"]`); await t.act('efuse', `[data-n="${n}"]`); await settle(p); };
+        const save = async () => { await phone(); await t.send('effil'); }, filing = async (o) => { await t.act('effadd'); await settle(p); if (o.serve) await p.check('#lab [name=ft][value="eFile and Serve"]'); else await p.check('#lab [name=ft][value="eFile Only"]'); await p.selectOption('#ef-code', o.code); await p.check('#lab [name=on][value="0"]'); await use('m', o.f); await p.selectOption('#lab [name=secm]', o.sec || 'Public'); await save(); };
+        const fees = async (res, fa) => { await pick('pay', 'card'); await pick('res', res); await pick('fa', fa); await next(); await at(5, 'the fees step went on before the fees were calculated'); await t.act('efcalc'); await settle(p); await next(); };
+        const submit = async want => { await phone(); await t.act('efsubmit'); await settle(p); await at(6, 'an envelope went out without the agreements'); await p.check('#lab [name=ok]'); await p.check('#lab [name=ok2]'); await t.act('efsubmit'); await settle(p); const g = await p.innerText('#lab-dlg .ef-chip'); if (g !== want) fail(`efile: expected ${want}, got ${g}: ${(await p.innerText('#lab main')).slice(0, 400).replace(/\n/g, ' ')}`); if (!t.sent) { t.sent = 1; await t.shot('submitted'); } await p.click('#lab-dlg .go'); await settle(p); await phone(); };
+        // the accepted petition: the original file does not count, the court's copy does
+        await t.go('home'); await t.shot('home'); await t.go('history'); await t.shot('history'); await t.act('effilter'); await p.selectOption('#lab-dlg [name=st]', 'Accepted'); await p.click('#lab-dlg .go'); await settle(p); if (await p.locator('#lab .ef-env').count() !== 2) fail('efile: the status filter does not work'); await t.act('effilter'); await t.act('effx0');
+        await t.go('env-17231166'); await p.locator('#lab .ef-fd summary').first().click(); await t.act('efdoc', '[data-f="0"][data-k="o"]'); await t.done('stamp', false); await t.act('shut'); await t.act('efdoc', '[data-f="0"][data-k="c"]'); await t.shot('courtcopy'); await t.done('stamp', true); await t.act('shut');
+        // the proof of service: a wrong number finds nothing; the unsigned copy comes back rejected and is corrected from a copy
+        await t.go('search'); await t.fill('effind', { loc: 'Los Angeles Superior Court - Pasadena Courthouse', q: '26PDFL99999' }); await t.send('effind'); await said(/No Results Found/, 'a wrong case number found something'); await t.go('search'); await t.fill('effind', { q: '26pdfl02214' }); await t.shot('search'); await t.send('effind'); await phone(); await t.act('efinto'); await settle(p); await t.shot('parties'); await next();
+        await next(); await at(3, 'an envelope went on without a filing'); await t.shot('filings'); await filing({ code: 'Proof of Service of Summons', f: 'Castellanos Proof of Service FL-115, unsigned.pdf' }); await next(); await next(); await fees('0', 'Elena Whitmore'); await submit('Rejected'); await t.done('pos', false); await said(/has not signed it/, 'the clerk gives no reason'); await t.shot('rejected');
+        await t.act('efcopy'); await settle(p); await next(); await next(); await t.act('effed'); await settle(p); await use('m', 'Castellanos Proof of Service FL-115, signed.pdf'); await t.shot('filing'); await save(); await next(); await next(); await t.act('efcalc'); await settle(p); await t.shot('fees'); await next(); await t.shot('summary'); await submit('Accepted'); await t.done('pos', true); await t.shot('accepted');
+        // the other side's lawyer: a misspelled address does not count
+        const con = { f: 'Kenji', l: 'Ito', firm: 'Ito & Park LLP' }; await t.go('contacts'); await t.act('efcon', '[data-i="-1"]'); await t.fill('efcon', { ...con, e: 'kito@itoparks.example' }); await t.shot('contact'); await t.send('efcon'); await t.done('contact', false); await t.act('efcon', '[data-i="1"]'); await t.fill('efcon', { e: 'kito@itopark.example' }); await t.send('efcon'); await t.done('contact', true); await phone();
+        // the rejected envelope, first with its file corrected but nobody served
+        await t.go('env-17251830'); await t.act('efcopy'); await settle(p); const id = p.url().match(/draft-(\d+)/)[1]; await next(); await next(); await t.act('effed', '[data-i="1"]'); await settle(p); await use('m', 'Castellanos Income and Expense Declaration FL-150, redacted.pdf'); await save(); await next(); await next(); await t.act('efcalc'); await settle(p); await next(); await submit('Rejected'); await t.done('refile', false);
+        await t.act('efcopy'); await settle(p); await next(); await next(); for (const i of [0, 1]) { await t.act('effed', `[data-i="${i}"]`); await settle(p); await p.check('#lab [name=ft][value="eFile and Serve"]'); await save(); } await next(); await next(); await at(4, 'eFile and Serve went on without a contact'); await p.locator('#lab .ef-sv summary').nth(1).click(); await t.act('efsvfirm', '[data-p="1"]'); await t.act('efsvadd', '[data-i="1"]'); await settle(p); await t.shot('service'); await next(); await t.act('efcalc'); await settle(p); if (!/\$60\.00/.test(await p.innerText('#lab .ef-fee .tot'))) fail('efile: the motion fee is wrong'); await next(); await submit('Accepted'); await t.done('refile', true);
+        // the new probate case, first with the confidential form left public
+        await t.go('start'); await t.shot('start'); await t.act('efnew'); await settle(p); await next(); await at(1, 'a new case went on without its court'); await pick('loc', 'Los Angeles Superior Court - Stanley Mosk Courthouse'); await pick('cat', 'Probate'); await pick('ty', 'Decedent’s Estate - Letters of Administration'); await t.shot('caseinfo'); await next(); await next(); await at(2, 'a new case went on without its parties');
+        await t.act('efparty', '[data-i="0"]'); await t.fill('efp', { f: 'Siobhan', l: 'Brennan', at: 'Eleanor Hollister' }); await t.shot('party'); await t.send('efp'); await t.act('efparty', '[data-i="1"]'); await t.fill('efp', { f: 'Kevin', m: 'James', l: 'Brennan', dod: '2026-10-14' }); await t.send('efp'); await next();
+        await filing({ code: 'Petition for Letters of Administration', f: 'Brennan Petition DE-111, signed.pdf' }); await filing({ code: 'Duties and Liabilities of Personal Representative', f: 'Brennan Duties and Liabilities DE-147.pdf' }); await filing({ code: 'Confidential Supplement to Duties and Liabilities', f: 'Brennan Confidential Supplement DE-147S.pdf' }); await next(); await next(); await fees('0', 'Eleanor Hollister'); await submit('Rejected'); await t.done('probate', false); await said(/set to Confidential/, 'the confidential form passed as public');
+        await t.act('efcopy'); await settle(p); await next(); await next(); await t.act('effed', '[data-i="2"]'); await settle(p); await p.selectOption('#lab [name=secm]', 'Confidential'); await save(); await next(); await next(); await t.act('efcalc'); await settle(p); await next(); await submit('Accepted'); await t.done('probate', true); await said(/26STPB\d{5}/, 'the new case has no number');
+        for (const h of ['drafts', 'history', 'bookmarks', 'reports', 'home']) { await t.go(h); await phone(); } await t.close();
+    };
+    await Promise.all([records, marks, filing, efile].map(f => f().catch(e => fail(`${f.name}: ${e.message.split('\n').slice(0, 4).join(' ')}`))));
+    for (const n of ['Records', 'Marks', 'Filing', 'eFile']) { const l = rows.filter(r => r.scenario === 'Nexus ' + n); if (l.length !== 1 || l[0].score !== 100 || l[0].simulator !== 'LSH Devbox') fail(`Nexus ${n}: expected one saved score of 100, got ${JSON.stringify(l.map(r => r.score))}`); }
+    if (SHOTS) { const p = await open(1440); await p.click('#lab [data-use=sites] summary'); await p.locator('.gcards[data-g=sites]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: SHOTS + '/start.png' }); const q = await open(375); for (const h of ['records-home', 'records-aparty', 'records-court-c1-q', 'marks-home', 'marks-sum-99561873', 'filing-civil', 'filing-ev-1-mot', 'efile-home', 'efile-history']) { await q.evaluate(h => { location.hash = h; }, h); await q.waitForTimeout(200); await q.screenshot({ path: `${SHOTS}/phone-${h}.png` }); } }
     await browser.close(); server.close();
     if (failures.length) { console.error('LSH Devbox, legal websites:\n - ' + failures.join('\n - ')); process.exit(1); }
     console.log('LSH Devbox, legal websites: every page, search, task and score passed.');
