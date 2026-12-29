@@ -5,7 +5,7 @@ import { ticketSession } from './api/ticket-login.js';
 // any of their pages or files are sent, so a visitor without one gets a redirect to the Portal sign-in and nothing else.
 // (Their APIs check the session themselves: functions/_sim-guard.js.)
 // The admin pages: only a signed-in Admin gets them. Everyone else (a trainee, a visitor) is sent to the admin sign-in and receives none of the page.
-const ADMIN_PAGES = [/^\/(core|attendance|progress|referrals|system)(\.html)?\/?$/i,
+const ADMIN_PAGES = [/^\/(core|attendance|progress|referrals|system|staff-report)(\.html)?\/?$/i,
     // Trainer material (model answers, finished examples): trainers only. Trainees get only what they work from.
     /^\/simulators\/drafting\/trainers\//i,
     // The attendance Google Sheet's Apps Script (attendance.html's 📋 Copy the sheet script): for the trainers who set the sheet up.

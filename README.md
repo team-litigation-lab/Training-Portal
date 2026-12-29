@@ -250,6 +250,16 @@ Click a trainee for everything on record: the day-by-day grid, every day's train
 
 **💬 Feedback from trainees**: what trainees sent about the program (star ratings by area and comments; anonymous ones stay anonymous), with average ratings by area, filters by day and status, search and CSV.
 
+### 🎓 Staff CLE completion report
+
+`/staff-report.html` (admins only; **Completion Report** on the Staff CLE Index): one row per person per staff course, with its status, days or lessons finished, average score, the day it was completed and when they were last active. Filter by name, course, status or completed-between dates; **CSV** and **Print / PDF** give the rows on screen.
+
+- **Completed** means every day or lesson is finished **and** every Knowledge Check is passed, at the course's own pass mark. Six courses mark a day done only when its check is passed (70: Foundational, EA / PA, CM, PD, Medsum, Intellectual Property). The others mark a day done when its steps are gone through, so the report reads the check's best score too (80): a finished course with one below that, or not taken, shows **Check not passed** and the day. Lien Negotiator and Communication Mastery have no Knowledge Checks.
+- **Not started** includes everyone given the course (Program Access, or the 🧑‍💼 Staff tick for Foundational) who has never opened it. Suspended access, closed accounts that never started, and admins aren't listed.
+- **Immigration Law** shows **Not tracked**: it keeps staff progress in the person's browser.
+- A Knowledge Check retaken after passing moves the completion date to the retake in the courses that keep only the latest try's date.
+- `functions/api/staff-report.js` only reads (course KV and D1). A new staff course appears once it is in `_programs.js` and `program-progress.js`; a course that marks a day done only on a passed check also goes in `DONE_IS_PASSED`. Tests: `.github/scripts/staff-report.mjs` and `.cjs`.
+
 ### Saving archived batches to Google Drive
 
 With these set, archiving a batch also saves it (a CSV report and the full JSON snapshot) to `LSH Training Archives / <Program> / Batch <batch>` on a Shared Drive, and the archived batch links to its folder. **☁ Save to Drive** saves a batch archived before Drive was set up, or retries one that failed. A Drive problem never stops the archive itself.

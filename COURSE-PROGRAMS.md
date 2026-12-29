@@ -65,6 +65,7 @@ page at `programs.html?index=staff`, whose cards are `STAFF_GROUPS` in `programs
   trainers' watching panels: grades, Trainee Monitoring, attendance, who's online; README "👁 LSH Staff sign-in"). That session
   carries `staffView` and is still a `Trainee` account, so a program sees the same trainee ticket either way: nothing in a course
   changes for it.
+- **The completion report** (`/staff-report.html`, admins; README "🎓 Staff CLE completion report") reads its records: `dayProgress[n].done` / `doneAt` / `modules`, and `progress:<id>.practice["<…>-check"].best`. Keep those names.
 - It is not in `functions/_attendance.js`: staff learn at their own pace, so no attendance is taken.
 - The simulators and phone lines report its results as the original course's (`FT`). `ftHome` (`functions/api/call-results.js`)
   sends them to the staff edition for anyone with a record there.
