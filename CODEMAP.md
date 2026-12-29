@@ -163,9 +163,9 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/sites-retrieve.js` | 155 | Nexus Retrieve, the hospital records site after ChartSwap Insights (Datavant): requests table, four-step request, delivery, letters, invoices and cases. |
 | `devbox/sites-medrec.css` | 64 | The look of Nexus Request and Nexus Retrieve. |
 | `devbox/sites.css` | 60 | The look of Nexus Records and Nexus Marks. |
-| `devbox/nexus-reach.js` | 190 | Nexus Reach, the client intake replica after HubSpot, in the Business tools start group. What it saves sits in `S.hs`. |
-| `devbox/nexus-reach-pages.js` | 109 | Nexus Reach's segments, forms, workflows (they run), dashboards, reports and help desk. |
-| `devbox/skins-reach.css` | 70 | The look of Nexus Reach. |
+| `devbox/nexus-reach.js` | 187 | Nexus Reach, the client intake replica after HubSpot, in the Business tools start group. What it saves sits in `S.hs`. |
+| `devbox/nexus-reach-pages.js` | 109 | Nexus Reach's lists, forms, workflows (they run), dashboards, reports and help desk. |
+| `devbox/skins-reach.css` | 68 | The look of Nexus Reach. |
 | `devbox/style.css` | 77 | The lab's styles, nested in `#lab`. |
 | `devbox/skins.css` | 99 | Seven replicas' own look: colors, menus, toolbars, after the vendors' published screens. |
 | `simulators/legal-rules.js` | 86 | LR: court deadline math shared by the Docket and Medical Records simulators — UTC date helpers, 2026–early-2028 federal holiday table, FRCP-6 and training-state counting methods, RULES library and compute() with step-by-step explanations. |
