@@ -334,6 +334,15 @@ The audit that produced those numbers screenshots a page twice — normally and
 with every glyph transparent — and scores each text run against the pixels
 actually behind its own lettering. Worth re-running after a visual change.
 
+## 🎬 Nexus Navigation Tour
+
+The trainee's orientation video: every feature of LSH Nexus, what it is for and where to find it. Its card sits beside the Legal VA Foundational Track on LSH Academy Index and opens **`/nexus-tour.html`**, for everyone who is signed in: it isn't a program, so there is nothing to request or approve.
+
+- **Chapters** beside the video jump to a part, captions are on by default, and it goes on from where the person stopped (kept in that browser only).
+- **The files are in `tour/`** (the video, captions, poster and chapters), sent to signed-in people only (`functions/_middleware.js` `MEMBER_PAGES`). The page fetches the video whole and plays it from memory, because Cloudflare Pages doesn't answer a request for part of a file.
+- **To change it:** `reports/nexus-tour-video/README.md`. The narration is a synthetic voice and the trainee on screen is made up.
+- `.github/scripts/nexus-tour.cjs` checks the card and the page in CI.
+
 ## 📝 Training Survey
 
 **Training Survey** in the trainee bar (`/survey.html`, signed-in people only; trainers open it from System Management → Feedback & Updates) is where trainees rate each of their trainers, the training materials and LSH Nexus, and say what to improve.

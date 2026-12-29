@@ -45,6 +45,7 @@ The signed-in portal: LSH Academy Index, dashboard, progress, attendance, orient
 | `programs.html` | 1099 | LSH Academy Index: grouped program cards with access request/approve flow, SSO launch wake-up, admin queue, client-side certificate PDF. |
 | `progress.html` | 137 | Admin Trainee Progress & Feedback shell: admin gate, styles and hero; all rendering lives in progress-records.js. |
 | `survey.html` | 72 | 📝 Training Survey (trainee bar, System Management): TrainerPulse's survey framed in a Portal page, with the trainee's batch in its address; sizes the frame and scrolls to what the survey asks for. Signed-in only; nothing is saved on the Portal. |
+| `nexus-tour.html` | 129 | 🎬 Nexus Navigation Tour (card beside the Legal VA Foundational Track): the orientation video with chapters and captions, from `tour/`; signed-in only. |
 | `simulators.html` | 299 | LSH Elev8 hub: card grid from the SIMULATORS array plus recent results table (admin sees all trainees). |
 | `batch-picker.js` | 55 | Master Control → Program Access & Accounts: each trainee list shows a Batch dropdown and one batch at a time, instead of every batch's table stacked. |
 | `google-gate.js` | 73 | The @legalsupporthelp.com Google step on the two sign-in pages (trainee-login.html, admin-login.html); its config comes from /api/auth-config. |
@@ -75,6 +76,9 @@ Standalone data/deck modules and repo-level config.
 | `topics_seed.sql` | 32 | Seed INSERT for the D1 `topics` table: 23 training/reference topic keys with display names and sort_order. |
 | `wrangler.toml` | 31 | Cloudflare Pages config: output dir = repo root, two D1 bindings (DB, TRAINING_DB) and the read-only COURSE_KV namespace for course progress. |
 | `flashcards-data.js` | 76 | The Flash Cards decks and the day's pick, shared by flashcards.html and the Flash Cards card on programs.html. |
+| `reports/nexus-tour-video/scenes.js` | 93 | The Nexus Navigation Tour's script: each sentence, its screen and what it points at. |
+| `reports/nexus-tour-video/capture.js` | 126 | Photographs the tour's screens with a made-up trainee (Playwright); not part of the site. |
+| `reports/nexus-tour-video/build.py` | 119 | Speaks, films and captions the tour into `tour/`; run by hand. |
 | `reports/blueprint-video/build.js` | 158 | Builds the LSH Nexus blueprint video by hand (Playwright frames + ffmpeg); not part of the site. |
 | `reports/blueprint-video/scenes.js` | 234 | The blueprint video's scenes: title, points, mock screen and voice-over each. |
 

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Navigation Tour — LSH Nexus</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/simulators/sim.css">
+<!-- 🎬 The Nexus Navigation Tour: the trainee's orientation video, every feature of LSH Nexus and where to find it. Opened from its
+     card beside the Legal VA Foundational Track on the LSH Academy Index (programs.html). Signed-in people only, the video too
+     (functions/_middleware.js MEMBER_PAGES). The video, its captions and its chapters are made by reports/nexus-tour-video. -->
+<style>
+    html, body { overflow-x: clip; }
+    .nt-wrap { max-width: 1680px; }
+    .nt-head { margin: 0 0 14px; padding: 16px 22px; border-radius: 18px; background: linear-gradient(135deg, #0b1230, #1E2340 55%, #2D3762); color: #fff; }
+    .nt-head h1 { margin: 0; font-size: clamp(20px, 2.2vw, 28px); font-weight: 800; }
+    .nt-head p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #d7dcf0; }
+    .nt-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+    /* as large as the window allows without the controls going below the fold */
+    .nt-film { position: relative; background: #0b1230; border-radius: 16px; overflow: hidden; box-shadow: 0 18px 40px -22px rgba(20,24,48,.65); }
+    .nt-film video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 250px); min-height: 200px; background: #0b1230; }
+    .nt-film video::cue { font-family: 'IBM Plex Sans', Arial, sans-serif; background: rgba(8,12,32,.86); color: #fff; }
+    .nt-load { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 18px; background: rgba(8,12,32,.86); color: #fff; font-size: 14.5px; font-weight: 600; text-align: center; }
+    .nt-load button { margin-left: 10px; font: inherit; font-weight: 800; padding: 6px 14px; border: 0; border-radius: 999px; background: #f5c451; color: #0b1230; cursor: pointer; }
+    .nt-side { background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 10px 28px -18px rgba(15,33,72,.5); }
+    .nt-side h2 { margin: 2px 6px 8px; font-size: 16px; font-weight: 800; color: var(--navy); }
+    .nt-side ol { list-style: none; margin: 0; padding: 0; }
+    .nt-ch { display: flex; gap: 10px; align-items: baseline; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 14.5px; font-weight: 600; line-height: 1.35; color: #1E2340; text-align: left; cursor: pointer; }
+    .nt-ch:hover { background: #f1f5f9; }
+    .nt-ch:focus-visible { outline: 3px solid #DB8437; outline-offset: -1px; }
+    .nt-ch[aria-current="true"] { background: #1E2340; color: #fff; }
+    .nt-ch time { flex: 0 0 38px; font-size: 13px; font-variant-numeric: tabular-nums; color: #64748b; }
+    .nt-ch[aria-current="true"] time { color: #f5c451; }
+    @media (max-width: 1000px) { .nt-grid { grid-template-columns: minmax(0, 1fr); } .nt-film video { max-height: none; } }
+</style>
+<script src="/portal-nav.js"></script>
+<script src="/lsh-no-copy.js"></script>
+<script src="/lsh-no-copy-wire.js"></script>
+<link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+<div class="sim-top">
+    <a class="sim-brand" href="/programs.html"><img src="/lsh-logo-dark.svg" alt="Legal Support Help" width="75" height="46"><span>LSH Nexus<small>Navigation Tour</small></span></a>
+    <div class="sim-nav" id="nt-nav"><a class="pn-pill" href="/programs.html">← LSH Academy Index</a></div>
+</div>
+<main class="sim-wrap nt-wrap">
+    <header class="nt-head"><h1>Nexus Navigation Tour</h1><p>Your orientation to LSH Nexus: every feature, what it is for and where to find it. Watch it through once, then use the chapters to come back to a part.</p></header>
+    <div class="nt-grid">
+        <div class="nt-film">
+            <video id="nt-video" controls playsinline preload="none" poster="/tour/nexus-tour.webp" aria-label="Nexus Navigation Tour">
+                <track id="nt-track" kind="captions" srclang="en" label="English" src="/tour/nexus-tour.vtt" default>
+            </video>
+            <div class="nt-load" id="nt-load" role="status">Loading the video…</div>
+        </div>
+        <nav class="nt-side" aria-label="Chapters"><h2>Chapters</h2><ol id="nt-chapters"></ol></nav>
+    </div>
+</main>
+<script>
+(function () {
+    const $ = (id) => document.getElementById(id), video = $('nt-video'), note = $('nt-load');
+    const KEY = 'LSH_NEXUS_TOUR_AT';   // where they stopped, in this browser
+
+    // Who is signed in: this tab's copy, or (a new tab, a bookmark) what the cookie says
+    (async function () {
+        let who = null;
+        try { const raw = sessionStorage.getItem('LSH_SESSION_V1') || localStorage.getItem('LSH_SESSION_V1'); who = raw && raw !== 'null' ? JSON.parse(raw) : null; } catch (e) { /* asked below */ }
+        if (!who) { try { const r = await fetch('/api/me', { credentials: 'include', cache: 'no-store' }); who = r.ok ? (await r.json()).user : null; } catch (e) { /* the video plays without the bar */ } }
+        if (who && who.userType === 'Admin') $('nt-nav').innerHTML = PortalNav.adminHtml('', { back: '/programs.html' });
+        else if (who && who.userType === 'Trainee') $('nt-nav').innerHTML = PortalNav.traineeHtml('', { back: '/programs.html', signedIn: true });
+    })();
+
+    // The video is fetched whole and played from memory: Cloudflare Pages doesn't answer a request for part of a file, and
+    // without that Safari won't play it and no browser can jump to a chapter that hasn't arrived.
+    let ready = false, wanted = null;
+    async function load() {
+        note.hidden = false; note.textContent = 'Loading the video…';
+        try {
+            const res = await fetch('/tour/nexus-tour.mp4', { credentials: 'include' });
+            if (!res.ok || !/video/.test(res.headers.get('Content-Type') || '')) throw new Error('HTTP ' + res.status);
+            const all = Number(res.headers.get('Content-Length')) || 0, parts = []; let got = 0;
+            for (const reader = res.body.getReader(); ;) {
+                const { done, value } = await reader.read(); if (done) break;
+                parts.push(value); got += value.length;
+                if (all) note.textContent = `Loading the video… ${Math.min(100, Math.round(got / all * 100))}%`;
+            }
+            video.src = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
+            video.addEventListener('loadedmetadata', () => {
+                ready = true; note.hidden = true;
+                let at = 0; try { at = Number(localStorage.getItem(KEY)) || 0; } catch (e) { /* from the start */ }
+                if (wanted != null) jump(wanted); else if (at > 5 && at < video.duration - 10) video.currentTime = at;
+            }, { once: true });
+        } catch (e) {
+            note.innerHTML = 'The video didn’t load. Check your connection. <button type="button">Try again</button>';
+            note.querySelector('button').onclick = load;
+        }
+    }
+    function jump(t) {
+        if (!ready) { wanted = t; return; }
+        video.currentTime = t + .05; const p = video.play(); if (p) p.catch(() => { /* they press play */ });
+    }
+
+    let chapters = [];
+    const clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+    function mark() {
+        let on = 0; chapters.forEach((c, i) => { if (video.currentTime >= c.t) on = i; });
+        document.querySelectorAll('.nt-ch').forEach((b, i) => { if (i === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    }
+    fetch('/tour/chapters.json').then(r => r.json()).then(list => {
+        chapters = Array.isArray(list) ? list : [];
+        chapters.forEach(c => {
+            const li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('time');
+            b.type = 'button'; b.className = 'nt-ch'; t.textContent = clock(c.t); b.append(t, c.name); b.onclick = () => jump(c.t);
+            li.append(b); $('nt-chapters').append(li);
+        });
+        mark();
+    }).catch(() => { document.querySelector('.nt-side').hidden = true; });   // the video plays without its chapters
+
+    let saved = 0;
+    video.addEventListener('timeupdate', () => { mark(); if (Math.abs(video.currentTime - saved) > 4) { saved = video.currentTime; try { localStorage.setItem(KEY, String(Math.floor(saved))); } catch (e) { /* not kept */ } } });
+    video.addEventListener('ended', () => { try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } });
+    load();
+})();
+</script>
+</body>
+</html>
