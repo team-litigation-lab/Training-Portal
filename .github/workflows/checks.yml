@@ -167,6 +167,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/devbox-cases.cjs
+      - name: LSH Devbox, Mass tort tools (every page at three widths; fifteen tasks; three scores saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-mass.cjs
 
   # (a job of its own, beside the Devbox tests: it opens every prototype by itself, new ones too)
   devbox-crawl:
