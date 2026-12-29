@@ -66,7 +66,7 @@ A.gadown=d=>{const r=R(d.i);give(r.f.replace(/\.pdf$/,'.txt'),r.st==='n'?[`No-re
 A.gacx=d=>{const r=R(d.i),w=r.st;r.st='x';save();render();toast('Request cancelled',()=>{r.st=w;save();render()})};
 A.gabye=()=>toast('This practice copy has no sign-in page, so there is nothing to log out of');
 const view=p=>{let [k,...a]=p;if(!V[k])k='home';return `<div class="gax"><header><b class="word">Nexus <i>Gather</i></b><nav>${L('home','Cases')}${L('help','How requests move')}</nav><p>${esc(H.ME||'Trainee')} ${b('Log out','gabye','','lk')}</p></header><main class="v-${k}">${V[k](a)}</main></div>`};
-return {gather:{n:'Nexus Gather',like:'Tavrn',icon:'📈',fn:'Medical records and chronologies',spec:'Injury cases',best:'Injury firms that want records and a treatment timeline together',
+return {gather:{n:'Nexus Gather',like:'Tavrn',icon:'📈',fn:'Records and Chronologies',spec:'Personal Injury',best:'Injury firms that want records and a treatment timeline together',
  about:'A newer service that asks providers for records, follows up every 48 hours and builds a medical chronology from what arrives.',
  how:'Open a case. Each card shows what has arrived and what is pending. Answer anything marked Action required.',
  do:[['new','Navarro: request medical records and billing records from Canyon Crest Spine & Rehab, 05/20/2026 to 09/18/2026, with an authorization that is still good',null,x=>x.c==='c1'&&x.p==='Canyon Crest Spine & Rehab'&&x.t==='0,1'&&x.s==='2026-05-20'&&x.e==='2026-09-18'&&!x.no],

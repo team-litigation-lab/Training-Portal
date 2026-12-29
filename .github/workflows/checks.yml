@@ -109,6 +109,53 @@ jobs:
       - name: Build the Pages Functions without deploying
         run: npx --yes wrangler@3.114.17 pages functions build --outdir "$RUNNER_TEMP/dist"
 
+  # (a job of its own: with the Devbox in it, the smoke test went past its 15 minutes)
+  devbox:
+    name: LSH Devbox in a browser
+    runs-on: ubuntu-24.04   # (Playwright 1.56 has no Chromium for ubuntu-latest, now 26.04)
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.56.1 jspdf@4.2.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: LSH Devbox (every mock document opens; tasks count only on their own matter; fifteen scores saved to the account; Nexus Intake fits a laptop window; two trainees on one computer stay apart)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox.cjs
+      - name: LSH Devbox, medical side (every page in every role; fifteen tasks; three scores saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-medical.cjs
+      - name: LSH Devbox, legal websites (every page; twenty tasks; four scores saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-sites.cjs
+      - name: LSH Devbox, Nexus Recovery (five tasks and every request on a Medicare case; one score saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-recovery.cjs
+      - name: LSH Devbox, medical records request sites (ten tasks with wrong entries refused; two scores saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-medrec.cjs
+      - name: LSH Devbox, Medical records requests (every page at three widths; twenty-five more tasks; five scores saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-portals.cjs
+      - name: LSH Devbox, Business tools (every page and button; five intake tasks; one score saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-reach.cjs
+      - name: LSH Devbox, Client support (every page and button; five help desk tasks; one score saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-ticket.cjs
+
   smoke:
     name: Smoke test in a browser
     runs-on: ubuntu-24.04   # (Playwright 1.56 has no Chromium for ubuntu-latest, now 26.04)
@@ -154,38 +201,6 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/no-copy.cjs
-      - name: LSH Devbox (every mock document opens; tasks count only on their own matter; sixteen scores saved to the account; Nexus Intake fits a laptop window; two trainees on one computer stay apart)
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node .github/scripts/devbox.cjs
-      - name: LSH Devbox, medical side (every page in every role; fifteen tasks; three scores saved)
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node .github/scripts/devbox-medical.cjs
-      - name: LSH Devbox, legal websites (every page; twenty tasks; four scores saved)
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node .github/scripts/devbox-sites.cjs
-      - name: LSH Devbox, Nexus Recovery (five tasks and every request on a Medicare case; one score saved)
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node .github/scripts/devbox-recovery.cjs
-      - name: LSH Devbox, medical records request sites (ten tasks with wrong entries refused; two scores saved)
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node .github/scripts/devbox-medrec.cjs
-      - name: LSH Devbox, Medical records requests (every page at three widths; twenty-five more tasks; five scores saved)
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node .github/scripts/devbox-portals.cjs
-      - name: LSH Devbox, Business tools (every page and button; five intake tasks; one score saved)
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node .github/scripts/devbox-reach.cjs
-      - name: LSH Devbox, Client support (every page and button; five help desk tasks; one score saved)
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node .github/scripts/devbox-ticket.cjs
       - name: Google Calendar Sim (the week, every request doable, the check, the page, an Admin's schedule)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules

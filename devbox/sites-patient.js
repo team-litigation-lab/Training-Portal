@@ -83,7 +83,7 @@ F.ptask=(_,v)=>{if(!v.k)return toast('Choose what kind of question it is');if(!v
 const view=p=>{let [k,...a]=p;if(!V[k])k='home';const it=(h,i,t)=>`<a href="#patient-${h}" ${k===h?'aria-current="page"':''}><span aria-hidden="true">${i}</span>${t}</a>`;
  return `<div class="ptx"><header><div><b>${ORG}</b><b class="word">Nexus <i>Patient</i></b>${b('Log Out','ptbye','','lk')}</div></header><div class="pt-bar"><div><details class="menu"><summary><span aria-hidden="true">☰</span> Menu</summary><div>${MENU.map(([t,l])=>`<b>${t}</b>${l.map(([h,x])=>L(h,x)).join('')}`).join('')}</div></details><nav aria-label="Shortcuts">${it('visits','📅','Visits')}${it('messages','✉️','Messages')}${it('results','🧪','Test Results')}${it('meds','💊','Medications')}${it('hub','🔗','Sharing Hub')}</nav><span class="pt-me"><i aria-hidden="true">Y</i>Yesenia</span></div></div><main class="v-${k}">${V[k](a)}</main></div>`};
 A.ptbye=()=>toast('This practice copy has no sign-in page, so there is nothing to log out of');
-return {patient:{n:'Nexus Patient',like:'MyChart (by Epic)',icon:'❤️',fn:'Patient portal',spec:'Injury and medical cases',best:'Anyone who helps a client get their own records',
+return {patient:{n:'Nexus Patient',like:'MyChart (by Epic)',icon:'❤️',fn:'Patient Portal',spec:'Injury · Medical',best:'Anyone who helps a client get their own records',
  about:'The portal many hospitals give their patients. Help a client on a call find a visit, download a summary and send a formal copy to the firm.',
  how:'You are on a call with Yesenia Navarro, who is signed in. Open Menu, then Sharing Hub, to see the ways to share a record.',
  do:[['sum','Download the visit summary for the 05/12/2026 emergency visit only',null,x=>x.l==='v1'],
