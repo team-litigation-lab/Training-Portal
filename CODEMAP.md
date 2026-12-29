@@ -160,14 +160,14 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/sites-records.js` | 198 | Nexus Records, the federal court records site after PACER: case and party search, saved items, receipts, and the court pages with dockets and documents. |
 | `devbox/sites-marks.js` | 111 | Nexus Marks, the trademark search after the USPTO's: basic and expert search, filters, tags, exports, summary, status and documents. |
 | `devbox/sites.css` | 60 | The look of Nexus Records and Nexus Marks. |
-| `devbox/nexus-reach.js` | 190 | Nexus Reach, the client intake replica after HubSpot, in the Business tools start group. What it saves sits in `S.hs`. |
-| `devbox/nexus-reach-pages.js` | 109 | Nexus Reach's segments, forms, workflows (they run), dashboards, reports and help desk. |
-| `devbox/skins-reach.css` | 70 | The look of Nexus Reach. |
+| `devbox/nexus-reach.js` | 187 | Nexus Reach, the client intake replica after HubSpot, in the Business tools start group. What it saves sits in `S.hs`. |
+| `devbox/nexus-reach-pages.js` | 109 | Nexus Reach's lists, forms, workflows (they run), dashboards, reports and help desk. |
+| `devbox/skins-reach.css` | 68 | The look of Nexus Reach. |
+| `devbox/style.css` | 77 | The lab's styles, nested in `#lab`. |
+| `devbox/skins.css` | 99 | Seven replicas' own look: colors, menus, toolbars, after the vendors' published screens. |
 | `devbox/nexus-ticket.js` | 202 | Nexus Ticket, the help desk replica after Zendesk, in the Client support start group: home, views, tickets, customers, organizations. What it saves sits in `S.zd`. |
 | `devbox/nexus-ticket-pages.js` | 48 | Nexus Ticket's knowledge base, reports and Admin Center (macros, triggers, reply targets). |
 | `devbox/skins-ticket.css` | 58 | The look of Nexus Ticket. |
-| `devbox/style.css` | 77 | The lab's styles, nested in `#lab`. |
-| `devbox/skins.css` | 99 | Seven replicas' own look: colors, menus, toolbars, after the vendors' published screens. |
 | `simulators/legal-rules.js` | 86 | LR: court deadline math shared by the Docket and Medical Records simulators — UTC date helpers, 2026–early-2028 federal holiday table, FRCP-6 and training-state counting methods, RULES library and compute() with step-by-step explanations. |
 | `simulators/records-data.js` | 234 | Records scenario data: MR_CLOCK (the collection opens on the current system date, rolled to an open day; the attorney's date 29 business days out; a whole-week shift that moves the case file with it, or 0 under ?anchor=authored), MR_CASE (every clinical date as authored) and MR_D (the shift and the ways the prose says a date) — the brief, intake list, chart and bill prose, bill line dates and planted findings are all built from them; plus the John Doe scenario, MR_TYPES, 14 providers (incl. hidden anes/river, prior whc/mig, decoy derm/pharm) and MR_FINDINGS (6 real problems + 3 decoys). Each bill a provider produces carries its itemized `lines` (date of service, CPT code, description, charge), totalling to the figure the delivery states. |
 | `simulators/records-docs.js` | 286 | What a produced records request is, and where it goes: builds the provider's certified records production and its itemized billing statement from the delivery (identifiers, dates of service, chart entries, CPT-coded lines and total, custodian certification), renders it on paper, saves it as a real PDF (jsPDF) named in the CMS's convention `<Case ID>_<Last-First>_<Type>_<YYYY-MM-DD>.pdf`, reads the platform the trainee came from (`?from=`/`?program=`/`?case=`), and files the PDF into that case through the CMS's own `cms-doc-file` protocol. |
