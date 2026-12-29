@@ -170,6 +170,10 @@ for (const p of ['/referrals.html', '/system.html', '/attendance-sync.gs', '/sim
 let fd = await hit('/staff-login.html', staff.cookie); ck(!fd.passed && fd.loc === '/core.html', `a signed-in staff view is not sent from the Staff sign-in to the staff view: ${fd.loc}`);
 fd = await hit('/staff-login.html', tina.cookie); ck(fd.passed, 'a trainee who wants to sign in as staff is sent away from the Staff sign-in');
 fd = await hit('/staff-login.html', null); ck(fd.passed && fd.status === 200, 'a signed-out visitor does not see the Staff sign-in');
+// (unticked: its staff-view cookie is no longer sent on to the staff view, which would refuse it and bounce it to the Admin sign-in)
+sql.prepare(`UPDATE users SET is_staff = 0 WHERE username = 'stella'`).run();
+fd = await hit('/staff-login.html', staff.cookie); ck(fd.passed, `a staff-view session whose account was unticked is sent from the Staff sign-in to a page that refuses it: ${fd.loc}`);
+sql.prepare(`UPDATE users SET is_staff = 1 WHERE username = 'stella'`).run();
 
 // ---------- the page side: the option is on the sign-in pages, the staff view is read-only ----------
 const page = fs.readFileSync('staff-login.html', 'utf8');

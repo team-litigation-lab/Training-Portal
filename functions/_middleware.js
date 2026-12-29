@@ -1,4 +1,4 @@
-import { requireSession, getCookie, verifySessionToken, getSiteState, upsertSessionHeartbeat, sessionGoogleOk, renewedSessionCookie, sessionPasswordStillCurrent } from './_utils.js';
+import { requireSession, getCookie, verifySessionToken, getSiteState, upsertSessionHeartbeat, sessionGoogleOk, renewedSessionCookie, sessionPasswordStillCurrent, isStaffUser } from './_utils.js';
 import { ticketSession } from './api/ticket-login.js';
 
 // The Simulators are for signed-in LSH people only (the Knowledge Base is its own site, opened through /api/launch?tool=kb). A Portal session is checked BEFORE
@@ -99,14 +99,15 @@ async function gate(context) {
             // A trainee who wants to sign in as an admin must see the admin sign-in, so only an admin is sent on from it.
             const person = await signedInPerson(request, env);
             const adminDoor = /^\/admin-login(\.html)?\/?$/i.test(path);
-            // 👁 the Staff sign-in: only a staff-view session is sent on (to the staff view); anyone else can sign in on it
+            // 👁 the Staff sign-in: only a staff-view session of an account still ticked Staff is sent on (to the staff view); anyone
+            // else can sign in on it (an unticked one too: sent on, core.html would refuse it and bounce it to the Admin sign-in)
             const staffDoor = /^\/staff-login(\.html)?\/?$/i.test(path);
             // back to the page that sent them here (a simulator a course opened), else LSH Academy Index
             // (only a path on this site: the browser drops tabs and line breaks from an address, so '/<TAB>/evil' would be
             // '//evil', another site; the address is resolved here as the browser will and must stay on this origin)
             const nxt = new URL(request.url).searchParams.get('next') || '';
             const to = sameSitePath(nxt, request.url) || (staffDoor ? '/core.html' : '/programs.html');
-            if (person && (staffDoor ? person.staffView === true : (!adminDoor || person.userType === 'Admin'))) return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store' } });
+            if (person && (staffDoor ? person.staffView === true && await isStaffUser(env.DB, person.username) : (!adminDoor || person.userType === 'Admin'))) return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store' } });
         } catch (e) { /* any trouble: show the page as usual */ }
     }
     if (request.method === 'GET' && MEMBER_PAGES.some((re) => re.test(path))) {
