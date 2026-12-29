@@ -153,6 +153,9 @@ const SHOTS = process.env.SHOTS || '';
     const backTo = async (p, code, why, said) => {
         refuse = code; ctx = await ctxAs(STAFF); page = await open(ctx, p);
         await page.waitForURL('**/staff-login.html**', { timeout: 8000 }).catch(() => {});
+        // (settled: a second refused beat already in flight may load the same address once more)
+        await page.waitForFunction(() => document.readyState === 'complete' && /\S/.test((document.getElementById('auth-login-msg') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => {});
+        await page.waitForTimeout(300);
         const at = new URL(page.url());
         check(at.pathname === '/staff-login.html' && at.searchParams.get('why') === why && at.searchParams.get('next') === p, `a staff view refused ${code} on ${p} goes to the Staff sign-in saying why (ended on ${at.pathname}${at.search})`);
         check(said.test(await page.textContent('#auth-login-msg').catch(() => '')) && await visible(page, '#auth-login-msg'), `the Staff sign-in says why (${why})`);

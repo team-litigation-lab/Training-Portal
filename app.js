@@ -241,8 +241,10 @@ function startHeartbeat() {
                 const staffBack = typeof PortalNav !== 'undefined' && PortalNav.staffSession && PortalNav.staffSession() && /^\/(core|progress|attendance)(\.html)?$/.test(location.pathname)
                     ? PortalNav.signInAfter(failure.status, code) : '';
                 stopHeartbeat();
-                clearSession();
+                // (the tab's copy is left for the Staff sign-in to drop: the page's own refused reads, still in flight, must also see
+                // a staff tab and go there, not to the Admin sign-in)
                 if (staffBack) { window.location.replace(staffBack); return; }
+                clearSession();
                 applySessionUI();
                 const message = (failure.data && failure.data.error) || 'Your session has ended. Please log in again.';
                 showToast(message, 'error');
