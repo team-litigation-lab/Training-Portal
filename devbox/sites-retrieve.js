@@ -121,7 +121,7 @@ A.rtread=d=>ask(`<div class="form wide rtd1">${page(d.k)}<footer>${d.p?b('Back t
 A.rtpick=d=>ask(`<div class="form wide rtd1"><h2>Practice client folder</h2><p>Read a file before you attach it.</p><ul class="pk">${Object.entries(DOCS).map(([k,x])=>`<li><b>${esc(x.n)}</b><span>${b('Read','rtread',`data-k="${k}" data-p="${d.k}"`)}${b('Attach','rtset',`data-k="${k}" data-p="${d.k}"`,'go')}</span></li>`).join('')}</ul><footer>${b('Cancel','shut')}</footer></div>`);
 const redraw=k=>{const e=el('rt-up-'+k);if(e)e.innerHTML=upbox(k)};
 A.rtset=d=>{PICK[d.p]=d.k;shut();redraw(d.p)};A.rtunpick=d=>{delete PICK[d.k];redraw(d.k)};
-A.rtstep=d=>document.querySelector(`#lab .nf3 [data-s="${d.i}"]`)?.scrollIntoView({behavior:'smooth',block:'start'});
+A.rtstep=d=>{document.querySelectorAll('#lab .stp [data-a=rtstep]').forEach(x=>x.classList.toggle('on',x.dataset.i===d.i));document.querySelector(`#lab .nf3 [data-s="${d.i}"]`)?.scrollIntoView({behavior:'smooth',block:'start'})};
 addEventListener('scroll',()=>{const l=[...document.querySelectorAll('#lab .nf3 [data-s]')];if(!l.length)return;const end=innerHeight+scrollY>=document.documentElement.scrollHeight-4;let n=0;l.forEach((e,i)=>{if(e.getBoundingClientRect().top<innerHeight*.45)n=i});if(end)n=l.length-1;document.querySelectorAll('#lab .stp button').forEach((e,i)=>e.classList.toggle('on',i===n))},{passive:true});
 document.addEventListener('input',e=>{const k=e.target.dataset?.fs;if(k&&e.target.closest('#lab')){FS[k]=e.target.value;el('rt-facs').innerHTML=facs()}
  if(e.target.name==='del'&&el('rt-cost'))el('rt-cost').textContent={sra:'$37.00',sftp:'$0.00',mail:'Varies by request and state'}[e.target.value]});
