@@ -104,7 +104,7 @@ document.addEventListener('input',e=>{if(e.target.closest?.('#lab #bk-l'))retot(
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('#lab'))return;
  if(t.id==='bk-m')$('#bk-ut').innerHTML=unbilled(t.value);
  if(t.id==='bk-pm')$('#bk-out').innerHTML=outst(t.value);
- if(t.name==='ap'){$('#bk-amt').value=[...document.querySelectorAll('#bk-out [name=ap]:checked')].reduce((a,c)=>a+open(B().tx.find(x=>x.id===+c.value)),0)||''}
+ if(t.name==='ap'&&t.closest('#bk-out')){$('#bk-amt').value=[...document.querySelectorAll('#bk-out [name=ap]:checked')].reduce((a,c)=>a+open(B().tx.find(x=>x.id===+c.value)),0)||''}
  if(t.name==='s'&&t.closest('#bk-l')){const s=SV[t.value],r=t.closest('tr');if(s){if(!r.querySelector('[name=q]').value)r.querySelector('[name=q]').value=1;r.querySelector('[name=r]').value=s[2]||''}retot()}
  if(t.dataset.c==='bkf'){const f=B().feed.find(f=>f.id===t.dataset.id);f[t.dataset.k]=t.value;save()}
  if(t.dataset.c==='bkr'){const i=+t.dataset.id;RECON.on=t.checked?[...RECON.on,i]:RECON.on.filter(x=>x!==i);render()}});

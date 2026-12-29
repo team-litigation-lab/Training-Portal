@@ -58,7 +58,7 @@ dialog{border:0;border-radius:10px;padding:0;width:min(560px,calc(100vw - 24px))
 .sim-card:is(.sys,.gsys) p{grid-area:desc;margin:6px 0 0;font-size:15px;font-weight:600;color:#1e293b;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .foot2{grid-area:foot;display:flex;align-items:center;gap:6px;margin-top:6px}.foot2 .prog{margin-left:auto}
 .spec{min-width:0;font-size:13px;font-weight:800;color:#475569;line-height:1.2}
-.open{flex:none;font-size:14px;font-weight:800;color:#fff;border-radius:8px;padding:4px 10px;background:linear-gradient(180deg,#2a3058,#1E2340);box-shadow:inset 0 -2px 0 #DB8437,0 8px 16px -10px #1e2340}.open i{font-style:normal;color:#DB8437;margin-left:4px}
+.foot2 .open{flex:none;font-size:14px;font-weight:800;color:#fff;border-radius:8px;padding:4px 10px;background:linear-gradient(180deg,#2a3058,#1E2340);box-shadow:inset 0 -2px 0 #DB8437,0 8px 16px -10px #1e2340}.foot2 .open i{font-style:normal;color:#DB8437;margin-left:4px}
 .sys[data-k=petition]{--c:#c4471a}.sys[data-k=plan]{--c:#1f6077}.sys[data-k=core]{--c:#2b4fd0}.sys[data-k=flow]{--c:#15803d}.sys[data-k=desk]{--c:#1d3461}.sys[data-k=stream]{--c:#00807c}.sys[data-k=connect]{--c:#0e5a73}.sys[data-k=capture]{--c:#d9650f}.sys[data-k=dash]{--c:#0033cc}.sys[data-k=claim]{--c:#0b5e98}.sys[data-k=books]{--c:#1c6b20}.sys[data-k=injury]{--c:#07584d}
 /* the groups: a bar that opens and closes, with the number of prototypes in it */
 .gbar{display:flex;justify-content:flex-end;margin-bottom:0}.gbar button{background:#fff;font-weight:800;font-size:16px;color:#1E2340}
