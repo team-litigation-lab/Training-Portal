@@ -136,6 +136,7 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/nexus-claim-data.js` | 67 | Nexus Claim's opening records: the eight made-up injury cases turned into its grids, what the shared matters leave empty, and the Add Insurance window. |
 | `devbox/nexus-wizard.js` | 89 | Nexus Claim's Intake Wizard: every section of the real one, a saved draft, and Reject, Review or Retain. |
 | `devbox/nexus-books.js` | 167 | Nexus Books, the replica after QuickBooks Online: a real double-entry ledger with trust safeguards. |
+| `devbox/nexus-claim-more.js` | 29 | Nexus Claim's Accounting Beta, Project Details and Admin pages. |
 | `devbox/nexus-books-more.js` | 54 | Nexus Books' Rules, Contractors, Mileage, Payment links, Employees, Payroll, Sales tax and Upload transactions, on the same ledger. |
 | `devbox/nexus-manage.js` | 82 | Nexus Manage, the replica after Clio Manage: phone logs, trust requests, bills from draft to paid. |
 | `devbox/nexus-docket.js` | 100 | Nexus Docket, the replica after CloudLex: Matter Manager, Intake Manager and Client Messenger; also draws the month calendar (H.mgrid) nexus-plan.js uses. |

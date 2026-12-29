@@ -32,7 +32,8 @@ const inpage=async({sys,W})=>{
  const restore=()=>{const S=L.state,f=JSON.parse(snap);for(const k in S)delete S[k];Object.assign(S,f)};
  const tick=(n=0)=>new Promise(r=>setTimeout(r,n));
  const goto=async h=>{restore();toast().hidden=true;toast().innerHTML='';if(dlg().open)dlg().close();
-  if(location.hash==='#'+h)dispatchEvent(new HashChangeEvent('hashchange'));else{const p=new Promise(r=>addEventListener('hashchange',r,{once:true}));location.hash=h;await Promise.race([p,tick(300)])}};
+  if(location.hash==='#'+h)dispatchEvent(new HashChangeEvent('hashchange'));else{const p=new Promise(r=>addEventListener('hashchange',r,{once:true}));location.hash=h;await Promise.race([p,tick(300)])}
+  await tick(4)};   // (a link pressed a moment ago may still be redrawing the page)
  const ids=()=>{const s=new Set();const w=o=>{if(Array.isArray(o))o.forEach(w);else if(o&&typeof o==='object'){if(typeof o.id==='string')s.add(o.id);Object.values(o).forEach(w)}};w(L.state);return s};
  let ID=ids();const norm=h=>h.split('-').map((x,i)=>i&&(ID.has(x)||/^\w*\d{2,}\w*$/.test(x))?'*':x).join('-');
  const vals=()=>[...document.querySelectorAll('#lab input,#lab select,#lab textarea')].map(e=>e.type==='checkbox'||e.type==='radio'?+e.checked:e.value).join('|')+[...document.querySelectorAll('#lab details')].map(d=>+d.open).join('');
