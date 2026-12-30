@@ -233,9 +233,9 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/phone-tools.js` | 158 | The VoIP phone systems start group and the practice line its ten phones share: ringing, talking, hold, transfer, park, conference, recording with consent, messages, history, voicemail, texts, contacts and settings. Each phone adds itself through window.CMS_PHONE; what it saves sits in `S.wk`. |
 | `devbox/phone-soft.js` | 69 | Nexus Ring (after RingCentral), Nexus Call (after Zoom Phone) and Nexus Octo (after 8x8 Work). |
 | `devbox/phone-front.js` | 65 | Nexus Line (after Quo) and Nexus Hop (after Grasshopper): shared inboxes, extensions and instant response. |
-| `devbox/phone-desk.js` | 78 | Nexus Voice (after Nextiva), Nexus Tone (after Vonage) and Nexus Office (after Ooma Office): schedules, Follow Me, virtual receptionist, fax. |
-| `devbox/phone-admin.js` | 78 | Nexus Dial (after Dialpad) and Nexus Route (after GoTo Connect), and the call flow with its test call, which Nexus Line uses too. |
-| `devbox/skins-phone.css` | 99 | The look of the ten phones. |
+| `devbox/phone-desk.js` | 81 | Nexus Voice (after Nextiva), Nexus Tone (after Vonage) and Nexus Office (after Ooma Office): schedules, Follow Me, virtual receptionist, fax. |
+| `devbox/phone-admin.js` | 81 | Nexus Dial (after Dialpad) and Nexus Route (after GoTo Connect), and the call flow with its test call, which Nexus Line uses too. |
+| `devbox/skins-phone.css` | 113 | The look of the ten phones. |
 | `devbox/mass-tort.js` | 72 | The Mass tort tools start group and what its three systems share: the claimants, their papers, the court orders and page pieces. Each system adds itself through window.CMS_MASS; what it saves sits in `S.mt`. |
 | `devbox/mass-qualify.js` | 124 | Nexus Qualify, the mass tort intake replica after SimplyConvert: cases, criteria, claimant profile, automations, workflows, Ask, website chat. |
 | `devbox/mass-track.js` | 114 | Nexus Track, the mass tort case management replica after CasePacer: parent and child cases, phases, activity log, tasks, liens, the settlement wizard, reports. |
