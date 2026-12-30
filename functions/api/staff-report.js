@@ -12,13 +12,15 @@ import { personKeyOf } from './call-results.js';
 // listed as Not started.
 //
 // One rule for every course. Completed = every day (or lesson) finished AND every Knowledge Check passed, at the course's pass mark:
-//   • Foundational, EA / PA, Case Management, PD, Medsum, Intellectual Property and Immigration mark a day done only when its Knowledge Check
+//   • EA / PA, Case Management, PD, Medsum, Intellectual Property and Immigration mark a day done only when its Knowledge Check
 //     is passed (70), so done is enough;
+//   • Foundational does too, but until December 30, 2026 any score finished a lesson: its score is read as well, so a lesson taken
+//     with a best score below 70 is gone through with its check open, whether or not the course has reopened it yet;
 //   • the other courses mark a day done when its steps are gone through, and keep the Knowledge Check's best score in
 //     progress:<id>.practice["<…>-check"] (80 passes). A finished course with one below that, or not taken, is "Check not passed";
 //   • Lien Negotiator and Communication Mastery have no Knowledge Checks: finishing every day or lesson completes them.
 // A staff course that program-progress.js doesn't read keeps no records here: tracked: false, and its people show as Not tracked.
-export const CHECK_PASS = 80;
+export const CHECK_PASS = 80, LESSON_PASS = 70;
 const DONE_IS_PASSED = new Set(['ftstaff', 'eapastaff', 'cmstaff', 'pdstaff', 'mdstaff', 'ipstaff', 'ilstaff']);
 
 const num = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -35,13 +37,15 @@ export const staffCourses = () => COURSE_PROGRAMS.filter(p => p.staff).map(c => 
 // One person's standing in one course, from their record (and, for the courses that need it, their progress record).
 export function standing(course, rec, prog) {
     const dp = (rec && rec.dayProgress) || {}, practice = (prog && prog.practice) || {};
-    const byDay = DONE_IS_PASSED.has(course.id);
+    const byDay = DONE_IS_PASSED.has(course.id), byScore = course.id === 'ftstaff';
     const scores = [], dates = [], open = []; let done = 0, started = false;
     for (let n = 1; n <= course.days; n++) {
         const d = dp[course.dayIds ? course.dayIds[n - 1] : n] || {};
         const checks = byDay ? [] : Object.keys(d.modules || {}).filter(id => d.modules[id] && /-check$/.test(id));
         if (d.done || d.step || num(d.score) || (d.history || []).length || Object.keys(d.modules || {}).length) started = true;
-        if (d.done) {
+        const low = byScore && num(d.score) && d.score < LESSON_PASS;
+        if (low) open.push(n);
+        if (d.done || low) {
             done++;
             // the day the check was first passed where every try is kept, else when the day was finished
             const passed = (d.history || []).filter(h => h && h.passed).map(h => iso(h.date)).filter(Boolean).sort()[0];
