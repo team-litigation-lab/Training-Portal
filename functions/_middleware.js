@@ -10,7 +10,9 @@ const ADMIN_PAGES = [/^\/(core|attendance|progress|referrals|system|staff-report
     /^\/simulators\/drafting\/trainers\//i,
     // The attendance Google Sheet's Apps Script (attendance.html's 📋 Copy the sheet script): for the trainers who set the sheet up.
     // It holds no secret (the feed key is typed into the sheet), but it is trainer material and stays off the public site.
-    /^\/attendance-sync\.gs$/i];
+    /^\/attendance-sync\.gs$/i,
+    // … and the Staff CLE report's Monday email (staff-report.html's 📋 Copy the email script): the same, no key and no address in it.
+    /^\/staff-report-email\.gs$/i];
 // 👁 Of those, the pages the LSH Staff sign-in's read-only view opens (requireSession allowStaffRead: a staffView session of an account
 // still ticked Staff): Master Control (only its watching panels show: staff-view.js), Trainee Monitoring and Attendance. Referrals,
 // System Management, the trainer material and the sheet script stay the admins'.
