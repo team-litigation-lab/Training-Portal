@@ -31,6 +31,9 @@
 # So is AI Proficiency Training.
 /ai-proficiency /api/launch?tool=aitrack 302
 /ai-proficiency/* /api/launch?tool=aitrack 302
+# And Client Matching Essentials.
+/client-matching /api/launch?tool=clienttrack 302
+/client-matching/* /api/launch?tool=clienttrack 302
 
 # An old bookmark to the retired trainee sign-in page.
 /bridge.html /programs.html 302
