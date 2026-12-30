@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Proficiency Training — LSH Nexus</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/simulators/sim.css">
+<link rel="stylesheet" href="/client-matching/cm.css">
+<!-- 🤖 AI Proficiency Training: the "AI Proficiency and Mastery" deck (ten modules, practices, knowledge checks, capstone), one slide
+     at a time across the full width, as Client Matching Essentials (each slide's text is there for screen readers only). Opened from its
+     card under Beyond-Legal Skills on the LSH Academy Index (programs.html PORTAL_TRACKS). Signed-in people only, the slides too
+     (functions/_middleware.js PROTECTED). A knowledge check's answer shows on "Show answer" or a click on the slide.
+     Nothing is saved on the server: the last slide seen is kept in this browser. #12 opens slide 12. -->
+<style>
+    .cm-secs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .cm-secs button { font: inherit; font-weight: 700; font-size: 13px; padding: 7px 13px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: var(--navy); cursor: pointer; }
+    .cm-secs button:hover { border-color: var(--navy); }
+    .cm-secs button[aria-current="true"] { background: var(--navy); border-color: var(--navy); color: #f5c451; }
+    .cm-secs button:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+    .cm-stage { background: #262626; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 18px rgba(15,33,72,.18); }
+    .cm-stage img { display: block; width: 100%; height: auto; max-height: max(260px, calc(100vh - 150px)); aspect-ratio: 16 / 9; object-fit: contain; }   /* (a whole slide always fits the window) */
+    .cm-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--navy-deep); }
+    .cm-count { flex: 1; text-align: center; color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .cm-stage:fullscreen { display: flex; flex-direction: column; border-radius: 0; }
+    .cm-stage:fullscreen img { flex: 1; min-height: 0; max-height: none; aspect-ratio: auto; }
+    .cm-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .cm-stage img.ask { cursor: pointer; }
+    @media (max-width: 620px) { .cm-bar .sim-btn { padding: 9px 13px; } #cm-full { display: none; } }
+</style>
+<script src="/portal-nav.js"></script>
+<script src="/lsh-no-copy.js"></script>
+<script src="/lsh-no-copy-wire.js"></script>
+<script src="/ai-proficiency/slides-data.js"></script>
+<link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+<div class="sim-top">
+    <a class="sim-brand" href="/programs.html"><img src="/lsh-logo-dark.svg" alt="Legal Support Help" width="75" height="46"><span class="sim-title">🤖 AI Proficiency</span></a>
+    <div class="sim-nav" id="cm-nav"></div>
+</div>
+<div class="sim-wrap">
+    <section class="sim-hero"><div class="eyebrow">AI Proficiency Training</div><h1>🤖 AI Proficiency and Mastery</h1><p>Ten modules, from first prompts to safe, tested workflows, with practices, knowledge checks and a capstone.</p></section>
+    <nav class="cm-secs" id="cm-secs" aria-label="Sections"></nav>
+    <div class="cm-stage" id="cm-stage">
+        <div class="cm-bar">
+            <button type="button" class="sim-btn ghost" id="cm-prev">← Previous</button>
+            <span class="cm-count" id="cm-count"></span>
+            <button type="button" class="sim-btn ghost" id="cm-answer" hidden>Show answer</button>
+            <button type="button" class="sim-btn ghost" id="cm-full">Full screen</button>
+            <button type="button" class="sim-btn orange" id="cm-next">Next →</button>
+        </div>
+        <img id="cm-img" alt="" width="1920" height="1080">
+    </div>
+    <div class="cm-text" id="cm-text" aria-live="polite"></div>
+</div>
+<script>
+(function () {
+    // Who is signed in: the same admin / trainee bar as the other Portal pages
+    try {
+        const raw = sessionStorage.getItem('LSH_SESSION_V1') || localStorage.getItem('LSH_SESSION_V1');
+        const s = raw && raw !== 'null' ? JSON.parse(raw) : null;
+        const nav = document.getElementById('cm-nav');
+        if (s && s.userType === 'Admin') nav.innerHTML = PortalNav.adminHtml('', { back: '/programs.html' });
+        else if (s && s.userType === 'Trainee') nav.innerHTML = PortalNav.traineeHtml('', { back: '/programs.html', signedIn: true });
+        else nav.innerHTML = '<a class="pn-pill" href="/programs.html">← LSH Academy Index</a>';
+    } catch (e) { /* the page works without the bar */ }
+
+    const { sections, slides } = window.LSH_AI_PROFICIENCY, N = slides.length, KEY = 'LSH_AI_SLIDE';
+    const $ = (id) => document.getElementById(id);
+    const src = (n, ans) => `/ai-proficiency/slides/${String(n).padStart(3, '0')}${ans ? '-answer' : ''}.webp`;
+    const valid = (v) => { const n = parseInt(v, 10); return n >= 1 && n <= N ? n : 0; };
+    let saved = 0; try { saved = valid(localStorage.getItem(KEY)); } catch (e) { /* start at 1 */ }
+    let at = valid(location.hash.slice(1)) || saved || 1;
+
+    $('cm-secs').innerHTML = sections.map(([n, name]) => `<button type="button" data-go="${n}">${name}</button>`).join('');
+    function show(n) {
+        at = Math.min(N, Math.max(1, n));
+        const [title, paras, answer] = slides[at - 1];
+        $('cm-img').src = src(at);
+        $('cm-img').alt = `Slide ${at}: ${title}`;
+        $('cm-count').textContent = `Slide ${at} of ${N}`;
+        $('cm-answer').hidden = !answer; $('cm-img').classList.toggle('ask', !!answer);
+        $('cm-prev').disabled = at === 1; $('cm-next').disabled = at === N;
+        const box = $('cm-text'), h = document.createElement('h2'); h.textContent = title;
+        box.replaceChildren(h, ...paras.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+        const sec = sections.filter(([s]) => s <= at).pop()[0];
+        document.querySelectorAll('#cm-secs button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.go === sec)));
+        history.replaceState(null, '', '#' + at);
+        try { localStorage.setItem(KEY, at); } catch (e) { /* not saved */ }
+        if (at < N) new Image().src = src(at + 1);
+    }
+    // a knowledge check: the same slide with its answer
+    function reveal() {
+        const [title, , answer] = slides[at - 1]; if (!answer || $('cm-answer').hidden) return;
+        $('cm-img').src = src(at, true); $('cm-img').alt = `Slide ${at}: ${title} ${answer}`; $('cm-img').classList.remove('ask');
+        $('cm-next').focus({ preventScroll: true }); $('cm-answer').hidden = true;
+        const p = document.createElement('p'); p.textContent = answer; $('cm-text').appendChild(p);
+    }
+    $('cm-answer').onclick = reveal; $('cm-img').onclick = reveal;
+    $('cm-prev').onclick = () => show(at - 1);
+    $('cm-next').onclick = () => show(at + 1);
+    $('cm-secs').onclick = (ev) => { const b = ev.target.closest('[data-go]'); if (b) show(+b.dataset.go); };
+    $('cm-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('cm-stage').requestFullscreen();
+    document.addEventListener('fullscreenchange', () => { $('cm-full').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+    document.addEventListener('keydown', (ev) => {
+        if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        if (ev.key === 'ArrowRight' || ev.key === 'PageDown') { ev.preventDefault(); show(at + 1); }
+        else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); show(at - 1); }
+    });
+    window.addEventListener('hashchange', () => { const n = valid(location.hash.slice(1)); if (n && n !== at) show(n); });
+    show(at);
+})();
+</script>
+</body>
+</html>

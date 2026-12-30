@@ -281,7 +281,7 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/nexus-tour.cjs
-      - name: Daily Digest is a floating button on LSH Academy Index (opens today's card, drags anywhere without opening, its spot kept after a reload, inside the window on a laptop and a phone) and its old card's slot is AI Proficiency Training, Coming Soon
+      - name: Daily Digest is a floating button on LSH Academy Index (opens today's card, drags anywhere without opening, its spot kept after a reload, inside the window on a laptop and a phone) and its old card's slot is AI Proficiency Training, which opens its deck
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/daily-digest-float.cjs
