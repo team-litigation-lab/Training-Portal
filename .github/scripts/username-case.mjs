@@ -27,7 +27,7 @@ sql.exec(`CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, first_name T
     CREATE TABLE activity_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_username TEXT, actor_batch TEXT, action TEXT, details TEXT, created_at TEXT DEFAULT (datetime('now')));
     CREATE TABLE deleted_users (username TEXT, user_type TEXT, batch_id TEXT, email TEXT, full_name TEXT, deleted_by TEXT, deleted_at TEXT);
     INSERT INTO deleted_users (username) VALUES ('retired1');`);
-const env = { DB: d1(sql), SESSION_SECRET: 'ci-secret', MASTER_ADMIN_PASSWORD: 'ci-master-pass' };
+const env = { DB: d1(sql), SESSION_SECRET: 'ci-secret', MASTER_ADMIN_PASSWORD: 'ci-master-pass', POSTMARK_SERVER_TOKEN: 'ci-token', EMAIL_FROM: 'portal@example.com' };
 const post = async (mod, body) => { const r = await mod.onRequestPost({ request: new Request('http://x/api', { method: 'POST', body: JSON.stringify(body) }), env }); return { status: r.status, cookie: r.headers.get('set-cookie') || '', data: await r.json().catch(() => ({})) }; };
 const add = async (name, type, pw) => sql.prepare(`INSERT INTO users (first_name, last_name, email, user_type, username, password, status) VALUES ('F', 'L', 'x@example.com', ?, ?, ?, 'Approved')`).run(type, name, await u.hashPassword(pw));
 await add('jsmith', 'Trainee', 'password-one');
@@ -51,7 +51,7 @@ r = await post(login, { portalMode: 'Trainee', username: 'MARIA', password: 'pas
 if (r.status !== 200 || (await sessionOf(r.cookie)).username !== 'MARIA') fail(`"MARIA" typed exactly should still sign in: ${r.status}`);
 r = await post(login, { portalMode: 'Trainee', username: 'maria', password: 'password-two' });
 if (r.status !== 409 || r.data.code !== 'AMBIGUOUS_USERNAME' || r.cookie || !/capital/i.test(r.data.error || '')) fail(`"maria" matches two accounts: refused, never guessed: ${r.status} ${JSON.stringify(r.data)}`);
-r = await post(setpw, { mode: 'forgot', username: 'maria', email: 'x@example.com', newPassword: 'new-password-9' });
+r = await post(setpw, { mode: 'forgot-send', username: 'maria', email: 'x@example.com' });
 if (r.status !== 409 || r.data.code !== 'AMBIGUOUS_USERNAME') fail(`Forgot password for an ambiguous username is refused too: ${r.status} ${JSON.stringify(r.data)}`);
 // 3. a username is taken in any capitals, and a retired one stays retired in any capitals
 if (!(await u.usernameTaken(env.DB, 'JSmith'))) fail('JSmith should count as taken while jsmith exists');

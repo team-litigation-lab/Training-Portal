@@ -36,7 +36,9 @@ sql.exec(`CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, first_name T
     CREATE TABLE deleted_users (username TEXT, user_type TEXT, batch_id TEXT, email TEXT, full_name TEXT, deleted_by TEXT, deleted_at TEXT);
     CREATE TABLE site_state (id INTEGER PRIMARY KEY, locked INTEGER, locked_by_batch TEXT, paused INTEGER, updated_at TEXT);
     INSERT INTO site_state VALUES (1, 0, NULL, 0, NULL);`);
-const env = { DB: d1(sql), TRAINING_DB: d1(sql), SESSION_SECRET: 'ci-secret', MASTER_ADMIN_PASSWORD: 'ci-master-pass' };
+const env = { DB: d1(sql), TRAINING_DB: d1(sql), SESSION_SECRET: 'ci-secret', MASTER_ADMIN_PASSWORD: 'ci-master-pass', POSTMARK_SERVER_TOKEN: 'ci-token', EMAIL_FROM: 'portal@example.com' };
+let resetCode = '';   // the last one emailed (kept here instead of sent)
+globalThis.fetch = async (url, init) => { resetCode = (/ is (\d{8})\b/.exec(JSON.parse(init.body).TextBody) || [])[1]; return new Response('{"ErrorCode":0}'); };
 const add = async (username, type, password, email) => sql.prepare(`INSERT INTO users (first_name, last_name, email, user_type, batch_id, username, password, status) VALUES ('F', 'L', ?, ?, ?, ?, ?, 'Approved')`)
     .run(email, type, type === 'Trainee' ? 'B100526' : null, username, await u.hashPassword(password));
 await add('nia', 'Trainee', 'old-password-1', 'nia@example.com');
@@ -63,11 +65,14 @@ const expect = async (token, alive, what) => {
     for (const [k, v] of Object.entries(got)) if (v !== alive) fail(`${what}: ${k} should ${alive ? 'take' : 'refuse'} the session`);
 };
 
+const setPw = (body) => setpw.onRequestPost({ request: new Request(ORIGIN + '/api/set-password', { method: 'POST', body: JSON.stringify({ username: 'nia', email: 'nia@example.com', ...body }) }), env });
+const forgot = async (newPassword) => { await setPw({ mode: 'forgot-send' }); return setPw({ mode: 'forgot', code: resetCode, newPassword }); };
+
 // 1. two browsers signed in, then Forgot password: both are signed out, everywhere, and stay out once the new one signs in
 const a = await signIn('Trainee', 'nia', 'old-password-1'), b = await signIn('Trainee', 'nia', 'old-password-1');
 if (!a || !b) fail('the trainee should sign in');
 await expect(a, true, 'a fresh sign-in');
-let r = await setpw.onRequestPost({ request: new Request(ORIGIN + '/api/set-password', { method: 'POST', body: JSON.stringify({ mode: 'forgot', username: 'nia', email: 'nia@example.com', newPassword: 'new-password-2' }) }), env });
+let r = await forgot('new-password-2');
 if (r.status !== 200) fail(`Forgot password should save the new password: ${r.status}`);
 await expect(a, false, 'browser A after Forgot password');
 const fresh = await signIn('Trainee', 'nia', 'new-password-2');
@@ -104,7 +109,7 @@ const stamped = tokenOf(beat.headers.get('set-cookie'));
 const ses = stamped && await u.verifySessionToken(stamped, env.SESSION_SECRET);
 if (!ses || !ses.pw || ses.username !== 'nia') fail('an old session\'s first beat should hand it back stamped with the current password');
 await expect(stamped, true, 'the stamped old session');
-await setpw.onRequestPost({ request: new Request(ORIGIN + '/api/set-password', { method: 'POST', body: JSON.stringify({ mode: 'forgot', username: 'nia', email: 'nia@example.com', newPassword: 'new-password-4' }) }), env });
+await forgot('new-password-4');
 await expect(stamped, false, 'the stamped old session after the next change');
 
 // 5. the Master Account (no users row) is untouched

@@ -207,7 +207,7 @@ function attemptLogin(switched) {
 // ==========================================
 // CHOOSE A PASSWORD: a new account's first one, or Forgot password
 // Both login pages. 'first': the account was made without a password (login answered SET_PASSWORD).
-// 'forgot': username + the email they registered with, then a new one. Either way the account stays
+// 'forgot': username + the email they registered with, then ('code') the code emailed there and a new one. Either way the account stays
 // approved, then this signs in with the new password. Server: functions/api/set-password.js.
 // ==========================================
 function showPasswordPanel(mode, username, note) {
@@ -216,21 +216,24 @@ function showPasswordPanel(mode, username, note) {
     let panel = document.getElementById('auth-pw-panel');
     if (!panel) { panel = document.createElement('div'); panel.id = 'auth-pw-panel'; form.parentNode.insertBefore(panel, form.nextSibling); }
     const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const first = mode === 'first';
+    const first = mode === 'first', code = mode === 'code';   // 'code': Forgot password's second step
+    const email = code ? (document.getElementById('pw-email')?.value || '').trim() : '';
     const user = username != null ? username : (document.getElementById('login-username')?.value || '').trim();
-    panel.dataset.mode = first ? 'first' : 'forgot';
+    panel.dataset.mode = first ? 'first' : code ? 'code' : 'forgot';
     panel.innerHTML = `
-        <div id="pw-msg" class="auth-msg ${first ? 'info' : ''}" ${first ? '' : 'style="display:none"'}>${esc(first ? (note || 'Choose a password for your account.') : '')}</div>
-        <p class="auth-pw-lead">${first ? 'Set up your account.' : 'Enter your username and the email you registered with, then choose a new password. No new approval needed.'}</p>
-        <div class="field"><label>Username</label><input type="text" id="pw-username" autocomplete="username" value="${esc(user)}" ${first ? 'readonly' : ''} placeholder="Enter your username"></div>
-        ${first ? '' : '<div class="field"><label>Registered email</label><input type="email" id="pw-email" autocomplete="email" placeholder="The email you registered with"></div>'}
-        <div class="field"><label>${first ? 'Choose a password' : 'New password'}</label><input type="password" id="pw-new" autocomplete="new-password" placeholder="At least 8 characters"></div>
-        <div class="field"><label>Type it again</label><input type="password" id="pw-confirm" autocomplete="new-password" placeholder="The same password"></div>
-        <button class="auth-submit" id="pw-save" type="button" onclick="submitPasswordPanel()">Save and log in</button>
+        <div id="pw-msg" class="auth-msg ${first || code ? 'info' : ''}" role="status" ${first || code ? '' : 'style="display:none"'}>${esc(first ? (note || 'Choose a password for your account.') : code ? 'If the username and email match an account, a code is on its way. It can take a minute: check your spam folder too.' : '')}</div>
+        <p class="auth-pw-lead">${first ? 'Set up your account.' : code ? 'Enter the 8-digit code from the email, then choose a new password.' : 'Enter your username and the email you registered with. We will email you a code to choose a new password.'}</p>
+        <div class="field"><label>Username</label><input type="text" id="pw-username" autocomplete="username" value="${esc(user)}" ${first || code ? 'readonly' : ''} placeholder="Enter your username"></div>
+        ${first ? '' : '<div class="field"><label>Registered email</label><input type="email" id="pw-email" autocomplete="email" placeholder="The email you registered with"' + (code ? ' readonly value="' + esc(email) + '"' : '') + '></div>'}
+        ${code ? '<div class="field"><label for="pw-code">Code from the email</label><input type="text" id="pw-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="8 digits"></div>' : ''}
+        ${first || code ? `<div class="field"><label>${first ? 'Choose a password' : 'New password'}</label><input type="password" id="pw-new" autocomplete="new-password" placeholder="At least 8 characters"></div>
+        <div class="field"><label>Type it again</label><input type="password" id="pw-confirm" autocomplete="new-password" placeholder="The same password"></div>` : ''}
+        <button class="auth-submit" id="pw-save" type="button" onclick="submitPasswordPanel()">${first || code ? 'Save and log in' : 'Email me a code'}</button>
+        ${code ? '<div class="auth-switch"><a href="#" onclick="showPasswordPanel(\'forgot\', document.getElementById(\'pw-username\').value); return false;">Send a new code</a></div>' : ''}
         <div class="auth-switch"><a href="#" onclick="hidePasswordPanel(); return false;">&larr; Back to log in</a></div>`;
     form.style.display = 'none';
     panel.style.display = '';
-    const focus = first ? 'pw-new' : (user ? 'pw-email' : 'pw-username');
+    const focus = first ? 'pw-new' : code ? 'pw-code' : (user ? 'pw-email' : 'pw-username');
     setTimeout(() => document.getElementById(focus)?.focus(), 0);
 }
 
@@ -245,27 +248,32 @@ function submitPasswordPanel() {
     const panel = document.getElementById('auth-pw-panel');
     const msg = document.getElementById('pw-msg');
     const say = (text, kind) => { if (msg) { msg.innerText = text; msg.className = 'auth-msg ' + kind; msg.style.display = ''; } };
-    const mode = panel?.dataset.mode === 'first' ? 'first' : 'forgot';
+    const step = panel?.dataset.mode, mode = step === 'first' ? 'first' : step === 'code' ? 'forgot' : 'forgot-send';
     const username = (document.getElementById('pw-username')?.value || '').trim();
     const email = (document.getElementById('pw-email')?.value || '').trim();
     const newPassword = document.getElementById('pw-new')?.value || '';
     const confirm = document.getElementById('pw-confirm')?.value || '';
     if (!username) return say('Please enter your username.', 'error');
-    if (mode === 'forgot' && !email) return say('Please enter the email you registered with.', 'error');
-    const bad = validateRegPassword(newPassword);
-    if (bad) return say(bad, 'error');
-    if (newPassword !== confirm) return say("The two passwords don't match.", 'error');
+    if (mode !== 'first' && !email) return say('Please enter the email you registered with.', 'error');
+    const code = (document.getElementById('pw-code')?.value || '').replace(/[\s-]/g, '');
+    if (mode !== 'forgot-send') {
+        if (mode === 'forgot' && !/^\d{8}$/.test(code)) return say('Please enter the 8-digit code from the email.', 'error');
+        const bad = validateRegPassword(newPassword);
+        if (bad) return say(bad, 'error');
+        if (newPassword !== confirm) return say("The two passwords don't match.", 'error');
+    }
     const btn = document.getElementById('pw-save');
     if (btn) btn.disabled = true;
-    say('Saving...', 'info');
+    say(mode === 'forgot-send' ? 'Sending...' : 'Saving...', 'info');
     fetch('/api/set-password', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
-        body: JSON.stringify({ mode, username, email, newPassword, portalMode: currentPortalMode })
+        body: JSON.stringify({ mode, username, email, code, newPassword, portalMode: currentPortalMode })
     })
     .then((r) => r.json())
     .then((data) => {
         if (btn) btn.disabled = false;
         if (!data.success) { say(data.error || 'Could not save the password.', 'error'); return; }
+        if (mode === 'forgot-send') return showPasswordPanel('code', username);
         // sign in with it, on this card only if it is this card's role: an account of the other role is
         // sent to its own card (trainees and admins never sign in on each other's)
         const u = document.getElementById('login-username'), p = document.getElementById('login-password');

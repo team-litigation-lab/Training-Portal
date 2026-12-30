@@ -412,7 +412,7 @@ left in the dashboard does nothing and can be removed.
 | `AI_REVIEW_RETRY_MS` | The pause between AI-review retries (the tests set it short). | built-in back-off |
 | `FT_URL` | Standard Foundational Training's Worker, for the calendaring scorecard copy (`/api/calsim-card-in`). | `https://foundational-training.legalsupporthelp.workers.dev` |
 | 🔒 `GDRIVE_SA_EMAIL`, 🔒 `GDRIVE_SA_KEY`, `GDRIVE_ARCHIVE_FOLDER` | Google Drive service account for archived batches and the Backup Drive. | off |
-| 🔒 `POSTMARK_SERVER_TOKEN`, `EMAIL_FROM` | Outgoing practice email (Email Replies). | off |
+| 🔒 `POSTMARK_SERVER_TOKEN`, `EMAIL_FROM` | Outgoing email: Forgot password's one-time code (these two are all it needs) and the practice email (Email Replies, which also needs the two below). `EMAIL_FROM` must be a sender verified in Postmark. | off: Forgot password asks people to go to their trainer; an admin sets a new password in Master Control |
 | 🔒 `EMAIL_INBOUND_SECRET`, `EMAIL_INBOUND_ADDRESS` | Incoming practice email. | off |
 | `EMAIL_DAILY_PER_ADDRESS` | Practice emails per address per day. | 5 |
 | 🔒 `ATTENDANCE_FEED_KEY` | The key the attendance Google Sheet's script sends. | (feed off) |
