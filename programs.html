@@ -330,14 +330,21 @@
     .sim-banner { display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, var(--navy-deep), var(--navy-mid)); color: #fff; border-radius: 18px; padding: 18px 22px; margin-bottom: 28px; text-decoration: none; box-shadow: 0 10px 24px -14px rgba(8,18,38,.6); }
     .sim-banner:hover { transform: translateY(-2px); }
     .sim-banner-tx .tm { font-size: calc(.72em + 2pt); font-weight: 900; letter-spacing: 0; margin-left: .08em; vertical-align: baseline; position: relative; top: -.62em; line-height: 0; color: #f5c451; -webkit-text-fill-color: #f5c451; }   /* ™ on each tool's name: larger, in gold */
-    /* 🎬 The tour link: a navy pill with an orange edge and a gold button (the tools' Open → gold), so a new trainee sees it straight away.
+    /* 🎬 The tour link: a navy pill with a soft gold edge and a gold button (the tools' Open → gold), so a new trainee sees it straight away.
        Compact (36px tall), so the program cards below keep their room. */
     .idx-tour { display: flex; width: fit-content; max-width: calc(100% - 24px); margin: 0 auto 6px; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 10px;
-      padding: 3px 4px 3px 14px; border: 2px solid var(--orange, #DB8437); border-radius: 999px; background: rgba(30,35,64,.94); box-shadow: 0 4px 14px rgba(8,18,42,.45);
+      padding: 3px 4px 3px 14px; border: 1.5px solid rgba(245,196,81,.55); border-radius: 999px; background: rgba(30,35,64,.94); box-shadow: 0 4px 14px rgba(8,18,42,.45);
       font-size: 15px; line-height: 1.3; font-weight: 800; text-align: center; color: #fff; }
     .idx-tour a { display: inline-block; padding: 5px 16px; border-radius: 999px; background: linear-gradient(180deg, #fde7b0 0%, #f5c451 50%, #e0a43a 100%); color: #1E2340; font-weight: 900; text-decoration: none; white-space: nowrap;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 2px 6px rgba(224,164,58,.45); }
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.7); }
     .idx-tour a:hover { background: linear-gradient(180deg, #fff1cc 0%, #f8d06a 50%, #e8b04a 100%); color: #1E2340; } .idx-tour a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    /* in the footer (tour-footer.js): the button alone, footer-sized, at the footer's right just left of the 📬 Daily Digest pill */
+    .lsh-footer { position: relative; }
+    html.tour-foot .idx-tour:not(.in-foot) { display: none; }
+    .idx-tour.in-foot { position: absolute; top: 50%; transform: translateY(-50%); margin: 0; padding: 0; border: 0; background: none; box-shadow: none; max-width: none; }
+    .idx-tour.in-foot .idx-tour-lead { display: none; }
+    .idx-tour.in-foot a { padding: 4px 14px; font-size: 13px; }
+    @media (max-width: 900px) { .idx-tour.in-foot { position: static; transform: none; margin: 6px auto 0; } }
     .sim-banner-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
     .sim-banner-row .sim-banner { margin-bottom: 0; padding: 10px 12px; gap: 10px; border-radius: 14px; }
     /* The name alone — these are signposts to four tools, not the tools'
@@ -528,6 +535,7 @@
 <script src="/flashcards-data.js"></script>
 <script src="/daily-digest-float.js"></script>
 <script src="/online-now.js"></script>
+<script src="/tour-footer.js"></script>
 <link rel="stylesheet" href="/theme.css">
 </head>
 <body>
@@ -578,7 +586,7 @@
 
 <div class="idx-wrap">
     <!-- 🎬 The orientation video (nexus-tour.html): a line of text above the tools, not a card among the programs -->
-    <p class="idx-tour">🎬 New to LSH Nexus? <a href="/nexus-tour.html">▶ Watch the Nexus Navigation Tour</a></p>
+    <p class="idx-tour"><span class="idx-tour-lead">🎬 New to LSH Nexus?</span> <a href="/nexus-tour.html">▶ Watch the Nexus Navigation Tour</a></p>
     <div class="sim-banner-row">
     <a class="sim-banner" href="/kb.html">
         <span class="sim-banner-ic">📚</span>
