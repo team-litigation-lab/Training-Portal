@@ -1026,7 +1026,7 @@ const ApprovalPopup = (() => {
         // Above the page and its dialogs (900–2000); below the alert, pause and lock screens (2600–3000), which
         // must stay on top, and the toasts (5000), so an approval's confirmation shows over it.
         st.textContent = `
-#${BTN}{position:fixed;left:18px;bottom:84px;z-index:2300;margin:0;padding:12px 20px;border:2px solid #fff;border-radius:999px;background:#c2410c;color:#fff;font:800 16px/1.25 inherit;font-family:inherit;box-shadow:0 12px 28px -8px rgba(8,18,38,.7);cursor:pointer;opacity:1;transition:opacity .6s ease,transform .15s ease;}
+#${BTN}{position:fixed;left:18px;bottom:84px;z-index:2300;margin:0;padding:12px 20px;border:2px solid #fff;border-radius:999px;background:#c2410c;color:#fff;font-family:inherit;font-size:17px;font-weight:800;line-height:1.25;box-shadow:0 12px 28px -8px rgba(8,18,38,.7);cursor:pointer;opacity:1;transition:opacity .6s ease,transform .15s ease;}
 #${BTN}:hover{background:#9a3412;transform:translateY(-1px);}
 #${BTN}:focus-visible{outline:3px solid #0f2148;outline-offset:3px;}
 #${BTN}.gone{opacity:0;pointer-events:none;}
