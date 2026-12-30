@@ -7,103 +7,52 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800;900&family=League+Spartan:wght@600;700;800&family=Merriweather:wght@700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/simulators/sim.css">
 <link rel="stylesheet" href="/client-matching/cm.css">
-<!-- 🎙 Client Matching Essentials Track: "Preparing for a Client" (client interview and onboarding), the trainer's deck, one
-     slide at a time across the full width (each slide's text is there for screen readers only). Opened from its card under Beyond-Legal Skills on the LSH Academy Index
-     (programs.html PORTAL_TRACKS). Signed-in people only, the slides too (functions/_middleware.js PROTECTED).
-     Nothing is saved on the server: the last slide seen is kept in this browser. #12 opens slide 12. -->
-<style>
-    .cm-secs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .cm-secs button { font: inherit; font-weight: 700; font-size: 13px; padding: 7px 13px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: var(--navy); cursor: pointer; }
-    .cm-secs button:hover { border-color: var(--navy); }
-    .cm-secs button[aria-current="true"] { background: var(--navy); border-color: var(--navy); color: #f5c451; }
-    .cm-secs button:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
-    .cm-stage { background: #262626; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 18px rgba(15,33,72,.18); }
-    .cm-stage img { display: block; width: 100%; height: auto; max-height: max(260px, calc(100vh - 150px)); aspect-ratio: 16 / 9; object-fit: contain; }   /* (a whole slide always fits the window) */
-    .cm-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--navy-deep); }
-    .cm-count { flex: 1; text-align: center; color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; }
-    .cm-stage:fullscreen { display: flex; flex-direction: column; border-radius: 0; }
-    .cm-stage:fullscreen img { flex: 1; min-height: 0; max-height: none; aspect-ratio: auto; }
-    .cm-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    @media (max-width: 620px) { .cm-bar .sim-btn { padding: 9px 13px; } #cm-full { display: none; } }
-</style>
+<link rel="stylesheet" href="/client-matching/track.css">
+<!-- 🎙 Client Matching Essentials Track: "Preparing for a Client" (client interview and onboarding), the trainer's deck, in the standard track
+     design (the Settlement and Liens Specialist Track): a dashboard of topic cards and a lesson player (track.js). Opened from its card under
+     Beyond-Legal Skills on the LSH Academy Index (programs.html PORTAL_TRACKS). Signed-in people only (functions/_middleware.js PROTECTED). -->
 <script src="/portal-nav.js"></script>
 <script src="/lsh-no-copy.js"></script>
 <script src="/lsh-no-copy-wire.js"></script>
-<script src="/client-matching/slides-data.js"></script>
 <link rel="stylesheet" href="/theme.css">
 </head>
-<body>
+<body class="tk">
 <div class="sim-top">
     <a class="sim-brand" href="/programs.html"><img src="/lsh-logo-dark.svg" alt="Legal Support Help" width="75" height="46"><span class="sim-title">🎙 Client Matching</span></a>
     <div class="sim-nav" id="cm-nav"></div>
 </div>
-<div class="sim-wrap">
-    <section class="sim-hero"><div class="eyebrow">Client Matching Essentials</div><h1>🎙 Preparing for a Client</h1><p>Client interview and onboarding: what to expect, how to prepare, and how to close well.</p></section>
-    <nav class="cm-tabs" aria-label="Client Matching Essentials"><a href="/client-matching/" aria-current="page">Slides</a><a href="/client-matching/questions.html">Interview Questions</a><a href="/client-matching/mock.html">Mock Interview</a></nav>
-    <nav class="cm-secs" id="cm-secs" aria-label="Sections"></nav>
-    <div class="cm-stage" id="cm-stage">
-        <div class="cm-bar">
-            <button type="button" class="sim-btn ghost" id="cm-prev">← Previous</button>
-            <span class="cm-count" id="cm-count"></span>
-            <button type="button" class="sim-btn ghost" id="cm-full">Full screen</button>
-            <button type="button" class="sim-btn orange" id="cm-next">Next →</button>
-        </div>
-        <img id="cm-img" alt="" width="1920" height="1080">
+<main class="tk-main" id="tk-home">
+    <section class="tk-hero"><img src="/lsh-logo-dark.svg" alt=""><div><h1>Client Matching Essentials Track</h1><p>Preparing for a client: what to expect in the interview, how to prepare, and how to close well.</p></div><nav class="tk-pills" aria-label="Client Matching Essentials"><a href="/client-matching/" aria-current="page">Lessons</a><a href="/client-matching/questions.html">Interview Questions</a><a href="/client-matching/mock.html">Mock Interview</a></nav></section>
+    <section class="tk-strip">
+        <div class="tk-next"><div><b id="tk-next-t"></b><span id="tk-next-s"></span></div><button type="button" class="tk-gold" id="tk-resume" data-go="1">Start →</button></div>
+        <div class="tk-stats" id="tk-stats"></div>
+    </section>
+    <section class="tk-days" id="tk-days" style="--cols:5" aria-label="Lessons and practice"></section>
+</main>
+<main class="tk-main tk-player" id="tk-player" hidden>
+    <section class="tk-stage">
+        <header class="tk-banner"><div class="row"><span class="tk-chip" id="tk-chip"></span><h1 id="tk-title"></h1><span class="tk-badge" id="tk-badge"></span></div><div class="tk-prog"><i id="tk-prog"></i></div></header>
+        <div class="tk-slide" id="tk-slide"></div>
+    </section>
+    <div class="tk-bar">
+        <button type="button" class="tk-btn" id="tk-dash">Dashboard</button>
+        <button type="button" class="tk-btn" id="tk-prev">← Previous</button>
+        <button type="button" class="tk-map-b" id="tk-map-b">🗺 Slide Map</button>
+        <span class="tk-dots" id="tk-dots"></span>
+        <span class="tk-step" id="tk-step"></span>
+        <button type="button" class="tk-btn" id="tk-full" title="Full screen" aria-label="Full screen">⛶</button>
+        <span class="tk-up" id="tk-up"><small>Next up</small><b id="tk-up-t"></b></span>
+        <button type="button" class="tk-gold" id="tk-next">Next →</button>
     </div>
-    <div class="cm-text" id="cm-text" aria-live="polite"></div>
-</div>
-<script>
-(function () {
-    // Who is signed in: the same admin / trainee bar as the other Portal pages
-    try {
-        const raw = sessionStorage.getItem('LSH_SESSION_V1') || localStorage.getItem('LSH_SESSION_V1');
-        const s = raw && raw !== 'null' ? JSON.parse(raw) : null;
-        const nav = document.getElementById('cm-nav');
-        if (s && s.userType === 'Admin') nav.innerHTML = PortalNav.adminHtml('', { back: '/programs.html' });
-        else if (s && s.userType === 'Trainee') nav.innerHTML = PortalNav.traineeHtml('', { back: '/programs.html', signedIn: true });
-        else nav.innerHTML = '<a class="pn-pill" href="/programs.html">← LSH Academy Index</a>';
-    } catch (e) { /* the page works without the bar */ }
-
-    const { sections, slides } = window.LSH_CLIENT_MATCHING, N = slides.length, KEY = 'LSH_CM_SLIDE';
-    const $ = (id) => document.getElementById(id);
-    const src = (n) => `/client-matching/slides/${String(n).padStart(2, '0')}.webp`;
-    const valid = (v) => { const n = parseInt(v, 10); return n >= 1 && n <= N ? n : 0; };
-    let saved = 0; try { saved = valid(localStorage.getItem(KEY)); } catch (e) { /* start at 1 */ }
-    let at = valid(location.hash.slice(1)) || saved || 1;
-
-    $('cm-secs').innerHTML = sections.map(([n, name]) => `<button type="button" data-go="${n}">${name}</button>`).join('');
-    function show(n) {
-        at = Math.min(N, Math.max(1, n));
-        const [title, paras] = slides[at - 1];
-        $('cm-img').src = src(at);
-        $('cm-img').alt = `Slide ${at}: ${title}`;
-        $('cm-count').textContent = `Slide ${at} of ${N}`;
-        $('cm-prev').disabled = at === 1; $('cm-next').disabled = at === N;
-        const box = $('cm-text'), h = document.createElement('h2'); h.textContent = title;
-        box.replaceChildren(h, ...paras.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
-        const sec = sections.filter(([s]) => s <= at).pop()[0];
-        document.querySelectorAll('#cm-secs button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.go === sec)));
-        history.replaceState(null, '', '#' + at);
-        try { localStorage.setItem(KEY, at); } catch (e) { /* not saved */ }
-        if (at < N) new Image().src = src(at + 1);
-    }
-    $('cm-prev').onclick = () => show(at - 1);
-    $('cm-next').onclick = () => show(at + 1);
-    $('cm-secs').onclick = (ev) => { const b = ev.target.closest('[data-go]'); if (b) show(+b.dataset.go); };
-    $('cm-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('cm-stage').requestFullscreen();
-    document.addEventListener('fullscreenchange', () => { $('cm-full').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
-    document.addEventListener('keydown', (ev) => {
-        if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
-        if (ev.key === 'ArrowRight' || ev.key === 'PageDown') { ev.preventDefault(); show(at + 1); }
-        else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); show(at - 1); }
-    });
-    window.addEventListener('hashchange', () => { const n = valid(location.hash.slice(1)); if (n && n !== at) show(n); });
-    show(at);
-})();
-</script>
+</main>
+<p id="tk-live" class="tk-sr" aria-live="polite"></p>
+<dialog class="tk-map" id="tk-map" aria-labelledby="tk-map-t"><header><h2 id="tk-map-t"></h2><button type="button" class="tk-btn tk-gold" id="tk-map-x">Close</button></header><nav id="tk-map-d" aria-label="Lessons"></nav><ol id="tk-map-l"></ol></dialog>
+<script src="/client-matching/questions-data.js"></script>
+<script src="/client-matching/slides-data.js"></script>
+<script src="/client-matching/track.js"></script>
 </body>
 </html>
