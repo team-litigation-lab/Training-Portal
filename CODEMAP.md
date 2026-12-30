@@ -141,7 +141,7 @@ Docket, e-filing, records, email simulators and their data.
 | `simulators/email-replies.html` | 261 | Self-contained Email Replies simulator (all JS inline): one scenario email at a time from reply-packs/emails.json, answered on the page or delivered to the trainee's real inbox via /api/email-practice (Postmark, polled by token), with an AI-scored debrief per reply. |
 | `simulators/email.html` | 190 | Shell page for the Email Workspace simulator with a large inline Gmail-look stylesheet; loads sim shell + email-packs.js + email.js. |
 | `simulators/email.js` | 442 | Email Workspace: Gmail-style inbox with folders, nested labels, keyboard shortcuts, one-decision-per-email triage, phishing traps (link click / sensitive reply = instant fail), AI-generated inboxes for any program, and 4-part grading (filing, security, triage, AI-graded replies); per-person localStorage key. |
-| `devbox/index.html` | 119 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
+| `devbox/index.html` | 126 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
 | `devbox/data.js` | 146 | The lab's practice areas (stages, forms, deadline chains) and eleven fictional matters; window.CMS_DATA. |
 | `devbox/files.js` | 426 | The lab's mock case files, every document written out; window.CMS_FILES. |
 | `devbox/history.js` | 384 | Thirteen more matters with their documents, the history of the first eleven, older finished work for the clinic, Reach, Ticket, Intake and eFile, and how saved work gets it once; window.CMS_HISTORY. |
@@ -184,7 +184,7 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/medical-chart.js` | 114 | Nexus Chart, the replica after eClinicalWorks. |
 | `devbox/medical-care.js` | 117 | Nexus Care, the replica after OpenEMR, with menus that change with the role. |
 | `devbox/medical.css` | 104 | The look of the start page groups outside the law firm and of the three medical replicas. |
-| `devbox/sites.js` | 22 | The Legal websites and Medical records requests start groups and what their sites share (saved state, option lists, downloads); each site adds itself through window.CMS_SITES. |
+| `devbox/sites.js` | 25 | The Legal websites and Medical records requests start groups and what their sites share (saved state, option lists, downloads); each site adds itself through window.CMS_SITES. |
 | `devbox/sites-records.js` | 199 | Nexus Records, the federal court records site after PACER: case and party search, saved items, receipts, and the court pages with dockets and documents. |
 | `devbox/sites-marks.js` | 111 | Nexus Marks, the trademark search after the USPTO's: basic and expert search, filters, tags, exports, summary, status and documents. |
 | `devbox/sites-filing.js` | 280 | Nexus Filing, the federal court filing site after CM/ECF: opening a civil case, filing step by step, notices, mailing lists, account e-mail, and the checks for its practice tasks. |
@@ -204,6 +204,13 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/sites-obtain.js` | 69 | Nexus Obtain, the records service after Ontellus: orders, add-ons, cancellations, medical canvass, Authorization Library. |
 | `devbox/sites-sync.js` | 70 | Nexus Sync, the records service after Record Retrieval Solutions' RecordSync.io: dashboard, orders with several locations, saved and flagged orders, invoices. |
 | `devbox/sites-portals.css` | 130 | The looks of Nexus Patient, Order, Gather, Obtain and Sync. |
+| `devbox/sites-superior.js` | 62 | Nexus Superior, the county court case lookup after the LA court's Civil Case Access: search by case number and the one long case page. |
+| `devbox/sites-carrier.js` | 64 | Nexus Carrier, the trucking company lookup after the SAFER Company Snapshot: search by number or name, and the snapshot page. |
+| `devbox/sites-courts.css` | 35 | The looks of Nexus Superior and Nexus Carrier, and the practice sheet shown under the lookup sites. |
+| `devbox/sites-provider.js` | 62 | Nexus Provider, the provider directory after the NPPES NPI Registry: search, results table and provider page. |
+| `devbox/sites-bar.js` | 48 | Nexus Bar, the attorney license lookup after the State Bar of California's: search, sortable results and Attorney Profile. |
+| `devbox/sites-zip.js` | 55 | Nexus ZIP, the address check after the USPS's Look Up a ZIP Code: by address, by city and state, and cities by ZIP Code. |
+| `devbox/sites-lookup.css` | 38 | The looks of Nexus Provider, Nexus Bar and Nexus ZIP. |
 | `devbox/sites.css` | 59 | The look of Nexus Records and Nexus Marks. |
 | `devbox/nexus-reach.js` | 187 | Nexus Reach, the client intake replica after HubSpot, in the Business tools start group. What it saves sits in `S.hs`. |
 | `devbox/nexus-reach-pages.js` | 109 | Nexus Reach's lists, forms, workflows (they run), dashboards, reports and help desk. |
@@ -396,6 +403,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/devbox-pages.cjs` | 119 | Run by devbox.cjs: every shared menu item and small button of the case management prototypes (devbox/nexus-pages.js, nexus-looks.js) pressed, its dialog filled in and saved, then the flows that matter end to end. |
 | `.github/scripts/devbox-medical.cjs` | 112 | LSH Devbox, medical side: every page at three widths and in every role, all fifteen tasks through the screens, wrong entries refused, three scores saved, real names on the start page only. |
 | `.github/scripts/devbox-sites.cjs` | 160 | LSH Devbox, legal websites: every page at three widths, all twenty tasks through the screens, wrong searches and codes refused, four scores saved, real names on the start page only. |
+| `.github/scripts/devbox-lookups.cjs` | 95 | LSH Devbox, lookup sites (Nexus Superior, Carrier, Provider, Bar and ZIP): all twenty-five tasks through the screens, wrong searches and answers refused, pages fit a phone, five scores saved, real names on the start page only. |
 | `.github/scripts/devbox-recovery.cjs` | 104 | LSH Devbox, Nexus Recovery: the five tasks and every other request through the screens, wrong entries refused, real-looking numbers cleared, one score saved. |
 | `.github/scripts/devbox-medrec.cjs` | 79 | LSH Devbox, medical records request sites: all ten tasks through the screens, wrong providers, authorizations, dates and invoices refused, two scores saved. |
 | `.github/scripts/devbox-portals.cjs` | 132 | LSH Devbox, Medical records requests: every page of the seven sites at three widths, the twenty-five tasks of Nexus Patient, Order, Gather, Obtain and Sync with wrong entries refused, five scores saved. |
