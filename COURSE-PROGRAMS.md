@@ -51,6 +51,11 @@ keeps those records under `<prefix>staff:` while `js/lsh-staff.js` takes out wha
 repository is needed. The LSH Academy Index shows one **Staff CLE** card (admins, staff granted a course, and accounts ticked Staff); it opens the Staff CLE Index, the same
 page at `programs.html?index=staff`, whose cards are `STAFF_GROUPS` in `programs.html`. Publish the course first, then its line here: an older course refuses the ticket. Immigration Law keeps records for staff only (`ilstaff:`, its own `worker/staff.js`); a trainee's progress there stays in the browser. Simulator and call results a course sends as FT, CM, PD or EA go to the staff record of someone who has one (`courseHome` in `call-results.js`). It follows the checklist above, except:
 
+- **The four free tracks** (`STAFF WEBSITE MANAGEMENT`, `STAFF SOCIAL MEDIA MANAGEMENT`, `STAFF AI PROFICIENCY TRAINING`,
+  `STAFF CLIENT INTERVIEW PREP`; `webstaff:`, `socialstaff:`, `aistaff:`, `clientstaff:`) are tools for trainees and programs for
+  staff. Their sites hold no secret, so `/api/verify-ticket` checks their staff tickets too (`STAFF_TRACKS` there; not
+  `ticket-login.js`). A practice is written and handed in, with no trainer's score: a day is done when its practices are in and its
+  Knowledge Check is passed (80). Client Matching is done when every slide was opened and one Mock Interview passed (3.5 of 5).
 - `staff: true` in `functions/_programs.js`. `/api/topics` adds its topic to the database, shows it only to admins and to people
   granted it, and refuses a request for it: an admin grants it in Program Access.
 - **The Staff checkbox.** An admin ticks 🧑‍💼 Staff on a person in Master Control → Users → Edit (saved by the admin-only

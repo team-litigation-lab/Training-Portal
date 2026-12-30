@@ -683,6 +683,10 @@
         'STAFF MEDSUM AND DEMAND': 'Medsum & Demand (Staff)',
         'STAFF INTELLECTUAL PROPERTY LAW': 'Intellectual Property Law (Staff)',
         'STAFF IMMIGRATION LAW': 'Immigration Law (Staff)',
+        'STAFF WEBSITE MANAGEMENT': 'Website Management (Staff)',
+        'STAFF SOCIAL MEDIA MANAGEMENT': 'Social Media Management (Staff)',
+        'STAFF AI PROFICIENCY TRAINING': 'AI Proficiency Training (Staff)',
+        'STAFF CLIENT INTERVIEW PREP': 'Client Matching Essentials (Staff)',
         // The live topics table still carries the old "CM Training" / "Revised CM Training"
         // from before the rename; these put the full names on the cards without a migration.
         'CM TRAINING': 'Case Management Track',
@@ -719,7 +723,7 @@
     // on the white card (the name is drawn in its track's colour, with a light shimmer passing over it).
     const TRACK_LOOK = {
         'STAFF CLE': ['🎓', '#0f766e'], 'STAFF FOUNDATIONAL': ['🧭', '#0f766e'],
-        'STAFF BUSINESS LAW': ['💼', '#1e40af'], 'STAFF ESTATE PLANNING': ['📜', '#92400e'], 'STAFF FAMILY LAW': ['👪', '#be185d'], 'STAFF MASS TORT': ['🏭', '#9f1239'], 'STAFF REAL ESTATE LAW': ['🏢', '#166534'], 'STAFF HEALTH SUBRO': ['💊', '#7e22ce'], 'STAFF LIEN NEGOTIATION': ['🤝', '#b45309'], 'STAFF LIEN VERIFICATION': ['🔎', '#0369a1'], 'STAFF SETTLEMENTS CLOSING': ['💰', '#15803d'], 'STAFF BOOKKEEPING': ['📒', '#4d7c0f'], 'STAFF FREE UPSKILL PROGRAMS': ['🚀', '#0e7490'], 'STAFF EA  PA TRAINING-OUTSOURCED MANP': ['🗓', '#a16207'], 'STAFF CM TRAINING': ['🗂', '#0f766e'], 'STAFF PROPERTY DAMAGE': ['🏠', '#c2410c'], 'STAFF MEDSUM AND DEMAND': ['🩺', '#be123c'], 'STAFF INTELLECTUAL PROPERTY LAW': ['💡', '#6d28d9'], 'STAFF IMMIGRATION LAW': ['🌎', '#0e7490'],
+        'STAFF BUSINESS LAW': ['💼', '#1e40af'], 'STAFF WEBSITE MANAGEMENT': ['🌐', '#2563eb'], 'STAFF SOCIAL MEDIA MANAGEMENT': ['📣', '#c026d3'], 'STAFF AI PROFICIENCY TRAINING': ['🤖', '#8a4b12'], 'STAFF CLIENT INTERVIEW PREP': ['🎙', '#4338ca'], 'STAFF ESTATE PLANNING': ['📜', '#92400e'], 'STAFF FAMILY LAW': ['👪', '#be185d'], 'STAFF MASS TORT': ['🏭', '#9f1239'], 'STAFF REAL ESTATE LAW': ['🏢', '#166534'], 'STAFF HEALTH SUBRO': ['💊', '#7e22ce'], 'STAFF LIEN NEGOTIATION': ['🤝', '#b45309'], 'STAFF LIEN VERIFICATION': ['🔎', '#0369a1'], 'STAFF SETTLEMENTS CLOSING': ['💰', '#15803d'], 'STAFF BOOKKEEPING': ['📒', '#4d7c0f'], 'STAFF FREE UPSKILL PROGRAMS': ['🚀', '#0e7490'], 'STAFF EA  PA TRAINING-OUTSOURCED MANP': ['🗓', '#a16207'], 'STAFF CM TRAINING': ['🗂', '#0f766e'], 'STAFF PROPERTY DAMAGE': ['🏠', '#c2410c'], 'STAFF MEDSUM AND DEMAND': ['🩺', '#be123c'], 'STAFF INTELLECTUAL PROPERTY LAW': ['💡', '#6d28d9'], 'STAFF IMMIGRATION LAW': ['🌎', '#0e7490'],
         'STANDARD TRAINING': ['🧭', '#1d4ed8'], 'LIEN NEGOTIATION': ['🤝', '#b45309'], 'MEDSUM AND DEMAND': ['🩺', '#be123c'],
         'CM TRAINING': ['🗂', '#0f766e'], 'REVISED CM TRAINING': ['🗂', '#0f766e'], 'PROPERTY DAMAGE': ['🏠', '#c2410c'],
         'HEALTH SUBRO': ['💊', '#7e22ce'], 'LIEN VERIFICATION': ['🔎', '#0369a1'], 'SETTLEMENTS CLOSING': ['💰', '#15803d'],
@@ -1086,7 +1090,7 @@
     const STAFF_GROUPS = [
         { title: 'Personal Injury Courses', note: '', keys: ['STAFF FOUNDATIONAL', 'STAFF LIEN NEGOTIATION', 'STAFF MEDSUM AND DEMAND', 'STAFF CM TRAINING', 'STAFF PROPERTY DAMAGE', 'STAFF HEALTH SUBRO', 'STAFF LIEN VERIFICATION', 'STAFF SETTLEMENTS CLOSING'] },
         { title: 'Cross-Practice Courses', note: '', keys: ['STAFF MASS TORT', 'STAFF BUSINESS LAW', 'STAFF ESTATE PLANNING', 'STAFF FAMILY LAW', 'STAFF IMMIGRATION LAW', 'STAFF INTELLECTUAL PROPERTY LAW', 'STAFF REAL ESTATE LAW'] },
-        { title: 'Beyond-Legal Skills Courses', note: '', keys: ['STAFF EA  PA TRAINING-OUTSOURCED MANP', 'STAFF FREE UPSKILL PROGRAMS', 'STAFF BOOKKEEPING'] }
+        { title: 'Beyond-Legal Skills Courses', note: '', keys: ['STAFF EA  PA TRAINING-OUTSOURCED MANP', 'STAFF FREE UPSKILL PROGRAMS', 'STAFF CLIENT INTERVIEW PREP', 'STAFF AI PROFICIENCY TRAINING', 'STAFF BOOKKEEPING', 'STAFF WEBSITE MANAGEMENT', 'STAFF SOCIAL MEDIA MANAGEMENT'] }
     ];
     if (STAFF_INDEX) { document.body.classList.add('staff-index'); document.title = 'Staff CLE Index — LSH Nexus'; }
     // How many across, so a group's last row is not a stub. Four is the default

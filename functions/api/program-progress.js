@@ -70,7 +70,11 @@ export const PROGRAMS = [
     { id: 'pdstaff', label: 'PD Claims Training (Staff)', prefix: 'pdstaff:', days: 5, url: 'https://propertydamageclaimstraining.legalsupporthelp.workers.dev/' },
     { id: 'mdstaff', label: 'Medsum & Demand Training (Staff)', prefix: 'mdstaff:', days: 5, url: 'https://medsumanddemandtraining.legalsupporthelp.workers.dev/' },
     { id: 'ipstaff', label: 'Intellectual Property Law Training (Staff)', prefix: 'ipstaff:', days: 5, url: 'https://intellectualpropertylawtraining.legalsupporthelp.workers.dev/' },
-    { id: 'ilstaff', label: 'Immigration Law Training (Staff)', prefix: 'ilstaff:', days: 5, url: 'https://immigrationlawtraining.legalsupporthelp.workers.dev/' }
+    { id: 'ilstaff', label: 'Immigration Law Training (Staff)', prefix: 'ilstaff:', days: 5, url: 'https://immigrationlawtraining.legalsupporthelp.workers.dev/' },
+    { id: 'webstaff', label: 'Website Management (Staff)', prefix: 'webstaff:', days: 3, url: 'https://websitemanagementtrack.legalsupporthelp.workers.dev/' },
+    { id: 'socialstaff', label: 'Social Media Management (Staff)', prefix: 'socialstaff:', days: 5, url: 'https://socialmediamanagementtrack.legalsupporthelp.workers.dev/' },
+    { id: 'aistaff', label: 'AI Proficiency Training (Staff)', prefix: 'aistaff:', days: 10, url: 'https://ai-proficiencytrack.legalsupporthelp.workers.dev/' },
+    { id: 'clientstaff', label: 'Client Matching Essentials (Staff)', prefix: 'clientstaff:', days: 1, url: 'https://clientmatchingessentials.legalsupporthelp.workers.dev/' }
 ];
 
 // Workers KV allows 1,000 operations per request. Stay under it; if a very

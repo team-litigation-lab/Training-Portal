@@ -45,7 +45,12 @@ export const COURSE_PROGRAMS = [
     { topic: 'STAFF PROPERTY DAMAGE', id: 'pdstaff', label: 'PD Claims Training (Staff)', prefix: 'pdstaff:', staff: true },
     { topic: 'STAFF MEDSUM AND DEMAND', id: 'mdstaff', label: 'Medsum & Demand Training (Staff)', prefix: 'mdstaff:', staff: true },
     { topic: 'STAFF INTELLECTUAL PROPERTY LAW', id: 'ipstaff', label: 'Intellectual Property Law Training (Staff)', prefix: 'ipstaff:', staff: true },
-    { topic: 'STAFF IMMIGRATION LAW', id: 'ilstaff', label: 'Immigration Law Training (Staff)', prefix: 'ilstaff:', staff: true }
+    { topic: 'STAFF IMMIGRATION LAW', id: 'ilstaff', label: 'Immigration Law Training (Staff)', prefix: 'ilstaff:', staff: true },
+    // (their trainee tracks are free and open to everyone, so they keep no program records and aren't in this list: launch.js SSO_TOOLS)
+    { topic: 'STAFF WEBSITE MANAGEMENT', id: 'webstaff', label: 'Website Management (Staff)', prefix: 'webstaff:', staff: true },
+    { topic: 'STAFF SOCIAL MEDIA MANAGEMENT', id: 'socialstaff', label: 'Social Media Management (Staff)', prefix: 'socialstaff:', staff: true },
+    { topic: 'STAFF AI PROFICIENCY TRAINING', id: 'aistaff', label: 'AI Proficiency Training (Staff)', prefix: 'aistaff:', staff: true },
+    { topic: 'STAFF CLIENT INTERVIEW PREP', id: 'clientstaff', label: 'Client Matching Essentials (Staff)', prefix: 'clientstaff:', staff: true }
 ];
 // The staff editions' topics. They aren't in topics_seed.sql: /api/topics adds a missing one to the topics table the first time
 // an admin opens it. Only admins, and people an admin has granted one, are sent it: a trainee never sees it and can't request it.

@@ -15,6 +15,9 @@ const MAX_AHEAD_MS = 10 * 60 * 1000;
 // turned into a Portal session or a CMS / KB / Ring Channel sign-in. A ticket with no p (made before the audience existed,
 // or by a course not yet updated) is still taken.
 export const TOOL_AUDIENCES = ['kb', 'cms', 'ringchannel', 'websitetrack', 'socialtrack', 'aitrack', 'clienttrack', 'portal', 'tool'];
+// 🧑‍💼 The four free tracks hold no secret, so their staff editions' tickets are checked here too. Only here: ticket-login.js takes
+// TOOL_AUDIENCES, and a program's ticket never opens the Portal.
+export const STAFF_TRACKS = ['STAFF WEBSITE MANAGEMENT', 'STAFF SOCIAL MEDIA MANAGEMENT', 'STAFF AI PROFICIENCY TRAINING', 'STAFF CLIENT INTERVIEW PREP'];
 const enc = new TextEncoder();
 const reply = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
@@ -65,7 +68,7 @@ const withPass = async (env, out, u) => TRACK_TOOLS[out.p] ? { ...out, pass: awa
 export async function onRequestPost({ request, env }) {
     let body;
     try { body = await request.json(); } catch (e) { return reply({ ok: false, code: 'format' }, 400); }
-    const out = await verifyTicket(String(env.PORTAL_SSO_SECRET || '').trim(), body.ticket, { audiences: TOOL_AUDIENCES });
+    const out = await verifyTicket(String(env.PORTAL_SSO_SECRET || '').trim(), body.ticket, { audiences: [...TOOL_AUDIENCES, ...STAFF_TRACKS] });
     if (out.ok && !out.admin && !out.system) {
         const user = await traineeAccount(env, out);
         if (!user) return reply({ ok: false, code: 'account' }, 401);

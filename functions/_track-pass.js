@@ -6,7 +6,7 @@ import { b64url } from './_utils.js';
 // ticket can't be used as a pass nor a pass as a ticket, for that track alone, for the 8 hours its session lasts. The Worker keeps it
 // server-side. What a pass can do is only what the person could already do signed in here; /api/track checks the account again each time.
 // The tracks that get one → the name their scores are saved under
-export const TRACK_TOOLS = { clienttrack: 'Mock Client Interview' };
+export const TRACK_TOOLS = { clienttrack: 'Mock Client Interview', 'STAFF CLIENT INTERVIEW PREP': 'Mock Client Interview' };   // (its staff edition too)
 const HOURS = 8;
 const enc = new TextEncoder();
 const keyOf = (secret, use) => crypto.subtle.importKey('raw', enc.encode('portal-track:' + secret), { name: 'HMAC', hash: 'SHA-256' }, false, [use]);

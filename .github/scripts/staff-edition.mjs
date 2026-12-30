@@ -78,11 +78,13 @@ ck(await call('Stella', 'Staff', 'CM') === 'cmstaff:callsim:stella-staff--b10012
 kv.set('ftstaff:lorassign:stella-staff--b100126', '{"case":2}'); kv.set('ft:lorassign:tina-trainee--b100126', '{"case":3}');
 ck((await drafts.assignedCase(env, 'stella')).case === 2 && (await drafts.assignedCase(env, 'tina')).case === 3, 'the LOR case is read from the wrong course');
 // every other staff edition is the course's own site, opened by a ticket for STAFF <topic>: the same rules, its own records
+const TRACK = { 'STAFF WEBSITE MANAGEMENT': 'websitetrack', 'STAFF SOCIAL MEDIA MANAGEMENT': 'socialtrack', 'STAFF AI PROFICIENCY TRAINING': 'aitrack', 'STAFF CLIENT INTERVIEW PREP': 'clienttrack' };
 const others = Object.keys(launch.SSO_PROGRAMS).filter(k => k.startsWith('STAFF ') && k !== KEY);
 ck(others.length >= 17, 'staff editions are missing from launch.js');
 for (const key of others) {
     const go = async (who) => { const r = await launch.onRequestGet({ request: req('/api/launch?program=' + encodeURIComponent(key), who), env }); return { status: r.status, at: r.headers.get('Location') || '' }; };
-    ck(launch.SSO_PROGRAMS[key] === launch.SSO_PROGRAMS[key.slice(6)], `${key}: not the course's own address`);
+    // (the four free tracks have no trainee program: their trainees open them as a tool)
+    ck(launch.SSO_PROGRAMS[key] === (launch.SSO_PROGRAMS[key.slice(6)] || launch.SSO_TOOLS[TRACK[key]]), `${key}: not the course's own address`);
     ck((await list('boss')).includes(key), `${key}: an admin is not sent it`);
     ck(!(await list('tina')).includes(key) && !(await list('stella')).includes(key), `${key}: someone not granted it is sent it`);
     ck(!(await list('sam')).includes(key) && (await go('sam')).status === 403, `${key}: ticking Staff opens it without a grant (only STAFF FOUNDATIONAL is open to Staff)`);
