@@ -79,7 +79,8 @@ const SHOTS = {
     gcal: sims('gcal.html?track=cm'), docket: sims('docket.html', (p) => p.evaluate(() => scrollTo(0, 260))), records: sims('records.html'), draft: sims('drafting.html'),
     email: sims('email.html', async (p) => { await p.click('text=Open this inbox'); await p.waitForTimeout(500); await p.evaluate(() => scrollTo(0, 420)); }),
     packet: sims('demand-packet.html'), medsum: sims('medsum-lab/'), immig: sims('immigration-tools/'), efile: sims('efiling.html'),
-    devbox: go(() => '/devbox/'), devpath: go(() => '/devbox/#path'), devclaim: go(() => '/devbox/#claim', (p) => tag(p, 'dv-practice', "document.querySelector('#lab .drill>summary')")),
+    devbox: go(() => '/devbox/'), aip: go(() => '/ai-proficiency/'), web: go(() => '/tracks/website/'), soc: go(() => '/tracks/social/'), mock: go(() => '/client-matching/mock.html'),
+    devpath: go(() => '/devbox/#path'), devclaim: go(() => '/devbox/#claim', (p) => tag(p, 'dv-practice', "document.querySelector('#lab .drill>summary')")),
     ft: ft(async (p) => {
         
         // the lesson cards' own block, and the progress panel: the smallest box holding both of a pair of labels

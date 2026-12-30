@@ -29,8 +29,3 @@ database_id = "6d23429e-e69b-413b-b9fe-0e724f7992e7"
 [[kv_namespaces]]
 binding = "COURSE_KV"
 id = "b121aa911590471bbad351d03274d7f4"
-
-# 4. WORKERS AI: the Mock Interview's natural voices (functions/api/interview-voice.js), under a daily cap.
-#    Every binding must be listed in this file: a deployment replaces the ones set in the dashboard or by API.
-[ai]
-binding = "AI"

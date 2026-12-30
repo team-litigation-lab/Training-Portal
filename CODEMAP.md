@@ -39,9 +39,6 @@ The signed-in portal: LSH Academy Index, dashboard, progress, attendance, orient
 | `control-room.css` | 207 | The control-room design shared by System Management and the admin pages its cards open (core.html's Master Control, referrals.html, progress.html, /api/ai-usage, /api/admin-password-check): section pills, engineered cards, blue-gold framed panels, the admin bar wrapping on a phone. |
 | `mc-directory.js` | 190 | Master Control 🧭 Dashboard & Directory (core.html): every admin feature in one grouped table with live status, Open and ⓘ How to use pop-outs; adds the same How to use bar to every panel. |
 | `flashcards.html` | 128 | 🃏 Flash Cards Daily Digest (the full page; LSH Academy Index opens today's card from its floating 📬 button): one card a day from Rules, Trivia, Terminologies, Process and FAQs decks; signed-in only. |
-| `client-matching/index.html` | 58 | 🎙 Client Matching Essentials Track (Beyond-Legal Skills card), in the standard track design: the dashboard of topic cards and the lesson player's frame (`track.js`, `track.css`); signed-in only. |
-| `client-matching/questions.html` | 96 | 🎙 The track's Interview Questions tab: common client interview questions by legal role, with talking points and a sample answer (`questions-data.js`). |
-| `client-matching/mock.html` | 38 | 🎙 The track's Mock Interview tab (`mock.js`, `mock.css`): one AI client or a panel of three, voice or typing, then scored feedback; only the score and summary are saved (`/api/sim-results`). |
 | `portal-nav.js` | 311 | Shared nav: PortalNav.html/adminHtml top bars, System Management menu, trainee-view switch, logout, injected styles, floating Back-button safety net. PortalNav.staffSession/staffHtml: the 👁 staff view's own read-only top bar (adminHtml hands over to it); the trainee bar's 👁 Staff view pill for that session. |
 | `lsh-no-copy.js` | 235 | 🛡 Shared with every LSH course (same file in each repo): off until `lshNoCopy.setUser({ role, name })`; for a trainee a watermark with their name and the date, no copy/cut/right-click/drag/select outside form fields (the course's own draggable="true" drag-and-drop still works), no print/Save/View Source, Print Screen and visible screenshot shortcuts blank the page. The watermark also sits in an open `<dialog>` and the full-screen element, the guard reaches same-origin iframes, and `lshNoCopy.printOwn()` lets a trainee print their own record (watermark and all) from that page's Print button. |
 | `lsh-no-copy-wire.js` | 41 | Turns lsh-no-copy.js on for a signed-in Trainee on the trainee pages (programs, flashcards, blueprint, simulators, devbox, core.html; not on survey.html, which is answered without a name): follows the tab's `LSH_SESSION_V1` (sign-in, /api/me restore, Log Out); an Admin, also viewing as trainee, and a visitor stay unrestricted. A 👁 staff-view session on core.html reads like a trainer's there (no watermark). |
@@ -53,8 +50,6 @@ The signed-in portal: LSH Academy Index, dashboard, progress, attendance, orient
 | `staff-report-email.gs` | 119 | 🎓 Google Apps Script: emails the Staff CLE completion report every Monday to the Google account that runs it (start / stop); buildEmail() is plain JavaScript. Admins only (middleware). |
 | `survey.html` | 72 | 📝 Training Survey (trainee bar, System Management): TrainerPulse's survey framed in a Portal page, with the trainee's batch in its address; sizes the frame and scrolls to what the survey asks for. Signed-in only; nothing is saved on the Portal. |
 | `nexus-tour.html` | 129 | 🎬 Nexus Navigation Tour (a text link above the tools on LSH Academy Index): the orientation video with chapters and captions, from `tour/`; signed-in only. |
-| `client-matching/slides-data.js` | 57 | 🎙 The Client Matching Essentials deck's words: each slide's title and paragraphs, and the dashboard's parts (`window.LSH_CLIENT_MATCHING`). To change a slide, change its text here. |
-| `client-matching/track.js` | 122 | 🎙 The track's dashboard and lesson player: draws each slide from `slides-data.js` in a shadow root with `slide.css` (the LSH standard slide look), sized to fill the window. |
 | `simulators.html` | 301 | LSH Elev8 hub: card grid from the SIMULATORS array plus recent results table (admin sees all trainees). |
 | `batch-picker.js` | 55 | Master Control → Program Access & Accounts: each trainee list shows a Batch dropdown and one batch at a time, instead of every batch's table stacked. |
 | `google-gate.js` | 73 | The @legalsupporthelp.com Google step on the two sign-in pages (trainee-login.html, admin-login.html); its config comes from /api/auth-config. |
@@ -87,11 +82,11 @@ Standalone data/deck modules and repo-level config.
 | `flashcards-data.js` | 76 | The Flash Cards decks and the day's pick, shared by flashcards.html and the Daily Digest popup on programs.html. |
 | `daily-digest-float.js` | 117 | 📬 Daily Digest on LSH Academy Index: a floating button for signed-in users that opens today's card (programs.html `openDailyDigest`); drag it anywhere (mouse or touch), kept inside the window, its spot remembered per browser (localStorage `lsh-dd-pos`). |
 | `tour-footer.js` | 28 | 🎬 Moves the Nexus Navigation Tour link and 📝 the Training Survey link (programs.html `.idx-tour`) into the footer, just left of the 📬 Daily Digest pill; the link waits hidden until the footer is there. |
-| `reports/nexus-tour-video/scenes.js` | 94 | The Nexus Navigation Tour's script: each sentence, its screen and what it points at. |
-| `reports/nexus-tour-video/capture.js` | 127 | Photographs the tour's screens with a made-up trainee (Playwright); not part of the site. |
-| `reports/nexus-tour-video/build.py` | 154 | Films and captions the tour into `tour/`, timed to a trainer's recording (or to a synthetic voice), with music; run by hand. |
+| `reports/nexus-tour-video/scenes.js` | 100 | The Nexus Navigation Tour's script: each sentence, its screen and what it points at. |
+| `reports/nexus-tour-video/capture.js` | 128 | Photographs the tour's screens with a made-up trainee (Playwright); not part of the site. |
+| `reports/nexus-tour-video/build.py` | 163 | Films and captions the tour into `tour/`, timed to a trainer's recording (or to a synthetic voice), with music; run by hand. |
 | `reports/nexus-tour-video/cues.json` | 75 | Where each line of the tour starts and ends in the recording, in seconds. |
-| `reports/nexus-tour-video/VOICEOVER_SCRIPT.md` | 117 | The tour's voice-over, as the trainer reads it: each line with its time in the video. |
+| `reports/nexus-tour-video/VOICEOVER_SCRIPT.md` | 124 | The tour's voice-over, as the trainer reads it: each line with its time in the video. |
 | `reports/nexus-tour-video/align_voiceover.py` | 84 | Lays a trainer's recording of the voice-over on the tour, each line as its screen appears; run by hand. |
 | `reports/blueprint-video/build.js` | 158 | Builds the LSH Nexus blueprint video by hand (Playwright frames + ffmpeg); not part of the site. |
 | `reports/blueprint-video/scenes.js` | 234 | The blueprint video's scenes: title, points, mock screen and voice-over each. |
@@ -275,6 +270,7 @@ Login/session plumbing, user management, site lock/pause/alert, logs and monitor
 |---|---|---|
 | `functions/_middleware.js` | 189 | Pages middleware: front-door redirect for signed-in people, server-side gating of admin pages and /simulators/*, call-sim redirect to CMS launch. STAFF_PAGES (core, progress, attendance) open to the 👁 staff view (allowStaffRead); /staff-login.html is a front door that sends only a staff-view session on (to /core.html). |
 | `functions/_sim-guard.js` | 56 | Guard for simulator endpoints: requires a Portal session, site-lock check, same-origin check, per-IP rate limit; plus publicIdentity() for self-reported names. |
+| `functions/_track-pass.js` | 30 | 🎙 The 8-hour pass a track on its own site gets with a person's sign-in (Client Matching Essentials), for `/api/track`; signed with PORTAL_SSO_SECRET, kept in that site's Worker. |
 | `functions/_utils.js` | 750 | Shared helpers: json(), HMAC session tokens/cookies, heartbeat liveness, requireSession, site state, Master Account credentials, password hashing/normalizing, login throttle, batch IDs, tombstones, the Staff marker (ensureStaffColumn adds users.is_staff; isStaffUser; STAFF_OPEN_TOPICS), activity log, Gemini AI review. requireSession's allowStaffRead: on an adminOnly GET/HEAD, also a staffView session of an account still ticked Staff (session.staffRead). |
 | `functions/access-control.js` | 168 | Server-rendered admin-only Pause/Lock page (HTML inlined in the Function so non-admins never receive the markup). |
 | `functions/api/admin-password-check.js` | 93 | Admin-only GET/POST page that tests the typed admin password against every platform's admin sign-in. |
@@ -305,7 +301,7 @@ Login/session plumbing, user management, site lock/pause/alert, logs and monitor
 | `functions/_ft-block.js` | 266 | Program Access → Revoke / Suspend puts the trainee on that program's block list (<prefix>access:blocked) in the course KV; every program of _programs.js (PROGRAM_PREFIX). |
 | `functions/_purge.js` | 303 | Revoke: the person's whole record collected and filed first, then taken out of the Portal and every program's KV (keyOfTrainee). |
 | `functions/api/auth-config.js` | 8 | GET /api/auth-config: the Google step's client ID and allowed domain (public). |
-| `functions/api/pending-registrations.js` | 30 | GET /api/pending-registrations: registrations waiting for a decision, for the trainers' ⏳ popup. |
+| `functions/api/pending-registrations.js` | 30 | GET /api/pending-registrations: registrations waiting for a decision, for the trainers' ⏳ button. |
 | `functions/api/refresh-signal.js` | 11 | GET /api/refresh-signal: when an admin last pressed "Refresh everyone's Portal and programs"; public, read by lsh-refresh.js on every program site. |
 
 ## API: simulators, progress and AI
@@ -342,11 +338,11 @@ Sim results and reviews, program progress, attendance, the AI gateway and its bu
 | `functions/api/progress.js` | 124 | Portal activity progress: per-trainee completion %, pending checks and average score; admin gets everyone, a trainee gets self + batch average. |
 | `functions/api/referrals.js` | 197 | Public referral intake (honeypot, origin check, hourly per-IP limit, magic-byte CV validation, 1 MB D1 parts) plus admin list/download/status/delete. |
 | `functions/api/staff-report.js` | 126 | Admin-only GET for the Staff CLE completion report: reads each staff course's KV records and who was given it; standing() decides Completed / Check not passed / In progress / Not started. Read-only. |
-| `functions/api/interview-voice.js` | 44 | 🎙 The Mock Interview's natural voices: one interviewer's line in, MP3 out (Workers AI binding `AI`), signed-in only, under a daily cap. |
 | `functions/api/sim-ai.js` | 31 | AI endpoint for the Portal's own simulators: session (or guardPublicSim) then runAi with the shared budget. |
 | `functions/api/sim-results.js` | 134 | Sim results store (D1 simulator_results): POST saves a run, GET returns admin's latest 200 or the user's own 50. |
 | `functions/api/submissions.js` | 296 | Activity submissions: trainee SUBMIT with server-side objective grading (auto-finalize unless essay), waitUntil AI review, admin GRADE. |
 | `functions/api/topics.js` | 226 | Topic/program access control: public topic list when signed out (unless locked), staff editions only to admins, grantees and (STAFF_OPEN_TOPICS) Staff-ticked accounts, trainee REQUEST_ACCESS, admin GRANT/APPROVE/DENY/MARK_PASSED with upserts and logging. |
+| `functions/api/track.js` | 55 | 🎙 POST /api/track: what that track's Mock Interview asks of the Portal, server to server with the pass: the AI (the shared budget) and saving a score. |
 | `functions/_ft-facilitator-dna.js` | 34 | The facilitator's feedback DNA: the default voice of every AI reviewer, written from the facilitator's own evaluations. |
 | `functions/api/calsim-scorecard.js` | 98 | The Calendar Management Mock Call scorecard shared with the Foundational Training (its Worker and CommX call it with the gateway secret). |
 
@@ -384,6 +380,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/trainer-names.mjs` | 50 | A trainee never sees a trainer's username: pings show the sender's name ("Trainer" if none), lectures/activities leave out created_by for trainees; admins still see usernames. |
 | `.github/scripts/ringchannel.mjs` | 103 | /api/launch?tool=ringchannel: trainee and admin tickets verified by verify-ticket, admins get tickets nowhere else, ?to=aicall/calls/console, portal pages link to it. |
 | `.github/scripts/ticket-once.mjs` | 76 | Every sign-in ticket the Portal redeems (/api/ticket-login, a simulator page's ?ticket=) signs in once: a trainee's and a trainer's; a used one on a page is the sign-in page, a browser already signed in keeps its session. |
+| `.github/scripts/track.mjs` | 36 | The pass and /api/track: who gets one, what it opens, the account read again each time, scores saved under its own person. |
 | `.github/scripts/records-chain.cjs` | 198 | Manual (needs the CMS and CM course checked out; CMS_REPO / COURSE_REPO): filing a produced record end to end through the real files of all three repos — simulator -> the course's relay -> the CMS's bridge and its own caseFileName — asserting on the CMS's upload call and its answer rather than the Doc Hub rows. |
 | `.github/scripts/records-clock.cjs` | 329 | The collection's clock and same-day receipt: every date tracks the system date, a reopened collection catches up without punishing the days away, a full collection is worked through in one sitting for 100%, and the rejections, fee cap, partial ledger, hidden providers, chase and scoring are all unchanged; with it off the business-day clock is back. |
 | `.github/scripts/drafting-docs.cjs` | 188 | Drafting Activities filing (`simulators/drafting-docs.js`, on a fixture page, since the drafting tool itself is not built yet): destination and Case ID from the link, each letter's Doc Hub tab, the firm's file name and that it matches `records-docs.js` for the same inputs, a missing or wrong tab refused with the tab the firm uses and nothing sent, a wrong name refused by the CMS, the right tab and name filing the drafted letter's own PDF through `cms-doc-file`, the score by attempts, and no platform listening left ungraded. |
@@ -425,7 +422,8 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/google-only.mjs` | 169 | Only @legalsupporthelp.com Google accounts sign in once GOOGLE_CLIENT_ID is set. |
 | `.github/scripts/grade-counts.mjs` | 46 | Completion and the leaderboard count only activities a trainee can see. |
 | `.github/scripts/heartbeat-name.mjs` | 52 | POST /api/heartbeat takes the name from the account, so Online now and Trainee Monitoring show each person by their account's name. |
-| `.github/scripts/pending-registrations.mjs` | 79 | The new-registration popup's list: trainers only. |
+| `.github/scripts/pending-registrations.mjs` | 79 | The new-registrations button's list: trainers only. |
+| `.github/scripts/registration-button.cjs` | 36 | The trainers' ⏳ button in a browser: opens the list, fades out per trainer, comes back for someone new. |
 | `.github/scripts/ping-cursor.mjs` | 48 | A page that opens doesn't replay old pings: the first /api/pings (or /api/live?pings=1) answer is the latest pings. |
 | `.github/scripts/program-access.mjs` | 87 | Program Access: Suspend / Restore one program, and Clear a request from a deleted account. |
 | `.github/scripts/program-lists.mjs` | 72 | Every per-program list follows functions/_programs.js: the uptime check, Program Progress and Attendance (server lists and page tabs), topics_seed.sql names. |

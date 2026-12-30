@@ -1,4 +1,4 @@
-// ⏳ The new-registration popup's list (functions/api/pending-registrations.js, read through /api/live?pending=1).
+// ⏳ The new-registrations button's list (functions/api/pending-registrations.js, read through /api/live?pending=1).
 // Checks: trainers only (a trainee and a signed-out browser get nothing); a trainer sees every pending registration,
 // a trainee's and an Admin / Trainer's (any trainer decides either); approved and
 // rejected accounts are never listed; /api/live carries the list only when asked (?pending=1).
