@@ -26,6 +26,8 @@ const inpage=async({sys,W})=>{
  const app=()=>document.getElementById('lab-app'),dlg=()=>document.getElementById('lab-dlg'),toast=()=>document.getElementById('lab-toast');
  let ctx='',spy=0;window.print=()=>{spy++};window.open=()=>{spy++;return null};HTMLAnchorElement.prototype.click=function(){spy++};
  if(navigator.clipboard)navigator.clipboard.writeText=async()=>{spy++};
+ // a smooth scroll starts a frame or more after the press, later than the wait below on a slow machine: scrolled at once, so a jump that moves the page always shows
+ const jump=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(o){return jump.call(this,o&&typeof o==='object'?{...o,behavior:'instant'}:o)};
  const issue=(t,d)=>{const k=t+'|'+d;if(seenI.has(k))return;seenI.add(k);out.issues.push([t,d,ctx])};
  addEventListener('error',e=>issue('error',(e.message||'')+' @'+(e.filename||'').split('/').pop()+':'+e.lineno));addEventListener('unhandledrejection',e=>issue('error','promise '+e.reason));
  const snap=JSON.stringify(L.state);
