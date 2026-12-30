@@ -1,4 +1,4 @@
-// 🎬 The Nexus Navigation Tour link (programs.html .idx-tour) sits in the footer, just left of the 📬 Daily Digest pill
+// 🎬 The Nexus Navigation Tour link and 📝 the Training Survey (programs.html .idx-tour) sit in the footer, just left of the 📬 Daily Digest pill
 // (daily-digest-float.js), instead of above the tools (the owner, December 2026: "put this in the footer beside daily digest").
 // Until the footer is there (portal-nav.js adds it) the link stays where the page has it, so it is never lost.
 (function () {

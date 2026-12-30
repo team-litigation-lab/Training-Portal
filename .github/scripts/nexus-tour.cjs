@@ -39,16 +39,18 @@ const server = http.createServer((req, res) => {
     await p.goto(base + '/programs.html'); await p.waitForSelector('.topic-card.tk');
     const cards = await p.$$eval('.topic-card', x => x.map(c => c.textContent));
     check(cards.length > 0 && !cards.some(c => /Nexus Navigation Tour/.test(c)), 'the tour should not be a card among the programs');
-    const link = p.locator('.idx-tour a'); check(/Nexus Navigation Tour/.test(await link.textContent()), 'the tour link should name the tour');
+    const link = p.locator('.idx-tour a[href="/nexus-tour.html"]'); check(/Nexus Navigation Tour/.test(await link.textContent()), 'the tour link should name the tour');
     // in the footer, just left of the 📬 Daily Digest pill and clear of it and of the copyright line (tour-footer.js)
     await p.waitForSelector('.lsh-footer .idx-tour a'); await p.waitForTimeout(1500);
-    const at = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(); const t = r('.idx-tour a'), d = r('#dd-float'), f = r('.lsh-footer');
+    const at = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(); const t = r('.idx-tour a[href="/nexus-tour.html"]'), v = r('.idx-tour a.idx-survey'), d = r('#dd-float'), f = r('.lsh-footer');
         const c = document.createRange(); c.selectNodeContents(document.querySelector('.lsh-footer').firstChild); const x = c.getBoundingClientRect();
-        return { t: [t.left, t.right, t.top, t.bottom], d: [d.left, d.top, d.bottom], f: [f.top, f.bottom], x: x.right, w: innerWidth }; });
+        return { v: [v.left, v.right, v.top, v.bottom], t: [t.left, t.right, t.top, t.bottom], d: [d.left, d.top, d.bottom], f: [f.top, f.bottom], x: x.right, w: innerWidth }; });
+    check(/Training Survey/.test(await p.textContent('.lsh-footer a.idx-survey')) && await p.getAttribute('.lsh-footer a.idx-survey', 'href') === '/survey.html', 'the footer should link the Training Survey (survey.html)');
     check(at.t[2] >= at.f[0] - 1 && at.t[3] <= at.f[1] + 1, 'the tour link should sit in the footer ' + JSON.stringify(at));
     if (at.w > 900) {
         check(at.t[1] <= at.d[0] - 4 && at.d[0] - at.t[1] <= 30, 'the tour link should be just left of the Daily Digest pill ' + JSON.stringify(at));
-        check(at.t[0] >= at.x + 8, 'the tour link should not cover the copyright line ' + JSON.stringify(at));
+        check(at.v[1] <= at.t[0] && at.v[2] >= at.f[0] - 1 && at.v[3] <= at.f[1] + 1, 'the Training Survey link should sit in the footer, left of the tour link ' + JSON.stringify(at));
+        check(at.v[0] >= at.x + 8, 'the footer links should not cover the copyright line ' + JSON.stringify(at));
     }
     await link.click(); await p.waitForURL('**/nexus-tour.html');
 
