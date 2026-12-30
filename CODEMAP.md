@@ -82,11 +82,11 @@ Standalone data/deck modules and repo-level config.
 | `flashcards-data.js` | 76 | The Flash Cards decks and the day's pick, shared by flashcards.html and the Daily Digest popup on programs.html. |
 | `daily-digest-float.js` | 117 | 📬 Daily Digest on LSH Academy Index: a floating button for signed-in users that opens today's card (programs.html `openDailyDigest`); drag it anywhere (mouse or touch), kept inside the window, its spot remembered per browser (localStorage `lsh-dd-pos`). |
 | `tour-footer.js` | 28 | 🎬 Moves the Nexus Navigation Tour link and 📝 the Training Survey link (programs.html `.idx-tour`) into the footer, just left of the 📬 Daily Digest pill; the link waits hidden until the footer is there. |
-| `reports/nexus-tour-video/scenes.js` | 94 | The Nexus Navigation Tour's script: each sentence, its screen and what it points at. |
-| `reports/nexus-tour-video/capture.js` | 127 | Photographs the tour's screens with a made-up trainee (Playwright); not part of the site. |
-| `reports/nexus-tour-video/build.py` | 154 | Films and captions the tour into `tour/`, timed to a trainer's recording (or to a synthetic voice), with music; run by hand. |
+| `reports/nexus-tour-video/scenes.js` | 100 | The Nexus Navigation Tour's script: each sentence, its screen and what it points at. |
+| `reports/nexus-tour-video/capture.js` | 128 | Photographs the tour's screens with a made-up trainee (Playwright); not part of the site. |
+| `reports/nexus-tour-video/build.py` | 163 | Films and captions the tour into `tour/`, timed to a trainer's recording (or to a synthetic voice), with music; run by hand. |
 | `reports/nexus-tour-video/cues.json` | 75 | Where each line of the tour starts and ends in the recording, in seconds. |
-| `reports/nexus-tour-video/VOICEOVER_SCRIPT.md` | 117 | The tour's voice-over, as the trainer reads it: each line with its time in the video. |
+| `reports/nexus-tour-video/VOICEOVER_SCRIPT.md` | 124 | The tour's voice-over, as the trainer reads it: each line with its time in the video. |
 | `reports/nexus-tour-video/align_voiceover.py` | 84 | Lays a trainer's recording of the voice-over on the tour, each line as its screen appears; run by hand. |
 | `reports/blueprint-video/build.js` | 158 | Builds the LSH Nexus blueprint video by hand (Playwright frames + ffmpeg); not part of the site. |
 | `reports/blueprint-video/scenes.js` | 234 | The blueprint video's scenes: title, points, mock screen and voice-over each. |

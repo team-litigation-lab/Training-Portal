@@ -4,6 +4,7 @@
 //   on     what to point at: a selector, or several (their boxes joined). Left out, the whole screen shows
 //   label  the few words in the corner of the picture
 //   say    the narration, which is also the captions
+//   secs   instead of say: a silent scene that long, told by its label (how something new gets in without recording the voice again)
 // Edit the words here, then follow README.md to make the video again.
 module.exports = [
 { ch: 'Welcome', shot: 'title', say: 'Welcome to LSH Nexus, your home for training at Legal Support Help. This tour shows you every part of the platform, and how to find it.' },
@@ -22,11 +23,15 @@ module.exports = [
 { on: '.top-clock', label: 'Clock', say: 'Beside them is a clock. You can change its time zone.' },
 { on: '#idx-user', label: 'Top bar', say: 'These buttons are your Blueprint, My Evaluations, the Training Survey, and Logout. We will open each one later.' },
 { on: '.sim-banner-row', label: 'Your five tools', say: 'This row holds your five tools: Atlas, Elev8, CommX, CaseWorX, and Devbox. Point at one to read what it is for.' },
-{ on: ['.idx-tour', '#idx-topics .tg-pi'], label: 'Personal Injury Playbooks', say: 'Below are the training tracks, in three groups. First, Personal Injury Playbooks, with this tour and the Legal VA Foundational Track side by side.' },
+{ on: '#idx-topics .tg-pi', label: 'Personal Injury Playbooks', say: 'Below are the training tracks, in three groups. First, Personal Injury Playbooks, with this tour and the Legal VA Foundational Track side by side.' },
 { on: '#idx-topics .tg-cross', label: 'Cross-Practice Playbooks', say: 'Next, Cross-Practice Playbooks, for other areas of law such as family, immigration, and real estate.' },
 { on: '#idx-topics .tg-beyond', label: 'Beyond-Legal Skills Playbooks', say: 'Last, Beyond-Legal Skills Playbooks: executive assistance, communication, bookkeeping, and more.' },
+{ shot: 'aip', label: 'AI Proficiency Training: ten days, from first prompts to safe workflows', secs: 5.5 },
+{ shot: 'web', label: 'Website Management Track: three hands-on days', secs: 4.5 },
+{ shot: 'soc', label: 'Social Media Management Track: five hands-on days', secs: 4.5 },
+{ shot: 'mock', label: 'Client Matching Essentials: practice a mock interview and get a score', secs: 5.5 },
 
-{ ch: 'Track cards and access', on: '.topic-card:has-text("Legal VA Foundational")', label: 'Enter Program', say: 'Each card tells you where you stand. Approved means the program is open to you. Press Enter Program, and it opens in a new tab, already signed in.' },
+{ ch: 'Track cards and access', shot: 'prog', on: '.topic-card:has-text("Legal VA Foundational")', label: 'Enter Program', say: 'Each card tells you where you stand. Approved means the program is open to you. Press Enter Program, and it opens in a new tab, already signed in.' },
 { on: '.topic-card:has-text("Health Subro")', label: 'Request Access', say: 'If a card says Request Access, press it once. Your request goes to an administrator.' },
 { on: '.topic-card:has-text("Case Management Track")', label: 'Awaiting Admin Approval', say: 'The card then says Awaiting Admin Approval. Keep the page open, and it changes to Enter Program once you are approved.' },
 { on: '.topic-card:has-text("Litigation Track")', label: 'Coming Soon', say: 'Coming Soon means the track is still being built.' },
@@ -74,6 +79,7 @@ module.exports = [
 
 { ch: 'LSH Devbox', shot: 'devbox', label: 'LSH Devbox', say: 'LSH Devbox lets you try practice versions of the systems that client firms use. Choose a group to see what is inside.' },
 { shot: 'devpath', on: '.pathpage', label: 'Follow one client', say: 'You can also follow one client across four systems, step by step. Choose an injury client, or a family law client.' },
+{ on: '.pathpage a:has-text("Mass Tort Client")', label: 'There is a mass tort client to follow, too', secs: 4.5 },
 { shot: 'devclaim', label: 'A practice prototype', say: 'Each one opens with mock case files, so you can explore without breaking anything.' },
 { on: '#dv-practice', label: 'Practice tasks', say: 'Practice tasks are checked for you, and this counter shows how many you have done.' },
 

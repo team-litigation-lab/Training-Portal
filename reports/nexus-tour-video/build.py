@@ -19,12 +19,13 @@ SAY = [('LSH', 'L S H'), ('Elev8', 'Elevate'), ('CommX', 'Comm X'), ('CaseWorX',
        ('PDF', 'P D F'), ('Batch ID', 'Batch I D'), ('E-Filing', 'E filing'), ('Medsum', 'Med Sum'), ('Devbox', 'Dev Box')]
 # Said letter by letter, as sounds: written "V A", the voice reads the A as the word "a"
 LETTERS = [('vˌiːˈeɪ', 'vˈiː ˈeɪ'), ('ˌeɪˈaɪ', 'ˈeɪ ˈaɪ')]; SPELLED = r'\b(VA|AI)\b'
-beats = json.load(open(WORK + '/beats.json'))
+beats = json.load(open(WORK + '/beats.json')); told = [b for b in beats if b.get('say')]      # the others are silent scenes
 
 def speak():
     from kokoro_onnx import Kokoro
     k = None; os.makedirs(WORK + '/voice', exist_ok=True)
     for b in beats:
+        if b not in told: b['voice'] = b['secs']; continue
         t = b['say'].replace('’', "'")
         for a, c in SAY: t = re.sub(r'\b' + re.escape(a) + r'\b', c, t)
         spell = re.findall(SPELLED, t); f = f"{WORK}/voice/{hashlib.sha1((VOICE + t + str(LETTERS if spell else '')).encode()).hexdigest()[:16]}.wav"
@@ -53,6 +54,7 @@ def point(f, b, cam, a):   # everything but the box steps back, and a gold frame
     cx, cy, z = cam; s = z * 1.2; x, y, w, h = b['box']; p = 7
     q = [(x - p - cx) * s + W / 2, (y - p - cy) * s + H / 2, (x + w + p - cx) * s + W / 2, (y + h + p - cy) * s + H / 2]
     q = [max(4, q[0]), max(4, q[1]), min(W - 5, q[2]), min(H - 5, q[3])]
+    if q[2] - q[0] < 40 or q[3] - q[1] < 40: return (f * (1 - .42 * a)).astype(np.uint8)      # the camera is still on its way there
     m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).rounded_rectangle(q, 16, fill=255); m = np.asarray(m, np.float32)[..., None] / 255
     out = f * (m + (1 - m) * (1 - .42 * a))
     r = Image.new('L', (W, H), 0); ImageDraw.Draw(r).rounded_rectangle(q, 16, outline=255, width=6); r = np.asarray(r, np.float32)[..., None] / 255 * a
@@ -96,7 +98,7 @@ def stamp(t): return f'{int(t // 3600):02d}:{int(t // 60) % 60:02d}:{t % 60:06.3
 
 def captions():   # two short lines at most, timed by their share of the sentence
     out = ['WEBVTT', '']
-    for b in beats:
+    for b in told:
         parts, cur = [], ''
         for w in b['say'].split():
             if cur and (len(cur) + len(w) > 78 or (re.search(r'[.!?:]$', cur) and len(cur) > 28)): parts.append(cur); cur = w
@@ -112,18 +114,25 @@ def mix(seconds):   # the voice at an even loudness, and the music, which steps 
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', WORK + '/voice.wav', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', str(music.RATE), '-ac', '1', WORK + '/even.wav'], check=True)
     voice, r = sf.read(WORK + '/even.wav', dtype='float32'); bed = music.bed(seconds); n = bed.shape[1]; voice = np.pad(voice[:n], (0, max(0, n - len(voice))))
     bed *= 10 ** (-level(bed) / 20); t = np.arange(0, seconds, .01); talk = np.zeros(len(t))
-    for b in beats: talk[(t > b['start'] - .5) & (t < b['start'] + b['voice'] + .5)] = 1     # (joins the short gaps, so it doesn't pump)
+    for b in told: talk[(t > b['start'] - .5) & (t < b['start'] + b['voice'] + .5)] = 1     # (joins the short gaps, so it doesn't pump)
     talk = np.convolve(np.pad(talk, 30, 'edge'), np.hanning(61) / np.hanning(61).sum(), 'valid')
     gain = 10 ** (np.interp(np.arange(n) / r, t, ALONE + (UNDER - ALONE) * talk) / 20)
     out = voice + bed * gain; assert np.abs(out).max() < 1; sf.write(WORK + '/sound.wav', out.T, r)
 
 def follow(recording):   # a person's own reading, played straight through: each screen changes as its line begins (cues.json: every line's start and end in it)
-    cues = json.load(open(HERE + '/cues.json')); assert len(cues) == len(beats), 'cues.json and scenes.js have different lines'
-    for b, (s, e) in zip(beats, cues): b['start'] = INTRO + s; b['voice'] = e - s
-    at = [0] + [round(max(a['start'] + a['voice'], b['start'] - (.15 if a['shot'] == b['shot'] else FADE)) * FPS) for a, b in zip(beats, beats[1:])]
-    at.append(round((beats[-1]['start'] + beats[-1]['voice'] + OUTRO) * FPS))
-    for b, a, z in zip(beats, at, at[1:]): b['at'] = a / FPS; b['frames'] = z - a; assert z - a > 20, b['say']
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', recording, '-af', f'adelay={int(INTRO * 1000)}:all=1', '-ar', '48000', '-ac', '1', WORK + '/voice.wav'], check=True)
+    cues = json.load(open(HERE + '/cues.json')); assert len(cues) == len(told), 'cues.json and scenes.js have different lines'
+    rate = 48000; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', recording, '-ar', str(rate), '-ac', '1', WORK + '/read.wav'], check=True)
+    read = sf.read(WORK + '/read.wav', dtype='float32')[0]; quiet = lambda secs: np.zeros(round(secs * rate), np.float32)
+    parts = [quiet(INTRO)]; done = 0; later = INTRO; n = 0; end = 0.; at = []      # later: how much later than in the recording a line is heard
+    for i, b in enumerate(beats):
+        if b in told:
+            s, e = cues[n]; n += 1; b['start'] = later + s; b['voice'] = e - s
+            at.append(round(max(end, b['start'] - (.15 if i and beats[i - 1]['shot'] == b['shot'] else FADE)) * FPS) if i else 0); end = b['start'] + b['voice']
+        else:       # the recording waits, in the pause after the line before
+            if beats[i - 1] in told: cut = (cues[n - 1][1] + cues[n][0]) / 2; parts.append(read[round(done * rate):round(cut * rate)]); done = cut; end = later + cut
+            at.append(round(end * FPS)); b['start'] = end; b['voice'] = b['secs']; parts.append(quiet(b['secs'])); later += b['secs']; end += b['secs']
+    parts.append(read[round(done * rate):]); sf.write(WORK + '/voice.wav', np.concatenate(parts), rate); at.append(round((end + OUTRO) * FPS))
+    for b, a, z in zip(beats, at, at[1:]): b['at'] = a / FPS; b['frames'] = z - a; assert z - a > 20, b
     return at[-1] / FPS
 
 def read_aloud():
@@ -132,7 +141,7 @@ def read_aloud():
         lead = INTRO if i == 0 else FADE if beats[i - 1]['shot'] != b['shot'] else .15; end = i + 1 == len(beats)
         b['frames'] = round((lead + b['voice'] + (OUTRO if end else CH_GAP if beats[i + 1].get('ch') else GAP)) * FPS); b['at'] = t; b['start'] = t + lead; t += b['frames'] / FPS
     rate = 24000; track = np.zeros(int(t * rate) + rate, np.float32)
-    for b in beats: s, r = sf.read(b['wav'], dtype='float32'); assert r == rate; o = int(b['start'] * rate); track[o:o + len(s)] += s
+    for b in told: s, r = sf.read(b['wav'], dtype='float32'); assert r == rate; o = int(b['start'] * rate); track[o:o + len(s)] += s
     sf.write(WORK + '/voice.wav', track[:int(t * rate)], rate); return t
 
 def main():
