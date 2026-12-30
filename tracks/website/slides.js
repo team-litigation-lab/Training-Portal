@@ -1,7 +1,6 @@
 /* The course's days, and its slides in order: [kind, topic, title, HTML]. This repository is public: no trainer notes or practice answer keys here. */
 window.LSH_TRACK = { days: [
-{"n": 0, "at": 1, "title": "Start Here", "theme": "What this training covers, the practice firm, and what your job is.", "icon": "🏁"},
-{"n": 1, "at": 5, "title": "Design It, Edit It Safely", "theme": "How a website fits together, what makes a page work, and how to change one without breaking the site or the rules.", "icon": "🎨"},
+{"n": 1, "at": 1, "title": "Design It, Edit It Safely", "theme": "How a website fits together, what makes a page work, and how to change one without breaking the site or the rules.", "icon": "🎨"},
 {"n": 2, "at": 37, "title": "Keep It Healthy", "theme": "Access, backups, updates, speed, forms, and a calm response when something breaks.", "icon": "🛡"},
 {"n": 3, "at": 57, "title": "Get It Found, Prove It Works", "theme": "Search, local visibility, measurement and a report an attorney will read.", "icon": "🔎"}
 ], slides: [

@@ -1,7 +1,6 @@
 /* The course's days, and its slides in order: [kind, topic, title, HTML]. This repository is public: no trainer notes or practice answer keys here. */
 window.LSH_TRACK = { days: [
-{"n": 0, "at": 1, "title": "Start Here", "theme": "What this training covers, the practice firm, and what your job is.", "icon": "🏁"},
-{"n": 1, "at": 5, "title": "Foundations And Rules", "theme": "What social media can do for a law firm, and the rules that make legal marketing different.", "icon": "⚖️"},
+{"n": 1, "at": 1, "title": "Foundations And Rules", "theme": "What social media can do for a law firm, and the rules that make legal marketing different.", "icon": "⚖️"},
 {"n": 2, "at": 24, "title": "Platforms And Strategy", "theme": "Choose fewer platforms, for reasons you can defend, and set goals you can measure.", "icon": "🧭"},
 {"n": 3, "at": 41, "title": "Content Creation", "theme": "Write it, design it, film it, make it accessible, and get it approved without chasing.", "icon": "🎬"},
 {"n": 4, "at": 61, "title": "Community, Reviews And Crisis", "theme": "Answer people well, protect clients in public, and stay calm when it goes wrong.", "icon": "💬"},

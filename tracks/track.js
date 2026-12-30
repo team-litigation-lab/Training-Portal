@@ -17,7 +17,7 @@
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const valid = (v) => { const n = parseInt(v, 10); return n >= 1 && n <= N ? n : 0; };
     const last = () => { try { return valid(localStorage.getItem(KEY)); } catch (e) { return 0; } };
-    days.forEach((d, i) => { d.end = i + 1 < days.length ? days[i + 1].at - 1 : N; d.name = d.n ? 'Day ' + d.n : 'Welcome'; });
+    days.forEach((d, i) => { d.end = i + 1 < days.length ? days[i + 1].at - 1 : N; d.name = 'Day ' + d.n; });
     const dayOf = (n) => days.findIndex((d) => n >= d.at && n <= d.end);
     const inDay = (d, kind) => { const out = []; for (let n = d.at; n <= d.end; n++) if (!kind || slides[n - 1][0] === kind) out.push(n); return out; };
     const label = (n) => { const [k, topic, title] = slides[n - 1]; return k === 'quiz' ? topic : title; };
@@ -25,8 +25,8 @@
 
     /* ---------- the dashboard ---------- */
     const count = (k) => slides.filter((s) => s[0] === k).length;
-    $('tk-stats').innerHTML = [[days.length - 1, 'Training days'], [N, 'Slides'], [count('practice'), 'Practices'], [count('quiz'), 'Knowledge checks']].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
-    $('tk-days').style.setProperty('--cols', days.length > 4 ? 3 : days.length);
+    $('tk-stats').innerHTML = [[days.length, 'Training days'], [N, 'Slides'], [count('practice'), 'Practices'], [count('quiz'), 'Knowledge checks']].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
+    $('tk-days').style.setProperty('--cols', days.length);
     $('tk-days').innerHTML = days.map((d, i) => {
         const p = inDay(d, 'practice'), q = inDay(d, 'quiz');
         const foot = [p.length ? `<button type="button" data-go="${p[0]}">✍️ Practice · ${p.length}</button>` : '', q.length ? `<button type="button" data-go="${q[0]}">✅ Checks · ${q.length}</button>` : ''].join('');
@@ -39,7 +39,7 @@
         $('tk-home').hidden = false; $('tk-player').hidden = true;
         const n = last();
         $('tk-next-t').textContent = n > 1 ? 'Pick up where you left off' : 'New here?';
-        $('tk-next-s').textContent = n > 1 ? `${days[dayOf(n)].name} · ${label(n)}` : 'Begin with what this training covers.';
+        $('tk-next-s').textContent = n > 1 ? `${days[dayOf(n)].name} · ${label(n)}` : 'Day 1 begins with what this training covers.';
         $('tk-resume').textContent = n > 1 ? 'Continue →' : 'Start →'; $('tk-resume').dataset.go = n || 1;
         history.replaceState(null, '', location.pathname + location.search);
     }
@@ -48,7 +48,7 @@
     const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const ICON = { lesson: svg('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'), practice: svg('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M13 20h7"/>'),
         quiz: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-.9.8-.9 1.7M12 17h.01"/>') };
-    const STRIPE = '<div class="stripe" aria-hidden="true"><svg viewBox="0 0 200 1080" preserveAspectRatio="none"><path d="M55 300L192 1080H55z" fill="#1a2238"/><path d="M0 0H50L200 900V1080H190z" fill="#d4772a"/></svg></div>';
+    const STRIPE = '<div class="stripe" aria-hidden="true"><svg viewBox="0 0 200 1080" preserveAspectRatio="none"><path d="M60 0H200V1080H180z" fill="#1a2238"/><path d="M46 0H60L180 1080H166z" fill="#d4772a"/></svg></div>';
     const box = $('tk-slide'), root = box.attachShadow({ mode: 'open' });
     root.innerHTML = '<link rel="stylesheet" href="/tracks/deck.css"><link rel="stylesheet" href="/tracks/slide.css"><div id="s"></div>';
     const stage = root.getElementById('s');
@@ -58,8 +58,8 @@
         const [kind, , , html] = slides[n - 1], day = days[dayOf(n)];
         stage.innerHTML = html;
         const sec = stage.firstElementChild;
-        if (kind === 'day') { sec.insertAdjacentHTML('beforeend', STRIPE); return; }
-        if (sec.id === 'cover') { sec.classList.add('cover'); sec.removeAttribute('style'); sec.firstElementChild.remove(); sec.firstElementChild.style.width = 'auto'; sec.querySelector('img').src = '/lsh-logo-dark.svg'; sec.querySelector('.lead').style.maxWidth = 'none'; sec.insertAdjacentHTML('beforeend', STRIPE); return; }
+        if (kind === 'day') return;
+        if (sec.id === 'cover') { sec.classList.add('cover'); sec.removeAttribute('style'); sec.firstElementChild.remove(); sec.firstElementChild.style.width = 'auto'; sec.querySelector('img').src = '/lsh-logo-dark.svg'; sec.querySelector('.lead').style.maxWidth = 'none'; return; }
         if (sec.classList.contains('accent') || sec.classList.contains('dark')) return;
         const eyebrow = sec.querySelector(':scope > .eyebrow'), h = sec.querySelector(':scope > h2'), foot = sec.querySelector(':scope > .foot');
         const note = foot ? foot.querySelector('.brand p').textContent : ''; if (foot) foot.remove();
