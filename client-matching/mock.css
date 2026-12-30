@@ -57,15 +57,14 @@
 .mk-firm { display: none; }
 .mk-tile video:not(.me) { object-position: var(--x, 50%) 12%; }
 @media (min-width: 621px) {
-    body.mk-oncall .sim-hero, body.mk-oncall footer, body.mk-oncall .site-footer { display: none; }
+    body.mk-oncall .tk-hero, body.mk-oncall footer, body.mk-oncall .site-footer { display: none; }
     body.mk-oncall .sim-wrap { max-width: none; width: 100%; padding: 6px 10px 10px; margin: 0; }
-    body.mk-oncall .cm-tabs { margin-bottom: 8px; }
     body.mk-oncall .mk-tiles { position: relative; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-    body.mk-oncall .mk-tile { height: max(240px, calc(100vh - 268px)); }
+    body.mk-oncall .mk-tile { height: max(240px, calc(100vh - 216px)); }
     body.mk-oncall .mk-tile[data-id="me"] { position: absolute; right: 12px; bottom: 12px; width: clamp(130px, 13vw, 250px); height: auto; aspect-ratio: 16 / 10; border: 2px solid #fff; border-radius: 12px; z-index: 2; }
     body.mk-oncall .mk-tile[data-id="me"] .mk-face { width: 34%; font-size: clamp(16px, 2vw, 28px); }
     body.mk-oncall .mk-tile[data-id="me"] .mk-name { font-size: 12px; left: 5px; bottom: 5px; }
-    body.mk-oncall .mk-log { height: calc(100vh - 150px); }
+    body.mk-oncall .mk-log { height: calc(100vh - 98px); }
     body.mk-oncall .mk-answer { padding-left: 46px; padding-right: 46px; }   /* (clear of the seasonal corner decorations) */
     .mk-firm { display: inline; font-weight: 800; color: var(--navy-deep); }
 }

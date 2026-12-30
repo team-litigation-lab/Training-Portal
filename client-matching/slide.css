@@ -1,0 +1,60 @@
+/* The LSH standard slide look (the Settlement and Liens Specialist Track's decks), as on the Website Management Track: a navy panel with
+   the logo on the left, an icon and a gold rule at the title, the orange stripe on the right, League Spartan in bold. Loaded in track.js's
+   shadow root. A slide is 1080 tall and as wide as the stage needs (--w), so it fills the screen's width; track.js sizes .main to fit. */
+*, *::before, *::after { box-sizing: border-box; }
+:host { --navy: #1a2238; --orange: #d4772a; --orange-dk: #a84f0c; --cream: #f8fafc; --sand: #f8fafc; --paper: #fff; --line: #dbe2ec; --body: #1a2238; --ink: #1a2238; --gold: #e8b84a; }
+#s { position: absolute; left: 0; top: 0; height: 1080px; transform-origin: 0 0; text-align: left; }
+#s > section { position: absolute; inset: 0; width: var(--w); height: 1080px; overflow: hidden; }
+#s, #s section, #s section * { font-family: 'League Spartan', Arial, sans-serif; }
+#s section p, #s section li, #s section td { font-weight: 600; line-height: 1.28; }
+#s section h1, #s section h2, #s section h3, #s section b, #s section .tag, #s section .q { font-weight: 800; }
+
+/* a lesson, practice or knowledge check */
+#s section.std { background: linear-gradient(90deg, #f8fafc 0%, #fff 100%); padding: 48px calc(var(--r) + 50px) 40px calc(var(--p) + 60px); display: flex; flex-direction: column; }
+.std > .top { display: flex; align-items: center; gap: 28px; flex: none; }
+.std .ic { flex: none; width: 112px; height: 112px; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 9px rgba(26,34,56,.12); display: grid; place-items: center; }
+.std .ic svg { width: 58px; height: 58px; }
+#s .std > .top .eyebrow { font-size: 27px; letter-spacing: .12em; margin: 0 0 4px; color: var(--orange-dk); }
+#s .std > .top h2 { font-size: 66px; line-height: 1.02; margin: 0; color: var(--navy); letter-spacing: -.005em; }
+.std > .rule { flex: none; height: 8px; background: var(--gold); margin: 26px 0 30px; }
+.std > .main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.std > .main > .fit { width: 100%; }
+/* the stripe and the navy corner on the right */
+.std .stripe { position: absolute; right: 0; top: 0; width: var(--r); height: 1080px; }
+.std .stripe svg { display: block; width: 100%; height: 100%; }
+/* the panel on the left: logo, icon, where this slide sits in the day */
+.std .side { position: absolute; left: 0; top: 0; width: var(--p); height: 1080px; color: #fff; display: flex; flex-direction: column; align-items: center; text-align: center;
+  background: linear-gradient(rgba(255,255,255,.035) 2px, transparent 2px) 0 0/54px 54px, linear-gradient(90deg, rgba(255,255,255,.035) 2px, transparent 2px) 0 0/54px 54px, linear-gradient(180deg, #232b45 0%, #1a2238 100%); }
+.std .side .lg { width: 100%; padding: 26px 0; background: rgba(12,17,32,.35); }
+.std .side .lg img { height: 118px; display: block; margin: 0 auto; }
+.std .paper { position: relative; margin-top: 118px; width: calc(100% - 84px); background: #fff; color: var(--navy); transform: rotate(-2deg); padding: 88px 30px 30px; text-align: left; box-shadow: 20px 24px 0 -2px rgba(255,255,255,.32), 0 30px 50px rgba(0,0,0,.35); }
+.std .paper .ic { position: absolute; left: 50%; top: -74px; width: 144px; height: 144px; transform: translateX(-50%) rotate(2deg); font-size: 70px; line-height: 1; }
+#s .paper h4 { margin: 0 0 14px; padding-bottom: 14px; border-bottom: 5px solid var(--gold); font-size: 36px; font-weight: 800; line-height: 1.05; text-transform: uppercase; }
+#s .paper p { font-size: 27px; line-height: 1.15; padding: 13px 0; border-bottom: 2px dashed #cbd5e1; color: #56607a; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#s .paper p.on { color: var(--orange-dk); font-weight: 800; }
+.std .cap { margin-top: auto; padding: 0 34px 46px; }
+.std .cap::before { content: ""; display: block; width: 100px; height: 8px; background: var(--gold); margin: 0 auto 20px; }
+#s .cap p { color: #fff; font-size: 34px; font-weight: 800; line-height: 1.12; text-transform: uppercase; }
+#s section.nopanel .side { display: none; }
+
+/* the cover and the closing slide: the navy of the panel, full width */
+#s section.cover { background: linear-gradient(rgba(255,255,255,.03) 2px, transparent 2px) 0 0/54px 54px, linear-gradient(90deg, rgba(255,255,255,.03) 2px, transparent 2px) 0 0/54px 54px, linear-gradient(120deg, #232b45 0%, #161d31 100%); padding: 100px calc(var(--r) + 120px) 100px 150px; display: flex; flex-direction: column; justify-content: center; }
+#s p, #s h1, #s h2, #s h3, #s ol, #s ul { margin: 0; }
+#s section.cover img { width: 300px; height: 185px; object-fit: contain; object-position: left; margin-bottom: 44px; }
+#s section.cover h1 { font-size: 140px; line-height: 1; color: #fff; text-transform: uppercase; }
+#s section.cover p { margin-top: 30px; font-size: 54px; color: #e6eaf3; }
+#s .std > .top h2, #s .std > .top .eyebrow { text-transform: uppercase; }
+.std > .top .ic { background: var(--orange); box-shadow: 0 0 0 9px rgba(212,119,42,.16); }
+#s .paper p { font-size: 26px; padding: 9px 0; }
+.std .paper { margin-top: 104px; }
+
+/* what a slide holds: a lead sentence, then its points, each on a white card with the orange edge */
+#s .lead { font-size: 40px; line-height: 1.3; margin-bottom: 30px; color: var(--navy); }
+#s .pts { list-style: none; padding: 0; display: grid; gap: 22px; }
+#s .pts li { display: flex; align-items: center; gap: 26px; padding: 24px 30px; background: #fff; border-left: 10px solid var(--orange); border-radius: 12px; box-shadow: 0 10px 26px -10px rgba(26,34,56,.32); font-size: 40px; line-height: 1.25; color: var(--navy); }
+#s .pts .n { flex: none; width: 74px; height: 74px; border-radius: 14px; background: #b45f1b; color: #fff; display: grid; place-items: center; font-size: 40px; font-weight: 800; line-height: 1; padding-top: 6px; }
+#s .pts .n svg { width: 42px; height: 42px; margin-top: -6px; }
+/* what's inside: the six topics, this one lit */
+#s .topics { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 44px; }
+#s .topics li { padding: 26px 20px 20px; border-radius: 12px; background: #eef2f8; border-top: 8px solid #cbd5e1; text-align: center; font-size: 34px; font-weight: 700; line-height: 1.1; color: #475069; }
+#s .topics li.on { background: var(--navy); border-top-color: var(--gold); color: #fff; font-weight: 800; }

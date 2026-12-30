@@ -1,13 +1,9 @@
-/* 🎙 Client Matching Essentials: what its three pages share (slides, questions, mock interview). The look itself is the Portal's
-   standard page (sim.css + theme.css: .sim-top, .sim-hero, .sim-card, .sim-btn); this file only adds the tabs and small fixes. */
+/* 🎙 Client Matching Essentials: what its pages and AI Proficiency Training share (the track’s own look is track.css). The look itself is the Portal's
+   standard page (sim.css + theme.css: .sim-top, .sim-hero, .sim-card, .sim-btn); this file only adds small fixes. */
 html, body { overflow-x: clip; }
 .sim-wrap { color: #1e293b; }
-.cm-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; border-bottom: 2px solid #fff; }
-.cm-tabs a { padding: 10px 14px; color: #1e293b; font-weight: 800; font-size: 15px; text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -2px; }
-.cm-tabs a:hover, .cm-tabs a[aria-current="page"] { color: var(--navy); border-bottom-color: var(--orange); }
-.cm-tabs a:focus-visible, .sim-btn:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
 .sim-wrap .sim-btn { min-height: 42px; font-size: 14px; padding: 9px 20px; }
 .sim-btn[hidden] { display: none; }
 .sim-wrap .sim-card:hover { transform: none; }   /* (panels to read and work in, not links) */
 .sim-wrap .sim-hero p { font-size: 16px; }
-@media (max-width: 620px) { .cm-tabs a { padding: 9px 8px; font-size: 14px; } }
+

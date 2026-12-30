@@ -155,7 +155,7 @@
     }
 
     // the page's banner: what the interview is, then the firm, then the feedback
-    function banner(h, p) { document.querySelector('.sim-hero h1').textContent = h; document.querySelector('.sim-hero p').textContent = p; }
+    function banner(h, p) { document.querySelector('.tk-hero h1').textContent = h; document.querySelector('.tk-hero p').textContent = p; }
 
     // ---- setup ----------------------------------------------------------------------------------------------------------
     function setup() {
