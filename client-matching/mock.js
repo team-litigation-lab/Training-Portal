@@ -16,8 +16,8 @@
     const PRACTICE = { immigration: 'immigration', 'family-law': 'family law', estate: 'estate planning and probate', 'business-realestate': 'business and real estate law', 'mass-tort': 'mass torts', litigation: 'civil litigation' };
     const PEOPLE = {
         warm: { id: 'karen', clips: true, name: 'Karen Whitlow', title: 'Office Manager', voice: 'f', color: '#0f766e', style: 'friendly and conversational. Puts people at ease, gives a little background about the team, asks follow-ups about how the person works day to day, teamwork and reliability.' },
-        busy: { id: 'daniel', name: 'Daniel Ferris', title: 'Managing Attorney', voice: 'm', color: '#1d4ed8', style: 'busy and direct. Short sentences, little small talk. Cuts in politely when an answer rambles ("Let me stop you there. What would you do first?"). Wants specifics.' },
-        tough: { id: 'victor', name: 'Victor Hale', title: 'Senior Partner', voice: 'm', color: '#7c2d12', style: 'skeptical but professional, never rude. A previous assistant did not work out. Challenges vague claims and asks for a real example. Once, later in the interview, asks an earlier question again in different words to see whether the answer is consistent. Once, asks what pay the candidate expects, to see how they handle it.' },
+        busy: { id: 'daniel', clips: true, name: 'Daniel Ferris', title: 'Managing Attorney', voice: 'm', color: '#1d4ed8', style: 'busy and direct. Short sentences, little small talk. Cuts in politely when an answer rambles ("Let me stop you there. What would you do first?"). Wants specifics.' },
+        tough: { id: 'victor', clips: true, name: 'Victor Hale', title: 'Senior Partner', voice: 'm', color: '#7c2d12', style: 'skeptical but professional, never rude. A previous assistant did not work out. Challenges vague claims and asks for a real example. Once, later in the interview, asks an earlier question again in different words to see whether the answer is consistent. Once, asks what pay the candidate expects, to see how they handle it.' },
         peer: { id: 'marisol', clips: true, name: 'Marisol Vance', title: 'Senior Paralegal', voice: 'f', color: '#7e22ce', style: 'practical and detail-minded; would work with this person every day. Gives realistic scenarios from the daily work and asks exactly how the candidate would handle them.' }
     };
     const FORMATS = {
@@ -153,8 +153,8 @@
         banner('🎥 ' + firm[0], `${r.name} interview, ${firm[1]}`);
         const me = (Sim.session().fullName || 'You').split(' ')[0];
         const ini = (n) => n.split(' ').map(x => x[0]).join('').slice(0, 2);
-        $('mk').innerHTML = `<div class="mk-call"><div>
-            <div class="mk-tiles" style="--rows:${S.cast.length > 1 ? 2 : 1}">${S.cast.map(p => `<div class="mk-tile" data-id="${p.id}"><div class="mk-face" style="background:${p.color}">${ini(p.name)}</div>${(p.clips ? ['listen', 'talk'] : []).map(k => `<video class="${k}" src="/client-matching/people/${p.id}-${k}.mp4" muted loop playsinline ${still ? '' : 'autoplay'} preload="auto" aria-hidden="true"></video>`).join('')}<div class="mk-name"><span>${p.name}, ${p.title}</span></div></div>`).join('')}
+        $('mk').innerHTML = `<div class="mk-call ${S.captions ? '' : 'wide'}"><div>
+            <div class="mk-tiles" style="--rows:${S.cast.length > 1 ? 2 : 1};--n:${S.cast.length + 1}">${S.cast.map(p => `<div class="mk-tile" data-id="${p.id}"><div class="mk-face" style="background:${p.color}">${ini(p.name)}</div>${(p.clips ? ['listen', 'talk'] : []).map(k => `<video class="${k}" src="/client-matching/people/${p.id}-${k}.mp4" muted loop playsinline ${still ? '' : 'autoplay'} preload="auto" aria-hidden="true"></video>`).join('')}<div class="mk-name"><span>${p.name}, ${p.title}</span></div></div>`).join('')}
                 <div class="mk-tile" data-id="me"><div class="mk-face" style="background:#475569">${esc(ini(me))}</div><video id="mk-video" class="me" autoplay muted playsinline hidden></video><div class="mk-name"><span>${esc(me)} (you)</span></div></div></div>
             <div class="mk-status"><span id="mk-status" role="status"></span><span id="mk-clock"></span></div>
             <div class="sim-card mk-answer"><p class="mk-hear" hidden>You: <span id="mk-heard"></span></p>
