@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/simulators/sim.css">
 <link rel="stylesheet" href="/client-matching/cm.css">
 <!-- 🎙 Client Matching Essentials Track: "Preparing for a Client" (client interview and onboarding), the trainer's deck, one
-     slide at a time with its text below. Opened from its card under Beyond-Legal Skills on the LSH Academy Index
+     slide at a time across the full width (each slide's text is there for screen readers only). Opened from its card under Beyond-Legal Skills on the LSH Academy Index
      (programs.html PORTAL_TRACKS). Signed-in people only, the slides too (functions/_middleware.js PROTECTED).
      Nothing is saved on the server: the last slide seen is kept in this browser. #12 opens slide 12. -->
 <style>
@@ -21,18 +21,14 @@
     .cm-secs button:hover { border-color: var(--navy); }
     .cm-secs button[aria-current="true"] { background: var(--navy); border-color: var(--navy); color: #f5c451; }
     .cm-secs button:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
-    .cm-view { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 520px); gap: 16px; align-items: stretch; }
-    .cm-stage { background: #262626; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 18px rgba(15,33,72,.18); align-self: start; }
-    .cm-stage img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+    .cm-stage { background: #262626; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 18px rgba(15,33,72,.18); }
+    .cm-stage img { display: block; width: 100%; height: auto; max-height: max(260px, calc(100vh - 150px)); aspect-ratio: 16 / 9; object-fit: contain; }   /* (a whole slide always fits the window) */
     .cm-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--navy-deep); }
     .cm-count { flex: 1; text-align: center; color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; }
     .cm-stage:fullscreen { display: flex; flex-direction: column; border-radius: 0; }
-    .cm-stage:fullscreen img { flex: 1; min-height: 0; aspect-ratio: auto; }
-    .cm-text { padding: 24px 26px; }
-    .cm-text h2 { margin: 0 0 12px; font-size: 21px; font-weight: 800; color: var(--navy-deep); }
-    .cm-text p { margin: 0 0 12px; font-size: 17px; line-height: 1.6; }
-    @media (max-width: 1000px) { .cm-view { grid-template-columns: minmax(0, 1fr); } }
-    @media (max-width: 620px) { .cm-bar .sim-btn { padding: 9px 13px; } #cm-full { display: none; } .cm-text { padding: 18px 16px; } }
+    .cm-stage:fullscreen img { flex: 1; min-height: 0; max-height: none; aspect-ratio: auto; }
+    .cm-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    @media (max-width: 620px) { .cm-bar .sim-btn { padding: 9px 13px; } #cm-full { display: none; } }
 </style>
 <script src="/portal-nav.js"></script>
 <script src="/lsh-no-copy.js"></script>
@@ -49,7 +45,7 @@
     <section class="sim-hero"><div class="eyebrow">Client Matching Essentials</div><h1>🎙 Preparing for a Client</h1><p>Client interview and onboarding: what to expect, how to prepare, and how to close well.</p></section>
     <nav class="cm-tabs" aria-label="Client Matching Essentials"><a href="/client-matching/" aria-current="page">Slides</a><a href="/client-matching/questions.html">Interview Questions</a><a href="/client-matching/mock.html">Mock Interview</a></nav>
     <nav class="cm-secs" id="cm-secs" aria-label="Sections"></nav>
-    <div class="cm-view"><div class="cm-stage" id="cm-stage">
+    <div class="cm-stage" id="cm-stage">
         <div class="cm-bar">
             <button type="button" class="sim-btn ghost" id="cm-prev">← Previous</button>
             <span class="cm-count" id="cm-count"></span>
@@ -58,7 +54,7 @@
         </div>
         <img id="cm-img" alt="" width="1920" height="1080">
     </div>
-    <section class="sim-card cm-text" id="cm-text" aria-live="polite"></section></div>
+    <div class="cm-text" id="cm-text" aria-live="polite"></div>
 </div>
 <script>
 (function () {
