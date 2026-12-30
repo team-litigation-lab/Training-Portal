@@ -56,7 +56,7 @@ The signed-in portal: LSH Academy Index, dashboard, progress, attendance, orient
 | `simulators.html` | 301 | LSH Elev8 hub: card grid from the SIMULATORS array plus recent results table (admin sees all trainees). |
 | `batch-picker.js` | 55 | Master Control → Program Access & Accounts: each trainee list shows a Batch dropdown and one batch at a time, instead of every batch's table stacked. |
 | `google-gate.js` | 73 | The @legalsupporthelp.com Google step on the two sign-in pages (trainee-login.html, admin-login.html); its config comes from /api/auth-config. |
-| `grades-report.js` | 161 | Master Control → Grading & Progress → Grades Report: one consolidated report of every grader's scores, across every program. |
+| `grades-report.js` | 168 | Master Control → Grading & Progress → Grades Report: one consolidated report of every grader's scores, across every program. |
 | `holiday.js` | 75 | A temporary Christmas look for every Portal page: falling snow, a garland along the top, stockings in the footer. |
 | `lsh-refresh.js` | 57 | Loaded by every program site from the Portal's address: asks /api/refresh-signal every 30 s and reloads the program after an admin's "Refresh everyone's Portal and programs". Other repos use it: keep its URL. |
 | `name-fit.js` | 51 | Keeps every track's whole name on one line on LSH Academy Index's cards. |

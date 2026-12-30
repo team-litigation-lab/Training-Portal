@@ -61,6 +61,22 @@ if (!r2 || !r2.sim || r2.sim.avg !== 45 || r2.work.avgScore !== 20) fail(`the se
     if (rows2.length !== 1 || !rows2[0].sim || rows2[0].sim.avg !== 77 || rows2[0].enrollments.length !== 2) fail(`one account in two batch forms is one row with its results: ${JSON.stringify(rows2.map(r => ({ key: r.key, n: r.enrollments.length, sim: r.sim })))}`);
 }
 
+// 📊 the Grades Report (grades-report.js) keeps them apart too, each with their own scores, and one account in two batch forms is one row
+{
+    const T = (program, batch, name, kcAvg, personKey) => ({ program, id: personKey, personKey, name, batch, status: 'Approved', kcAvg, daysDone: 1, daysTotal: 5 });
+    const pr3 = await (await prog.onRequestGet({ request: new Request('https://p/api/program-progress'), env: { TRAINING_DB: d1, DB: d1 } })).json();
+    const by = { ft: [T('ft', 'B100126', 'Maria Santos', 90, 'maria-santos--b100126'), T('ft', 'B110226', 'Maria Santos', 40, 'maria-santos--b110226'), T('ft', 'B100126', 'Uma Solo', 80, 'uma-solo--b100126')],
+        cm: [T('cm', 'B100126', 'Maria Santos', 70, 'maria-santos--b100126'), T('cm', 'B090126', 'Uma Solo', 60, 'uma-solo--b090126')] };
+    const win = {}, g = { window: win, document: { getElementById: () => null, addEventListener() {} }, URLSearchParams,
+        fetch: async (u) => ({ json: async () => ({ ...pr3, programs: [{ id: 'ft', label: 'FT' }, { id: 'cm', label: 'CM' }], trainees: by[/program=(\w+)/.exec(u)[1]] }) }) };
+    vm.createContext(g); vm.runInContext(fs.readFileSync('grades-report.js', 'utf8'), g);
+    const list = (await win.GradesReport.fetchAll()).people, m1 = list.find(p => p.name === 'Maria Santos' && p.batch === 'B100126'), m2 = list.find(p => p.batch === 'B110226'), uma = list.filter(p => p.name === 'Uma Solo');
+    if (list.length !== 3) fail(`Grades Report: two Maria Santos and one Uma Solo should be three rows: ${JSON.stringify(list.map(p => [p.name, p.batch]))}`);
+    if (!m1 || m1.programs.ft.value !== 90 || m1.programs.cm.value !== 70 || m1.sims.avg !== 90 || m1.work.avg !== 100) fail(`Grades Report: the first Maria: ${JSON.stringify(m1)}`);
+    if (!m2 || m2.programs.ft.value !== 40 || m2.programs.cm || m2.sims.avg !== 45 || m2.work.avg !== 20) fail(`Grades Report: the second Maria: ${JSON.stringify(m2)}`);
+    if (uma.length !== 1 || !uma[0].programs.cm || !uma[0].sims) fail(`Grades Report: Uma Solo, whose batch changed, is one row: ${JSON.stringify(uma)}`);
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 if (failures.length) { console.log(`\n${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
 console.log('Trainee Monitoring keeps two trainees with one name in two batches apart; a visitor\'s results are still filed by name.');

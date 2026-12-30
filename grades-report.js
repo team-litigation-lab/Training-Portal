@@ -6,7 +6,7 @@
 // The data is /api/program-progress (admins only), one program per request (each request has its own KV read budget):
 // each trainee's average per program (Knowledge Checks, Practice, Surprise Tasks and Role-plays, as the course's graders
 // scored them) and their days or lessons done, plus the Portal's own simulator results and graded Portal activities.
-// One row per trainee (matched by name across programs), grouped by batch, newest batch first; a search box; a CSV download.
+// One row per person (one name in one batch, matched to their Portal account, as on /progress.html), grouped by batch, newest batch first; a search box; a CSV download.
 (function () {
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const num = v => typeof v === 'number' && Number.isFinite(v);
@@ -21,6 +21,13 @@
     }
     function cohort(b) { return typeof window.batchCohort === 'function' ? window.batchCohort(b) : { key: b || 'No Batch', sort: b || '0' }; }
 
+    // The row a course record belongs to, by progress-records.js rowKey's rule: its person key when a Portal account has it; else the
+    // one account with that name (a batch changed since); else its own key. Two people with one name are two rows.
+    function rowKey(t, names) {
+        const same = names[nameKey(t.name)] || [], k = t.personKey || t.id;
+        return !same.includes(k) && same.length === 1 ? same[0] : k;
+    }
+
     async function fetchAll() {
         const first = await (await fetch('/api/program-progress?program=ft', { credentials: 'include', cache: 'no-store' })).json();
         if (!first || first.success === false) throw new Error((first && first.error) || 'Could not load the grades.');
@@ -28,18 +35,18 @@
         const rest = await Promise.all(programs.filter(p => p.id !== 'ft').map(p =>
             fetch('/api/program-progress?program=' + encodeURIComponent(p.id), { credentials: 'include', cache: 'no-store' }).then(r => r.json()).catch(() => null)));
         const all = [first].concat(rest).filter(Boolean);
-        const people = new Map();
+        const people = new Map(), names = first.accountNames || {};
         all.forEach(d => (d.trainees || []).forEach(t => {
             if (t.status !== 'Approved') return;   // pending, rejected and archived trainees aren't on the report
-            const k = nameKey(t.name);
-            if (!people.has(k)) people.set(k, { name: t.name, batch: t.batch, ids: [], programs: {} });
-            const p = people.get(k); p.ids.push(t.id); if (!p.batch && t.batch) p.batch = t.batch;
+            const k = rowKey(t, names);
+            if (!people.has(k)) people.set(k, { name: t.name, batch: t.batch, programs: {} });
+            const p = people.get(k); if (!p.batch && t.batch) p.batch = t.batch;
             p.programs[t.program] = { ...score(t), done: t.daysDone, total: t.daysTotal, unit: t.unit || 'days' };
         }));
         const sims = first.simulators || { byId: {}, byName: {} }, work = first.portalWork || { byId: {}, byName: {} };
         people.forEach((p, k) => {
-            const s = p.ids.map(id => sims.byId && sims.byId[id]).find(Boolean) || (sims.byName || {})[k];
-            const w = p.ids.map(id => work.byId && work.byId[id]).find(Boolean) || (work.byName || {})[k];
+            const n = nameKey(p.name), s = (sims.byId || {})[k] || (sims.byName || {})[n];
+            const w = (work.byId || {})[k] || (work.byName || {})[n];
             p.sims = s ? { avg: s.avg, runs: s.runs } : null;
             p.work = w ? { avg: w.avgScore, graded: w.graded, submitted: w.submitted } : null;
             p.overall = avg(Object.values(p.programs).map(x => x.value).concat(p.sims ? p.sims.avg : null, p.work ? p.work.avg : null));
@@ -157,5 +164,5 @@
     };
     const ifShown = () => { const v = document.getElementById('view-admin-grades'); if (v && !v.classList.contains('hidden')) load(); };
     mount(); hook(); ifShown(); document.addEventListener('DOMContentLoaded', () => { mount(); hook(); ifShown(); });
-    window.GradesReport = { load };
+    window.GradesReport = { load, fetchAll };
 })();
