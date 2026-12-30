@@ -9,7 +9,7 @@
    Every firm and person here is invented. */
 (function () {
     const D = window.LSH_CM_QUESTIONS, $ = (id) => document.getElementById(id), esc = Sim.esc;
-    const TYPED_MAX = 2000, PAUSE = 4000;
+    const TYPED_MAX = 2000, PAUSE = 4000, PASS = 70;   // (PASS: of 100 points, shown as 3.5 out of 5)
 
     // ---- who interviews -------------------------------------------------------------------------------------------------
     const FIRMS = [['Hollowbrook Law Group', 'Ohio'], ['Marlin & Oakes, PLLC', 'Texas'], ['Westmere Legal', 'Arizona'], ['Tamsin Reed Law', 'Georgia'], ['Calder Point Attorneys', 'Colorado']];
@@ -289,7 +289,7 @@ NOW: ${stage}`;
 
 What the training teaches: answer directly before adding detail; keep it simple; short introduction that doesn't repeat the whole profile; use real examples; no overselling or false experience; relate missing experience to skills they have instead of "I don't know"; no negative wording; never discuss salary, rate or contract buyout (if the client asks about pay, politely refer them to the LSH coordinator); don't ask about results; don't say "like I said"; stay professional, not too friendly; clarify when unsure; a VA never gives legal advice and protects client confidentiality; ask good questions at the end; close with thanks and clear interest.
 
-Score each part from 0 to 20, honestly: 10 is adequate, 16 or more is ready for a real client. One-line or off-topic answers score low. If the interview ended before the closing, "closing" is at most 10.
+Score each part from 0 to 20, honestly: 10 is weak, 14 is good enough to pass, 16 or more is ready for a real client. One-line or off-topic answers score low. If the interview ended before the closing, "closing" is at most 10.
 Return ONLY JSON: {"scores":{"direct":0,"role":0,"professional":0,"positive":0,"closing":0},"summary":"two plain sentences to the trainee","well":["up to 3 specific things, each quoting or naming what they said"],"fix":[{"question":"what was asked, short","said":"their words, short exact quote","why":"one sentence","try":"a better answer in 2 or 3 spoken sentences, using only facts they gave, with [brackets] where their own detail is needed"}],"next":"one thing to practice next"}
 Give 2 to 4 items in "fix", most important first. Speak to the trainee as "you".`,
                 messages: [{ role: 'user', text: 'TRANSCRIPT\n' + script() }]
@@ -306,12 +306,13 @@ Give 2 to 4 items in "fix", most important first. Speak to the trainee as "you".
     }
     function result(r) {
         const pts = PARTS.map(([k, n]) => [n, Math.max(0, Math.min(20, Math.round(Number(r.scores[k]))))]), total = pts.reduce((a, x) => a + x[1], 0);
+        const five = (n) => String(+n.toFixed(2)), passed = total >= PASS, mark = five(total / 20);
         const mine = S.log.filter(m => m.role === 'user' && !m.hidden).map(m => m.text);
         const said = PHRASES.filter(([re]) => mine.some(t => re.test(t.replace(/’/g, "'")))).map(x => x[1]);
         if (mine.some(t => PAY.test(t))) said.push('You talked about pay. If the client brings it up, say your LSH coordinator can help with that, and return to the role.');
         const arr = (v) => (Array.isArray(v) ? v : []).filter(Boolean), wpm = S.talkMs > 20000 && S.spoken > 40 ? Math.round(S.spoken / (S.talkMs / 60000)) : 0;
         $('mk').innerHTML = `<div class="sim-card mk-card">
-            <div class="mk-score"><div class="mk-total">${total}<small> / 100</small></div><div class="mk-bars">${pts.map(([n, v]) => `<span>${n}</span><i><i style="width:${v * 5}%"></i></i><span>${v}/20</span>`).join('')}</div></div>
+            <div class="mk-score"><div><div class="mk-total">${mark}<small> / 5</small></div><p class="mk-pass ${passed ? 'yes' : ''}">${passed ? 'Passed' : 'Not yet passed'}</p><p class="mk-note">Passing score: ${five(PASS / 20)}</p></div><div class="mk-bars">${pts.map(([n, v]) => `<span>${n}</span><i><i style="width:${v * 5}%"></i></i><span>${five(v / 4)}/5</span>`).join('')}</div></div>
             <p>${esc(r.summary)}</p>
             ${arr(r.well).length ? `<h3>What went well</h3><ul>${arr(r.well).slice(0, 3).map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
             ${arr(r.fix).length ? `<h3>What to improve</h3>${arr(r.fix).slice(0, 4).map(f => `<div class="mk-fix"><p><b>${esc(f.question)}</b></p><p>You said: “${esc(f.said)}”</p><p>${esc(f.why)}</p><p><b>Try:</b> ${esc(f.try)}</p></div>`).join('')}` : ''}
@@ -321,7 +322,7 @@ Give 2 to 4 items in "fix", most important first. Speak to the trainee as "you".
             <div class="sim-card mk-log" style="height:auto;max-height:none;margin-top:14px" id="mk-log"><h2>Conversation</h2></div>`;
         S.log.filter(m => !m.hidden).forEach(m => m.role === 'user' ? add([['You', m.text, 'me']]) : add(m.lines.map(l => [S.cast.find(p => p.id === l.id).name, l.text, ''])));
         wire();
-        if (!S.saved) { S.saved = true; Sim.saveResult({ simulator: 'Mock Client Interview', program: 'PORTAL', scenario: `${S.r.name} · ${S.cast.length > 1 ? 'Panel' : S.cast[0].title}`, score: total, summary: String(r.summary || ''), details: { scores: r.scores, questions: S.answers } }); }
+        if (!S.saved) { S.saved = true; Sim.saveResult({ simulator: 'Mock Client Interview', program: 'PORTAL', scenario: `${S.r.name} · ${S.cast.length > 1 ? 'Panel' : S.cast[0].title}`, score: total, summary: `${passed ? 'Passed' : 'Not yet passed'} (${mark} / 5). ${String(r.summary || '')}`, details: { average: mark, passed, scores: r.scores, questions: S.answers } }); }
     }
 
     Sim.restore().catch(() => { }).then(() => {

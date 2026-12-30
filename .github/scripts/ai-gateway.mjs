@@ -115,6 +115,14 @@ check(res.status === 401, 'the gateway refuses a wrong gateway key');
 res = await post('sekret', { module: 'cms', user: 'trainee1', messages: [{ role: 'user', text: 'hi' }] });
 const out = await res.json();
 check(res.status === 200 && out.success && out.module === 'cms', 'the CMS reaches the shared keys through the gateway with the right key');
+{   // the relay falls back to this gateway: its request must not go back to the relay
+    const was = globalThis.fetch, urls = []; globalThis.fetch = (url, init) => { urls.push(String(url)); return was(url, init); };
+    const ask = (user) => ep.onRequestPost({ request: new Request('https://p/api/ai-gateway', { method: 'POST', headers: { 'X-Gateway-Key': 'sekret' }, body: JSON.stringify({ module: 'ea-pa', user, messages: [{ role: 'user', text: 'hi' }] }) }), env: { ...env, AI_RELAY_SECRET: 'relay-key', AI_USER_10MIN: '999', AI_DAILY_CALLS: '4000', AI_MINUTE_CALLS: '1000', TRAINING_DB: db, AI_GATEWAY_SECRET: 'sekret' } });
+    const a = await ask('portal-relay'), looped = urls.some(u => /ai-relay/.test(u)); urls.length = 0; await ask('trainee1');
+    check(a.status === 200 && !looped, 'a request that came from the US relay is answered with the keys here, not sent back to it');
+    check(urls.some(u => /ai-relay/.test(u)), 'everyone else still goes through the US relay');
+    globalThis.fetch = was;
+}
 const noSecret = await ep.onRequestPost({ request: new Request('https://p/', { method: 'POST', headers: { 'X-Gateway-Key': 'x' }, body: '{}' }), env: { TRAINING_DB: db } });
 check(noSecret.status === 501, 'with no gateway secret set the gateway says so');
 

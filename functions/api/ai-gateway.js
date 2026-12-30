@@ -36,6 +36,8 @@ export async function onRequestPost({ request, env }) {
     if (!messages.length) return json({ success: false, error: 'messages is required.' }, 400);
     const total = (body.system || '').length + messages.reduce((a, m) => a + String(m.text || '').length, 0);
     if (total > MAX_CHARS) return json({ success: false, error: 'Request is too long.' }, 413);
-    const r = await runAi(env.TRAINING_DB, env, { module: normModule(body.module), user: body.user, system: body.system, messages, json: !!body.json, maxTokens: body.maxTokens, fast: !!body.fast, grading: body.tier === 'grading' });
+    // (the US relay itself asking, because its own Claude failed: answered with the keys here, never sent back to the relay in a circle)
+    const via = body.user === 'portal-relay' ? { ...env, AI_RELAY_SECRET: '' } : env;
+    const r = await runAi(env.TRAINING_DB, via, { module: normModule(body.module), user: body.user, system: body.system, messages, json: !!body.json, maxTokens: body.maxTokens, fast: !!body.fast, grading: body.tier === 'grading' });
     return json(r.body, r.status);
 }
