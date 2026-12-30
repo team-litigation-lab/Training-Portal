@@ -1,4 +1,4 @@
-// LSH Devbox, the client paths (devbox/path.js and path-family.js): nothing is added until a path is started; the steps are done through the screens of
+// LSH Devbox, the client paths (devbox/path.js, path-family.js and path-mass.js): nothing is added until a path is started; the steps are done through the screens of
 // four systems, wrong entries never count, each system shows what was done in the one before, no prototype's own task is ticked, each path saves its own
 // score, work survives a reload, one path never changes the other, and Start this path over removes only that path's things.
 // Usage: node .github/scripts/devbox-path.cjs   (from the repository root; needs `npm i playwright`; SHOTS=folder also takes pictures)
@@ -6,8 +6,10 @@ const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = process.cwd(), SHOTS = process.env.SHOTS || '';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
-const failures = [], fail = m => failures.push(m), rows = [];
-const server = http.createServer(async (req, res) => {
+const failures = [], fail = m => failures.push(m);
+// two parts at the same time, each with a server, a browser window and saved scores of its own: injury then family law, and mass tort
+const part = async (browser, mass) => {
+const rows = [], server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     const body = await new Promise(r => { let b = ''; req.on('data', c => { b += c; }); req.on('end', () => r(b)); });
     const send = o => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
@@ -21,9 +23,7 @@ const server = http.createServer(async (req, res) => {
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('not found'); }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(fs.readFileSync(f));
 });
-(async () => {
     await new Promise(r => server.listen(0, r));
-    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1 });
     if (!SHOTS) await ctx.route(x => x.hostname !== 'localhost', r => r.abort());
     const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => fail(`page error at ${p.url().split('#')[1] || 'start'}: ${e.message}`));
@@ -40,6 +40,7 @@ const server = http.createServer(async (req, res) => {
     const wide = async what => { for (const w of [1360, 700, 375]) { await p.setViewportSize({ width: w, height: 900 }); await settle(); if (await st(() => document.documentElement.scrollWidth > innerWidth + 1)) fail(`${what} scrolls sideways at ${w}px`); } await p.setViewportSize({ width: 1360, height: 900 }); await settle(); };
     const load = async () => { await p.goto(`http://localhost:${server.address().port}/devbox/index.html`, { waitUntil: 'load' }); await p.waitForSelector('#lab .drops'); };
     try {
+        if (!mass) {
         await load(); await shot('start'); await wide('the start page'); 
         await go('intake-list'); if (await p.locator('#lab .pathbar').count() || /Lindgren/.test(await p.innerText('#lab'))) fail('the path shows before it is started');
         await go('path'); await wide('the path page'); await click('.pathpage [data-a=pathgo]');
@@ -126,8 +127,45 @@ const server = http.createServer(async (req, res) => {
         const one = await st(() => JSON.stringify([window.CMSLab.state.path, window.CMSLab.state.did.path, window.CMSLab.state.lw.leads.find(l => l.id === 'pl1')])); await click('[data-a=pathover]'); await click('dialog[open] [data-a=pathoverYes]'); await steps(0, 'start the family path over');
         const rest = await st(() => { const s = window.CMSLab.state; return { left: JSON.stringify([s.m, s.site.efile, s.bk]).includes('Fairbanks'), one: JSON.stringify([s.path, s.did.path, s.lw.leads.find(l => l.id === 'pl1')]), old: s.site.efile.env.some(e => e.id === 17251830) && s.site.efile.cases.some(c => c.no === '26PDFL02214') }; }); if (rest.left || rest.one !== one || !rest.old) fail('starting the family path over left or took too much: ' + JSON.stringify(rest).slice(0, 300));
         for (const h of ['connect-home', 'connect-list', 'books-home', 'books-inv', 'books-reports-trust', 'efile-home', 'efile-history', 'efile-drafts', 'intake-home', 'start']) await go(h);
-    } catch (e) { fail(String(e.message).slice(0, 500) + '\n at ' + p.url()); if (SHOTS) await p.screenshot({ path: `${SHOTS}/failed.png` }); }
-    await browser.close(); server.close();
+        } else {
+        // ---------- the mass tort path, with the injury path already started, which it must leave alone ----------
+        KEY = 'path3'; await load(); await go('path'); await click('.pathpage [data-a=pathgo]'); const inj = await st(() => JSON.stringify([window.CMSLab.state.path, window.CMSLab.state.lw])); for (const h of ['qualify-cases', 'track-contacts', 'fact-new', 'retrieve-cases']) { await go(h); if (/Guidry/.test(await p.innerText('#lab'))) fail('the mass tort client shows before the path is started: ' + h); }
+        await go('qualify'); await click('.drill > summary'); await click('.drill a[href="#path3"]'); await wide('the mass tort path page'); await click('.pathpage [data-a=pathgo]'); if (!/qualify-case-3319/.test(p.url())) fail('the mass tort path does not open on the case: ' + p.url()); await steps(0, 'start mass tort'); await bar(/Lavinia Guidry: step 1 of 12/, 'the mass tort bar');
+        // 1 to 4, qualify: only the right status, a signed retainer, permission, and answers that match the questionnaire
+        const mt = (w, x = '') => click(`[data-a=mt][data-w="${w}"]${x}`), post = w => click(`main form[data-w="${w}"] button:not([type=button])`), status = async s => { await p.locator('#lab [data-mc=qstat]').selectOption(s); await settle(); };
+        await status('Closed - Does Not Meet Criteria'); await steps(0, 'the wrong status'); await bar(/does not send her the retainer/, 'the wrong status'); await status('Signed'); await steps(0, 'signed too soon'); await bar(/not signed anything yet/, 'signed too soon'); await shot('mass-qualify'); await status('Contract Pending - Auto'); await steps(1, 'take'); await wide('the mass tort case with the bar');
+        await next(); await click('main button.doc:has-text("Retainer agreement, Guidry")'); if (!/Signed by the client:?\s+12\/08\/2026/.test(await p.innerText('#lab dialog[open]'))) fail('the retainer does not open'); await click('dialog[open] [data-a=shut]'); if (await p.locator('#lab button.doc:has-text("Exposure questionnaire, Guidry")').count()) fail('the questionnaire is there too soon');
+        await status('Signed'); await steps(2, 'sign'); await click('.menu:has([data-w=qrun1]) summary'); await mt('qrun1', '[data-k=hip]'); await steps(3, 'hipaa');
+        const prof = async o => { await fill(o); await post('qprof'); }; await next(); await prof({ first: '1993', last: '2021' }); await steps(3, 'half the profile'); await bar(/Still empty: how often, the proof/, 'half the profile'); await prof({ freq: 'Every 6 weeks', proof: 'Photos and a receipt' }); await steps(3, 'the wrong use'); await bar(/Compare the years/, 'the wrong use'); await prof({ freq: 'Every 8 weeks' }); await steps(4, 'profile'); await bar(/CasePacer/, 'the case system is next');
+        // 5, track: the wrong parent is taken back, a wrong SOL date is corrected
+        const made = async type => { await next(); if (!/track-new/.test(p.url())) fail('the bar did not open Create Case: ' + p.url()); await fill({ f: 'Lavinia', l: 'Guidry', type, open: '2026-12-08', sol: '2027-03-20' }); await post('knew'); };
+        await made('Hernia Mesh (Child)'); await steps(4, 'the wrong parent'); await bar(/hernia mesh parent/, 'the wrong parent'); await click('[data-a=pathmtcase]'); await made('Hair Relaxer (Child)'); await steps(4, 'the wrong SOL date'); await bar(/SOL date is not/, 'the wrong SOL date'); await mt('kedit'); await fill({ sol: '2027-03-19' }); await save(); await steps(5, 'case'); await shot('mass-track');
+        await go('track-case-guidry-docs'); if (await p.locator('#lab main button.doc').count() !== 3) fail('the case does not show her three papers'); await go('track-case-phair-kids'); if (!/Guidry, Lavinia/.test(await p.innerText('#lab main'))) fail('the parent case does not list her');
+        // 6 and 7, retrieve: the other hospital's form and a wrong birth date come back; the report must be read
+        const ask3 = async (dob, k) => { await go('retrieve-new'); await p.locator('#lab input[name=fac][value="01920"]').check(); await fill({ fn: 'Lavinia', ln: 'Guidry', dob, why: 'Attorney: pre-litigation', rt0: 'Pathology Report', s0: '2025-03-01', e0: '2025-03-31' }); await click('#rt-up-auth [data-a=rtpick]'); await click(`dialog[open] [data-a=rtset][data-k=${k}]`); await click('.nf3 footer button.pri'); };
+        await next(); if (!/retrieve-new/.test(p.url())) fail('the bar did not open the new request'); await ask3('1972-02-16', 'gui0'); await steps(5, 'the other hospital'); await bar(/names a different facility/, 'the other hospital'); await ask3('1972-02-17', 'gui'); await steps(5, 'the wrong birth date'); await bar(/date of birth/, 'the wrong birth date'); await ask3('1972-02-16', 'gui'); await steps(6, 'request the report'); await bar(/sent her pathology report/, 'the report');
+        await p.reload(); await p.waitForSelector('#lab .pathbar'); await next(); await wide('the records case with the bar'); await click('main [data-a=rtview]'); if (!/Date of diagnosis:?\s+03\/20\/2025/.test(await p.innerText('#lab dialog[open]'))) fail('the report has no diagnosis date'); await shot('mass-report'); await click('dialog[open] [data-a=shut]'); await steps(7, 'read the report');
+        // 8 to 10: the profile is complete, the phase has the filing date, and day 60 is a Saturday
+        await next(); await prof({ path: 'Requested' }); await steps(7, 'still requested'); await prof({ path: 'In file' }); await steps(8, 'in file'); if (!/Complete\./.test(await p.innerText('#lab main'))) fail('the profile is not complete');
+        const phase = async (ph, d) => { await mt('kphase'); await fill({ p: ph, d }); await save(); }; await next(); await phase('Litigation', '2026-12-07'); await steps(8, 'the wrong filing date'); await bar(/not 12\/07\/2026/, 'the wrong filing date'); await click('[data-a=pathmtphase]'); await phase('Settlement', ''); await steps(8, 'the wrong phase'); await click('[data-a=pathmtphase]'); await phase('Litigation', '2026-12-08'); await steps(9, 'filed');
+        const app = async (d, x) => { await mt('kapp', '[data-i=guidry]'); await fill({ x, d }); await save(); }; await next(); await app('2027-02-06', 'Plaintiff Fact Sheet due'); await steps(9, 'a Saturday'); await bar(/it is a Saturday/, 'a Saturday'); await app('2027-02-05', 'Plaintiff Fact Sheet due'); await steps(10, 'due'); await shot('mass-due');
+        // 11 and 12, fact: the site refuses a wrong birth date; the diagnosis date is the one on the report
+        const begin = async dob => { await fill({ last: 'Guidry', first: 'Lavinia', dob }); await post('fnew'); }; await next(); await begin('1972-06-12'); await steps(10, 'the wrong birth date on the fact sheet'); await begin('1972-02-16'); await steps(11, 'start the fact sheet');
+        const claim = async o => { await next(); await fill(o); await post('fsave'); }; await claim({ prod: 'Velvet Crown No-Lye Relaxer', first: '1993', last: 'August 2021', freq: 'Every 8 weeks', where: 'At home', inj: 'Endometrial cancer' }); await steps(11, 'no diagnosis date'); await bar(/still blank/, 'no diagnosis date'); await claim({ dx: '2025-03-17' }); await steps(11, 'the day of the sample'); await bar(/not the one on the pathology report/, 'the day of the sample'); await claim({ dx: '2025-03-20' }); await steps(12, 'claim'); await bar(/finished/, 'mass tort finished'); await wide('the fact sheet with the bar'); await shot('mass-fact');
+        await p.waitForFunction(() => window.CMSLab.state.sent.path3 === 100).catch(() => fail('the mass tort score was not saved')); if (rows[0].scenario !== 'Client path: Lavinia Guidry' || rows[0].score !== 100) fail('the saved mass tort score is wrong: ' + JSON.stringify([rows[0].scenario, rows[0].score])); await go('path3'); await shot('mass-path');
+        const own3 = await st(() => Object.entries(window.CMSLab.state.did).filter(([k, l]) => !/^path/.test(k) && l.length)); if (own3.length) fail('the mass tort path ticked a prototype’s own task: ' + JSON.stringify(own3));
+        await click('[data-a=pathover]'); await click('dialog[open] [data-a=pathoverYes]'); await steps(0, 'start the mass tort path over');
+        const l3 = await st(() => { const s = window.CMSLab.state, m = s.mt; return { left: JSON.stringify([m.track, m.fact, s.site.retrieve]).includes('uidry'), q: m.qualify.c.filter(c => c.id === 'guidry').length, n: [m.qualify.c.length, m.track.c.length, m.fact.p.length, s.site.retrieve.r.length, s.site.retrieve.cases.length].join(), runs: JSON.stringify(m.qualify.au).includes('Guidry'), lw: JSON.stringify([s.path, s.lw]) }; }); if (l3.left || l3.q !== 1 || l3.runs || l3.lw !== inj || l3.n !== '15,13,4,12,3') fail('starting the mass tort path over left or took too much: ' + JSON.stringify(l3));
+        for (const h of ['qualify-home', 'qualify-cal', 'qualify-flows', 'qualify-dash', 'track-dash', 'track-cases', 'track-contacts', 'track-report-fact', 'fact-home', 'fact-new', 'retrieve', 'retrieve-new', 'retrieve-cases', 'start']) await go(h);
+        // the reset in the Practice panel takes her and her papers out of every system
+        await go('qualify'); await st(() => window.CMSLab.state.path3 && document.querySelector('#lab [data-a=reset]').click()); await click('dialog[open] [data-a=resetYes]'); await go('retrieve-new'); await click('#rt-up-auth [data-a=rtpick]'); if (/Guidry/.test(await p.innerText('#lab dialog[open]'))) fail('her papers are still in the folder after Start over'); await click('dialog[open] [data-a=shut]'); await go('track-contacts'); if (/Guidry/.test(await p.innerText('#lab'))) fail('she is still in the contacts after Start over');
+        }
+    } catch (e) { fail(String(e.message).slice(0, 500) + '\n at ' + p.url()); if (SHOTS) await p.screenshot({ path: `${SHOTS}/failed${mass ? '-mass' : ''}.png` }); }
+    await ctx.close(); server.close();
+};
+(async () => {
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    await Promise.all([part(browser, false), part(browser, true)]); await browser.close();
     if (failures.length) { console.log(failures.join('\n')); process.exit(1); }
-    console.log('LSH Devbox, the client paths: injury and family law, twelve steps in four systems each, wrong entries refused, a score each, start over is clean.');
+    console.log('LSH Devbox, the client paths: injury, family law and mass tort, twelve steps in four systems each, wrong entries refused, a score each, start over is clean.');
 })();

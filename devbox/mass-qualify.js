@@ -32,7 +32,7 @@ const seed=()=>{const q=(id,...a)=>kase(a.shift(),P(id),...a),c=[
   {id:'hip',n:'Request HIPAA authorization',tr:'Manually run',on:1,steps:[['Send Portal Message','Hi [First Name], please sign the HIPAA authorization in your portal so we can request your medical records.'],['Assign Task','Follow up on HIPAA',3]],runs:[['2026-09-21','Marguerite Colvin']]},
   {id:'wel',n:'Send welcome packet',tr:'Status changes to Signed',on:1,steps:[['Send Portal Message','Welcome, [First Name]. Your portal shows what we need from you next.']],runs:[['2026-12-04','Winifred Sayles'],['2026-11-30','Nadine Folsom']]},
   {id:'nud',n:'Nudge incomplete uploads',tr:'Task is overdue',on:0,steps:[['Send Portal Message','Hi [First Name], we still need the papers listed in your portal.'],['Assign Task','Call the client about missing uploads',30]],runs:[]}]}};
-const X=()=>K.st('qualify',seed),N=no=>X().c.find(c=>c.no===no);
+const X=K.data.qualify=()=>K.st('qualify',seed),N=no=>X().c.find(c=>c.no===no);
 const U={q:'',st:'',lit:'',doc:'',sort:'made',dir:-1,sel:new Set(),hide:new Set(),act:'',ty:'',chat:{i:0,a:[]},mo:0,flow:'hair'};
 const L=(h,t,c='',x='')=>`<a href="#qualify${h?'-'+h:''}" class="${c}" ${x}>${t}</a>`,when=t=>{const d=t.slice(0,10),h=+t.slice(11,13);return `${fmt(d)}${h?`, ${h%12||12}:${t.slice(14,16)} ${h<12?'AM':'PM'}`:''}`};
 const chip=(t,c='')=>`<span class="qc ${c}">${esc(t)}</span>`,stat=s=>`<span class="qs ${SC(s)}">${s}</span>`,tel=c=>c.first,ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();

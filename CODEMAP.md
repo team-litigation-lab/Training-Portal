@@ -141,14 +141,15 @@ Docket, e-filing, records, email simulators and their data.
 | `simulators/email-replies.html` | 261 | Self-contained Email Replies simulator (all JS inline): one scenario email at a time from reply-packs/emails.json, answered on the page or delivered to the trainee's real inbox via /api/email-practice (Postmark, polled by token), with an AI-scored debrief per reply. |
 | `simulators/email.html` | 190 | Shell page for the Email Workspace simulator with a large inline Gmail-look stylesheet; loads sim shell + email-packs.js + email.js. |
 | `simulators/email.js` | 442 | Email Workspace: Gmail-style inbox with folders, nested labels, keyboard shortcuts, one-decision-per-email triage, phishing traps (link click / sensitive reply = instant fail), AI-generated inboxes for any program, and 4-part grading (filing, security, triage, AI-graded replies); per-person localStorage key. |
-| `devbox/index.html` | 126 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
+| `devbox/index.html` | 127 | LSH Devbox page shell: the Portal scripts, sim.js, then the lab's own files. |
 | `devbox/data.js` | 146 | The lab's practice areas (stages, forms, deadline chains) and eleven fictional matters; window.CMS_DATA. |
 | `devbox/files.js` | 426 | The lab's mock case files, every document written out; window.CMS_FILES. |
 | `devbox/history.js` | 384 | Thirteen more matters with their documents, the history of the first eleven, older finished work for the clinic, Reach, Ticket, Intake and eFile, and how saved work gets it once; window.CMS_HISTORY. |
 | `devbox/injury-cases.js` | 97 | Eight more made-up injury cases, for the replicas of injury-only systems; window.CMS_PI. |
 | `devbox/lab.js` | 424 | The lab: state per username, shared blocks, seven of the eighteen replicas, practice checks and the score. |
-| `devbox/path.js` | 80 | The client paths: the engine (the bar, the start row, the pages, starting over) and the injury path, twelve steps with one invented client through Nexus Intake, Injury, Request and Recovery. |
+| `devbox/path.js` | 81 | The client paths: the engine (the bar, the start row, the pages, starting over) and the injury path, twelve steps with one invented client through Nexus Intake, Injury, Request and Recovery. |
 | `devbox/path-family.js` | 38 | The family law client path: twelve steps with a second invented client through Nexus Intake, Connect, Books and eFile. |
+| `devbox/path-mass.js` | 56 | The mass tort client path: twelve steps with an invented claimant through Nexus Qualify, Track, Retrieve and Fact, and her papers. |
 | `devbox/nexus-claim.js` | 208 | Nexus Claim, the replica after SmartAdvocate: the frame, the case menu, the grids and the firm-wide pages; adds itself through window.CMS_ADD. |
 | `devbox/nexus-demo.js` | 295 | Nexus Claim set up like LSH's own demos: tasks, notes, documents, Meds, contact cards, letters, email and fax, the Notepad, client folder and Demo steps, and the checks for its practice tasks. |
 | `devbox/nexus-claim-data.js` | 67 | Nexus Claim's opening records: the eight made-up injury cases turned into its grids, what the shared matters leave empty, and the Add Insurance window. |
@@ -195,7 +196,7 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/sites-recovery-data.js` | 141 | Nexus Recovery's nine invented clients, their claims and letters, and the notes in the Medicare client file. |
 | `devbox/sites-recovery.css` | 45 | The look of Nexus Recovery. |
 | `devbox/sites-request.js` | 153 | Nexus Request, the medical records request site after ChartSwap: provider search, request form, uploads, status folders, cart and downloads. |
-| `devbox/sites-retrieve.js` | 155 | Nexus Retrieve, the hospital records site after ChartSwap Insights (Datavant): requests table, four-step request, delivery, letters, invoices and cases. |
+| `devbox/sites-retrieve.js` | 158 | Nexus Retrieve, the hospital records site after ChartSwap Insights (Datavant): requests table, four-step request, delivery, letters, invoices and cases. |
 | `devbox/sites-medrec.css` | 66 | The look of Nexus Request and Nexus Retrieve. |
 | `devbox/sites-folder.js` | 33 | What the five sites below share: the practice client folder, the check of an authorization, and small pieces of a page. |
 | `devbox/sites-patient.js` | 95 | Nexus Patient, the patient portal after MyChart: visits, results, messages, Sharing Hub, formal copy of the record, Document Center, share codes. |
@@ -231,7 +232,7 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/skins-teams.css` | 61 | The look of Nexus Projects, Spaces and Channels. |
 | `devbox/mass-tort.js` | 72 | The Mass tort tools start group and what its three systems share: the claimants, their papers, the court orders and page pieces. Each system adds itself through window.CMS_MASS; what it saves sits in `S.mt`. |
 | `devbox/mass-qualify.js` | 124 | Nexus Qualify, the mass tort intake replica after SimplyConvert: cases, criteria, claimant profile, automations, workflows, Ask, website chat. |
-| `devbox/mass-track.js` | 113 | Nexus Track, the mass tort case management replica after CasePacer: parent and child cases, phases, activity log, tasks, liens, the settlement wizard, reports. |
+| `devbox/mass-track.js` | 114 | Nexus Track, the mass tort case management replica after CasePacer: parent and child cases, phases, activity log, tasks, liens, the settlement wizard, reports. |
 | `devbox/mass-fact.js` | 91 | Nexus Fact, the fact sheet website after MDL Centrality: ten sections, uploads, service, deficiency notices, amended fact sheets, Docket Central. |
 | `devbox/mass-tort.css` | 71 | The looks of Nexus Qualify, Track and Fact. |
 | `simulators/legal-rules.js` | 86 | LR: court deadline math shared by the Docket and Medical Records simulators — UTC date helpers, 2026–early-2028 federal holiday table, FRCP-6 and training-state counting methods, RULES library and compute() with step-by-step explanations. |
@@ -398,7 +399,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/calsim-scorecard.mjs` | 75 | The Mock Call scorecard API on SQLite: gateway secret only, the trainee found by batch and name. |
 | `.github/scripts/devbox-crawl.cjs` | 102 | LSH Devbox crawler: finds every prototype by itself, opens every page and presses every button, menu and form; fails on an error, a dead button, hidden or unreadable text, or a page that only describes itself. |
 | `.github/scripts/devbox.cjs` | 285 | LSH Devbox: every page of the eighteen replicas draws without an error or sideways scrolling (Nexus Intake fits 1366×768 without the page scrolling), a practice task counts only on the matter it names, each finished replica saves one score, and two trainees on one computer keep separate work. |
-| `.github/scripts/devbox-path.cjs` | 133 | LSH Devbox, the client paths: every step of both through the screens, wrong entries refused, a score each, start over removes only its own things. |
+| `.github/scripts/devbox-path.cjs` | 171 | LSH Devbox, the client paths: every step of all three through the screens, wrong entries refused, a score each, start over removes only its own things. |
 | `.github/scripts/devbox-claim.cjs` | 74 | Nexus Claim, run by devbox.cjs: grids, both demo walk-throughs with the usual mistakes, every case page and pop-up at three widths. |
 | `.github/scripts/devbox-pages.cjs` | 119 | Run by devbox.cjs: every shared menu item and small button of the case management prototypes (devbox/nexus-pages.js, nexus-looks.js) pressed, its dialog filled in and saved, then the flows that matter end to end. |
 | `.github/scripts/devbox-medical.cjs` | 112 | LSH Devbox, medical side: every page at three widths and in every role, all fifteen tasks through the screens, wrong entries refused, three scores saved, real names on the start page only. |

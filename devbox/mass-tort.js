@@ -49,7 +49,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset?.mi&&t.close
 // The box a trainee types in keeps its place when the page is drawn again
 const redraw=()=>{const e=document.activeElement,id=e?.closest?.('#lab .mtx')&&e.id,at=id&&e.selectionStart;render();const n=id&&document.getElementById(id);if(n){n.focus({preventScroll:true});try{n.setSelectionRange(at,at)}catch(x){}}};
 const ok=(msg,undo)=>{save();redraw();if(msg)toast(msg,undo)};
-const K={H,Z,C,b,ok,redraw,FIRM,ATT,VC,MDL,MESH,me,PEOPLE,P,pfs,DOCS,ORDERS,
+const K=H.MT={H,Z,C,b,ok,data:{},redraw,FIRM,ATT,VC,MDL,MESH,me,PEOPLE,P,pfs,DOCS,ORDERS,
  st:(k,seed)=>{const s=H.S.mt=H.S.mt||{};return s[k]=s[k]||seed()},
  opts:(l,v,first)=>(first!=null?`<option value="">${first}</option>`:'')+l.map(o=>{const [k,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(t)}</option>`}).join(''),
  menu:(t,x,cl='',l='')=>`<details class="menu ${cl}"><summary ${l?`aria-label="${esc(l)}" title="${esc(l)}"`:''}>${t}</summary><div>${x}</div></details>`,
