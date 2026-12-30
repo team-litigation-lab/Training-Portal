@@ -125,7 +125,7 @@ function render() {
                 <div class="sr-acts"><button type="button" class="sim-btn primary" id="sr-csv">⬇ CSV</button><button type="button" class="sim-btn ghost" onclick="window.print()">🖨 Print / PDF</button></div>
             </div>
             <div id="srList"></div>
-            <p class="sr-how"><b>Completed</b> means every day or lesson is finished and every Knowledge Check is passed, at the course's own pass mark (80, or 70 in Foundational, EA / PA, Case Management, PD Claims, Medsum &amp; Demand and Intellectual Property). Lien Negotiator and Communication Mastery have no Knowledge Checks. Immigration Law can't be tracked: it keeps progress in each person's browser.</p>
+            <p class="sr-how"><b>Completed</b> means every day or lesson is finished and every Knowledge Check is passed, at the course's own pass mark (80, or 70 in Foundational, EA / PA, Case Management, PD Claims, Medsum &amp; Demand, Intellectual Property and Immigration Law). Lien Negotiator and Communication Mastery have no Knowledge Checks. Immigration Law keeps records from December 29, 2026: progress made before that shows once the person opens the course again from their Staff card, in the same browser.</p>
         </div>`;
     ['q', 'course', 'status', 'from', 'to'].forEach(k => document.getElementById('sr-' + k).addEventListener('input', e => { SR.f[k] = e.target.value; draw(); }));
     document.getElementById('sr-csv').addEventListener('click', downloadCsv);

@@ -41,7 +41,7 @@ module.exports = async (p, fail, shot) => {
     });
     dead.slice(0, 12).forEach(fail);
 
-    await p.evaluate(() => { localStorage.clear(); location.hash = 'start'; }); await p.reload(); await p.waitForSelector('#lab .cards');
+    await p.evaluate(() => { localStorage.clear(); location.hash = 'start'; }); await p.reload(); await p.waitForSelector('#lab .drops');
     const go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(50); };
     const press = async s => { await p.click('#lab ' + s); await p.waitForTimeout(40); };
     const ok = () => press('dialog footer button.go');

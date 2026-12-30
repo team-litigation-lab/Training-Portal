@@ -1,8 +1,9 @@
 # 🎬 The Nexus Navigation Tour video
 
-**The video on the site has no sound.** A trainer records the voice-over from `VOICEOVER_SCRIPT.md`: every line with the minute and second its screen
-appears and how to say the names (Legal V A, L S H, Elevate, Comm X, Case Works). `build.py` still voices it with Kokoro; to ship it silent again, drop the
-sound track: `ffmpeg -i tour/nexus-tour.mp4 -map 0:v -c copy -movflags +faststart silent.mp4`.
+**The voice on the site is a trainer's own recording.** They read `VOICEOVER_SCRIPT.md` (every line with the minute and second its screen
+appears, and how to say the names: Legal V A, L S H, Elevate, Comm X, Case Works) straight through, and `align_voiceover.py` lays it on the picture:
+each line starts as its screen appears (`KOKORO=… python align_voiceover.py recording.mp3`). After `build.py` makes the video again, run it again on the
+recording; a screen whose words changed needs that line recorded again.
 
 Makes `tour/nexus-tour.mp4`, its captions (`.vtt`), poster (`.webp`) and `chapters.json`, which `nexus-tour.html` plays. Run by hand
 when a screen changes enough that the video is wrong; it isn't part of the site or the Checks.

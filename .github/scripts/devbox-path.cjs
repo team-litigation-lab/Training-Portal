@@ -38,9 +38,9 @@ const server = http.createServer(async (req, res) => {
     const bar = async (re, what) => { const t = await p.innerText('#lab .pathbar'); if (!re.test(t)) fail(`${what}: the bar says ${t}`); };
     const shot = async n => { if (SHOTS) { await p.waitForTimeout(300); await p.screenshot({ path: `${SHOTS}/${n}.png` }); } };
     const wide = async what => { for (const w of [1360, 700, 375]) { await p.setViewportSize({ width: w, height: 900 }); await settle(); if (await st(() => document.documentElement.scrollWidth > innerWidth + 1)) fail(`${what} scrolls sideways at ${w}px`); } await p.setViewportSize({ width: 1360, height: 900 }); await settle(); };
-    const load = async () => { await p.goto(`http://localhost:${server.address().port}/devbox/index.html`, { waitUntil: 'load' }); await p.waitForSelector('#lab .pathcard'); };
+    const load = async () => { await p.goto(`http://localhost:${server.address().port}/devbox/index.html`, { waitUntil: 'load' }); await p.waitForSelector('#lab .drops'); };
     try {
-        await load(); await shot('start'); await wide('the start page'); if (await p.locator('#lab .pathcard').evaluate(e => e.offsetHeight) > 70) fail('the client paths take more than one row on the start page');
+        await load(); await shot('start'); await wide('the start page'); 
         await go('intake-list'); if (await p.locator('#lab .pathbar').count() || /Lindgren/.test(await p.innerText('#lab'))) fail('the path shows before it is started');
         await go('path'); await wide('the path page'); await click('.pathpage [data-a=pathgo]');
         if (!/intake-lead-pl1/.test(p.url())) fail('the path does not open on the lead'); await steps(0, 'start'); await wide('the intake lead with the bar');
@@ -86,7 +86,7 @@ const server = http.createServer(async (req, res) => {
         await go('intake-list'); await click('[data-a=pathhide]'); if (await p.locator('#lab .pathbar').count()) fail('Hide left the bar');
         // ---------- the family law path ----------
         KEY = 'path2'; await go('efile-home'); await click('[data-a=effolder]'); if (/Fairbanks/.test(await p.innerText('#lab dialog[open]'))) fail('the family papers show before the path is started'); await click('dialog[open] [data-a=shut]');
-        await go('start'); await click('.pathcard a[href="#path2"]'); await wide('the family path page'); await click('.pathpage [data-a=pathgo]'); if (!/intake-lead-pl2/.test(p.url())) fail('the family path does not open on its lead'); await steps(0, 'start family'); await bar(/Noelle Fairbanks: step 1 of 12/, 'the family bar');
+        await go('intake'); await click('.drill > summary'); await click('.drill a[href="#path2"]'); await wide('the family path page'); await click('.pathpage [data-a=pathgo]'); if (!/intake-lead-pl2/.test(p.url())) fail('the family path does not open on its lead'); await steps(0, 'start family'); await bar(/Noelle Fairbanks: step 1 of 12/, 'the family bar');
         // 1 to 4, intake
         await q('pi'); await steps(0, 'qualified for injury'); await q('family'); await steps(1, 'qualify family'); const quick = async k => { await click('.qa summary'); await click(`.qa [data-p=${k}]`); };
         await quick('lwenr'); await fill({ a: 'w3' }); await save(); await steps(1, 'the estate packet'); await bar(/different form/, 'the wrong packet'); await quick('lwenr'); await fill({ a: 'w2' }); await save(); await steps(2, 'packet');
