@@ -762,9 +762,9 @@
         { key: 'AI PROFICIENCY TRAINING', name: 'AI Proficiency Training', sort_order: 0 }
     ];
     // A track that is a page of this site, not a program site of its own: any signed-in person opens it, with no access request.
-    // 🎙 Client Matching Essentials: the "Preparing for a Client" deck (client-matching/).
+    // 🎙 Client Matching Essentials: its own site too (the clientmatrchingessentials repo), opened signed in.
     // 🌐 Website Management and 📣 Social Media Management: the 3-day and 5-day courses, in the websitemanagementtrack and socialmediamanagementtrack repos. 🤖 AI Proficiency Training: the 10-day course, in the AI-Proficiencytrack repo.
-    const PORTAL_TRACKS = { 'CLIENT INTERVIEW PREP': '/client-matching/', 'WEBSITE MANAGEMENT': '/api/launch?tool=websitetrack', 'SOCIAL MEDIA MANAGEMENT': '/api/launch?tool=socialtrack', 'AI PROFICIENCY TRAINING': '/api/launch?tool=aitrack' };
+    const PORTAL_TRACKS = { 'CLIENT INTERVIEW PREP': '/api/launch?tool=clienttrack', 'WEBSITE MANAGEMENT': '/api/launch?tool=websitetrack', 'SOCIAL MEDIA MANAGEMENT': '/api/launch?tool=socialtrack', 'AI PROFICIENCY TRAINING': '/api/launch?tool=aitrack' };
     // 📬 Your Daily Digest (the floating 📬 button, daily-digest-float.js, opens it): a daily dose, not a stack. One card a day (flashcards-data.js one(): the same card for everyone
     // today, from the next deck in turn: Rules, Trivia, Terminologies, Process, FAQs), so trainees get familiar with the
     // legal industry a little at a time without leaving their training. A Terminologies card asks what its term means;

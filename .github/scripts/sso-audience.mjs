@@ -19,7 +19,8 @@ const put = (name, text) => { const p = path.join(tmp, name); fs.writeFileSync(p
 const utilsUrl = put('_utils.mjs', fs.readFileSync('functions/_utils.js', 'utf8'));
 const fix = (t) => t.replace("'../_utils.js'", `'${utilsUrl}'`);
 const launchUrl = put('launch.mjs', fix(fs.readFileSync('functions/api/launch.js', 'utf8')));
-const vtUrl = put('verify-ticket.mjs', fix(fs.readFileSync('functions/api/verify-ticket.js', 'utf8')));
+put('_track-pass.js', fs.readFileSync('functions/_track-pass.js', 'utf8').replace("'./_utils.js'", `'${utilsUrl}'`));
+const vtUrl = put('verify-ticket.mjs', fix(fs.readFileSync('functions/api/verify-ticket.js', 'utf8')).replace("'../_track-pass.js'", "'./_track-pass.js'"));
 const tlUrl = put('ticket-login.mjs', fix(fs.readFileSync('functions/api/ticket-login.js', 'utf8')).replace("'./verify-ticket.js'", `'${vtUrl}'`));
 const scUrl = put('sso-check.mjs', fix(fs.readFileSync('functions/api/sso-check.js', 'utf8')).replace("'./launch.js'", `'${launchUrl}'`));
 const launch = await import(launchUrl);
@@ -65,7 +66,7 @@ else {
 const ft = await go(trainee, 'program=' + encodeURIComponent('STANDARD TRAINING'));
 if (ft.status !== 403 || ft.ticket) fail(`a program without access must not give a ticket: ${ft.status}`);
 // 2. a tool's ticket names the tool
-for (const tool of ['kb', 'cms', 'ringchannel', 'websitetrack', 'socialtrack', 'aitrack']) {
+for (const tool of ['kb', 'cms', 'ringchannel', 'websitetrack', 'socialtrack', 'aitrack', 'clienttrack']) {
     const t = await go(trainee, 'tool=' + tool);
     if (!t.body || t.body.p !== tool) fail(`a trainee's ${tool} ticket should name the tool: ${JSON.stringify(t.body)}`);
     const a = await go(admin, 'tool=' + tool);

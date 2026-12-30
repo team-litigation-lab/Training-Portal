@@ -17,7 +17,8 @@ import { pathToFileURL } from 'node:url';
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fd-'));
 const put = (name, text) => { const p = path.join(tmp, name); fs.writeFileSync(p, text); return pathToFileURL(p).href; };
 const utilsUrl = put('_utils.mjs', fs.readFileSync('functions/_utils.js', 'utf8'));
-const vtUrl = put('verify-ticket.mjs', fs.readFileSync('functions/api/verify-ticket.js', 'utf8').replace("'../_utils.js'", `'${utilsUrl}'`));
+const tpUrl = put('_track-pass.mjs', fs.readFileSync('functions/_track-pass.js', 'utf8').replace("'./_utils.js'", `'${utilsUrl}'`));
+const vtUrl = put('verify-ticket.mjs', fs.readFileSync('functions/api/verify-ticket.js', 'utf8').replace("'../_utils.js'", `'${utilsUrl}'`).replace("'../_track-pass.js'", `'${tpUrl}'`));
 const tlUrl = put('ticket-login.mjs', fs.readFileSync('functions/api/ticket-login.js', 'utf8').replace("'../_utils.js'", `'${utilsUrl}'`).replace("'./verify-ticket.js'", `'${vtUrl}'`));
 const mw = await import(put('_middleware.mjs', fs.readFileSync('functions/_middleware.js', 'utf8').replace("'./_utils.js'", `'${utilsUrl}'`).replace("'./api/ticket-login.js'", `'${tlUrl}'`)));
 const me = await import(put('me.mjs', fs.readFileSync('functions/api/me.js', 'utf8').replace("'../_utils.js'", `'${utilsUrl}'`)));
@@ -151,7 +152,7 @@ check(!/lsh_session=/.test(r.cookie), 'a signed-in admin keeps their own session
 r = await hit('/simulators/email.html', '', '?program=CM&inbox=1');
 check(r.status === 302 && r.loc === '/trainee-login.html?next=' + encodeURIComponent('/simulators/email.html?program=CM&inbox=1'), 'a signed-out simulator visit goes to the sign-in with the page to return to');
 // 🧪 LSH Devbox is for signed-in people too, its files included
-for (const p of ['/devbox', '/devbox/', '/devbox/files.js', '/client-matching/', '/client-matching/questions.html', '/client-matching/mock', '/client-matching/track.js', '/client-matching/people/karen-talk.mp4']) {
+for (const p of ['/devbox', '/devbox/', '/devbox/files.js']) {
     r = await hit(p, ''); check(r.status === 302 && r.loc === '/trainee-login.html?next=' + encodeURIComponent(p), `${p} signed out goes to the sign-in`);
     r = await hit(p, ann); check(r.passed, `${p} opens for a signed-in trainee`);
 }
