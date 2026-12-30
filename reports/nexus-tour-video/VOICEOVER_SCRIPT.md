@@ -1,6 +1,6 @@
 # LSH Nexus Navigation Tour — voice-over script
 
-Video: `tour/nexus-tour.mp4` (no sound, 7:49 long). Each line is timed to the moment its screen appears. Read it while that screen is on; the captions show the same words.
+Video: `tour/nexus-tour.mp4` (7:49 long; the voice on the site is a trainer's recording of this script, laid on by `align_voiceover.py`). Each line is timed to the moment its screen appears. Read it while that screen is on; the captions show the same words.
 
 **How to say the names:** L S H (letter by letter) · Legal **V A** (the letters "vee ay") · **A I** (the letters "ay eye") · Elev8 = "Elevate" · CommX = "Comm X" · CaseWorX = "Case Works" · Devbox = "Dev Box" · Medsum = "Med Sum" · LOR = "L O R" · PDF = "P D F" · Batch ID = "Batch I D".
 
