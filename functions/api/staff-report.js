@@ -16,6 +16,8 @@ import { personKeyOf } from './call-results.js';
 // One rule for every course. Completed = every day (or lesson) finished AND every Knowledge Check passed, at the course's pass mark:
 //   • EA / PA, Case Management, PD, Medsum, Intellectual Property and Immigration mark a day done only when its Knowledge Check
 //     is passed (70), so done is enough;
+//   • Website Management, Social Media Management and AI Proficiency do when it is passed (80) and the day's practices are handed in, and
+//     Client Matching Essentials when every slide was opened and a Mock Interview passed (3.5 of 5): done is enough for them too;
 //   • Foundational does too, but until December 30, 2026 any score finished a lesson: its score is read as well, so a lesson taken
 //     with a best score below 70 is gone through with its check open, whether or not the course has reopened it yet;
 //   • the other courses mark a day done when its steps are gone through, and keep the Knowledge Check's best score in
@@ -23,7 +25,7 @@ import { personKeyOf } from './call-results.js';
 //   • Lien Negotiator and Communication Mastery have no Knowledge Checks: finishing every day or lesson completes them.
 // A staff course that program-progress.js doesn't read keeps no records here: tracked: false, and its people show as Not tracked.
 export const CHECK_PASS = 80, LESSON_PASS = 70;
-const DONE_IS_PASSED = new Set(['ftstaff', 'eapastaff', 'cmstaff', 'pdstaff', 'mdstaff', 'ipstaff', 'ilstaff']);
+const DONE_IS_PASSED = new Set(['ftstaff', 'eapastaff', 'cmstaff', 'pdstaff', 'mdstaff', 'ipstaff', 'ilstaff', 'webstaff', 'socialstaff', 'aistaff', 'clientstaff']);
 
 const num = (v) => typeof v === 'number' && Number.isFinite(v);
 const avg = (xs) => xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null;

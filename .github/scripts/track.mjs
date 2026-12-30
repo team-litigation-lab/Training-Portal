@@ -19,6 +19,9 @@ const call = async (pass, body) => { const r = await track.onRequestPost({ env, 
 const ann = { first: 'Ann', last: 'Lee', batch: 'B010126', uid: '1' }, ai = { action: 'ai', system: 's', messages: [{ role: 'user', text: 'x' }] };
 const me = await verify({ ...ann, aud: 'clienttrack' }); check(me.ok && !!me.pass, 'the track is given the person’s pass with their sign-in');
 check(!(await verify({ ...ann, aud: 'websitetrack' })).pass && !(await verify({ ...ann, aud: 'kb' })).pass, 'no other tool is given one');
+const st = await verify({ ...ann, aud: 'STAFF CLIENT INTERVIEW PREP' }), web = await verify({ ...ann, aud: 'STAFF WEBSITE MANAGEMENT' });
+check(st.ok && st.p === 'STAFF CLIENT INTERVIEW PREP' && (await call(st.pass, ai)).s === 200, 'its staff edition is checked here too, and gets a pass'); asked.length = 0;
+check(web.ok && !web.pass && !(await verify({ ...ann, aud: 'STAFF INTAKE' })).ok && !(await verify({ ...ann, aud: 'CLIENT INTERVIEW PREP' })).ok, 'the other tracks’ staff editions are checked and get none; no other program’s ticket is read here');
 let r = await call(me.pass, ai); check(r.s === 200 && r.text === 'hi' && asked[0].user === 'ann' && asked[0].review === false, 'the AI answers, counted as that person, never from the review reserve');
 r = await call(me.pass, { action: 'result', score: 71.6, scenario: 'Intake', summary: 'Passed', username: 'coach', simulator: 'LSH Devbox' });
 const row = sql.prepare('SELECT * FROM simulator_results').get(); check(r.s === 200 && row.username === 'ann' && row.full_name.includes('Ann') && row.score === 72 && row.simulator === 'Mock Client Interview', 'a score is saved as theirs, under this simulator, whatever the request names');

@@ -70,7 +70,11 @@ export const SSO_PROGRAMS = {
     'STAFF PROPERTY DAMAGE': 'https://propertydamageclaimstraining.legalsupporthelp.workers.dev/',
     'STAFF MEDSUM AND DEMAND': 'https://medsumanddemandtraining.legalsupporthelp.workers.dev/',
     'STAFF INTELLECTUAL PROPERTY LAW': 'https://intellectualpropertylawtraining.legalsupporthelp.workers.dev/',
-    'STAFF IMMIGRATION LAW': 'https://immigrationlawtraining.legalsupporthelp.workers.dev/'
+    'STAFF IMMIGRATION LAW': 'https://immigrationlawtraining.legalsupporthelp.workers.dev/',
+    'STAFF WEBSITE MANAGEMENT': 'https://websitemanagementtrack.legalsupporthelp.workers.dev/',
+    'STAFF SOCIAL MEDIA MANAGEMENT': 'https://socialmediamanagementtrack.legalsupporthelp.workers.dev/',
+    'STAFF AI PROFICIENCY TRAINING': 'https://ai-proficiencytrack.legalsupporthelp.workers.dev/',
+    'STAFF CLIENT INTERVIEW PREP': 'https://clientmatchingessentials.legalsupporthelp.workers.dev/'
 };
 // Shared tools that aren't programs: any signed-in, approved person opens them (no program access to request).
 // ringchannel is LSH Ring Channel (the lshringchannel repo), the VOIP phone for trainer-led mock calls and the home of the
