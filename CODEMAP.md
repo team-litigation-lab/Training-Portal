@@ -87,7 +87,7 @@ Standalone data/deck modules and repo-level config.
 | `lsh-blueprint.js` | 519 | Shared LSH Blueprint slide-deck engine (trainee/trainer/admin decks from window.LSH_BLUEPRINT), with keyboard nav, screenshot zoom, auto-fit scaling, and a jsPDF-based real-text PDF export. |
 | `progress-records.js` | 526 | Browser script for /progress.html: admin Trainee Progress & Feedback — per-program tabs, batch-grouped trainee table with detail rows, archived batches (open/restore/Save to Drive), trainee feedback pane, CSV exports, all against /api/program-progress. |
 | `topics_seed.sql` | 33 | Seed INSERT for the D1 `topics` table: 23 training/reference topic keys with display names and sort_order. |
-| `wrangler.toml` | 31 | Cloudflare Pages config: output dir = repo root, two D1 bindings (DB, TRAINING_DB) and the read-only COURSE_KV namespace for course progress. |
+| `wrangler.toml` | 36 | Cloudflare Pages config: output dir = repo root, two D1 bindings (DB, TRAINING_DB) and the read-only COURSE_KV namespace for course progress, and Workers AI (`AI`) for the Mock Interview's voices. |
 | `flashcards-data.js` | 76 | The Flash Cards decks and the day's pick, shared by flashcards.html and the Daily Digest popup on programs.html. |
 | `daily-digest-float.js` | 117 | 📬 Daily Digest on LSH Academy Index: a floating button for signed-in users that opens today's card (programs.html `openDailyDigest`); drag it anywhere (mouse or touch), kept inside the window, its spot remembered per browser (localStorage `lsh-dd-pos`). |
 | `reports/nexus-tour-video/scenes.js` | 94 | The Nexus Navigation Tour's script: each sentence, its screen and what it points at. |

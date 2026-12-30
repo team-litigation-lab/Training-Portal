@@ -13,6 +13,7 @@ let asked = [], broken = false;
 const AI = { run: async (model, input) => { asked.push({ model, ...input }); if (broken) throw new Error('down'); return new Response('mp3', { status: 200 }); } };
 const post = (body, env = {}, signedIn = true) => onRequestPost({ request: new Request('https://p/api/interview-voice', { method: 'POST', headers: signedIn ? { 'X-In': '1' } : {}, body: JSON.stringify(body) }), env: { AI, TRAINING_DB: db, VOICE_DAILY_CHARS: '100', ...env } });
 const line = 'x'.repeat(40);
+check(/^\[ai\]\s*\nbinding = "AI"/m.test(fs.readFileSync('wrangler.toml', 'utf8')), 'wrangler.toml lists the AI binding (a deployment drops one set only in the dashboard)');
 check((await post({ who: 'karen', text: line }, {}, false)).status === 401 && !asked.length, 'signed-in people only');
 check((await post({ who: 'karen', text: line }, { AI: undefined })).status === 501, 'no voice service set up says so (the page uses the browser voice)');
 check((await post({ who: 'constructor', text: line })).status === 400 && (await post({ who: 'karen', text: ' ' })).status === 400 && (await post({ who: 'karen', text: 'x'.repeat(901) })).status === 400 && !asked.length, 'only the four interviewers and a short text');
