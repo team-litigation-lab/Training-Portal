@@ -25,5 +25,9 @@
 /kb /api/launch?tool=kb 302
 /kb-files/* /api/launch?tool=kb 302
 
+# Website Management and Social Media Management are their own sites now too.
+/tracks/website/* /api/launch?tool=websitetrack 302
+/tracks/social/* /api/launch?tool=socialtrack 302
+
 # An old bookmark to the retired trainee sign-in page.
 /bridge.html /programs.html 302

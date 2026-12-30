@@ -65,7 +65,7 @@ else {
 const ft = await go(trainee, 'program=' + encodeURIComponent('STANDARD TRAINING'));
 if (ft.status !== 403 || ft.ticket) fail(`a program without access must not give a ticket: ${ft.status}`);
 // 2. a tool's ticket names the tool
-for (const tool of ['kb', 'cms', 'ringchannel']) {
+for (const tool of ['kb', 'cms', 'ringchannel', 'websitetrack', 'socialtrack']) {
     const t = await go(trainee, 'tool=' + tool);
     if (!t.body || t.body.p !== tool) fail(`a trainee's ${tool} ticket should name the tool: ${JSON.stringify(t.body)}`);
     const a = await go(admin, 'tool=' + tool);

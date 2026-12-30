@@ -748,7 +748,7 @@
         { key: 'LIEN NEGOTIATION', name: 'Lien Negotiator Track', sort_order: 13 },
         { key: 'SETTLEMENTS CLOSING', name: 'Settlement and Liens Specialist Track', sort_order: 13 },
         { key: 'CLIENT INTERVIEW PREP', name: 'Client Matching Essentials Track', sort_order: 0 },
-        // Beyond-Legal Skills: Website Management and Social Media Management are pages of this site (PORTAL_TRACKS below);
+        // Beyond-Legal Skills: Website Management and Social Media Management are their own sites, opened signed in (PORTAL_TRACKS below);
         // Bookkeeping has its own site since 4 Dec 2026 and opens like the programs above
         { key: 'SOCIAL MEDIA MANAGEMENT', name: 'Social Media Management Track', sort_order: 0 },
         { key: 'BOOKKEEPING', name: 'Bookkeeping Track', sort_order: 0 },
@@ -758,8 +758,8 @@
     ];
     // A track that is a page of this site, not a program site of its own: any signed-in person opens it, with no access request.
     // 🎙 Client Matching Essentials: the "Preparing for a Client" deck (client-matching/).
-    // 🌐 Website Management and 📣 Social Media Management: the trainer's 3-day and 5-day decks (tracks/). 🤖 AI Proficiency Training: the "AI Proficiency and Mastery" deck (ai-proficiency/).
-    const PORTAL_TRACKS = { 'CLIENT INTERVIEW PREP': '/client-matching/', 'WEBSITE MANAGEMENT': '/tracks/website/', 'SOCIAL MEDIA MANAGEMENT': '/tracks/social/', 'AI PROFICIENCY TRAINING': '/ai-proficiency/' };
+    // 🌐 Website Management and 📣 Social Media Management: the 3-day and 5-day courses, in the websitemanagementtrack and socialmediamanagementtrack repos. 🤖 AI Proficiency Training: the "AI Proficiency and Mastery" deck (ai-proficiency/).
+    const PORTAL_TRACKS = { 'CLIENT INTERVIEW PREP': '/client-matching/', 'WEBSITE MANAGEMENT': '/api/launch?tool=websitetrack', 'SOCIAL MEDIA MANAGEMENT': '/api/launch?tool=socialtrack', 'AI PROFICIENCY TRAINING': '/ai-proficiency/' };
     // 📬 Your Daily Digest (the floating 📬 button, daily-digest-float.js, opens it): a daily dose, not a stack. One card a day (flashcards-data.js one(): the same card for everyone
     // today, from the next deck in turn: Rules, Trivia, Terminologies, Process, FAQs), so trainees get familiar with the
     // legal industry a little at a time without leaving their training. A Terminologies card asks what its term means;
