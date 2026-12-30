@@ -1,7 +1,7 @@
 // LSH Devbox: the client paths, practice tasks that cross systems (Sandy, December 2026). Each path follows one made-up client from the first call through
 // four systems. Each step looks at the work itself, so what the trainee did in one system is there in the next. Nothing is added to any prototype until the
 // trainee starts a path. A path's finished steps sit in S.did[key] and its score in S.sent[key], beside the prototypes' own; S[key] says that it is started,
-// and S.pathOn which one the bar shows. This file holds the engine and the injury path; path-family.js holds the family law path.
+// and S.pathOn which one the bar shows. This file holds the engine and the injury path; path-family.js holds the family law path, path-mass.js the mass tort one.
 window.CMS_PATHS=window.CMS_PATHS||[];
 window.CMS_PATHS.unshift((H,U)=>{
 const {btn,go,render,save,toast,A,TODAY,us}=H,KEY='path',NAME='Beatrix Lindgren',LEAD='pl1',DOB='1950-07-07',DOI='2026-10-30',MID='0TR1AA1AA09',HOSP='Arlington Regional Medical Center',AGREE='Engagement agreement, contingency fee',POR='Beneficiary Proof of Representation';
@@ -52,16 +52,17 @@ const PS=window.CMS_PATHS.map(f=>f(H,U)),by=k=>PS.find(p=>p.key===k)||PS[0],on=p
 const cur=()=>{const p=by(S().pathOn);return on(p)?p:PS.find(on)};   // the path the bar shows
 H.PATHS=Object.fromEntries(PS.map(p=>[p.key,{n:'Client path: '+p.name,do:p.steps.map(x=>[x.k,x.t])}]));
 // looks at the work before each redraw, and ticks off every step that is done, in order. pre: what other people do before a step (safe to run again)
-H.pathCheck=()=>{for(const p of PS){if(!on(p))continue;const l=S().did[p.key]=did(p);let x,ch=false;while((x=now(p))){if(x.pre?.())ch=true;if(!x.ok())break;l.push(x.k);ch=true}if(ch){save();if(!x&&S().sent[p.key]!==100)setTimeout(()=>H.sendScore(p.key),0)}}};
+// sync: a path's own people and papers, there only while it is started (they are not saved, so each redraw sets them again)
+H.pathCheck=()=>{for(const p of PS){p.sync?.(on(p),did(p));if(!on(p))continue;const l=S().did[p.key]=did(p);let x,ch=false;while((x=now(p))){if(x.pre?.())ch=true;if(!x.ok())break;l.push(x.k);ch=true}p.sync?.(true,l);if(ch){save();if(!x&&S().sent[p.key]!==100)setTimeout(()=>H.sendScore(p.key),0)}}};
 // (after a box that saves without a redraw: only the bar changes, so nobody loses their place)
 H.pathTick=()=>{H.pathCheck();const e=document.querySelector('#lab .pathbar');if(e)e.outerHTML=H.pathBar(location.hash.slice(1).split('-')[0])};
 
 // ---------- what the trainee sees ----------
-const real=k=>`<b class="like">${esc(H.ANY(k).like.replace(/^.*\((MSPRP|eFileCA)\)$/,'$1'))}</b>`,who=k=>`${real(k)} (${H.ANY(k).n})`,sent=p=>S().sent[p.key]!=null?`Saved to your account: ${S().sent[p.key]}%.`:'Your score saves on its own when every step is done.',D=p=>`data-k="${p.key}"`;
+const real=k=>`<b class="like">${esc(H.ANY(k).like.replace(/^.*\((MSPRP|eFileCA)\)$/,'$1').replace(/ \(Datavant, Formerly.*$/,''))}</b>`,who=k=>`${real(k)} (${H.ANY(k).n})`,sent=p=>S().sent[p.key]!=null?`Saved to your account: ${S().sent[p.key]}%.`:'Your score saves on its own when every step is done.',D=p=>`data-k="${p.key}"`;
 // the bar under the yellow one, in every prototype, while a path is open
 H.pathBar=sys=>{const p=cur();if(!p||S()[p.key].hide)return '';const x=now(p),n=did(p).length,nav=`<a href="#${p.key}">All steps</a>${btn('Hide','pathhide',D(p))}`;
  if(!x)return `<div class="pathbar"><div><b class="pn">Client path finished</b><p>${p.done} ${sent(p)}</p></div><nav>${nav}</nav></div>`;
- const no=x.no?.()||'';return `<div class="pathbar"><div><b class="pn">${p.name}: step ${n+1} of ${p.steps.length}</b><p>${x.news?`<em>${x.news}</em> `:''}${x.s===sys?'':`Next, in ${who(x.s)}: `}${x.t}</p>${no?`<p class="no">${no}.${x.undo?' '+btn('Take that case back',x.undo):''}</p>`:''}</div><nav><a class="go" href="${link(p,x)}">${x.s===sys?'Show me where':'Go there'}</a>${nav}</nav></div>`};
+ const no=x.no?.()||'';return `<div class="pathbar"><div><b class="pn">${p.name}: step ${n+1} of ${p.steps.length}</b><p>${x.news?`<em>${x.news}</em> `:''}${x.s===sys?'':`Next, in ${who(x.s)}: `}${x.t}</p>${no?`<p class="no">${no}.${x.undo?' '+btn(x.undoes||'Take that case back',x.undo):''}</p>`:''}</div><nav><a class="go" href="${link(p,x)}">${x.s===sys?'Show me where':'Go there'}</a>${nav}</nav></div>`};
 // in the Practice panel of every prototype (the start page has no card for the paths: Sandy, December 2026)
 H.pathLinks=()=>`<nav><b>Follow one client across four systems</b>${PS.map(p=>`<a href="#${p.key}">${p.tag}: ${on(p)?`${did(p).length} of ${p.steps.length} done`:`${p.steps.length} steps`}</a>`).join('')}</nav>`;
 const page=p=>{const x=now(p);return `<div class="sim-wrap"><div class="sim-card pathpage"><nav class="fbar"><a href="#start">All systems</a>${PS.filter(q=>q!==p).map(q=>`<a href="#${q.key}">${q.tag}: ${q.name}</a>`).join('')}${on(p)?btn('Start this path over','pathover',D(p)):''}</nav><header><h1>${p.tag}: ${p.name}</h1><p>${p.intro} A bar at the top of each system shows the next step.</p><p class="sy">${[...new Set(p.steps.map(x=>x.s))].map(real).join(', then ')}</p></header><ol>${p.steps.map((q,i)=>{const d=did(p).includes(q.k),c=on(p)&&q===x;return `<li class="${d?'ok':c?'now':''}"><i aria-hidden="true">${d?'✓':i+1}</i><div><small>${who(q.s)}${d?' · Done':c?' · Next':''}</small><p>${q.t}</p></div></li>`}).join('')}</ol><footer>${!on(p)||x?btn(on(p)?'Continue':'Start the path','pathgo',D(p),'go'):''}${on(p)&&did(p).length&&S().sent[p.key]!==100?btn('Send my score','pathsend',D(p)):''}${on(p)?`<p>${sent(p)}</p>`:''}</footer><p>Every person, case and number is made up. The practice tasks inside each prototype are separate and stay as they are.</p></div></div>`};
@@ -75,6 +76,6 @@ A.pathover=d=>{const p=by(d.k);ask(`<div class="form"><h2>Start this path over?<
 // (takes the matter out of every list that points at it, so no page looks for a case that is gone)
 const prune=(o,id)=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){if(Array.isArray(o[k]))o[k]=o[k].filter(x=>x!==id&&!(x&&typeof x==='object'&&[x.m,x.mid,x.l].includes(id)));prune(o[k],id)}};
 A.pathoverYes=d=>{const p=by(d.k),s=S(),i=U.lead(p.lead)?.mid;p.drop();
- if(i){if(s.timer?.m===i)s.timer=null;s.m=s.m.filter(m=>m.id!==i);prune(s,i)}s.lw.leads=s.lw.leads.filter(l=>l.id!==p.lead);prune(s.lw,p.lead);delete s.did[p.key];delete s.sent[p.key];begin(p);save();H.shut();render();toast('The path is back at its first step')};
+ if(i){if(s.timer?.m===i)s.timer=null;s.m=s.m.filter(m=>m.id!==i);prune(s,i)}if(p.lead){s.lw.leads=s.lw.leads.filter(l=>l.id!==p.lead);prune(s.lw,p.lead)}delete s.did[p.key];delete s.sent[p.key];begin(p);save();H.shut();render();toast('The path is back at its first step')};
 return {key:'path',title:'Client path',icon:'🧭',lead:'',sys:{},page:p=>PS.some(q=>q.key===p[0])?{name:'Client path',html:page(by(p[0]))}:null};
 });
