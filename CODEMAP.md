@@ -228,8 +228,8 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/work-channels.js` | 75 | Nexus Channels, the team chat replica after Slack: channels, threads, reactions, Later with reminders, files from a matter. |
 | `devbox/skins-work.css` | 82 | The look of Nexus Cards, Grid and Pages. |
 | `devbox/skins-teams.css` | 61 | The look of Nexus Projects, Spaces and Channels. |
-| `devbox/phone-calls.js` | 118 | Phone systems: the practice callers with what they say and the answers to choose from, the voicemails and the text threads. |
-| `devbox/phone-tools.js` | 158 | The Phone systems start group and the practice line its ten phones share: ringing, talking, hold, transfer, park, conference, recording with consent, messages, history, voicemail, texts, contacts and settings. Each phone adds itself through window.CMS_PHONE; what it saves sits in `S.wk`. |
+| `devbox/phone-calls.js` | 118 | VoIP phone systems: the practice callers with what they say and the answers to choose from, the voicemails and the text threads. |
+| `devbox/phone-tools.js` | 158 | The VoIP phone systems start group and the practice line its ten phones share: ringing, talking, hold, transfer, park, conference, recording with consent, messages, history, voicemail, texts, contacts and settings. Each phone adds itself through window.CMS_PHONE; what it saves sits in `S.wk`. |
 | `devbox/phone-soft.js` | 69 | Nexus Ring (after RingCentral), Nexus Call (after Zoom Phone) and Nexus Octo (after 8x8 Work). |
 | `devbox/phone-front.js` | 65 | Nexus Line (after Quo) and Nexus Hop (after Grasshopper): shared inboxes, extensions and instant response. |
 | `devbox/phone-desk.js` | 78 | Nexus Voice (after Nextiva), Nexus Tone (after Vonage) and Nexus Office (after Ooma Office): schedules, Follow Me, virtual receptionist, fax. |
