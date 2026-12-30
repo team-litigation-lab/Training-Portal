@@ -8,6 +8,8 @@ import { ticketSession } from './api/ticket-login.js';
 const ADMIN_PAGES = [/^\/(core|attendance|progress|referrals|system|staff-report)(\.html)?\/?$/i,
     // Trainer material (model answers, finished examples): trainers only. Trainees get only what they work from.
     /^\/simulators\/drafting\/trainers\//i,
+    // (and the trainer notes, with the practice answer keys, of the tracks/ courses)
+    /^\/tracks\/[^\/]+\/trainers(\/|$)/i,
     // The attendance Google Sheet's Apps Script (attendance.html's 📋 Copy the sheet script): for the trainers who set the sheet up.
     // It holds no secret (the feed key is typed into the sheet), but it is trainer material and stays off the public site.
     /^\/attendance-sync\.gs$/i,
@@ -21,7 +23,7 @@ const STAFF_PAGES = [/^\/(core|attendance|progress)(\.html)?\/?$/i];
 // page) is sent to the trainee sign-in, and comes back here once signed in. The main page itself stays public.
 const MEMBER_PAGES = [/^\/programs(\.html)?\/?$/i, /^\/flashcards(\.html)?\/?$/i, /^\/survey(\.html)?\/?$/i,   // 🃏 Flash Cards (Daily Digest) and 📝 the Training Survey too
     /^\/nexus-tour(\.html)?\/?$/i, /^\/tour\//i];   // 🎬 the Nexus Navigation Tour, and its video, captions and chapters
-const PROTECTED = [/^\/simulators(\.html)?\/?$/i, /^\/simulators\//i, /^\/devbox(\/|$)/i, /^\/client-matching(\/|$)/i, /^\/ai-proficiency(\/|$)/i];   // (and 🧪 LSH Devbox, 🎙 Client Matching Essentials and 🤖 AI Proficiency Training with their slides)
+const PROTECTED = [/^\/simulators(\.html)?\/?$/i, /^\/simulators\//i, /^\/devbox(\/|$)/i, /^\/client-matching(\/|$)/i, /^\/tracks(\/|$)/i, /^\/ai-proficiency(\/|$)/i];   // (and 🧪 LSH Devbox, 🎙 Client Matching Essentials with its slides, 🌐 Website and 📣 Social Media Management, 🤖 AI Proficiency Training)
 // The public Blueprint page (blueprint.html) draws its top bar with the simulators' shared stylesheet. It holds styling only
 // (no data, no links to anything gated), so it is served to everyone; nothing else under /simulators/ is.
 const PUBLIC_IN_PROTECTED = [/^\/simulators\/sim\.css$/i];
