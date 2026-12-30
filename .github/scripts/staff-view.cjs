@@ -9,7 +9,8 @@
 //     no "Mark the rest Present"; nothing in the staff view writes (no POST, PUT, PATCH or DELETE leaves the page);
 //   - an admin's Master Control is unchanged (People & Access and Archive batch still there, no badge);
 //   - Trainee Monitoring and Attendance opened in a new tab by a staff member ask /api/me and stay; a staff view signed out after
-//     8 hours without activity, or no longer ticked Staff, goes back to the Staff sign-in, which says why (an admin to the Admin sign-in).
+//     8 hours without activity, or no longer ticked Staff, goes back to the Staff sign-in, which says why (an admin to the Admin sign-in,
+//     which says so too).
 // SHOTS=<dir> also saves the sign-in page and the staff view at 1366×768.
 // Usage: node .github/scripts/staff-view.cjs   (from the repository root; needs `npm i playwright`)
 const { chromium } = require('playwright');
@@ -37,7 +38,7 @@ const server = http.createServer((req, res) => {
     }
     if (u.pathname.startsWith('/api/') && req.method !== 'GET' && !['/api/heartbeat', '/api/logout'].includes(u.pathname)) writes.push(req.method + ' ' + u.pathname);
     if (u.pathname === '/api/me') return me ? send({ success: true, user: me }) : send({ success: false, code: 'NOT_AUTHENTICATED' }, 401);
-    if (refuse === 401 && ['/api/program-progress', '/api/attendance', '/api/heartbeat'].includes(u.pathname)) return send({ success: false, code: 'SESSION_EXPIRED', error: 'You were signed out of the staff view after 8 hours without activity. Sign in again to carry on.' }, 401);
+    if (refuse === 401 && ['/api/program-progress', '/api/attendance', '/api/heartbeat'].includes(u.pathname)) return send({ success: false, code: 'SESSION_EXPIRED', idle: true, error: 'You were signed out of the staff view after 8 hours without activity. Sign in again to carry on.' }, 401);
     if (refuse === 403 && ['/api/program-progress', '/api/attendance'].includes(u.pathname)) return send({ success: false, error: 'Admin access required.' }, 403);
     if (u.pathname === '/api/program-progress') return send(PROGRESS);
     if (u.pathname === '/api/attendance') return send(ATTENDANCE);
@@ -168,7 +169,10 @@ const SHOTS = process.env.SHOTS || '';
     // an admin refused on Trainee Monitoring still goes to the Admin sign-in
     refuse = 401; ctx = await ctxAs(ADMIN); page = await open(ctx, '/progress.html');
     await page.waitForURL('**/admin-login.html**', { timeout: 8000 }).catch(() => {});
-    check(new URL(page.url()).pathname === '/admin-login.html', `an admin refused on Trainee Monitoring goes to the Admin sign-in (ended on ${new URL(page.url()).pathname})`);
+    await page.waitForFunction(() => document.readyState === 'complete' && /\S/.test((document.getElementById('auth-login-msg') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => {});
+    { const at = new URL(page.url());
+      check(at.pathname === '/admin-login.html' && at.searchParams.get('why') === 'idle' && at.searchParams.get('next') === '/progress.html', `an admin signed out after 8 idle hours on Trainee Monitoring goes to the Admin sign-in saying why (ended on ${at.pathname}${at.search})`);
+      check(/signed out after 8 hours without activity/.test(await page.textContent('#auth-login-msg').catch(() => '')) && !(await page.evaluate(() => sessionStorage.getItem('LSH_SESSION_V1'))), 'the Admin sign-in says the admin was signed out for being idle, and drops the old copy'); }
     await ctx.close(); refuse = 0;
 
     check(errors.length === 0, `no page errors: ${errors.join(' | ')}`);
