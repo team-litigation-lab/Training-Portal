@@ -1,6 +1,6 @@
 import { json, requireSession, buildFullName } from '../_utils.js';
 
-// GET /api/pending-registrations: the registrations waiting for a decision, for the ⏳ approval popup that
+// GET /api/pending-registrations: the registrations waiting for a decision, for the ⏳ approval button that
 // every trainer page of the Portal shows (portal.js, pollLive; not the public landing page, which trainees
 // see). Trainers only. Any trainer decides any registration, a trainee's or an Admin / Trainer's
 // (api/update-status.js), so every trainer is shown them all.
