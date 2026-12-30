@@ -55,3 +55,4 @@
 @media (max-width: 620px) { .mk-face { margin-bottom: 34px; } }
 /* no captions: the panel sits in one row across the full width, so faces aren't cropped */
 @media (min-width: 1100px) { .mk-call.wide .mk-tiles { --rows: 1 !important; --tall: min(560px, calc(100vw / var(--n) * .5625)); grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
+.mk-pass { margin: 8px 0 0; font-size: 18px; font-weight: 800; color: #9a3412; } .mk-pass.yes { color: #166534; }
