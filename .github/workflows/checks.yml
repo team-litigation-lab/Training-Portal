@@ -139,6 +139,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/devbox-sites.cjs
+      - name: LSH Devbox, lookup sites (twenty-five tasks with wrong answers refused; every page fits a phone; five scores saved)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/devbox-lookups.cjs
       - name: LSH Devbox, Nexus Recovery (five tasks and every request on a Medicare case; one score saved)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
