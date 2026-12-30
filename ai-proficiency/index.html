@@ -17,11 +17,6 @@
      (functions/_middleware.js PROTECTED). A knowledge check's answer shows on "Show answer" or a click on the slide.
      Nothing is saved on the server: the last slide seen is kept in this browser. #12 opens slide 12. -->
 <style>
-    .cm-secs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .cm-secs button { font: inherit; font-weight: 700; font-size: 13px; padding: 7px 13px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: var(--navy); cursor: pointer; }
-    .cm-secs button:hover { border-color: var(--navy); }
-    .cm-secs button[aria-current="true"] { background: var(--navy); border-color: var(--navy); color: #f5c451; }
-    .cm-secs button:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
     .cm-stage { background: #262626; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 18px rgba(15,33,72,.18); }
     .cm-stage img { display: block; width: 100%; height: auto; max-height: max(260px, calc(100vh - 150px)); aspect-ratio: 16 / 9; object-fit: contain; }   /* (a whole slide always fits the window) */
     .cm-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--navy-deep); }
@@ -45,7 +40,6 @@
 </div>
 <div class="sim-wrap">
     <section class="sim-hero"><div class="eyebrow">AI Proficiency Training</div><h1>🤖 AI Proficiency and Mastery</h1><p>Ten modules, from first prompts to safe, tested workflows, with practices, knowledge checks and a capstone.</p></section>
-    <nav class="cm-secs" id="cm-secs" aria-label="Sections"></nav>
     <div class="cm-stage" id="cm-stage">
         <div class="cm-bar">
             <button type="button" class="sim-btn ghost" id="cm-prev">← Previous</button>
@@ -70,14 +64,13 @@
         else nav.innerHTML = '<a class="pn-pill" href="/programs.html">← LSH Academy Index</a>';
     } catch (e) { /* the page works without the bar */ }
 
-    const { sections, slides } = window.LSH_AI_PROFICIENCY, N = slides.length, KEY = 'LSH_AI_SLIDE';
+    const { slides } = window.LSH_AI_PROFICIENCY, N = slides.length, KEY = 'LSH_AI_SLIDE';
     const $ = (id) => document.getElementById(id);
     const src = (n, ans) => `/ai-proficiency/slides/${String(n).padStart(3, '0')}${ans ? '-answer' : ''}.webp`;
     const valid = (v) => { const n = parseInt(v, 10); return n >= 1 && n <= N ? n : 0; };
     let saved = 0; try { saved = valid(localStorage.getItem(KEY)); } catch (e) { /* start at 1 */ }
     let at = valid(location.hash.slice(1)) || saved || 1;
 
-    $('cm-secs').innerHTML = sections.map(([n, name]) => `<button type="button" data-go="${n}">${name}</button>`).join('');
     function show(n) {
         at = Math.min(N, Math.max(1, n));
         const [title, paras, answer] = slides[at - 1];
@@ -88,8 +81,6 @@
         $('cm-prev').disabled = at === 1; $('cm-next').disabled = at === N;
         const box = $('cm-text'), h = document.createElement('h2'); h.textContent = title;
         box.replaceChildren(h, ...paras.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
-        const sec = sections.filter(([s]) => s <= at).pop()[0];
-        document.querySelectorAll('#cm-secs button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.go === sec)));
         history.replaceState(null, '', '#' + at);
         try { localStorage.setItem(KEY, at); } catch (e) { /* not saved */ }
         if (at < N) new Image().src = src(at + 1);
@@ -104,7 +95,6 @@
     $('cm-answer').onclick = reveal; $('cm-img').onclick = reveal;
     $('cm-prev').onclick = () => show(at - 1);
     $('cm-next').onclick = () => show(at + 1);
-    $('cm-secs').onclick = (ev) => { const b = ev.target.closest('[data-go]'); if (b) show(+b.dataset.go); };
     $('cm-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('cm-stage').requestFullscreen();
     document.addEventListener('fullscreenchange', () => { $('cm-full').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
     document.addEventListener('keydown', (ev) => {

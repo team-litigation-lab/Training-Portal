@@ -1,9 +1,8 @@
-/* AI Proficiency and Mastery: the text of each slide in slides/NNN.webp, in order ([title, [paragraphs], answer]), and where each
-   section starts. Taken from the "AI Proficiency and Mastery Training" deck. A knowledge check has an answer, and a second picture that
+/* AI Proficiency and Mastery: the text of each slide in slides/NNN.webp, in order ([title, [paragraphs], answer]).
+   Taken from the "AI Proficiency and Mastery Training" deck. A knowledge check has an answer, and a second picture that
    shows it (slides/NNN-answer.webp). The deck's speaker notes (timings, scoring, practice answer keys) are trainers' only: this
    repository is public, so they are not here. To change a slide, replace its picture and its text here. */
 window.LSH_AI_PROFICIENCY = {
-  sections: [[1, "Introduction"], [5, "1 · Foundational Literacy"], [12, "2 · Prompting That Works"], [22, "3 · Gemini, Claude And ChatGPT"], [32, "4 · AI In Legal Support Work"], [41, "5 · Trust Nothing You Have Not Checked"], [49, "6 · Scaling Output"], [57, "7 · Architecting AI Systems"], [65, "8 · Agents And Skills"], [74, "9 · Setting Up Skills And Automation"], [83, "10 · Responsible AI And Rollout"], [90, "Final Check"], [96, "Capstone"]],
   slides: [
     ["AI Proficiency And Mastery", ["Prompt", "Role: intake coordinator Task: list the missing facts Context: fictional call note Format: table, 5 rows", "Ten modules, from first prompts to safe, tested workflows", "From foundational literacy to agentic workflow orchestration"]],
     ["What Controlled Studies Found", ["25%", "faster on tasks that suited AI, with quality more than 40% higher than the control group", "Harvard/BCG study, 758 consultants, 2023", "40%", "less time on professional writing tasks, with quality 18% higher", "Noy and Zhang, Science, 2023", "19 points", "less likely to be correct when the task did not suit AI", "Same Harvard/BCG study", "The skill is not only using AI. It is knowing which tasks to keep away from it."]],
