@@ -53,7 +53,7 @@ const one=(k,d,v,l,full)=>menu(v?face(v)+(full?esc(nm(v)):''):`<i class="wno">${
 // A panel whose saved answer is checked against the practice tasks
 const dlg=(h,l,f,...r)=>H.dlg(h,l,v=>{const o=f(v);if(Array.isArray(o))check();return o},...r);
 const W={H,Z,C,DROP,dlg,at,date,one,b,menu,opt,dm,ago,when,say,X,jobs,files,fileBtn,ok,typed,clear,move,month,bars,face,nm,PPL,ATT,ME,st:{},use:k=>{SYS=k},ment:PPL.map(n=>'@'+nm(n))};
-const T=Object.assign({},...(window.CMS_WORK||[]).map(f=>f(H,W)));
-for(const k in T){const v=T[k].view;T[k].view=p=>{SYS=k;return `<div class="wk">${v(p)}</div>`}}
-return {key:'work',title:'Work management and team tools',icon:'🗂️',lead:'Boards, pages and task lists that offices everywhere use to run their work.',sys:T};
+// (the phone systems, phone-tools.js, are a group of their own and join through W.join: the same redraw, drafts and task checks serve them)
+const T={};W.sys=()=>SYS;W.join=l=>{for(const k in l){const v=l[k].view;l[k].view=p=>{SYS=k;return `<div class="wk">${v(p)}</div>`}}Object.assign(T,l);return l};H.WK=W;
+return {key:'work',title:'Work management and team tools',icon:'🗂️',lead:'Boards, pages and task lists that offices everywhere use to run their work.',sys:W.join(Object.assign({},...(window.CMS_WORK||[]).map(f=>f(H,W))))};
 });
