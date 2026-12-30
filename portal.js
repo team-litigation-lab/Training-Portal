@@ -962,21 +962,21 @@ async function pollLive() {
 
 
 /* =====================================================================
-   ⏳ NEW REGISTRATION POPUP — trainers approve from any page
+   ⏳ NEW REGISTRATIONS — trainers approve from any page
    ---------------------------------------------------------------------
-   While a trainer (any Admin account, the Master Account included) is signed in, every registration waiting
-   for approval opens a popup on every Portal page: LSH Academy Index, Master Control, attendance,
-   progress, the simulators and the rest. Never on the public landing page (index.html, which trainees see;
-   it doesn't load this file, and the path is checked too) and never in 👁 Trainee view (a trainer may be
-   presenting it). Each registration has ✓ Approve and ✕ Decline (POST /api/update-status, the same as
-   Master Control → Registrations); "Open Registrations →" goes to that tab with the popup still showing.
-   It can't be closed: no ✕, Esc and clicking outside do nothing, and it stays until every registration in
-   it is decided. A registration decided elsewhere (Master Control, another trainer) leaves it; someone who
-   registers meanwhile is added. The list rides on /api/live (?pending=1), so it costs no extra request.
-   An Admin / Trainer registration is the Master Account's to decide, so only the Master Account sees those.
+   While a trainer (any Admin account, the Master Account included) is signed in and a registration waits for approval, a
+   floating ⏳ button shows, bottom left, on every Portal page: LSH Academy Index, Master Control, attendance, progress, the
+   simulators and the rest. Never on the public landing page (index.html, which trainees see; it doesn't load this file, and
+   the path is checked too) and never in 👁 Trainee view (a trainer may be presenting it). It opens the list: each registration has
+   ✓ Approve and ✕ Decline (POST /api/update-status, the same as Master Control → Registrations); "Open Registrations →" goes
+   to that tab. Once a trainer has looked and closed the list, the button fades out for that trainer (kept in this browser under
+   their username); the other trainers still have theirs. Someone who registers later brings it back. What still waits stays
+   counted on System Management and listed in Master Control → Registrations. A registration decided elsewhere leaves the list.
+   The list rides on /api/live (?pending=1), so it costs no extra request.
    ===================================================================== */
 const ApprovalPopup = (() => {
-    const ID = 'lshApprovalPopup';
+    const ID = 'lshApprovalPopup', BTN = 'lshApprovalButton';
+    let waiting = [];   // the registrations /api/live last gave
     const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const onLanding = () => /^\/(index(\.html)?)?$/.test(location.pathname);
     const traineeView = () => { try { return sessionStorage.getItem('LSH_VIEW_AS') === 'trainee'; } catch (e) { return false; } };
@@ -987,7 +987,37 @@ const ApprovalPopup = (() => {
         const me = typeof getSession === 'function' ? getSession() : null;
         return !!(me && me.userType === 'Admin') && !onLanding() && !traineeView();
     }
-    function close() { const el = document.getElementById(ID); if (el) el.remove(); }
+    function close() { const el = document.getElementById(ID); if (el) el.remove(); hideButton(true); }
+
+    // What this trainer has already looked at, by their username
+    const seenKey = () => { const me = (typeof getSession === 'function' && getSession()) || {}; return 'LSH_REGS_SEEN:' + String(me.username || '').toLowerCase(); };
+    const seen = () => { try { const s = JSON.parse(localStorage.getItem(seenKey()) || '[]'); return new Set(Array.isArray(s) ? s : []); } catch (e) { return new Set(); } };
+    // (only ids still waiting are kept, so the list never grows)
+    function markSeen() { try { localStorage.setItem(seenKey(), JSON.stringify(waiting.map(u => String(u.id)))); } catch (e) { /* it shows again on the next page */ } }
+
+    function hideButton(now) {
+        const b = document.getElementById(BTN); if (!b) return;
+        if (now) { b.remove(); return; }
+        if (b.classList.contains('gone')) return;
+        b.classList.add('gone'); setTimeout(() => { if (b.classList.contains('gone')) b.remove(); }, 700);
+    }
+    function showButton(n) {
+        styles();
+        let b = document.getElementById(BTN);
+        if (!b) {
+            b = document.createElement('button'); b.type = 'button'; b.id = BTN; b.setAttribute('aria-haspopup', 'dialog');
+            b.addEventListener('click', open); document.body.appendChild(b);
+        }
+        b.classList.remove('gone');
+        const label = `⏳ ${n} new registration${n === 1 ? '' : 's'}`;
+        if (b.textContent !== label) b.textContent = label;
+    }
+    function open() {
+        if (document.getElementById(ID) || !waiting.length) return;
+        const el = build(); fill(el); el.querySelector('.lap-x').focus();
+    }
+    // Closed by the trainer: they have seen these, so the button fades out for them
+    function done() { const el = document.getElementById(ID); if (el) el.remove(); markSeen(); hideButton(); }
 
     function styles() {
         if (document.getElementById(ID + '-css')) return;
@@ -996,6 +1026,14 @@ const ApprovalPopup = (() => {
         // Above the page and its dialogs (900–2000); below the alert, pause and lock screens (2600–3000), which
         // must stay on top, and the toasts (5000), so an approval's confirmation shows over it.
         st.textContent = `
+#${BTN}{position:fixed;left:18px;bottom:84px;z-index:2300;margin:0;padding:12px 20px;border:2px solid #fff;border-radius:999px;background:#c2410c;color:#fff;font-family:inherit;font-size:17px;font-weight:800;line-height:1.25;box-shadow:0 12px 28px -8px rgba(8,18,38,.7);cursor:pointer;opacity:1;transition:opacity .6s ease,transform .15s ease;}
+#${BTN}:hover{background:#9a3412;transform:translateY(-1px);}
+#${BTN}:focus-visible{outline:3px solid #0f2148;outline-offset:3px;}
+#${BTN}.gone{opacity:0;pointer-events:none;}
+@media print{#${BTN}{display:none;}}
+@media (prefers-reduced-motion:reduce){#${BTN}{transition:none;}}
+#${ID} .lap-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+#${ID} .lap-x{background:#fff;color:#0f2148;border-color:#cbd5e1;padding:4px 10px;}
 #${ID}{position:fixed;inset:0;z-index:2400;background:rgba(15,33,72,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit;}
 #${ID} .lap-card{background:#fff;color:#0f2148;border-radius:16px;box-shadow:0 24px 60px -18px rgba(0,0,0,.55);width:100%;max-width:540px;max-height:min(84vh,680px);display:flex;flex-direction:column;padding:22px 22px 18px;}
 #${ID} h3{margin:0 0 6px;font-size:18px;font-weight:800;}
@@ -1031,46 +1069,59 @@ const ApprovalPopup = (() => {
         styles();
         const el = document.createElement('div');
         el.id = ID;
-        el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', ID + '-t');
+        el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', ID + '-t');
         el.innerHTML = `<div class="lap-card">
-  <h3 id="${ID}-t"></h3>
-  <p>They can't sign in until approved. Confirm each is a real trainee, then approve or decline: this stays open until every one is done.</p>
+  <div class="lap-top"><h3 id="${ID}-t"></h3><button type="button" class="lap-x" data-act="close" aria-label="Close">✕</button></div>
+  <p>They can't sign in until approved. Confirm each is a real trainee, then approve or decline. Any you leave stay in Master Control → Registrations.</p>
   <div class="lap-list"></div>
   <div class="lap-foot"><button type="button" class="lap-go" data-act="open">Open Registrations →</button></div>
 </div>`;
-        el.addEventListener('click', onClick);   // clicks outside the card do nothing
-        el.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); } });
+        el.addEventListener('click', e => { if (e.target === el) done(); else onClick(e); });
+        el.addEventListener('keydown', e => {
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(); return; }
+            if (e.key !== 'Tab') return;   // the keyboard stays in the list while it is open
+            const all = [...el.querySelectorAll('button:not(:disabled)')], at = all.indexOf(document.activeElement);
+            if (e.shiftKey ? at <= 0 : at === all.length - 1) { e.preventDefault(); all[e.shiftKey ? all.length - 1 : 0].focus(); }
+        });
         document.body.appendChild(el);
         return el;
     }
 
     function retitle(el) {
         const n = el.querySelectorAll('.lap-row').length;
-        if (!n) { close(); return; }
+        if (!n) { done(); return; }
         el.querySelector('#' + ID + '-t').textContent = title(n);
     }
 
-    // Show / update the popup so its rows are exactly `pending` (rows being saved are left alone).
-    function sync(pending) {
-        if (!wanted() || !pending.length) { if (!pending.length) close(); return; }
-        let el = document.getElementById(ID);
-        const fresh = !el;
-        if (fresh) el = build();
-        else if (el !== document.body.lastElementChild) document.body.appendChild(el);   // stay above anything opened since
+    // The open list's rows are exactly what waits (rows being saved are left alone).
+    function fill(el) {
         const list = el.querySelector('.lap-list');
-        const want = new Set(pending.map(u => String(u.id)));
+        const want = new Set(waiting.map(u => String(u.id)));
         list.querySelectorAll('.lap-row').forEach(r => { if (!want.has(r.dataset.id) && !r.dataset.saving) r.remove(); });
         const have = new Set([...list.querySelectorAll('.lap-row')].map(r => r.dataset.id));
-        pending.filter(u => !have.has(String(u.id))).forEach(u => list.insertAdjacentHTML('beforeend', row(u)));
+        waiting.filter(u => !have.has(String(u.id))).forEach(u => list.insertAdjacentHTML('beforeend', row(u)));
         retitle(el);
-        if (fresh) { const b = el.querySelector('.lap-ok'); if (b) b.focus(); }
+    }
+    // Every poll: the open list is brought up to date; else the button shows while anything waits that this trainer hasn't looked at.
+    function sync(pending) {
+        if (!wanted()) { close(); return; }
+        waiting = pending;
+        const el = document.getElementById(ID);
+        if (el) {
+            if (el !== document.body.lastElementChild) document.body.appendChild(el);   // stay above anything opened since
+            fill(el);
+        }
+        const s = seen(), fresh = pending.filter(u => !s.has(String(u.id))).length;
+        if (fresh) showButton(fresh); else hideButton();
     }
 
     async function onClick(e) {
         const b = e.target.closest('button[data-act]'); if (!b) return;
         const act = b.dataset.act;
+        if (act === 'close') { done(); return; }
         if (act === 'open') {
-            // Master Control → Registrations (core.html's hash deep link); the popup stays over it.
+            done();
+            // Master Control → Registrations (core.html's hash deep link)
             if (location.pathname === '/core.html' && typeof openAdminDashboard === 'function' && typeof showAdminDashTab === 'function') {
                 try { openAdminDashboard(); showAdminDashTab('registrations'); } catch (err) { /* the tab is still one click away */ }
             } else location.href = '/core.html#registrations';
@@ -1095,8 +1146,9 @@ const ApprovalPopup = (() => {
             toast(err.message || 'Could not save that — try again.', 'error');
             return;
         }
-        r.remove();
+        r.remove(); waiting = waiting.filter(u => String(u.id) !== r.dataset.id);
         const el = document.getElementById(ID); if (el) retitle(el);
+        const x = document.querySelector('#' + ID + ' .lap-x'); if (x) x.focus();   // (the button pressed is gone: Esc and Tab still work)
         // Master Control's Registrations list, when this page shows it.
         if (document.getElementById('registrations-list') && typeof loadUsersData === 'function') { try { loadUsersData(); } catch (err) {} }
     }

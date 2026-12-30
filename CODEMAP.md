@@ -301,7 +301,7 @@ Login/session plumbing, user management, site lock/pause/alert, logs and monitor
 | `functions/_ft-block.js` | 266 | Program Access → Revoke / Suspend puts the trainee on that program's block list (<prefix>access:blocked) in the course KV; every program of _programs.js (PROGRAM_PREFIX). |
 | `functions/_purge.js` | 303 | Revoke: the person's whole record collected and filed first, then taken out of the Portal and every program's KV (keyOfTrainee). |
 | `functions/api/auth-config.js` | 8 | GET /api/auth-config: the Google step's client ID and allowed domain (public). |
-| `functions/api/pending-registrations.js` | 30 | GET /api/pending-registrations: registrations waiting for a decision, for the trainers' ⏳ popup. |
+| `functions/api/pending-registrations.js` | 30 | GET /api/pending-registrations: registrations waiting for a decision, for the trainers' ⏳ button. |
 | `functions/api/refresh-signal.js` | 11 | GET /api/refresh-signal: when an admin last pressed "Refresh everyone's Portal and programs"; public, read by lsh-refresh.js on every program site. |
 
 ## API: simulators, progress and AI
@@ -422,7 +422,8 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/google-only.mjs` | 169 | Only @legalsupporthelp.com Google accounts sign in once GOOGLE_CLIENT_ID is set. |
 | `.github/scripts/grade-counts.mjs` | 46 | Completion and the leaderboard count only activities a trainee can see. |
 | `.github/scripts/heartbeat-name.mjs` | 52 | POST /api/heartbeat takes the name from the account, so Online now and Trainee Monitoring show each person by their account's name. |
-| `.github/scripts/pending-registrations.mjs` | 79 | The new-registration popup's list: trainers only. |
+| `.github/scripts/pending-registrations.mjs` | 79 | The new-registrations button's list: trainers only. |
+| `.github/scripts/registration-button.cjs` | 36 | The trainers' ⏳ button in a browser: opens the list, fades out per trainer, comes back for someone new. |
 | `.github/scripts/ping-cursor.mjs` | 48 | A page that opens doesn't replay old pings: the first /api/pings (or /api/live?pings=1) answer is the latest pings. |
 | `.github/scripts/program-access.mjs` | 87 | Program Access: Suspend / Restore one program, and Clear a request from a deleted account. |
 | `.github/scripts/program-lists.mjs` | 72 | Every per-program list follows functions/_programs.js: the uptime check, Program Progress and Attendance (server lists and page tabs), topics_seed.sql names. |

@@ -56,7 +56,7 @@ jobs:
         run: node --no-warnings .github/scripts/ft-block.mjs
       - name: Admin registrations (a trainer sets an admin account up; any trainer or the master account approves and edits it)
         run: node --no-warnings .github/scripts/admin-approval.mjs
-      - name: New-registration popup's list (trainers only, every pending registration; on /api/live only when asked)
+      - name: New-registrations button's list (trainers only, every pending registration; on /api/live only when asked)
         run: node --no-warnings .github/scripts/pending-registrations.mjs
       - name: Revoking an account files their records to their batch folder first, then leaves nothing of their work (any trainer revokes another trainer, never themselves or the master account)
         run: node --no-warnings .github/scripts/revoke-purge.mjs
@@ -285,6 +285,10 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node .github/scripts/daily-digest-float.cjs
+      - name: Trainers' new-registrations button (shows instead of a popup, fades out once that trainer has looked, back for someone new)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node .github/scripts/registration-button.cjs
       - name: Trainees' calendars on Trainee Evaluations (the table with View & score, search, each trainee's submission and a button into its review)
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
