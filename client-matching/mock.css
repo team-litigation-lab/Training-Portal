@@ -20,7 +20,7 @@
 .mk-face { width: clamp(56px, 9vw, 104px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: clamp(20px, 3vw, 36px); font-weight: 800; color: #fff; }
 .mk-tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .mk-tile video.me { transform: scaleX(-1); object-position: center; }
-.mk-tile video.talk { opacity: 0; transition: opacity .25s; } .mk-tile.on video.talk { opacity: 1; }
+.mk-tile video.talk { opacity: 0; transition: opacity .12s; } .mk-tile.talking video.talk { opacity: 1; }
 .mk-hear { margin: 0; font-size: 16px; line-height: 1.5; color: #1e293b; }
 .mk-name { position: absolute; left: 8px; bottom: 8px; right: 8px; font-size: 14px; line-height: 1.35; }
 .mk-name span { background: rgba(8,18,38,.86); padding: 3px 8px; border-radius: 6px; display: inline-block; max-width: 100%; }
@@ -53,6 +53,21 @@
 @media (min-width: 621px) { .mk-tile { aspect-ratio: auto; height: clamp(130px, calc((100vh - 500px) / var(--rows, 2)), var(--tall, 330px)); } .mk-log { height: calc(100vh - 230px); min-height: 380px; } }
 @media (min-width: 621px) and (max-width: 980px) { .mk-log { height: auto; min-height: 0; } }
 @media (max-width: 620px) { .mk-face { margin-bottom: 34px; } }
-/* no captions: the panel sits in one row across the full width, so faces aren't cropped */
-@media (min-width: 1100px) { .mk-call.wide .mk-tiles { --rows: 1 !important; --tall: min(560px, calc(100vw / var(--n) * .5625)); grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
+/* the call fills the window, edge to edge: the interviewers side by side, the VA's own picture in the corner */
+.mk-firm { display: none; }
+.mk-tile video:not(.me) { object-position: var(--x, 50%) 12%; }
+@media (min-width: 621px) {
+    body.mk-oncall .sim-hero, body.mk-oncall footer, body.mk-oncall .site-footer { display: none; }
+    body.mk-oncall .sim-wrap { max-width: none; width: 100%; padding: 6px 10px 10px; margin: 0; }
+    body.mk-oncall .cm-tabs { margin-bottom: 8px; }
+    body.mk-oncall .mk-tiles { position: relative; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+    body.mk-oncall .mk-tile { height: max(240px, calc(100vh - 268px)); }
+    body.mk-oncall .mk-tile[data-id="me"] { position: absolute; right: 12px; bottom: 12px; width: clamp(130px, 13vw, 250px); height: auto; aspect-ratio: 16 / 10; border: 2px solid #fff; border-radius: 12px; z-index: 2; }
+    body.mk-oncall .mk-tile[data-id="me"] .mk-face { width: 34%; font-size: clamp(16px, 2vw, 28px); }
+    body.mk-oncall .mk-tile[data-id="me"] .mk-name { font-size: 12px; left: 5px; bottom: 5px; }
+    body.mk-oncall .mk-log { height: calc(100vh - 150px); }
+    body.mk-oncall .mk-answer { padding-left: 46px; padding-right: 46px; }   /* (clear of the seasonal corner decorations) */
+    .mk-firm { display: inline; font-weight: 800; color: var(--navy-deep); }
+}
+@media (min-width: 621px) and (max-width: 980px) { body.mk-oncall .mk-log { height: auto; } body.mk-oncall .mk-tile { height: max(220px, 46vh); } }
 .mk-pass { margin: 8px 0 0; font-size: 18px; font-weight: 800; color: #9a3412; } .mk-pass.yes { color: #166534; }

@@ -1,27 +1,29 @@
 /* 🎙 Mock Interview: a practice client interview with one client or a panel of three, played by the AI through the Portal's own
-   gateway (Sim.ai → /api/sim-ai, counted as "portal"). It is a voice call: the interviewers speak with the browser's voices, then the
-   microphone opens by itself (the browser's speech recognition) and a pause of PAUSE ms sends the answer. Where the browser can't
+   gateway (Sim.ai → /api/sim-ai, counted as "portal"). It is a voice call: the interviewers speak with natural voices
+   (/api/interview-voice; the browser's own when that can't answer), then the
+   microphone opens by itself (the browser's speech recognition) and a pause sends the answer (3 to 4 seconds: `wait`). Where the browser can't
    listen, or the VA chooses to, answers are typed. Each interviewer is two muted loops, people/<id>-listen.mp4 and -talk.mp4 (AI-made
-   people; the talking loop shows while the voice plays, and isn't lip-synced); a person without
+   people; seen from the side, since the talking loop isn't lip-synced: it
+   shows only while there is sound, so the mouth rests at every pause); a person without
    clips: true shows initials. At the end the AI scores the answers against what the
    "Preparing for a Client" slides teach, and PHRASES below catches the deck's "don't say" list without the AI.
    Only the score and its summary are saved (Sim.saveResult, never into a course's scorecard); the transcript stays on the page.
    Every firm and person here is invented. */
 (function () {
     const D = window.LSH_CM_QUESTIONS, $ = (id) => document.getElementById(id), esc = Sim.esc;
-    const TYPED_MAX = 2000, PAUSE = 4000, PASS = 70;   // (PASS: of 100 points, shown as 3.5 out of 5)
+    const TYPED_MAX = 2000, PASS = 70;   // (PASS: of 100 points, shown as 3.5 out of 5)
 
     // ---- who interviews -------------------------------------------------------------------------------------------------
     const FIRMS = [['Hollowbrook Law Group', 'Ohio'], ['Marlin & Oakes, PLLC', 'Texas'], ['Westmere Legal', 'Arizona'], ['Tamsin Reed Law', 'Georgia'], ['Calder Point Attorneys', 'Colorado']];
     const PRACTICE = { immigration: 'immigration', 'family-law': 'family law', estate: 'estate planning and probate', 'business-realestate': 'business and real estate law', 'mass-tort': 'mass torts', litigation: 'civil litigation' };
     const PEOPLE = {
-        warm: { id: 'karen', clips: true, name: 'Karen Whitlow', title: 'Office Manager', voice: 'f', color: '#0f766e', style: 'friendly and conversational. Puts people at ease, gives a little background about the team, asks follow-ups about how the person works day to day, teamwork and reliability.' },
-        busy: { id: 'daniel', clips: true, name: 'Daniel Ferris', title: 'Managing Attorney', voice: 'm', color: '#1d4ed8', style: 'busy and direct. Short sentences, little small talk. Cuts in politely when an answer rambles ("Let me stop you there. What would you do first?"). Wants specifics.' },
-        tough: { id: 'victor', clips: true, name: 'Victor Hale', title: 'Senior Partner', voice: 'm', color: '#7c2d12', style: 'skeptical but professional, never rude. A previous assistant did not work out. Challenges vague claims and asks for a real example. Once, later in the interview, asks an earlier question again in different words to see whether the answer is consistent. Once, asks what pay the candidate expects, to see how they handle it.' },
-        peer: { id: 'marisol', clips: true, name: 'Marisol Vance', title: 'Senior Paralegal', voice: 'f', color: '#7e22ce', style: 'practical and detail-minded; would work with this person every day. Gives realistic scenarios from the daily work and asks exactly how the candidate would handle them.' }
+        warm: { id: 'karen', clips: true, pos: 60, wait: 4000, rate: 1, name: 'Karen Whitlow', title: 'Office Manager', voice: 'f', color: '#0f766e', style: 'civil but brisk and businesslike; not chatty. Asks follow-ups about how the person works day to day, teamwork and reliability.' },
+        busy: { id: 'daniel', clips: true, pos: 22, wait: 3000, rate: 1.06, name: 'Daniel Ferris', title: 'Managing Attorney', voice: 'm', color: '#1d4ed8', style: 'busy and direct. Short sentences, little small talk. Cuts in politely when an answer rambles ("Let me stop you there. What would you do first?"). Wants specifics.' },
+        tough: { id: 'victor', clips: true, pos: 50, wait: 3000, rate: 1, name: 'Victor Hale', title: 'Senior Partner', voice: 'm', color: '#7c2d12', style: 'skeptical but professional, never rude. A previous assistant did not work out. Challenges vague claims and asks for a real example. Once, later in the interview, asks an earlier question again in different words to see whether the answer is consistent. Once, asks what pay the candidate expects, to see how they handle it.' },
+        peer: { id: 'marisol', clips: true, pos: 50, wait: 3500, rate: 1.03, name: 'Marisol Vance', title: 'Senior Paralegal', voice: 'f', color: '#7e22ce', style: 'practical and detail-minded; would work with this person every day. Gives realistic scenarios from the daily work and asks exactly how the candidate would handle them.' }
     };
     const FORMATS = {
-        warm: { name: 'One client: friendly office manager', note: 'A relaxed conversation. Good for a first try.', who: ['warm'] },
+        warm: { name: 'One client: friendly office manager', note: 'Businesslike and brisk, but the gentlest of the four.', who: ['warm'] },
         busy: { name: 'One client: busy managing attorney', note: 'Short, direct and quick to cut in.', who: ['busy'] },
         tough: { name: 'One client: skeptical senior partner', note: 'Pushes back and tests your answers.', who: ['tough'] },
         panel: { name: 'Panel: attorney, office manager and paralegal', note: 'Three people take turns and follow up on each other.', who: ['busy', 'warm', 'peer'] }
@@ -53,29 +55,59 @@
         const same = S.cast.filter(x => x.voice === p.voice).indexOf(p);
         return fits[same % (fits.length || 1)] || en[S.cast.indexOf(p) % (en.length || 1)] || null;
     }
+    // the natural voice: each line's MP3, asked for as soon as the line is known and kept for “Repeat the question”
+    let human = true, ctx = null, sound = null; const clips = new Map();
+    function voiceClip(l) {
+        const key = l.id + '|' + l.text;
+        if (!human) return Promise.resolve(null);
+        if (!clips.has(key)) clips.set(key, fetch('/api/interview-voice', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ who: l.id, text: l.text }), signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined })
+            .then(async r => { if (!r.ok || !/audio/.test(r.headers.get('Content-Type') || '')) throw new Error('no voice'); return URL.createObjectURL(await r.blob()); })
+            .catch(() => { human = false; clips.delete(key); return null; }));   // (the browser's voice for the rest of this interview)
+        return clips.get(key);
+    }
+    const mouth = (id, on) => { const t = document.querySelector(`.mk-tile[data-id="${id}"]`); if (t) t.classList.toggle('talking', on); };
+    // plays one clip; the talking picture shows only while there is sound → true when it played to the end
+    function playClip(url, p, mine) {
+        return new Promise((done) => {
+            const a = sound = new Audio(url); a.playbackRate = p.rate; let raf = 0, an = null, loud = 0;
+            const end = (ok) => { clearInterval(raf); mouth(p.id, false); if (sound === a) sound = null; done(ok); };
+            try { if (ctx && ctx.state === 'running') { an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaElementSource(a).connect(an); an.connect(ctx.destination); } } catch (e) { an = null; }
+            const buf = new Uint8Array(1024);
+            a.onplaying = () => { if (!an) return mouth(p.id, true); clearInterval(raf); raf = setInterval(() => { an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); if (m > 6) loud = Date.now(); mouth(p.id, Date.now() - loud < 140); }, 50); };
+            a.onended = () => end(true); a.onerror = () => end(false); a.onpause = () => { if (mine !== talk) end(true); };
+            a.play().catch(() => end(false));
+        });
+    }
     let talk = 0;   // (each new speech cancels the one before)
-    function hush() { talk++; S.talking = false; if (synth) synth.cancel(); speaking(null); }
-    function speaking(id) { document.querySelectorAll('.mk-tile').forEach(t => t.classList.toggle('on', !!id && t.dataset.id === id)); }
+    function hush() { talk++; S.talking = false; if (synth) synth.cancel(); if (sound) sound.pause(); speaking(null); }
+    function speaking(id) { document.querySelectorAll('.mk-tile').forEach(t => t.classList.toggle('on', !!id && t.dataset.id === id)); if (!id) document.querySelectorAll('.mk-tile.talking').forEach(t => t.classList.remove('talking')); }
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     async function say(lines) {
         hush(); const mine = talk; S.talking = true; buttons();
-        for (const l of lines) {
-            const p = S.cast.find(x => x.id === l.id);
+        lines.forEach(voiceClip);
+        for (const [i, l] of lines.entries()) {
+            const p = S.cast.find(x => x.id === l.id), url = await voiceClip(l);
+            if (mine !== talk) return;
+            if (i) await new Promise(r => setTimeout(r, 350));   // (a beat between two people)
+            if (mine !== talk) return;
             speaking(l.id);
+            if (url && await playClip(url, p, mine)) { if (mine !== talk) return; continue; }
+            if (mine !== talk) return;
+            mouth(l.id, true);
             if (synth) {
                 // sentence by sentence: some browsers stop a long utterance part-way
                 for (const part of l.text.match(/[^.!?]+[.!?]*["”’']*\s*/g) || [l.text]) {
                     if (mine !== talk) return;
                     await new Promise((done) => {
                         const u = new SpeechSynthesisUtterance(part), v = voiceFor(p);
-                        if (v) u.voice = v; u.lang = 'en-US'; u.pitch = p.voice === 'f' ? 1.1 : 0.9; u.rate = p.id === 'daniel' ? 1.08 : 1;
+                        if (v) u.voice = v; u.lang = 'en-US'; u.pitch = p.voice === 'f' ? 1 : 0.9; u.rate = p.rate;
                         const t = setTimeout(done, 2500 + part.length * 120);   // (a voice that never reports its end)
                         u.onend = u.onerror = () => { clearTimeout(t); done(); };
                         synth.speak(u);
                     });
                 }
             } else await new Promise(r => setTimeout(r, Math.min(1800, 500 + l.text.length * 8)));
-            if (mine !== talk) return;
+            if (mine !== talk) return; mouth(l.id, false);
         }
         speaking(null); S.talking = false; buttons();
         if (S.phase === 'call' && !S.busy && !S.ended && !S.typing) startMic();   // (their turn is over: the VA's begins)
@@ -94,7 +126,7 @@
             let live = '';
             for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) kept += e.results[i][0].transcript.trim() + ' '; else live += e.results[i][0].transcript; }
             $('mk-text').value = (kept + live).slice(0, TYPED_MAX); heard(); buttons();
-            clearTimeout(quiet); quiet = setTimeout(() => { if (want && mine === rec) send(); }, PAUSE);
+            clearTimeout(quiet); quiet = setTimeout(() => { if (want && mine === rec) send(); }, Math.min(...S.cast.map(p => p.wait)));
         };
         rec.onerror = (e) => {
             if (mine !== rec || e.error === 'no-speech' || e.error === 'aborted') return;
@@ -135,7 +167,7 @@
             <div><label class="mk-field">Role you’re interviewing for<select name="role">${D.roles.map(r => `<option value="${r.id}" ${r.id === role ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
             <label class="mk-field" style="display:block;margin-top:18px">Length<select name="length">${Object.entries(LENGTHS).map(([k, n]) => `<option value="${k}" ${+k === (S.length || 8) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
             <label class="mk-opt" style="margin-top:18px"><input type="checkbox" name="captions" ${S.captions ? 'checked' : ''}><span><b>Show captions</b>See the conversation as text while you talk. A real interview won’t have them.</span></label>
-            <p class="mk-note" style="margin-top:14px"><b>How it works:</b> this is a voice call, so use a headset. The interviewer speaks, then your microphone opens by itself. Pause for 4 seconds, or press “Done answering”, and they reply.</p></div>
+            <p class="mk-note" style="margin-top:14px"><b>How it works:</b> this is a voice call, so use a headset. The interviewer speaks, then your microphone opens by itself. Pause for a few seconds, or press “Done answering”, and they reply.</p></div>
         </div>
         <div class="mk-go"><button class="sim-btn orange" type="submit">Join the interview</button><p class="mk-note">${Rec ? 'When you use the microphone, your browser may send the audio to its maker (Google, for Chrome) to turn it into text.' : 'This browser can’t turn speech into text, so you’ll hear the questions and type your answers. Use Chrome or Edge on a computer to speak.'} The interviewers are invented people, made with AI. Your answers go to the Portal’s AI. Your score and its summary are saved with your simulator results, where trainers can see them; the conversation isn’t.</p></div></form>`;
         $('mk-form').onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target); start(f.get('role'), f.get('format'), +f.get('length'), !!f.get('captions')); };
@@ -150,13 +182,15 @@
         const nOwn = Math.min(r.qs.length, Math.ceil((length - 2) * 0.6)), nCommon = length - 2 - nOwn;
         const plan = shuffle(shuffle(r.qs).slice(0, nOwn).concat(shuffle(D.common.slice(1, -1)).slice(0, nCommon))).map(q => q[0]);
         Object.assign(S, { phase: 'call', role, format, length, captions: captions || !synth, typing: !Rec, r, firm, cast: FORMATS[format].who.map(k => PEOPLE[k]), plan, log: [], answers: 0, ended: false, busy: false, micMs: 0, talkMs: 0, spoken: 0, retry: false, saved: false, run: (S.run || 0) + 1, at: Date.now(), review: null });
-        banner('🎥 ' + firm[0], `${r.name} interview, ${firm[1]}`);
+        human = true; clips.forEach(c => c.then(u => u && URL.revokeObjectURL(u))); clips.clear();
+        try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { ctx = null; }   // (pressing Join allows the sound)
+        document.body.classList.add('mk-oncall'); banner('🎥 ' + firm[0], `${r.name} interview, ${firm[1]}`);
         const me = (Sim.session().fullName || 'You').split(' ')[0];
         const ini = (n) => n.split(' ').map(x => x[0]).join('').slice(0, 2);
         $('mk').innerHTML = `<div class="mk-call ${S.captions ? '' : 'wide'}"><div>
-            <div class="mk-tiles" style="--rows:${S.cast.length > 1 ? 2 : 1};--n:${S.cast.length + 1}">${S.cast.map(p => `<div class="mk-tile" data-id="${p.id}"><div class="mk-face" style="background:${p.color}">${ini(p.name)}</div>${(p.clips ? ['listen', 'talk'] : []).map(k => `<video class="${k}" src="/client-matching/people/${p.id}-${k}.mp4" muted loop playsinline ${still ? '' : 'autoplay'} preload="auto" aria-hidden="true"></video>`).join('')}<div class="mk-name"><span>${p.name}, ${p.title}</span></div></div>`).join('')}
+            <div class="mk-tiles" style="--n:${S.cast.length}">${S.cast.map(p => `<div class="mk-tile" data-id="${p.id}" style="--x:${p.pos}%"><div class="mk-face" style="background:${p.color}">${ini(p.name)}</div>${(p.clips ? ['listen', 'talk'] : []).map(k => `<video class="${k}" src="/client-matching/people/${p.id}-${k}.mp4?v=2" muted loop playsinline ${still ? '' : 'autoplay'} preload="auto" aria-hidden="true"></video>`).join('')}<div class="mk-name"><span>${p.name}, ${p.title}</span></div></div>`).join('')}
                 <div class="mk-tile" data-id="me"><div class="mk-face" style="background:#475569">${esc(ini(me))}</div><video id="mk-video" class="me" autoplay muted playsinline hidden></video><div class="mk-name"><span>${esc(me)} (you)</span></div></div></div>
-            <div class="mk-status"><span id="mk-status" role="status"></span><span id="mk-clock"></span></div>
+            <div class="mk-status"><span class="mk-firm">${esc(firm[0])} · ${esc(r.name)} interview</span><span id="mk-status" role="status"></span><span id="mk-clock"></span></div>
             <div class="sim-card mk-answer"><p class="mk-hear" hidden>You: <span id="mk-heard"></span></p>
                 <div id="mk-type"><label class="mk-field" for="mk-text" style="margin:0">Your answer</label><textarea id="mk-text" maxlength="${TYPED_MAX}" style="margin-top:6px"></textarea></div>
                 <div class="mk-btns"><button type="button" class="sim-btn ghost" id="mk-mic" ${Rec ? '' : 'hidden'}></button><button type="button" class="sim-btn orange" id="mk-send"></button><button type="button" class="sim-btn ghost" id="mk-again">Repeat the question</button><button type="button" class="sim-btn ghost" id="mk-cam"></button><button type="button" class="sim-btn ghost" id="mk-mode" ${Rec ? '' : 'hidden'}></button><button type="button" class="sim-btn ghost end" id="mk-end">End interview</button></div>
@@ -192,8 +226,8 @@
     }
     function system() {
         const left = S.length - S.answers, panel = S.cast.length > 1, area = PRACTICE[S.role] || 'personal injury';
-        const stage = S.answers === 0 && S.log.length < 2 ? `Open now: greet the candidate, say who you are${panel ? ' (each person introduces themselves in one short line)' : ''}, say one line about the firm, then ask them to introduce themselves.`
-            : left > 1 ? `They have given ${S.answers} answers. About ${left - 1} more questions remain before the closing question. React briefly to what they actually said, then ask ONE question: either a natural follow-up on that answer or the next topic.`
+        const stage = S.answers === 0 && S.log.length < 2 ? `Open now: greet the candidate, say who you are${panel ? ' (each person introduces themselves in one short line)' : ''}, say one line about the firm, then ask them to introduce themselves. Keep the whole opening under 50 words.`
+            : left > 1 ? `They have given ${S.answers} answers. About ${left - 1} more questions remain before the closing question. Answer to what they actually said, then ask ONE question: either a natural follow-up on that answer or the next topic.`
             : left === 1 ? 'React briefly, then ask the closing question now: do they have any questions for you?'
             : S.answers < S.length + 3 ? 'If they just asked you a question, answer it briefly and realistically (invent plausible details about the firm) and ask if there is anything else. If they have no more questions, or are saying goodbye, thank them, say the LSH team will be in touch, and put [END] on the last line.'
             : 'Answer anything they asked in one line, thank them, say the LSH team will be in touch, and put [END] on the last line.';
@@ -209,7 +243,10 @@ ${S.plan.map(q => '- ' + q).join('\n')}
 
 HOW TO SPEAK:
 - Like a real person on a call: natural spoken English, contractions, 1 to 3 short sentences${panel ? ' per person' : ''}. No lists, no markdown, no stage directions.
-- Ask one question at a time. Don't answer it for them and don't praise every answer. If an answer is vague, off-topic or very short, say so naturally or ask for an example.
+- Pace: somewhat intimidating. Clipped, direct, in control. Get straight to the point: no small talk, no reassurance, no "great" or "thanks for sharing". Often go to the next question with no reaction at all, or with one flat word ("Okay." "Noted.").
+- Press. If an answer is vague, short or off-topic, say so plainly ("That doesn't answer my question." "Be specific." "Why?") and make them answer it. Quick, pointed follow-ups on what they claimed. Demanding, never rude, mocking or insulting, and never a threat.
+- Write for the ear: contractions, uneven sentence lengths, a natural "So," or "Look," now and then, and punctuation where a person would pause.
+- Ask one question at a time, in as few words as a person would use. Don't answer it for them.
 - If they ask you to repeat or clarify, do that and don't move on.
 - If they describe or do something a VA must not do (legal advice, sharing client details, false experience), react as this client really would.
 - Their words may come from speech-to-text: overlook odd spelling and missing punctuation.
@@ -269,7 +306,7 @@ NOW: ${stage}`;
     // ---- feedback -------------------------------------------------------------------------------------------------------
     const PARTS = [['direct', 'Direct, clear answers'], ['role', 'Knowledge of the role'], ['professional', 'Professional communication'], ['positive', 'Honest, positive framing'], ['closing', 'Introduction and closing']];
     function finish() {
-        hush(); stopMic(); stopCam(); S.phase = 'review'; S.run++;
+        hush(); stopMic(); stopCam(); S.phase = 'review'; S.run++; document.body.classList.remove('mk-oncall');
         window.scrollTo(0, 0); Sim.label('Mock Interview · Feedback'); banner('📝 Your interview feedback', `${S.r.name}, ${FORMATS[S.format].name}`);
         if (S.answers < 3) {
             $('mk').innerHTML = `<div class="sim-card mk-card"><h2>Too short to score</h2><p>Answer at least three questions to get feedback. Nothing was saved.</p>${again()}</div>`; wire(); return;

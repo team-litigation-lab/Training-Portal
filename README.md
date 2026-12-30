@@ -402,6 +402,7 @@ left in the dashboard does nothing and can be removed.
 | 🔒 `GEMINI_API_KEY`, `GEMINI_API_KEY1`, `GEMINI_API_KEY2`, … | The Gemini key pool; each request starts on the next key. | (none) |
 | `GEMINI_MODEL` | Tried first for the AI review of a submission, before the built-in Flash list. | (the built-in list) |
 | 🔒 `AI_RELAY_SECRET`, `AI_RELAY_URL` | The US relay for Gemini (regions Gemini refuses). | off; the EA/PA Worker's `/api/ai-relay` |
+| `VOICE_DAILY_CHARS` (with the Workers AI binding `AI`) | How many characters the Mock Interview's natural voices may speak in a day, everyone together; past it the page uses the browser's voice. | 3500 (about Cloudflare's free daily allowance) |
 | `AI_PREFER` | `gemini`: the Portal's own keys before the relay. | relay first |
 | `AI_DAILY_CALLS` / `AI_DAILY_TOKENS` | The whole platform's AI budget per day. | 4000 / 3,000,000 |
 | `AI_MINUTE_CALLS` | AI calls per minute, platform-wide. | 60 |
