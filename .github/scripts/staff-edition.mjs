@@ -46,6 +46,10 @@ ck(await edit('sam', { userId: 4, isStaff: true }) !== 200 && Number(staffCol() 
 ck(await edit('tina', { userId: 4, isStaff: true }) !== 200 && Number(staffCol() || 0) !== 1, 'a trainee can tick Staff on someone else');
 ck(await edit('boss', { userId: 4, isStaff: true }) === 200 && Number(staffCol()) === 1, 'an admin cannot tick Staff (users.is_staff not saved)');
 ck(Number(staffCol('tina') || 0) === 0, 'ticking one account ticked another');
+// (an admin account can't be ticked Staff, as Edit shows it: the server says so plainly and saves nothing; unticking is always fine)
+{ const r = await upd.onRequestPost({ request: req('/api/update-user', 'boss', { userId: 3, isStaff: true }), env }); const d = await r.json();
+  ck(r.status === 400 && /admin account can't be ticked Staff/.test(d.error || '') && Number(staffCol('boss') || 0) === 0, `an admin account can be ticked Staff: ${r.status} ${JSON.stringify(d)}`);
+  ck(await edit('boss', { userId: 3, isStaff: false }) === 200, 'unticking Staff on an admin account (nothing to change) is refused'); }
 const ul = await (await usersApi.onRequestGet({ request: req('/api/users', 'boss'), env, waitUntil: () => {} })).json();
 ck(Array.isArray(ul) && ul.find(x => x.username === 'sam')?.isStaff === true && ul.find(x => x.username === 'tina')?.isStaff === false, 'the admin account list does not say who is Staff');
 ck((await (await usersApi.onRequestGet({ request: req('/api/users', 'sam'), env, waitUntil: () => {} }))).status !== 200, 'a trainee can read the account list');

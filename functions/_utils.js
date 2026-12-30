@@ -172,9 +172,17 @@ export const SESSION_MAX_SECONDS = 30 * 24 * 60 * 60;
 /**
  * How long this account may go unused and stay signed in. A trainee is never signed out for being idle (the same as the CMS
  * and the Case Management course): only the cookie's own lifetime applies (30 days, renewed while in use). Admins, who see
- * everyone's data, keep the 8-hour rule.
+ * everyone's data, keep the 8-hour rule, and so does a staff-view session (staffView: true), which reads it too.
  */
-export const idleLimitSeconds = (userType) => userType === 'Trainee' ? SESSION_MAX_SECONDS : SESSION_IDLE_SECONDS;
+export const idleLimitSeconds = (userType, staffView = false) => userType === 'Trainee' && staffView !== true ? SESSION_MAX_SECONDS : SESSION_IDLE_SECONDS;
+// 👁 A session signed in through the LSH Staff sign-in (staffView) reads the admins' watching panels, so it keeps the admins' 8-hour
+// rule (idleLimitSeconds' staffView): the whole session ends after 8 hours with no heartbeat, its trainee pages too. This is what it hears.
+export const STAFF_IDLE_MESSAGE = 'You were signed out of the staff view after 8 hours without activity. Sign in again to carry on.';
+// Is this staff-view session past the 8-hour rule? (false for every other session; used where a page or /api/me would otherwise
+// restart the heartbeat from the cookie alone: _middleware.js signedInPerson, api/me.js)
+export async function staffViewIdle(db, session) {
+    return !!session && session.staffView === true && !(await isSessionHeartbeatAlive(db, session.username, session.userType, true));
+}
 
 /**
  * 🔁 The same session in a fresh SESSION_MAX_SECONDS cookie, once its token is more than a day old ('' when it isn't): a
@@ -197,17 +205,17 @@ export async function renewedSessionCookie(env, session) {
 }
 
 /**
- * True when the user's heartbeats row was touched within idleLimitSeconds (8 hours of no activity ends an Admin's session,
- * never a trainee's). Log out, a new password and a site Lock delete the row, which ends the session.
+ * True when the user's heartbeats row was touched within idleLimitSeconds (8 hours of no activity ends an Admin's session and a
+ * staff-view one, never a trainee's). Log out, a new password and a site Lock delete the row, which ends the session.
  * Sessions without a recent heartbeat are expired even if the signed cookie
  * has not reached its Max-Age yet (tab/browser close, idle timeout, etc.).
  */
-export async function isSessionHeartbeatAlive(db, username, userType) {
+export async function isSessionHeartbeatAlive(db, username, userType, staffView = false) {
     const row = await db.prepare(
         `SELECT 1 AS ok FROM heartbeats
          WHERE username = ?
          AND datetime(last_seen) >= datetime('now', ?)`
-    ).bind(username, `-${idleLimitSeconds(userType)} seconds`).first();
+    ).bind(username, `-${idleLimitSeconds(userType, staffView)} seconds`).first();
     return !!row;
 }
 
@@ -292,9 +300,10 @@ export async function requireSession(request, env, { adminOnly = false, allowSta
     if (state.locked) {
         return { ok: false, response: json({ success: false, error: 'This page has been locked by an administrator.', code: 'SITE_LOCKED' }, 423) };
     }
-    const alive = await isSessionHeartbeatAlive(env.DB, payload.username, payload.userType);
+    // (👁 a staff-view session: the admins' 8-hour rule, STAFF_IDLE_MESSAGE)
+    const alive = await isSessionHeartbeatAlive(env.DB, payload.username, payload.userType, payload.staffView === true);
     if (!alive) {
-        return { ok: false, response: json({ success: false, error: 'Session expired.', code: 'SESSION_EXPIRED' }, 401) };
+        return { ok: false, response: json({ success: false, error: payload.staffView === true ? STAFF_IDLE_MESSAGE : 'Session expired.', code: 'SESSION_EXPIRED' }, 401) };
     }
     // The Master Account logs in normally (login.js) but has no users row by
     // design, so the revocation check below would 401 every one of its calls

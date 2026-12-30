@@ -237,7 +237,13 @@ function startHeartbeat() {
             const sessionDied = failure.status === 401 &&
                 (code === 'NOT_AUTHENTICATED' || code === 'SESSION_EXPIRED' || code === 'ACCESS_REVOKED');
             if (sessionDied) {
+                // 👁 a staff-view tab on one of its pages goes back to the Staff sign-in, which says why (PortalNav.signInAfter)
+                const staffBack = typeof PortalNav !== 'undefined' && PortalNav.staffSession && PortalNav.staffSession() && /^\/(core|progress|attendance)(\.html)?$/.test(location.pathname)
+                    ? PortalNav.signInAfter(failure.status, code) : '';
                 stopHeartbeat();
+                // (the tab's copy is left for the Staff sign-in to drop: the page's own refused reads, still in flight, must also see
+                // a staff tab and go there, not to the Admin sign-in)
+                if (staffBack) { window.location.replace(staffBack); return; }
                 clearSession();
                 applySessionUI();
                 const message = (failure.data && failure.data.error) || 'Your session has ended. Please log in again.';

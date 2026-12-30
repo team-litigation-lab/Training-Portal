@@ -3,7 +3,8 @@
 // box still takes typing and pasting. An Admin (a trainer, also in "view as trainee") and a signed-out visitor keep the page as it was.
 // Checks: the trainee's session restored from /api/me on Email Replies (a page opened in a new tab) and one already in the tab
 // (Simulators); the watermark names the trainee; copy / right-click / dragging lesson text refused (a course's draggable="true" drag still works), typing / paste / copy in the reply box
-// allowed; Log Out takes the watermark away; an Admin's page has no watermark and can copy; the Training Survey, answered
+// allowed; a trainee's print is blank, except through lshNoCopy.printOwn() (their own record), after which it is blank again;
+// Log Out takes the watermark away; an Admin's page has no watermark and can copy; the Training Survey, answered
 // without a name, never shows a trainee theirs.
 // Usage: node .github/scripts/no-copy.cjs   (from the repository root; needs `npm i playwright`)
 const { chromium } = require('playwright');
@@ -93,6 +94,23 @@ const refused = ([sel, type]) => {
     m = await page.evaluate(mark);
     check(!!m && m.text.includes('Tina Trainee'), 'a trainee signed in in the tab gets the watermark on Simulators');
     check(await page.evaluate(refused, ['h1, h2', 'copy']) === true, 'copying a heading on Simulators is refused');
+    // 🖨 lshNoCopy.printOwn() (a trainee's own record): this one print goes through, watermark and all, and the blanking comes back after
+    const shown = () => { const el = [...document.body.children].find(x => x.id !== 'lsh-no-copy-mark' && !/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(x.tagName)); return !!el && getComputedStyle(el).display !== 'none'; };
+    await page.emulateMedia({ media: 'print' });
+    check(await page.evaluate(shown) === false, 'a trainee\'s print of the page (Ctrl+P) is blank');
+    const own = await page.evaluate((shownSrc) => {
+        const shownNow = new Function('return (' + shownSrc + ')()');
+        const orig = window.print; let during = null;
+        window.print = () => { during = { cls: document.documentElement.classList.contains('lsh-print-own'), shown: shownNow(), mark: !!document.getElementById('lsh-no-copy-mark') }; };
+        window.lshNoCopy.printOwn();
+        const kept = document.documentElement.classList.contains('lsh-print-own');
+        window.dispatchEvent(new Event('afterprint'));
+        window.print = orig;
+        return { during, kept, after: document.documentElement.classList.contains('lsh-print-own'), blankAgain: !shownNow() };
+    }, shown.toString());
+    check(!!own.during && own.during.cls && own.during.shown && own.during.mark, `lshNoCopy.printOwn() prints the page with the watermark for a trainee: ${JSON.stringify(own.during)}`);
+    check(own.kept && !own.after && own.blankAgain, `after printOwn's print (afterprint) the print blanking is back: ${JSON.stringify(own)}`);
+    await page.emulateMedia({ media: 'screen' });
     await page.evaluate(() => { sessionStorage.removeItem('LSH_SESSION_V1'); localStorage.removeItem('LSH_SESSION_V1'); });   // what Log Out does
     check(!(await page.evaluate(mark)), 'Log Out takes the watermark away');
     check(await page.evaluate(refused, ['h1, h2', 'copy']) === false, 'after Log Out copying is allowed again');

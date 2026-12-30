@@ -1,4 +1,4 @@
-import { requireSession, getCookie, verifySessionToken, getSiteState, upsertSessionHeartbeat, sessionGoogleOk, renewedSessionCookie, sessionPasswordStillCurrent } from './_utils.js';
+import { requireSession, getCookie, verifySessionToken, getSiteState, upsertSessionHeartbeat, sessionGoogleOk, renewedSessionCookie, sessionPasswordStillCurrent, isStaffUser, staffViewIdle } from './_utils.js';
 import { ticketSession } from './api/ticket-login.js';
 
 // The Simulators are for signed-in LSH people only (the Knowledge Base is its own site, opened through /api/launch?tool=kb). A Portal session is checked BEFORE
@@ -46,8 +46,23 @@ async function signedInPerson(request, env) {
         // 🔑 signed in with a password the account no longer has: the sign-in page (_utils.js passwordStamp)
         if (!(await sessionPasswordStillCurrent(env, session))) return null;
     }
+    // 👁 a staff-view session idle past the admins' 8 hours has ended (requireSession): not brought back by opening a page
+    if (await staffViewIdle(env.DB, session)) return null;
     await upsertSessionHeartbeat(env.DB, { username: session.username, fullName: session.fullName || session.username, batchId: session.batchId, userType: session.userType });
     return session;
+}
+
+// Where an admin page sends someone it refused: a 👁 staff-view session on one of the staff view's pages goes back to the Staff
+// sign-in, which says why (?why=idle: 8 hours without activity; ?why=notstaff: no longer ticked Staff) and returns them here;
+// anyone else to the Admin sign-in.
+async function adminPageRefused(request, env, path, refusal) {
+    if (!STAFF_PAGES.some((re) => re.test(path))) return '/admin-login.html';
+    const session = await verifySessionToken(getCookie(request, 'lsh_session'), env.SESSION_SECRET).catch(() => null);
+    if (!session || session.staffView !== true || session.userType !== 'Trainee') return '/admin-login.html';
+    const code = await refusal.clone().json().then((d) => d && d.code).catch(() => '');
+    const why = code === 'SESSION_EXPIRED' ? 'idle' : refusal.status === 403 ? 'notstaff' : '';
+    const back = new URL(request.url);
+    return '/staff-login.html?' + (why ? 'why=' + why + '&' : '') + 'next=' + encodeURIComponent(back.pathname + back.search);
 }
 
 // The path and query of `next` when it is an address on this site, else ''.
@@ -99,14 +114,15 @@ async function gate(context) {
             // A trainee who wants to sign in as an admin must see the admin sign-in, so only an admin is sent on from it.
             const person = await signedInPerson(request, env);
             const adminDoor = /^\/admin-login(\.html)?\/?$/i.test(path);
-            // 👁 the Staff sign-in: only a staff-view session is sent on (to the staff view); anyone else can sign in on it
+            // 👁 the Staff sign-in: only a staff-view session of an account still ticked Staff is sent on (to the staff view); anyone
+            // else can sign in on it (an unticked one too: sent on, core.html would refuse it and bounce it to the Admin sign-in)
             const staffDoor = /^\/staff-login(\.html)?\/?$/i.test(path);
             // back to the page that sent them here (a simulator a course opened), else LSH Academy Index
             // (only a path on this site: the browser drops tabs and line breaks from an address, so '/<TAB>/evil' would be
             // '//evil', another site; the address is resolved here as the browser will and must stay on this origin)
             const nxt = new URL(request.url).searchParams.get('next') || '';
             const to = sameSitePath(nxt, request.url) || (staffDoor ? '/core.html' : '/programs.html');
-            if (person && (staffDoor ? person.staffView === true : (!adminDoor || person.userType === 'Admin'))) return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store' } });
+            if (person && (staffDoor ? person.staffView === true && await isStaffUser(env.DB, person.username) : (!adminDoor || person.userType === 'Admin'))) return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'no-store' } });
         } catch (e) { /* any trouble: show the page as usual */ }
     }
     if (request.method === 'GET' && MEMBER_PAGES.some((re) => re.test(path))) {
@@ -124,7 +140,7 @@ async function gate(context) {
             if (/\.gs$/i.test(path)) out.headers.set('Content-Type', 'text/plain; charset=UTF-8');
             return out;
         }
-        return new Response(null, { status: 302, headers: { Location: '/admin-login.html', 'Cache-Control': 'no-store' } });
+        return new Response(null, { status: 302, headers: { Location: await adminPageRefused(request, env, path, admin.response), 'Cache-Control': 'no-store' } });
     }
     if (!PROTECTED.some((re) => re.test(path)) || PUBLIC_IN_PROTECTED.some((re) => re.test(path))) return next();
     // A course opened a simulator with a signed ticket (?ticket=, its js/lsh-tool-links.js): sign the trainee in from it (the same session

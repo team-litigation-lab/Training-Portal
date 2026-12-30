@@ -5,7 +5,9 @@
 // plain trainee session. The staff session reads the watching panels (program-progress, attendance, heartbeat and activity-logs
 // GETs; core.html, progress.html, attendance.html) and every admin write and every other admin read answers 403 (no account list,
 // no server logs, no referrals, no settings); unticking Staff ends it at once; a write is never opened by the flag (GET only);
-// an admin still does everything; a trainee (a Staff account signed in as a trainee too) still reads no admin endpoint.
+// an admin still does everything; a trainee (a Staff account signed in as a trainee too) still reads no admin endpoint; the staff view
+// is signed out after 8 hours without activity (the admins' rule; a beat, /api/me or opening a page doesn't bring it back, an open tab's
+// beat keeps it going), and a refused staff page goes to the Staff sign-in saying why (why=idle / why=notstaff).
 // Run: node --no-warnings .github/scripts/staff-login.mjs   (from the repository root)
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
@@ -170,6 +172,47 @@ for (const p of ['/referrals.html', '/system.html', '/attendance-sync.gs', '/sim
 let fd = await hit('/staff-login.html', staff.cookie); ck(!fd.passed && fd.loc === '/core.html', `a signed-in staff view is not sent from the Staff sign-in to the staff view: ${fd.loc}`);
 fd = await hit('/staff-login.html', tina.cookie); ck(fd.passed, 'a trainee who wants to sign in as staff is sent away from the Staff sign-in');
 fd = await hit('/staff-login.html', null); ck(fd.passed && fd.status === 200, 'a signed-out visitor does not see the Staff sign-in');
+// (unticked: its staff-view cookie is no longer sent on to the staff view, which would refuse it and bounce it to the Admin sign-in)
+sql.prepare(`UPDATE users SET is_staff = 0 WHERE username = 'stella'`).run();
+fd = await hit('/staff-login.html', staff.cookie); ck(fd.passed, `a staff-view session whose account was unticked is sent from the Staff sign-in to a page that refuses it: ${fd.loc}`);
+sql.prepare(`UPDATE users SET is_staff = 1 WHERE username = 'stella'`).run();
+
+// ---------- the staff view keeps the admins' 8-hour idle rule; a refused staff page goes back to the Staff sign-in, saying why ----------
+{
+    const idle = (who, ago) => sql.prepare(`INSERT OR REPLACE INTO heartbeats (username, full_name, batch_id, user_type, last_seen) VALUES (?, ?, 'B1', 'Trainee', datetime('now', ?))`).run(who, who, `-${ago} seconds`);
+    idle('stella', 7 * 3600);
+    ck(await call('program-progress', 'GET', '/api/program-progress?program=ft', staff.cookie) === 200, 'the staff view is signed out after 7 hours (under the 8-hour rule)');
+    idle('stella', 9 * 3600); idle('tina', 9 * 3600);
+    const r = await api['program-progress'].onRequestGet({ request: new Request('https://x/api/program-progress?program=ft', { headers: { ...ORIGIN, cookie: staff.cookie } }), env });
+    const d = await r.json().catch(() => ({}));
+    ck(r.status === 401 && d.code === 'SESSION_EXPIRED' && d.error === u.STAFF_IDLE_MESSAGE, `the staff view still reads after 9 hours without activity: ${r.status} ${JSON.stringify(d).slice(0, 160)}`);
+    ck((await (await api.me.onRequestGet({ request: new Request('https://x/api/me', { headers: { cookie: staff.cookie } }), env })).status) === 401, '/api/me brings an idle staff-view session back');
+    ck((await (await api.me.onRequestGet({ request: new Request('https://x/api/me', { headers: { cookie: tina.cookie } }), env })).status) === 200, 'a plain trainee idle 9 hours is signed out (a trainee never is)');
+    // a beat from a staff-view tab idle 9 hours can't bring it back (the cookie signed in more than 8 hours ago, as it would be)
+    const realNow = Date.now; Date.now = () => realNow() - 9 * 3600 * 1000;
+    const oldStaff = 'lsh_session=' + await u.createSessionToken({ ...staff.session, iat: undefined, exp: undefined }, env.SESSION_SECRET);
+    Date.now = realNow;
+    const beat = await api.heartbeat.onRequestPost({ request: new Request('https://x/api/heartbeat', { method: 'POST', headers: { 'Content-Type': 'application/json', cookie: oldStaff }, body: '{}' }), env });
+    ck(beat.status === 401, `a staff-view tab's beat after 9 idle hours brings the session back: ${beat.status}`);
+    // opening a page doesn't bring it back either: the staff page goes to the Staff sign-in with why=idle, which then shows its form
+    let h = await hit('/progress.html', staff.cookie);
+    ck(!h.passed && h.loc === '/staff-login.html?why=idle&next=%2Fprogress.html', `an idle staff view opening Trainee Monitoring is not sent to the Staff sign-in, saying why: ${h.loc}`);
+    h = await hit('/staff-login.html', staff.cookie); ck(h.passed, 'the Staff sign-in sends an idle staff view on instead of showing the form');
+    h = await hit('/programs.html', staff.cookie); ck(!h.passed, 'opening LSH Academy Index brings an idle staff-view session back');
+    ck(await call('heartbeat', 'GET', '/api/heartbeat', staff.cookie) === 401, 'opening a page brought an idle staff-view session back');
+    // in use: the beat keeps it going
+    idle('stella', 7 * 3600);
+    ck((await api.heartbeat.onRequestPost({ request: new Request('https://x/api/heartbeat', { method: 'POST', headers: { 'Content-Type': 'application/json', cookie: staff.cookie }, body: '{}' }), env })).status === 200
+        && await call('heartbeat', 'GET', '/api/heartbeat', staff.cookie) === 200, 'a staff-view tab in use is not kept signed in by its heartbeat');
+    // unticked: each staff page goes to the Staff sign-in with why=notstaff; a plain trainee still to the Admin sign-in
+    sql.prepare(`UPDATE users SET is_staff = 0 WHERE username = 'stella'`).run();
+    for (const p of ['/core.html', '/progress.html', '/attendance.html']) {
+        h = await hit(p, staff.cookie); ck(!h.passed && h.loc === '/staff-login.html?why=notstaff&next=' + encodeURIComponent(p), `an unticked staff view opening ${p} is not sent to the Staff sign-in, saying why: ${h.loc}`);
+    }
+    h = await hit('/referrals.html', staff.cookie); ck(h.loc === '/admin-login.html', `a staff view opening an admin-only page is not sent to the Admin sign-in: ${h.loc}`);
+    sql.prepare(`UPDATE users SET is_staff = 1 WHERE username = 'stella'`).run();
+    for (const who of ['stella', 'tina']) idle(who, 60);
+}
 
 // ---------- the page side: the option is on the sign-in pages, the staff view is read-only ----------
 const page = fs.readFileSync('staff-login.html', 'utf8');
