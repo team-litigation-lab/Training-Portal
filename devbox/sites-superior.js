@@ -44,7 +44,7 @@ const page=n=>{const c=CASES[n],sd=d=>d.replace(/\b0(\d)/g,'$1'),sec=(k,t,b)=>`<
 ${sec('fut','FUTURE HEARINGS',tb(c.h.map(h=>[`${h[0]} at ${h[1]} in ${h[2]}`,h[3]]),'fut'))}${sec('pty','PARTY INFORMATION',tb(c.p))}${sec('doc','DOCUMENTS FILED',tb(c.d.map(d=>[sd(d[0]),d[1],'Filed by '+d[2]])))}${sec('past','PROCEEDINGS HELD',tb(c.o.map(o=>[sd(o[0]),...o.slice(1)])))}${sec('roa','REGISTER OF ACTIONS',tb(roa))}`};
 A.scto=d=>{const e=document.getElementById('sc-'+d.k);e.scrollIntoView();e.focus({preventScroll:true})};
 A.scprint=()=>toast('On the real site this prints the case page. Printing is off in training');
-A.scnew=A.scclear=()=>{Object.assign(S(),{n:'',c:'',miss:''});save();if(/^#superior-c/.test(location.hash))go('superior');else render()};
+A.scnew=A.scclear=()=>{Object.assign(S(),{n:'',c:'',miss:''});save();if(/^#superior-c/.test(location.hash))go('superior');else{render();toast('The search form is clear')}};
 F.scgo=(_,v)=>{const s=S(),n=String(v.n||'').replace(/\s/g,'').toUpperCase(),c=CASES[n];if(!n)return toast('Enter a case number');if(!c||(v.c&&v.c!==c.c)){Object.assign(s,{n:'',c:'',miss:n});save();return render()}
  Object.assign(s,{n:'',c:'',miss:''});did('num',null,{n});save();go('superior','c',n)};
 K.CH.sclang=t=>{if(t.value!=='English'){t.value='English';toast('The real site changes the page to that language. This practice copy is in English')}};
