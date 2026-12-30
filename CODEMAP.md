@@ -144,7 +144,8 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/files.js` | 426 | The lab's mock case files, every document written out; window.CMS_FILES. |
 | `devbox/history.js` | 384 | Thirteen more matters with their documents, the history of the first eleven, older finished work for the clinic, Reach, Ticket, Intake and eFile, and how saved work gets it once; window.CMS_HISTORY. |
 | `devbox/injury-cases.js` | 97 | Eight more made-up injury cases, for the replicas of injury-only systems; window.CMS_PI. |
-| `devbox/lab.js` | 426 | The lab: state per username, shared blocks, seven of the eighteen replicas, practice checks and the score. |
+| `devbox/lab.js` | 432 | The lab: state per username, shared blocks, seven of the eighteen replicas, practice checks and the score. |
+| `devbox/start-art.js` | 38 | The drawings on the start page cards, one per group, in navy and gold. A new group needs one. |
 | `devbox/path.js` | 81 | The client paths: the engine (the bar, the start row, the pages, starting over) and the injury path, twelve steps with one invented client through Nexus Intake, Injury, Request and Recovery. |
 | `devbox/path-family.js` | 38 | The family law client path: twelve steps with a second invented client through Nexus Intake, Connect, Books and eFile. |
 | `devbox/path-mass.js` | 56 | The mass tort client path: twelve steps with an invented claimant through Nexus Qualify, Track, Retrieve and Fact, and her papers. |
