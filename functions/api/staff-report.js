@@ -1,5 +1,5 @@
 import { readList } from '../_ft-block.js';
-import { json, requireSession, buildFullName, STAFF_OPEN_TOPICS, isMaster } from '../_utils.js';
+import { json, requireSession, buildFullName, STAFF_OPEN_TOPICS, isMaster, sameSecret } from '../_utils.js';
 import { COURSE_PROGRAMS } from '../_programs.js';
 import { PROGRAMS, makeKv } from './program-progress.js';
 import { personKeyOf } from './call-results.js';
@@ -7,6 +7,8 @@ import { personKeyOf } from './call-results.js';
 // 🎓 The Staff CLE completion report (/staff-report.html, admins only): one row per staff member per staff course.
 //   GET                     → { courses: [{ id, label, days, unit, tracked }], generatedAt }
 //   GET ?courses=<id>,<id>  → { rows, notes }   (the page asks for a few courses at a time, so each request's KV reads fit its budget)
+// Or, for the Monday email (staff-report-email.gs, in one admin's Google account, which can't sign in): Authorization: Bearer
+// <STAFF_REPORT_KEY>, a Pages secret that opens this report and nothing else. Until it's set only a signed-in admin gets in.
 // It only reads: the staff records each course keeps in the course KV (<x>staff:trainee:<id>, progress:<id>), and who was given
 // each course (trainee_topic_access, and the 🧑‍💼 Staff tick for STAFF_OPEN_TOPICS), so someone who never opened a course is
 // listed as Not started.
@@ -86,9 +88,14 @@ async function people(env) {
 }
 
 export async function onRequestGet({ request, env }) {
-    const auth = await requireSession(request, env, { adminOnly: true });
-    if (!auth.ok) return auth.response;
-    const noStore = { 'Cache-Control': 'no-store' };
+    const noStore = { 'Cache-Control': 'no-store' }, bearer = /^Bearer\b(.*)$/.exec(request.headers.get('Authorization') || '');
+    if (bearer) {
+        if (!env.STAFF_REPORT_KEY) return json({ success: false, error: 'The report’s email isn’t set up: add the STAFF_REPORT_KEY secret to this Pages project and redeploy.' }, 404, noStore);
+        if (!sameSecret(bearer[1].trim(), env.STAFF_REPORT_KEY)) return json({ success: false, error: 'Wrong report key: STAFF_REPORT_KEY isn’t the one the script made.' }, 401, noStore);
+    } else {
+        const auth = await requireSession(request, env, { adminOnly: true });
+        if (!auth.ok) return auth.response;
+    }
     const all = staffCourses(), want = new URL(request.url).searchParams.get('courses');
     if (!want) return json({ success: true, courses: all.map(({ id, label, days, unit, tracked }) => ({ id, label, days, unit, tracked })), generatedAt: new Date().toISOString() }, 200, noStore);
     const ids = [...new Set(want.split(',').filter(Boolean))], scope = all.filter(c => ids.includes(c.id));

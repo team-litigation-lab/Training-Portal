@@ -30,11 +30,12 @@
     .sr-count { font-size: 13.5px; font-weight: 700; color: #334155; margin: 0 0 8px; }
     .sr-note { background: #fff7ed; border: 1px solid #fdba74; color: #7c2d12; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
     .sr-how { font-size: 13.5px; color: #334155; line-height: 1.55; margin: 14px 0 0; }
+    .sr-mail { margin-top: 14px; font-size: 14px; line-height: 1.6; color: #334155; } .sr-mail summary { cursor: pointer; font-weight: 700; color: var(--navy); } .sr-mail ol { margin: 6px 0 0; padding-left: 22px; } .sr-mail li { margin: 6px 0; }
     .sr-print { display: none; }
     @media (max-width: 760px) { .sr-acts { margin-left: 0; width: 100%; } .sr-filters label { flex: 1 1 140px; } .sr-filters select, .sr-filters input { width: 100%; } }
     @media print {
         @page { size: landscape; margin: 12mm; }
-        body.cr-page { background: #fff !important; } .sim-top, .sim-hero, .sr-filters, .pn-back, .cr-group .topic-group-head { display: none !important; }
+        body.cr-page { background: #fff !important; } .sim-top, .sim-hero, .sr-filters, .sr-mail, .pn-back, .cr-group .topic-group-head { display: none !important; }
         .sr-print { display: block; color: #000; margin-bottom: 10px; } .sr-print h1 { font-size: 20px; margin: 0 0 4px; }
         .sim-wrap, .sim-card { padding: 0 !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; background: #fff !important; } .sr-scroll { overflow: visible; }
         .sr-tile { border: 1px solid #94a3b8; padding: 6px 10px; } .sr-tile b { font-size: 18px; } .sr-table { font-size: 11.5px; } .sr-table tr { break-inside: avoid; } .sr-table thead { display: table-header-group; }
@@ -126,7 +127,16 @@ function render() {
             </div>
             <div id="srList"></div>
             <p class="sr-how"><b>Completed</b> means every day or lesson is finished and every Knowledge Check is passed, at the course's own pass mark (80, or 70 in Foundational, EA / PA, Case Management, PD Claims, Medsum &amp; Demand, Intellectual Property and Immigration Law). Lien Negotiator and Communication Mastery have no Knowledge Checks. Immigration Law keeps records from December 29, 2026: progress made before that shows once the person opens the course again from their Staff card, in the same browser.</p>
+            <details class="sr-mail"><summary>✉ Get this report by email every Monday</summary>
+                <p>A small script in your own Google account sends it, so it goes only to you.</p>
+                <ol>
+                    <li>At <a href="https://script.google.com/home" target="_blank" rel="noopener">script.google.com</a>, choose <b>New project</b>. Replace what's there with the email script (<button type="button" class="sim-btn ghost" id="sr-script">📋 Copy the email script</button>) and save.</li>
+                    <li>Pick <b>start</b> next to Run, then press <b>Run</b> and allow the permissions Google asks for. The log shows a key.</li>
+                    <li>In this portal's Cloudflare Pages project, open <b>Settings → Variables and Secrets</b> (Production), add that key as a secret named <code>STAFF_REPORT_KEY</code>, and redeploy.</li>
+                    <li>Run <b>start</b> again. The first report arrives in a minute, then every Monday morning. Run <b>stop</b> to end it.</li>
+                </ol></details>
         </div>`;
+    document.getElementById('sr-script').addEventListener('click', copyScript);
     ['q', 'course', 'status', 'from', 'to'].forEach(k => document.getElementById('sr-' + k).addEventListener('input', e => { SR.f[k] = e.target.value; draw(); }));
     document.getElementById('sr-csv').addEventListener('click', downloadCsv);
     draw();
@@ -141,6 +151,14 @@ function draw() {
         ${rows.map(r => `<tr><td><b>${esc(r.name)}</b>${r.batch ? `<small>${esc(r.batch)}</small>` : ''}${r.account === 'active' ? '' : '<small>No active Portal account</small>'}</td><td>${esc(courseName(r.course))}</td>
             <td><span class="sr-pill ${r.status}">${STATUS[r.status]}</span>${why(r) ? `<small>${esc(why(r))}</small>` : ''}</td><td class="n">${progress(r) || '—'}</td><td class="n">${r.average == null ? '—' : r.average + '%'}</td><td class="n">${shown(r.completedAt) || '—'}</td><td class="n">${shown(r.lastActive) || '—'}</td></tr>`).join('')}
         </tbody></table></div>` : `<p class="sr-count">${SR.rows.length ? 'Nobody matches these filters.' : 'No staff have a course yet. Give someone a staff course in Program Access, and they appear here.'}</p>`;
+}
+async function copyScript(e) {
+    const b = e.currentTarget;
+    try {   // (an ended session is sent to the sign-in: that page must never be copied as the script)
+        const text = await fetch('/staff-report-email.gs', { cache: 'no-store' }).then(r => { if (!r.ok || r.redirected) throw new Error(); return r.text(); });
+        if (/^\s*</.test(text) || !/function\s/.test(text)) throw new Error('not the script');
+        await navigator.clipboard.writeText(text); b.textContent = '✓ Copied';
+    } catch (err) { window.open('/staff-report-email.gs', '_blank', 'noopener'); }
 }
 function downloadCsv() {
     const cell = v => { const s = String(v == null ? '' : v); return `"${(/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`; };

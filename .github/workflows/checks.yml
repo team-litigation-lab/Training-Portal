@@ -32,7 +32,7 @@ jobs:
         run: node .github/scripts/batch.mjs
       - name: Registering (any password of 8+ characters, the registration waits for approval, the same password signs in)
         run: node --no-warnings .github/scripts/registration.mjs
-      - name: Choosing a password (a new trainer sets their first one; Forgot password resets with username + registered email; the account stays approved)
+      - name: Choosing a password (a new trainer sets their first one; Forgot password needs the one-time code emailed to the address on file; the account stays approved)
         run: node --no-warnings .github/scripts/set-password.mjs
       - name: A new password ends the account's other sessions (Forgot password, an admin's reset; the admin who changes their own keeps this browser)
         run: node --no-warnings .github/scripts/password-sessions.mjs
@@ -104,6 +104,8 @@ jobs:
         run: node --no-warnings .github/scripts/staff-edition.mjs
       - name: Staff CLE completion report (admins only; Completed means the same in every course; everyone given a course is listed; nothing written)
         run: node --no-warnings .github/scripts/staff-report.mjs
+      - name: The Staff CLE report's Monday email (to one person, never half a report)
+        run: node .github/scripts/staff-report-email.mjs
       - name: LSH Staff sign-in (only accounts ticked Staff; a read-only view of Grades, Trainee Monitoring, Attendance and who's online; every admin write refused)
         run: node --no-warnings .github/scripts/staff-login.mjs
       - name: Backup Drive (the CM course's structure, graded automatically and scored; built in the trainee's own Google Drive; tokens sealed; trainers read only)

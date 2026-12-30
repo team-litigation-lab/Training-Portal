@@ -259,6 +259,7 @@ Click a trainee for everything on record: the day-by-day grid, every day's train
 - **Not started** includes everyone given the course (Program Access, or the 🧑‍💼 Staff tick for Foundational) who has never opened it. Suspended access, closed accounts that never started, and admins aren't listed.
 - **Immigration Law** keeps staff records from December 29, 2026 (its `worker/staff.js`). Progress made before that is in the person's browser and shows once they open the course again from their Staff card there. Trainees' Immigration progress still stays in their browser.
 - A Knowledge Check retaken after passing moves the completion date to the retake in the courses that keep only the latest try's date.
+- **By email every Monday:** `staff-report-email.gs` runs in one admin's own Google account (Apps Script) and emails that account only: the totals, who finished in the last 7 days, who has a Knowledge Check still to pass, and every row as a CSV file. The steps are on the page (**✉ Get this report by email every Monday**). It reads the report with `STAFF_REPORT_KEY`; if a part can't be read, the email says so instead of sending half a report. Changing or removing the secret stops it. Test: `.github/scripts/staff-report-email.mjs`.
 - `functions/api/staff-report.js` only reads (course KV and D1). A new staff course appears once it is in `_programs.js` and `program-progress.js`; a course that marks a day done only on a passed check also goes in `DONE_IS_PASSED`. Tests: `.github/scripts/staff-report.mjs` and `.cjs`.
 
 ### Saving archived batches to Google Drive
@@ -412,10 +413,11 @@ left in the dashboard does nothing and can be removed.
 | `AI_REVIEW_RETRY_MS` | The pause between AI-review retries (the tests set it short). | built-in back-off |
 | `FT_URL` | Standard Foundational Training's Worker, for the calendaring scorecard copy (`/api/calsim-card-in`). | `https://foundational-training.legalsupporthelp.workers.dev` |
 | 🔒 `GDRIVE_SA_EMAIL`, 🔒 `GDRIVE_SA_KEY`, `GDRIVE_ARCHIVE_FOLDER` | Google Drive service account for archived batches and the Backup Drive. | off |
-| 🔒 `POSTMARK_SERVER_TOKEN`, `EMAIL_FROM` | Outgoing practice email (Email Replies). | off |
+| 🔒 `POSTMARK_SERVER_TOKEN`, `EMAIL_FROM` | Outgoing email: Forgot password's one-time code (these two are all it needs) and the practice email (Email Replies, which also needs the two below). `EMAIL_FROM` must be a sender verified in Postmark. | off: Forgot password asks people to go to their trainer; an admin sets a new password in Master Control |
 | 🔒 `EMAIL_INBOUND_SECRET`, `EMAIL_INBOUND_ADDRESS` | Incoming practice email. | off |
 | `EMAIL_DAILY_PER_ADDRESS` | Practice emails per address per day. | 5 |
 | 🔒 `ATTENDANCE_FEED_KEY` | The key the attendance Google Sheet's script sends. | (feed off) |
+| 🔒 `STAFF_REPORT_KEY` | The key the Staff CLE report's Monday email script makes and sends (reads that report only). | (email off) |
 | `SIM_RATE_LIMIT` | Simulator requests per IP per 10 minutes. | 400 |
 | `REFERRAL_RATE_LIMIT` | Referrals per IP per hour. | 5 |
 

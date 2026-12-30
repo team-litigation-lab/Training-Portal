@@ -25,6 +25,8 @@ const server = http.createServer((q, s) => { const url = new URL(q.url, 'http://
     const text = await p.innerText('.sr-table'); ck(/8 of 8 lessons/.test(text) && /Knowledge Check to pass: Day 2/.test(text) && /Kept in their browser only/.test(text) && /Given access/.test(text), 'a row does not explain itself');
     ck(!(await p.evaluate(() => window.HACKED)), 'a name was run as code');
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/report.png' });
+    await p.context().grantPermissions(['clipboard-read', 'clipboard-write']); await p.click('.sr-mail summary'); await p.click('#sr-script'); await p.waitForSelector('text=✓ Copied');
+    ck((await p.evaluate(() => navigator.clipboard.readText())) === fs.readFileSync('staff-report-email.gs', 'utf8'), 'the email script is not copied whole'); if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/mail.png', fullPage: true });
     await p.selectOption('#sr-status', 'completed'); ck(await rows() === 2 && (await tiles()).startsWith('1,2,0'), 'status filter');
     await p.fill('#sr-from', '2026-12-01'); await p.fill('#sr-to', '2026-12-10'); ck(await rows() === 1, 'completed-between filter (the last day counts)');
     await p.emulateMedia({ media: 'print' }); ck(await p.isVisible('.sr-print') && /Completed from/.test(await p.innerText('#srPrint')) && !(await p.isVisible('.sr-filters')) && !(await p.isVisible('.sim-top')), 'the printed report should say what it covers and drop the controls'); if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/print.png' }); await p.emulateMedia({ media: 'screen' });
