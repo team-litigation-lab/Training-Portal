@@ -89,7 +89,7 @@ const icon=e=>e.res==='Missed'||e.res==='Sent to voicemail'?['vin','vmiss']:e.di
 const rowC=(e,k,on)=>`<a class="vrw ${e.res==='Missed'?'miss':''}" href="#${k}-calls-${e.id}" ${on?'aria-current="page"':''}>${face(e.n)}<span><b>${esc(e.n)}</b><small>${ic(icon(e)[0])}${esc(resOf(e))}</small></span><time>${esc(when(e))}</time></a>`;
 const FIL={all:['All',()=>1],miss:['Missed',e=>e.res==='Missed'],rec:['Recorded',e=>e.rec]};
 Z.voFil=d=>{X().f=d.v;ok()};
-const callList=(x,k,id,o={})=>{const f=x.f||'all',l=x.log.filter(FIL[f][1]);return `<div class="vfl">${Object.entries(FIL).map(([v,[n]])=>b(n,'voFil',`data-v="${v}" aria-pressed="${f===v}"`)).join('')}</div>${l.map(e=>rowC(e,k,e.id===id)).join('')||'<p class="empty">No calls here.</p>'}`};
+const callList=(x,k,id,o={})=>{const f=x.f||'all',l=x.log.filter(FIL[f][1]);return `<div class="vflt">${Object.entries(FIL).map(([v,[n]])=>b(n,'voFil',`data-v="${v}" aria-pressed="${f===v}"`)).join('')}</div>${l.map(e=>rowC(e,k,e.id===id)).join('')||'<p class="empty">No calls here.</p>'}`};
 const acts=(x,p,o={})=>`<nav class="vac">${b(`<i>${ic('phone')}</i>Call`,'voDial',`data-ph="${esc(p.ph)}"`)}${o.text===0?'':b(`<i>${ic('chat')}</i>Text`,'voText',`data-ph="${esc(p.ph)}" data-n="${esc(p.n)}"`)}${x.ct.some(c=>digits(c.ph)===digits(p.ph))?'':b(`<i>${ic('user')}</i>Add contact`,'voCt',`data-ph="${esc(p.ph)}"`)}${b(`<i>${ic('vblk')}</i>${x.blk.includes(digits(p.ph))?'Unblock':'Block'}`,'voBlk',`data-ph="${esc(p.ph)}" data-n="${esc(p.n)}"`)}${o.more||''}</nav>`;
 Z.voBlk=d=>{const x=X(),n=digits(d.ph),i=x.blk.indexOf(n);if(i<0)x.blk.push(n);else x.blk.splice(i,1);ok(i<0?`${pretty(n)} is blocked. It cannot ring here any more.`:`${pretty(n)} can call again.`)};
 C.voLog=(e,d)=>{const l=X().log.find(l=>l.id===d.i);l.note=e.value.trim();ok('Notes saved.')};
@@ -154,5 +154,5 @@ const P={CALLS,DIR,STAFF,TOOLS,X,T,go,free,uk,byKey,label,face,day,len,when,digi
 const all=Object.assign({},...(window.CMS_PHONE||[]).map(f=>f(H,W,P)));for(const k in all)W.st[k]=()=>X(k);
 // Keep the end of a talk in view, and a panel of the call (keypad, transfer, notes) when it opens
 let SUB='';H.AFTER.push(()=>{const s=document.querySelector('#lab .vcw .vsb'),n=s?X().call.sub:'';if(s&&(n!==SUB||n==='keys'))s.parentElement.scrollTop=s.offsetTop-s.parentElement.offsetTop;SUB=n;const e=document.querySelector('#lab .vcw .vtk');if(e){const n=e.children.length+e.textContent.length;if(H.VT!==n){H.VT=n;e.scrollTop=1e6}}});
-return {key:'phone',title:'Phone systems',icon:'☎️',lead:'The office phone systems law firms use to take calls, transfer them and never lose a message.',sys:W.join(all)};
+return {key:'phone',title:'VoIP phone systems',icon:'☎️',lead:'The office phone systems law firms use to take calls, transfer them and never lose a message.',sys:W.join(all)};
 });
