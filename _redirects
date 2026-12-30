@@ -28,6 +28,9 @@
 # Website Management and Social Media Management are their own sites now too.
 /tracks/website/* /api/launch?tool=websitetrack 302
 /tracks/social/* /api/launch?tool=socialtrack 302
+# So is AI Proficiency Training.
+/ai-proficiency /api/launch?tool=aitrack 302
+/ai-proficiency/* /api/launch?tool=aitrack 302
 
 # An old bookmark to the retired trainee sign-in page.
 /bridge.html /programs.html 302
