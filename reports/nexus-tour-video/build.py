@@ -1,7 +1,8 @@
 """Step 2 of 2: work/beats.json + work/shots/*.png -> tour/nexus-tour.mp4, .vtt, .webp and chapters.json.
    KOKORO=<folder with kokoro-v1.0.onnx and voices-v1.0.bin> FONT=<IBM Plex Sans Bold .ttf> python build.py
 Needs ffmpeg and: pip install kokoro-onnx soundfile opencv-python-headless pillow numpy
-The narration is a synthetic voice (Kokoro, Apache 2.0): nobody is recorded. music.py plays the music."""
+RECORDING=<a person's reading of the script> python build.py   uses that voice (KOKORO isn't needed) and times the picture to it by cues.json.
+Without it the narration is a synthetic voice (Kokoro, Apache 2.0). music.py plays the music."""
 import hashlib, json, os, re, subprocess
 from concurrent.futures import ProcessPoolExecutor
 import cv2, numpy as np, soundfile as sf
@@ -116,15 +117,27 @@ def mix(seconds):   # the voice at an even loudness, and the music, which steps 
     gain = 10 ** (np.interp(np.arange(n) / r, t, ALONE + (UNDER - ALONE) * talk) / 20)
     out = voice + bed * gain; assert np.abs(out).max() < 1; sf.write(WORK + '/sound.wav', out.T, r)
 
-def main():
+def follow(recording):   # a person's own reading, played straight through: each screen changes as its line begins (cues.json: every line's start and end in it)
+    cues = json.load(open(HERE + '/cues.json')); assert len(cues) == len(beats), 'cues.json and scenes.js have different lines'
+    for b, (s, e) in zip(beats, cues): b['start'] = INTRO + s; b['voice'] = e - s
+    at = [0] + [round(max(a['start'] + a['voice'], b['start'] - (.15 if a['shot'] == b['shot'] else FADE)) * FPS) for a, b in zip(beats, beats[1:])]
+    at.append(round((beats[-1]['start'] + beats[-1]['voice'] + OUTRO) * FPS))
+    for b, a, z in zip(beats, at, at[1:]): b['at'] = a / FPS; b['frames'] = z - a; assert z - a > 20, b['say']
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', recording, '-af', f'adelay={int(INTRO * 1000)}:all=1', '-ar', '48000', '-ac', '1', WORK + '/voice.wav'], check=True)
+    return at[-1] / FPS
+
+def read_aloud():
     speak(); t = 0.
     for i, b in enumerate(beats):
         lead = INTRO if i == 0 else FADE if beats[i - 1]['shot'] != b['shot'] else .15; end = i + 1 == len(beats)
         b['frames'] = round((lead + b['voice'] + (OUTRO if end else CH_GAP if beats[i + 1].get('ch') else GAP)) * FPS); b['at'] = t; b['start'] = t + lead; t += b['frames'] / FPS
-    print(f'{len(beats)} beats, {t / 60:.1f} minutes', flush=True)
     rate = 24000; track = np.zeros(int(t * rate) + rate, np.float32)
     for b in beats: s, r = sf.read(b['wav'], dtype='float32'); assert r == rate; o = int(b['start'] * rate); track[o:o + len(s)] += s
-    sf.write(WORK + '/voice.wav', track[:int(t * rate)], rate); mix(t)
+    sf.write(WORK + '/voice.wav', track[:int(t * rate)], rate); return t
+
+def main():
+    t = follow(os.environ['RECORDING']) if os.environ.get('RECORDING') else read_aloud()
+    print(f'{len(beats)} beats, {t / 60:.1f} minutes', flush=True); mix(t)
     os.makedirs(WORK + '/seg', exist_ok=True); os.makedirs(OUT, exist_ok=True); cv2.setNumThreads(1)
     with ProcessPoolExecutor(os.cpu_count()) as ex: segs = list(ex.map(segment, range(len(beats))))
     open(WORK + '/list.txt', 'w').write(''.join(f"file '{s}'\n" for s in segs)); mp4 = OUT + '/nexus-tour.mp4'

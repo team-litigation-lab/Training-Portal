@@ -22,15 +22,15 @@ module.exports = [
 { on: '.top-clock', label: 'Clock', say: 'Beside them is a clock. You can change its time zone.' },
 { on: '#idx-user', label: 'Top bar', say: 'These buttons are your Blueprint, My Evaluations, the Training Survey, and Logout. We will open each one later.' },
 { on: '.sim-banner-row', label: 'Your five tools', say: 'This row holds your five tools: Atlas, Elev8, CommX, CaseWorX, and Devbox. Point at one to read what it is for.' },
-{ on: '#idx-topics .tg-pi', label: 'Personal Injury Playbooks', say: 'Below are the training tracks, in three groups. First, Personal Injury Playbooks, with this tour and the Legal VA Foundational Track side by side.' },
+{ on: ['.idx-tour', '#idx-topics .tg-pi'], label: 'Personal Injury Playbooks', say: 'Below are the training tracks, in three groups. First, Personal Injury Playbooks, with this tour and the Legal VA Foundational Track side by side.' },
 { on: '#idx-topics .tg-cross', label: 'Cross-Practice Playbooks', say: 'Next, Cross-Practice Playbooks, for other areas of law such as family, immigration, and real estate.' },
 { on: '#idx-topics .tg-beyond', label: 'Beyond-Legal Skills Playbooks', say: 'Last, Beyond-Legal Skills Playbooks: executive assistance, communication, bookkeeping, and more.' },
 
 { ch: 'Track cards and access', on: '.topic-card:has-text("Legal VA Foundational")', label: 'Enter Program', say: 'Each card tells you where you stand. Approved means the program is open to you. Press Enter Program, and it opens in a new tab, already signed in.' },
 { on: '.topic-card:has-text("Health Subro")', label: 'Request Access', say: 'If a card says Request Access, press it once. Your request goes to an administrator.' },
-{ on: '.topic-card:has-text("Case Management Track")', label: 'Awaiting Admin Approval', say: 'The card then says Awaiting Admin Approval.' },
+{ on: '.topic-card:has-text("Case Management Track")', label: 'Awaiting Admin Approval', say: 'The card then says Awaiting Admin Approval. Keep the page open, and it changes to Enter Program once you are approved.' },
 { on: '.topic-card:has-text("Litigation Track")', label: 'Coming Soon', say: 'Coming Soon means the track is still being built.' },
-{ on: '.topic-card:has-text("Nexus Navigation Tour")', label: 'Nexus Navigation Tour', say: 'And this card brings you back to this tour at any time.' },
+{ on: '.idx-tour', label: 'Nexus Navigation Tour', say: 'And this card brings you back to this tour at any time.' },
 
 { ch: 'Inside a program', shot: 'ft', label: 'Program dashboard', say: 'Here is the Legal VA Foundational Track. Other programs may look a little different, but they work in a similar way.' },
 { on: '#ft-lessons', label: 'Lessons', say: 'Your lessons are the cards on the dashboard. A lock means your trainer has not opened that lesson for your batch yet.' },
@@ -73,11 +73,11 @@ module.exports = [
 { label: 'Front Desk Drill', say: 'It also has a scored Front Desk Drill, and your own practice cases. Your work is saved for your trainer.' },
 
 { ch: 'LSH Devbox', shot: 'devbox', label: 'LSH Devbox', say: 'LSH Devbox lets you try practice versions of the systems that client firms use. Choose a group to see what is inside.' },
-{ on: '.pathcard', label: 'Follow one client', say: 'You can also follow one client across four systems, step by step. Choose an injury client, or a family law client.' },
+{ shot: 'devpath', on: '.pathpage', label: 'Follow one client', say: 'You can also follow one client across four systems, step by step. Choose an injury client, or a family law client.' },
 { shot: 'devclaim', label: 'A practice prototype', say: 'Each one opens with mock case files, so you can explore without breaking anything.' },
 { on: '#dv-practice', label: 'Practice tasks', say: 'Practice tasks are checked for you, and this counter shows how many you have done.' },
 
-{ ch: 'Daily Digest', shot: 'prog', on: '.tool-card', label: 'Your Daily Digest', say: 'Back on the Index, press Your Daily Digest for one flash card a day.' },
+{ ch: 'Daily Digest', shot: 'prog', on: '#dd-float', label: 'Your Daily Digest', say: 'Back on the Index, press Your Daily Digest for one flash card a day.' },
 { shot: 'digest', on: '.dd-box', label: 'Today’s card', say: 'It takes about a minute. Everyone gets the same card, so talk about it with your batch.' },
 
 { ch: 'Blueprint, evaluations, and survey', shot: 'blue', label: 'Blueprint', say: 'Now, the top bar. Blueprint is a slide guide to the platform, for when you would rather read than watch.' },
@@ -90,5 +90,5 @@ module.exports = [
 { on: '#s2', label: 'First steps', say: 'Two: open the Legal VA Foundational Track, or request the program your trainer gave you.' },
 { on: '#s3', label: 'First steps', say: 'Three: look around Atlas, and try one simulator.' },
 { on: '#s4', label: 'Need help?', say: 'If something is not working, message your trainer with your name, your Batch ID, and a screenshot.' },
-{ shot: 'title', say: 'That is LSH Nexus.' },
+{ shot: 'title', say: 'That is LSH Nexus. Welcome aboard, and enjoy your training.' },
 ];

@@ -72,14 +72,14 @@ const SHOTS = {
     title: (p) => p.setContent(TITLE, { waitUntil: 'load' }), steps: (p) => p.setContent(STEPS, { waitUntil: 'load' }),
     index: go(() => '/index.html?stay=1'), reg: go(() => '/registration.html'), login: go(() => '/trainee-login.html'),
     prog: go(() => '/programs.html'),
-    cms: go(() => '/programs.html', (p) => p.hover('#cms-banner')), digest: go(() => '/programs.html', (p) => p.click('.dd-open')),
+    cms: go(() => '/programs.html', (p) => p.hover('#cms-banner')), digest: go(() => '/programs.html', (p) => p.click('#dd-float')),
     blue: go(() => '/blueprint.html', (p) => p.click('text=Open the blueprint')),
     evals: sims('my-evaluations.html'), report: sims('my-evaluations.html', (p) => p.click('[data-a="open"]')), survey: go(() => '/survey.html'),
     hub: go(() => '/simulators.html'), hub2: go(() => '/simulators.html', (p) => p.evaluate(() => scrollTo(0, 1e5))),
     gcal: sims('gcal.html?track=cm'), docket: sims('docket.html', (p) => p.evaluate(() => scrollTo(0, 260))), records: sims('records.html'), draft: sims('drafting.html'),
     email: sims('email.html', async (p) => { await p.click('text=Open this inbox'); await p.waitForTimeout(500); await p.evaluate(() => scrollTo(0, 420)); }),
     packet: sims('demand-packet.html'), medsum: sims('medsum-lab/'), immig: sims('immigration-tools/'), efile: sims('efiling.html'),
-    devbox: go(() => '/devbox/'), devclaim: go(() => '/devbox/#claim', (p) => tag(p, 'dv-practice', "document.querySelector('#lab .drill>summary')")),
+    devbox: go(() => '/devbox/'), devpath: go(() => '/devbox/#path'), devclaim: go(() => '/devbox/#claim', (p) => tag(p, 'dv-practice', "document.querySelector('#lab .drill>summary')")),
     ft: ft(async (p) => {
         
         // the lesson cards' own block, and the progress panel: the smallest box holding both of a pair of labels
