@@ -148,9 +148,15 @@ check(!/lsh_session=/.test(r.cookie), 'a signed-in admin keeps their own session
 r = await hit('/simulators/email.html', '', '?program=CM&inbox=1');
 check(r.status === 302 && r.loc === '/trainee-login.html?next=' + encodeURIComponent('/simulators/email.html?program=CM&inbox=1'), 'a signed-out simulator visit goes to the sign-in with the page to return to');
 // 🧪 LSH Devbox is for signed-in people too, its files included
-for (const p of ['/devbox', '/devbox/', '/devbox/files.js', '/client-matching/', '/client-matching/questions.html', '/client-matching/mock', '/client-matching/slides/01.webp']) {
+for (const p of ['/devbox', '/devbox/', '/devbox/files.js', '/client-matching/', '/client-matching/questions.html', '/client-matching/mock', '/client-matching/slides/01.webp', '/tracks/website/', '/tracks/social/', '/tracks/social/slides.js']) {
     r = await hit(p, ''); check(r.status === 302 && r.loc === '/trainee-login.html?next=' + encodeURIComponent(p), `${p} signed out goes to the sign-in`);
     r = await hit(p, ann); check(r.passed, `${p} opens for a signed-in trainee`);
+}
+// the tracks' trainer notes (practice answer keys) are the admins' only, in any spelling
+for (const p of ['/tracks/website/trainers/notes.js', '/tracks/social/trainers/notes.js', '/tracks/social/%74rainers/notes.js', '/tracks//social/trainers//notes.js']) {
+    r = await hit(p, ann); check(!r.passed && r.status === 302, `a trainee does not get ${p}`);
+    r = await hit(p, ''); check(!r.passed && r.status === 302, `nor does a signed-out visitor (${p})`);
+    r = await hit(p, boss); check(r.passed, `an admin gets ${p}`);
 }
 // the public Blueprint page's stylesheet is served signed out; nothing else under /simulators/ is
 r = await hit('/simulators/sim.css', ''); check(r.passed && r.status === 200, 'a signed-out visitor gets the Blueprint page\'s stylesheet (/simulators/sim.css)');
