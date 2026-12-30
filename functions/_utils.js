@@ -439,8 +439,7 @@ export function isLegacyPlaintext(stored) {
 
 /**
  * An account made with no password yet (the trainers' accounts) holds this marker in its password column, which
- * can't be NULL. Signing in with the username asks them to choose a password (api/login.js -> SET_PASSWORD,
- * api/set-password.js). Never compared as a password: login checks for it before verifyPassword.
+ * can't be NULL. Nothing signs it in: an admin gives it a password in Master Control → Edit (api/update-user.js).
  */
 export const SET_PASSWORD_MARK = 'set-password:';
 export function needsNewPassword(stored) {

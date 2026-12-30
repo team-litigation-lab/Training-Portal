@@ -1,8 +1,6 @@
-// Choosing a password without an administrator: a trainer account made with no password chooses its first one at
-// sign-in, and an approved account resets a forgotten one with a one-time code emailed to the address on file (never with the
-// username and email alone; off when email isn't set up). The account
-// stays Approved either way. Also: the no-password marker is never accepted as a password, the first-password step
-// can't replace a password that's already set, and the old imported "unclaimed:" accounts aren't offered it.
+// Passwords without an administrator: an approved account resets a forgotten one with a one-time code emailed to the address on
+// file (never with the username and email alone; off when email isn't set up), and stays Approved. An account with no password
+// yet can't be claimed with its username: the marker is never a password, and only an admin gives it one (Master Control).
 // Run: node .github/scripts/set-password.mjs   (from the repository root; Node 22.13+)
 import { DatabaseSync } from 'node:sqlite';
 
@@ -19,13 +17,16 @@ function d1(db) {
 }
 const login = await import(new URL('functions/api/login.js', ROOT).href);
 const setpw = await import(new URL('functions/api/set-password.js', ROOT).href);
-const { hashPassword, SET_PASSWORD_MARK } = await import(new URL('functions/_utils.js', ROOT).href);
+const editUser = await import(new URL('functions/api/update-user.js', ROOT).href);
+const u = await import(new URL('functions/_utils.js', ROOT).href), { hashPassword, SET_PASSWORD_MARK } = u;
 
 const sql = new DatabaseSync(':memory:');
 sql.exec(`CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, first_name TEXT, mi TEXT, last_name TEXT, suffix TEXT, email TEXT, user_type TEXT, batch_id TEXT, username TEXT UNIQUE, password TEXT NOT NULL, status TEXT, training_start_date TEXT, created_at TEXT DEFAULT (datetime('now')));
     CREATE TABLE heartbeats (username TEXT PRIMARY KEY, full_name TEXT, batch_id TEXT, user_type TEXT, current_case TEXT, last_seen TEXT);
-    CREATE TABLE activity_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_username TEXT, actor_batch TEXT, action TEXT, details TEXT, created_at TEXT DEFAULT (datetime('now')));`);
-const env = { DB: d1(sql), SESSION_SECRET: 'ci-secret', MASTER_ADMIN_PASSWORD: 'ci-master-pass', POSTMARK_SERVER_TOKEN: 'ci-token', EMAIL_FROM: 'portal@example.com' };
+    CREATE TABLE activity_log (id INTEGER PRIMARY KEY AUTOINCREMENT, actor_username TEXT, actor_batch TEXT, action TEXT, details TEXT, created_at TEXT DEFAULT (datetime('now')));
+    CREATE TABLE site_state (id INTEGER PRIMARY KEY, locked INTEGER, locked_by_batch TEXT, paused INTEGER, updated_at TEXT);
+    INSERT INTO site_state VALUES (1, 0, NULL, 0, NULL);`);
+const env = { DB: d1(sql), TRAINING_DB: d1(sql), SESSION_SECRET: 'ci-secret', MASTER_ADMIN_PASSWORD: 'ci-master-pass', POSTMARK_SERVER_TOKEN: 'ci-token', EMAIL_FROM: 'portal@example.com' };
 // the reset emails, kept here instead of sent: the last code and who it went to
 const mail = []; let mailDown = false;
 globalThis.fetch = async (url, init) => {
@@ -43,33 +44,30 @@ add('nia', 'Trainee', 'Approved', await hashPassword('old-password-1'), 'Nia@Exa
 add('pending1', 'Trainee', 'Pending', await hashPassword('old-password-1'), 'p@example.com');
 add('imp_old', 'Trainee', 'Approved', 'unclaimed:abc');
 
-// 1. a new trainer: the username alone (empty password, or anything typed) asks for a password
-let r = await post(login, { portalMode: 'Admin', username: 'MattG', password: '' });
-if (r.data.code !== 'SET_PASSWORD' || r.cookie) fail(`a new trainer should be asked to choose a password: ${r.status} ${JSON.stringify(r.data)}`);
-r = await post(login, { portalMode: 'Admin', username: 'MattG', password: MARK });
-if (r.cookie) fail('the no-password marker signed in as a password');
-r = await post(login, { portalMode: 'Trainee', username: 'MattG', password: MARK });
-if (r.cookie) fail('the no-password marker signed in through the trainee portal');
+// 1. an account with no password yet: its username opens nothing, whatever is typed, on either sign-in
+let r, row; const rowOf = (n) => sql.prepare(`SELECT * FROM users WHERE username = ?`).get(n);
+add('newbie', 'Trainee', 'Approved', MARK, 'newbie@example.com');
+for (const [username, portalMode] of [['MattG', 'Admin'], ['newbie', 'Trainee'], ['newbie', 'Staff'], ['imp_old', 'Trainee']]) {
+    for (const password of ['', MARK, 'anything-1']) {
+        r = await post(login, { portalMode, username, password });
+        if (r.cookie || r.data.success || r.data.code) fail(`${username} with no password yet: ${JSON.stringify(password)} should be refused like any wrong password: ${r.status} ${JSON.stringify(r.data)}`);
+    }
+    for (const mode of ['first', undefined]) {
+        r = await post(setpw, { mode, username, portalMode, newPassword: 'someone-else-1' });
+        if (r.data.success) fail(`${username}'s first password was set with the username alone`);
+    }
+}
+if (rowOf('MattG').password !== MARK || rowOf('newbie').password !== MARK) fail('an account with no password yet was changed');
 
-// 2. they choose one, stay approved, and it signs in
-r = await post(setpw, { mode: 'first', username: 'MattG', portalMode: 'Admin', newPassword: 'Matt-pass-2026' });
-if (!r.data.success) fail(`a new trainer could not choose a password: ${JSON.stringify(r.data)}`);
-let row = sql.prepare(`SELECT * FROM users WHERE username = 'MattG'`).get();
-if (row.status !== 'Approved' || !/^pbkdf2:/.test(row.password)) fail(`after choosing a password the trainer should be Approved with a hashed password: ${row.status} ${row.password.slice(0, 7)}`);
+// 2. an admin gives it one in Master Control, and it signs in
+const lead = await u.createSessionToken({ sub: 'MASTER', username: u.MASTER_USERNAME, userType: 'Admin', fullName: 'Master', batchId: 'MASTER-ADMIN' }, env.SESSION_SECRET);
+sql.prepare(`INSERT INTO heartbeats (username, last_seen) VALUES (?, datetime('now'))`).run(u.MASTER_USERNAME);
+const saved = await editUser.onRequestPost({ request: new Request('https://cm-training-activity.pages.dev/api/update-user', { method: 'POST', headers: { Cookie: 'lsh_session=' + lead, Origin: 'https://cm-training-activity.pages.dev', 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: rowOf('MattG').id, password: 'Matt-pass-2026' }) }), env });
+if (saved.status !== 200) fail(`an admin could not give the account a password: ${saved.status} ${await saved.text()}`);
 r = await post(login, { portalMode: 'Admin', username: 'MattG', password: 'Matt-pass-2026' });
-if (r.status !== 200 || !/lsh_session=/.test(r.cookie)) fail(`the trainer's new password doesn't sign in: ${JSON.stringify(r.data)}`);
+if (r.status !== 200 || !/lsh_session=/.test(r.cookie)) fail(`the password an admin gave doesn't sign in: ${JSON.stringify(r.data)}`);
 
-// 3. once set, the first-password step can't replace it
-r = await post(setpw, { mode: 'first', username: 'MattG', portalMode: 'Admin', newPassword: 'someone-else-1' });
-if (r.data.success) fail('the first-password step replaced a password that was already set');
-r = await post(setpw, { mode: 'first', username: 'nia', portalMode: 'Trainee', newPassword: 'someone-else-1' });
-if (r.data.success) fail("the first-password step replaced a trainee's password");
-r = await post(setpw, { mode: 'first', username: 'imp_old', portalMode: 'Trainee', newPassword: 'someone-else-1' });
-if (r.data.success) fail('an old imported unclaimed account was offered the first-password step');
-r = await post(login, { portalMode: 'Trainee', username: 'imp_old', password: '' });
-if (r.data.code === 'SET_PASSWORD') fail('an old imported unclaimed account was asked to choose a password');
-
-// 4. forgot password: the username and email alone change nothing; the code emailed to the address on file does, once
+// 3. forgot password: the username and email alone change nothing; the code emailed to the address on file does, once
 const send = (username, email) => post(setpw, { mode: 'forgot-send', username, email });
 const reset = (username, email, code, newPassword) => post(setpw, { mode: 'forgot', username, email, code, newPassword });
 const clearLimits = () => sql.exec(`DELETE FROM login_failures`);   // (the sign-in throttle has its own checks)
@@ -106,7 +104,7 @@ r = await post(login, { portalMode: 'Trainee', username: 'nia', password: 'old-p
 if (r.cookie) fail('the old password still signs in after a reset');
 if ((await reset('nia', 'nia@example.com', code, 'new-password-3')).data.success) fail('a used code worked again');
 
-// 5. five wrong tries end a code (whatever connection they come from), 15 minutes end it, a new one replaces it, 5 an hour
+// 4. five wrong tries end a code (whatever connection they come from), 15 minutes end it, a new one replaces it, 5 an hour
 clearLimits(); await send('nia', 'nia@example.com');
 let last = mail.at(-1).code; const wrong = last === '12345678' ? '87654321' : '12345678';
 for (let i = 0; i < 5; i++) { clearLimits(); await reset('nia', 'nia@example.com', wrong, 'new-password-3'); }
@@ -145,9 +143,9 @@ for (const k of ['POSTMARK_SERVER_TOKEN', 'EMAIL_FROM']) {
 }
 clearLimits();
 
-// 6. an ordinary sign-in with no password typed is still told to enter both
+// 5. an ordinary sign-in with no password typed is still told to enter both
 r = await post(login, { portalMode: 'Trainee', username: 'nia', password: '' });
 if (r.cookie || r.status !== 400) fail(`an empty password should be refused for an account that has one: ${r.status}`);
 
 if (failures.length) { console.log(`${failures.length} failure(s):`); failures.forEach((f, i) => console.log(`${i + 1}. ${f}`)); process.exit(1); }
-console.log('Set-password test passed (a new trainer chooses a first password, forgot password needs the emailed code, accounts stay approved).');
+console.log('Set-password test passed (an account with no password cannot be claimed, forgot password needs the emailed code, accounts stay approved).');
