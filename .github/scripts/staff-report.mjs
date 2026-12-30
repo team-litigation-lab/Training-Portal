@@ -67,6 +67,12 @@ ck(r.status === 'in-progress' && r.done === 0, `a failed check is a start, not a
 const L = {}; for (let n = 1; n <= 11; n++) L[n] = D(1, false);
 set('commstaff:trainee:ana-cruz--s1', { id: 'ana-cruz--s1', name: 'Ana Cruz', batch: 'S1', dayProgress: L }); r = (await row('commstaff', 'Ana Cruz'))[0];
 ck(r.status === 'completed' && r.unit === 'lessons' && r.total === 11 && r.average === null, `Communication Mastery: ${JSON.stringify(r)}`);
+// Foundational: 70 passes a lesson; one finished below it before the pass mark, or open again since, is gone through with its check open
+const { standing, staffCourses } = await load('api/staff-report.js');
+const ft = (l3) => { const x = {}; for (let n = 1; n <= 8; n++) x[n] = { done: true, score: 80, date: '2026-12-10T00:00:00.000Z' }; x[3] = l3; return standing(staffCourses().find(c => c.id === 'ftstaff'), { dayProgress: x }, null); };
+ck(ft({ done: true, score: 70 }).status === 'completed' && ft({ done: true }).status === 'completed', 'Foundational at 70, or a lesson with no check, should be Completed');
+for (const l3 of [{ done: true, score: 69 }, { done: false, score: 69 }]) { const x = ft(l3); ck(x.status === 'check-not-passed' && x.checksOpen.join() === '3' && x.done === 8 && !x.completedAt, `Foundational at 69 should be Check not passed: ${JSON.stringify(x)}`); }
+ck(ft({}).status === 'in-progress', 'a Foundational lesson not taken should be In progress');
 // Immigration Law (its worker/staff.js): a day is done once its check is passed (70)
 const im = (n) => Object.fromEntries([1, 2, 3, 4, 5].map((d) => [d, d <= n ? { step: 20, score: 80, done: true, doneAt: `2026-12-1${d}T10:00:00.000Z` } : { step: 4, score: 60 }]));
 r = await row('ilstaff', 'Ana Cruz'); ck(r.length === 1 && r[0].status === 'not-started', 'Immigration, given and never opened: should be Not started');

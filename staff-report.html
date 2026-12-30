@@ -83,7 +83,7 @@ const shown = iso => { const d = day(iso); return d ? new Date(d + 'T12:00').toL
 const courseName = id => (SR.courses.find(c => c.id === id) || {}).label || id;
 const one = (n, unit) => n === 1 ? unit.replace(/s$/, '') : unit;
 const progress = r => r.status === 'not-tracked' ? '' : `${r.done} of ${r.total} ${one(r.total, r.unit)}`;
-const why = r => r.status === 'check-not-passed' ? `Knowledge Check to pass: ${r.checksOpen.map(n => 'Day ' + n).join(', ')}` : r.status === 'not-tracked' ? 'Kept in their browser only' : r.status === 'not-started' && r.assignedAt ? `Given access ${shown(r.assignedAt)}` : '';
+const why = r => r.status === 'check-not-passed' ? `Knowledge Check to pass: ${r.checksOpen.map(n => (r.unit === 'lessons' ? 'Lesson ' : 'Day ') + n).join(', ')}` : r.status === 'not-tracked' ? 'Kept in their browser only' : r.status === 'not-started' && r.assignedAt ? `Given access ${shown(r.assignedAt)}` : '';
 
 async function get(url) {
     const res = await fetch(url, { credentials: 'include', cache: 'no-store' });
