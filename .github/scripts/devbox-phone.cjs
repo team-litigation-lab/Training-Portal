@@ -23,7 +23,7 @@ const COMMON = ['calls', 'vm', 'text', 'contacts', 'dial', 'set'], PAGES = {
     line: ['in-main', 'in-intake', 'in-bill', 'in-main-gone', 'calls', 'vm', 'act', 'contacts', 'team', 'chat-mbell', 'dial', 'set', 'flow-main', 'flow-intake'],
     hop: ['inbox', ...COMMON, 'ext', 'chat-mbell'],
     voice: ['all', 'calls', 'vm', 'text', 'contacts', 'dial', 'team', 'chat-priyaraman', 'tasks', 'sched', 'calls-gone'],
-    tone: ['calls', 'vm', 'text', 'contacts', 'team', 'chat-mbell', 'set'],
+    tone: ['calls', 'dial', 'vm', 'text', 'contacts', 'team', 'chat-mbell', 'set'],
     office: [...COMMON, 'team', 'chat-mbell', 'park', 'vr', 'vr-shut', 'vr-hol', 'grp', 'fax'],
     dial: ['desk', ...COMMON, 'chat-mbell'],
     route: ['plan-main', 'plan-new', 'queue', 'hours', 'calls', 'dial', 'vm', 'text', 'contacts', 'team', 'chat-mbell'],
