@@ -344,7 +344,12 @@
     .idx-tour.in-foot { position: absolute; top: 50%; transform: translateY(-50%); margin: 0; padding: 0; border: 0; background: none; box-shadow: none; max-width: none; }
     .idx-tour.in-foot .idx-tour-lead { display: none; }
     .idx-tour.in-foot a { padding: 4px 14px; font-size: 13px; }
-    @media (max-width: 900px) { .idx-tour.in-foot { position: static; transform: none; margin: 6px auto 0; } }
+    /* 📝 the Training Survey (survey.html, TrainerPulse's survey) beside the tour: an outlined button, so the tour stays the gold one */
+    .idx-tour a.idx-survey { background: transparent; color: #fde7b0; box-shadow: inset 0 0 0 1.5px rgba(245,196,81,.75); }
+    .idx-tour a.idx-survey:hover { background: rgba(245,196,81,.16); color: #fff1cc; }
+    /* with the two buttons on its right, the footer's copyright line moves to the left, clear of the stocking holiday.js hangs */
+    body .lsh-footer:has(.idx-tour.in-foot) { justify-content: flex-start; text-align: left; padding-left: 60px; }
+    @media (max-width: 900px) { .idx-tour.in-foot { position: static; transform: none; margin: 6px auto 0; } body .lsh-footer:has(.idx-tour.in-foot) { justify-content: center; flex-wrap: wrap; text-align: center; padding-left: 14px; } }
     .sim-banner-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
     .sim-banner-row .sim-banner { margin-bottom: 0; padding: 10px 12px; gap: 10px; border-radius: 14px; }
     /* The name alone — these are signposts to four tools, not the tools'
@@ -586,7 +591,7 @@
 
 <div class="idx-wrap">
     <!-- 🎬 The orientation video (nexus-tour.html): a line of text above the tools, not a card among the programs -->
-    <p class="idx-tour"><span class="idx-tour-lead">🎬 New to LSH Nexus?</span> <a href="/nexus-tour.html">▶ Watch the Nexus Navigation Tour</a></p>
+    <p class="idx-tour"><span class="idx-tour-lead">🎬 New to LSH Nexus?</span> <a class="idx-survey" href="/survey.html" title="Tell us how your training went: your trainers, the materials and LSH Nexus (TrainerPulse)">📝 Training Survey</a> <a href="/nexus-tour.html">▶ Watch the Nexus Navigation Tour</a></p>
     <div class="sim-banner-row">
     <a class="sim-banner" href="/kb.html">
         <span class="sim-banner-ic">📚</span>
