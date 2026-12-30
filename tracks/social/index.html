@@ -3,42 +3,53 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Social Media Marketing and Management — LSH Nexus</title>
+<title>Social Media Marketing and Management Track — LSH Nexus</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800;900&family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800;900&family=League+Spartan:wght@400;600;700;800;900&family=Merriweather:wght@700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/simulators/sim.css">
-<link rel="stylesheet" href="/tracks/track.css">
-<!-- 📣 Social Media Marketing and Management Track (5 days, 101 slides). Opened from its card under Beyond-Legal Skills on the LSH Academy Index
-     (programs.html PORTAL_TRACKS). Signed-in people only (functions/_middleware.js PROTECTED); trainers/ is admins only. The viewer is
-     tracks/track.js. -->
+<!-- 📣 Social Media Marketing and Management Track (5 days, 101 slides), in the standard track design. Opened from its card under Beyond-Legal Skills on the LSH
+     Academy Index (programs.html PORTAL_TRACKS). Signed-in people only (functions/_middleware.js PROTECTED). The page is drawn by
+     tracks/track.js from slides.js. -->
 <script src="/portal-nav.js"></script>
 <script src="/lsh-no-copy.js"></script>
 <script src="/lsh-no-copy-wire.js"></script>
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/tracks/track.css">
 </head>
-<body data-track="social">
+<body class="tk" data-track="social">
 <div class="sim-top">
-    <a class="sim-brand" href="/programs.html"><img src="/lsh-logo-dark.svg" alt="Legal Support Help" width="75" height="46"><span class="sim-title">📣 Social Media</span></a>
-    <div class="sim-nav" id="tr-nav"></div>
+    <a class="sim-brand" href="/programs.html"><img src="/lsh-logo-dark.svg" alt="Legal Support Help" width="75" height="46"><span class="sim-title">📣 Social Media Management Track</span></a>
+    <div class="sim-nav" id="tk-nav"></div>
 </div>
-<div class="sim-wrap">
-    <section class="sim-hero"><div class="eyebrow">5-Day Training</div><h1>📣 Social Media Marketing and Management</h1><p>Platforms, content, approvals, community, crisis response and reporting for a law firm.</p></section>
-    <nav class="tr-secs" id="tr-secs" aria-label="Days"></nav>
-    <div class="tr-stage" id="tr-stage">
-        <div class="tr-slide" id="tr-slide"></div>
-        <div class="tr-bar">
-            <button type="button" class="sim-btn ghost" id="tr-prev">← Previous</button>
-            <span class="tr-count" id="tr-count"></span>
-            <button type="button" class="sim-btn ghost" id="tr-full">Full screen</button>
-            <button type="button" class="sim-btn orange" id="tr-next">Next →</button>
-        </div>
+<main class="tk-main" id="tk-home">
+    <section class="tk-hero"><img src="/lsh-logo-dark.svg" alt=""><div><h1>Social Media Marketing and Management Track</h1><p>5 days, hands-on: rules, platforms, content, community and crisis response, ads and reporting for a law firm.</p></div></section>
+    <section class="tk-strip">
+        <div class="tk-next"><div><b id="tk-next-t"></b><span id="tk-next-s"></span></div><button type="button" class="tk-gold" id="tk-resume" data-go="1">Start →</button></div>
+        <div class="tk-stats" id="tk-stats"></div>
+    </section>
+    <section class="tk-days" id="tk-days" aria-label="Training days"></section>
+</main>
+<main class="tk-main tk-player" id="tk-player" hidden>
+    <section class="tk-stage">
+        <header class="tk-banner"><div class="row"><span class="tk-chip" id="tk-chip"></span><h1 id="tk-title"></h1><span class="tk-badge" id="tk-badge"></span></div><div class="tk-prog"><i id="tk-prog"></i></div></header>
+        <div class="tk-slide" id="tk-slide"></div>
+    </section>
+    <div class="tk-bar">
+        <button type="button" class="tk-btn" id="tk-dash">Dashboard</button>
+        <button type="button" class="tk-btn" id="tk-prev">← Previous</button>
+        <button type="button" class="tk-map-b" id="tk-map-b">🗺 Slide Map</button>
+        <span class="tk-dots" id="tk-dots"></span>
+        <span class="tk-step" id="tk-step"></span>
+        <button type="button" class="tk-btn" id="tk-full" title="Full screen" aria-label="Full screen">⛶</button>
+        <span class="tk-up" id="tk-up"><small>Next up</small><b id="tk-up-t"></b></span>
+        <button type="button" class="tk-gold" id="tk-next">Next →</button>
     </div>
-    <p id="tr-live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0"></p>
-    <section class="sim-card tr-notes" id="tr-notes" hidden><h2>Trainer notes (trainees don't see these)</h2><p id="tr-notes-text"></p></section>
-</div>
+</main>
+<p id="tk-live" class="tk-sr" aria-live="polite"></p>
+<dialog class="tk-map" id="tk-map" aria-labelledby="tk-map-t"><header><h2 id="tk-map-t"></h2><button type="button" class="tk-btn tk-gold" id="tk-map-x">Close</button></header><nav id="tk-map-d" aria-label="Days"></nav><ol id="tk-map-l"></ol></dialog>
 <script src="slides.js"></script>
 <script src="/tracks/track.js"></script>
 </body>

@@ -8,8 +8,6 @@ import { ticketSession } from './api/ticket-login.js';
 const ADMIN_PAGES = [/^\/(core|attendance|progress|referrals|system|staff-report)(\.html)?\/?$/i,
     // Trainer material (model answers, finished examples): trainers only. Trainees get only what they work from.
     /^\/simulators\/drafting\/trainers\//i,
-    // (and the trainer notes, with the practice answer keys, of the tracks/ courses)
-    /^\/tracks\/[^\/]+\/trainers(\/|$)/i,
     // The attendance Google Sheet's Apps Script (attendance.html's 📋 Copy the sheet script): for the trainers who set the sheet up.
     // It holds no secret (the feed key is typed into the sheet), but it is trainer material and stays off the public site.
     /^\/attendance-sync\.gs$/i,
