@@ -40,8 +40,16 @@ const server = http.createServer((req, res) => {
     const cards = await p.$$eval('.topic-card', x => x.map(c => c.textContent));
     check(cards.length > 0 && !cards.some(c => /Nexus Navigation Tour/.test(c)), 'the tour should not be a card among the programs');
     const link = p.locator('.idx-tour a'); check(/Nexus Navigation Tour/.test(await link.textContent()), 'the tour link should name the tour');
-    const at = await p.evaluate(() => ['.idx-tour', '.sim-banner-row'].map(q => document.querySelector(q).getBoundingClientRect()).map(r => [r.top, r.bottom]));
-    check(at[0][1] <= at[1][0] + 1, 'the tour link should be above the tools');
+    // in the footer, just left of the 📬 Daily Digest pill and clear of it and of the copyright line (tour-footer.js)
+    await p.waitForSelector('.lsh-footer .idx-tour a'); await p.waitForTimeout(1500);
+    const at = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(); const t = r('.idx-tour a'), d = r('#dd-float'), f = r('.lsh-footer');
+        const c = document.createRange(); c.selectNodeContents(document.querySelector('.lsh-footer').firstChild); const x = c.getBoundingClientRect();
+        return { t: [t.left, t.right, t.top, t.bottom], d: [d.left, d.top, d.bottom], f: [f.top, f.bottom], x: x.right, w: innerWidth }; });
+    check(at.t[2] >= at.f[0] - 1 && at.t[3] <= at.f[1] + 1, 'the tour link should sit in the footer ' + JSON.stringify(at));
+    if (at.w > 900) {
+        check(at.t[1] <= at.d[0] - 4 && at.d[0] - at.t[1] <= 30, 'the tour link should be just left of the Daily Digest pill ' + JSON.stringify(at));
+        check(at.t[0] >= at.x + 8, 'the tour link should not cover the copyright line ' + JSON.stringify(at));
+    }
     await link.click(); await p.waitForURL('**/nexus-tour.html');
 
     const canPlay = await p.evaluate(() => !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"'));

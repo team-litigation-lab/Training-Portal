@@ -41,7 +41,7 @@
     <div class="sim-nav" id="cm-nav"></div>
 </div>
 <div class="sim-wrap">
-    <section class="sim-hero"><div class="eyebrow">AI Proficiency Training</div><h1>🤖 AI Proficiency And Mastery</h1><p>Ten days, from first prompts to safe, tested workflows, with practices, knowledge checks and a capstone.</p></section>
+    <section class="sim-hero"><div class="eyebrow">AI Proficiency Training</div><h1>🤖 AI Proficiency And Mastery</h1><p>Ten days, from first prompts to safe, tested workflows, with lessons, worked examples, practices, knowledge checks and a capstone.</p></section>
     <div class="cm-stage" id="cm-stage">
         <div class="cm-bar">
             <button type="button" class="sim-btn ghost" id="cm-prev">← Previous</button>
@@ -67,7 +67,7 @@
         else nav.innerHTML = '<a class="pn-pill" href="/programs.html">← LSH Academy Index</a>';
     } catch (e) { /* the page works without the bar */ }
 
-    const { days, slides } = window.LSH_AI_PROFICIENCY, N = slides.length, KEY = 'LSH_AI_SLIDE';
+    const { days, slides } = window.LSH_AI_PROFICIENCY, N = slides.length, KEY = 'LSH_AI_SLIDE_2';
     const $ = (id) => document.getElementById(id);
     const src = (n, ans) => `/ai-proficiency/slides/${String(n).padStart(3, '0')}${ans ? '-answer' : ''}.webp`;
     const valid = (v) => { const n = parseInt(v, 10); return n >= 1 && n <= N ? n : 0; };
