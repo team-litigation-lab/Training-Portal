@@ -178,10 +178,19 @@ export const idleLimitSeconds = (userType, staffView = false) => userType === 'T
 // 👁 A session signed in through the LSH Staff sign-in (staffView) reads the admins' watching panels, so it keeps the admins' 8-hour
 // rule (idleLimitSeconds' staffView): the whole session ends after 8 hours with no heartbeat, its trainee pages too. This is what it hears.
 export const STAFF_IDLE_MESSAGE = 'You were signed out of the staff view after 8 hours without activity. Sign in again to carry on.';
-// Is this staff-view session past the 8-hour rule? (false for every other session; used where a page or /api/me would otherwise
-// restart the heartbeat from the cookie alone: _middleware.js signedInPerson, api/me.js)
-export async function staffViewIdle(db, session) {
-    return !!session && session.staffView === true && !(await isSessionHeartbeatAlive(db, session.username, session.userType, true));
+// …and what an Admin hears.
+export const ADMIN_IDLE_MESSAGE = 'You were signed out after 8 hours without activity. Sign in again to carry on.';
+// What a session ended by the 8-hour rule is told: the staff view's own words, an Admin's, else the plain one.
+export const idleMessage = (session) => session && session.staffView === true ? STAFF_IDLE_MESSAGE : session && session.userType === 'Admin' ? ADMIN_IDLE_MESSAGE : 'Session expired.';
+// Has the 8-hour rule ended this session? Only an Admin's or a 👁 staff-view one can be (a trainee's never is). Used where a page or
+// /api/me would otherwise restart the heartbeat from the cookie alone (_middleware.js signedInPerson, api/me.js), so an ended one
+// stays ended. false: still in use; 'idle': its heartbeat is over 8 hours old (say so); 'gone': no heartbeat at all (Log out, a new
+// password or a site Lock took it: not an idle sign-out, so not told it was one).
+export async function sessionIdle(db, session) {
+    if (!session || idleLimitSeconds(session.userType, session.staffView === true) !== SESSION_IDLE_SECONDS) return false;
+    if (await isSessionHeartbeatAlive(db, session.username, session.userType, session.staffView === true)) return false;
+    const row = await db.prepare(`SELECT 1 AS ok FROM heartbeats WHERE username = ?`).bind(session.username).first().catch(() => null);
+    return row ? 'idle' : 'gone';
 }
 
 /**
@@ -300,10 +309,12 @@ export async function requireSession(request, env, { adminOnly = false, allowSta
     if (state.locked) {
         return { ok: false, response: json({ success: false, error: 'This page has been locked by an administrator.', code: 'SITE_LOCKED' }, 423) };
     }
-    // (👁 a staff-view session: the admins' 8-hour rule, STAFF_IDLE_MESSAGE)
+    // (an Admin and a 👁 staff-view session: the 8-hour rule, told so in plain words: idleMessage)
     const alive = await isSessionHeartbeatAlive(env.DB, payload.username, payload.userType, payload.staffView === true);
     if (!alive) {
-        return { ok: false, response: json({ success: false, error: payload.staffView === true ? STAFF_IDLE_MESSAGE : 'Session expired.', code: 'SESSION_EXPIRED' }, 401) };
+        // (told it was the 8-hour rule only when that is what ended it: sessionIdle 'idle', not a Log out, new password or Lock)
+        const ended = await sessionIdle(env.DB, payload).catch(() => false);
+        return { ok: false, response: json({ success: false, error: ended === 'idle' ? idleMessage(payload) : 'Session expired.', code: 'SESSION_EXPIRED', ...(ended === 'idle' ? { idle: true } : {}) }, 401) };
     }
     // The Master Account logs in normally (login.js) but has no users row by
     // design, so the revocation check below would 401 every one of its calls

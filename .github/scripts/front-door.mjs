@@ -5,6 +5,8 @@
 // is restarted); no cookie, a revoked account, a locked site and ?stay=1 all get the page; a tampered cookie gets the page.
 // A simulator page opened with a course's ticket (?ticket=) signs the trainee in first, and a named trainer's their own admin account
 // (a bad, expired or revoked ticket, a nameless admin's or the system's, doesn't).
+// An Admin idle over 8 hours stays signed out: no sign-in page, page or /api/me restarts it; pages send them to the Admin sign-in with
+// ?why=idle (a session ended by Log out, a new password or a Lock: without it); a trainee idle as long carries on.
 // Run: node --no-warnings .github/scripts/front-door.mjs   (from the repository root)
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
@@ -242,6 +244,43 @@ check(!/\.auth-(submit|msg|switch)\s*\{/.test(fs.readFileSync('styles.css', 'utf
         check(await u.isSessionHeartbeatAlive(env.DB, 'beat', 'Admin') === alive, `an Admin's heartbeat ${ago} s old reads ${alive ? 'alive' : 'gone'}`);
         check(await u.isSessionHeartbeatAlive(env.DB, 'beat', 'Trainee'), `a trainee idle ${ago} s is still signed in`);
     }
+}
+
+// 🔓 an Admin idle over 8 hours is signed out for good: opening a page, a sign-in page or /api/me doesn't restart the session; a
+// page sends them to the Admin sign-in saying why (?why=idle, ADMIN_IDLE_MESSAGE) and back after; a trainee idle as long is not
+{
+    const beatAt = (who, ago) => ago == null ? sql.prepare(`DELETE FROM heartbeats WHERE username = ?`).run(who)
+        : sql.prepare(`INSERT OR REPLACE INTO heartbeats (username, full_name, batch_id, user_type, last_seen) VALUES (?, ?, 'B1', ?, datetime('now', ?))`).run(who, who, who === 'boss' ? 'Admin' : 'Trainee', `-${ago} seconds`);
+    const seen = (who) => (sql.prepare(`SELECT (julianday('now') - julianday(last_seen)) * 86400 AS ago FROM heartbeats WHERE username = ?`).get(who) || {}).ago;
+    const meOf = async (cookie) => { const res = await me.onRequestGet({ request: new Request('https://p/api/me', { headers: { cookie } }), env }); return { status: res.status, body: await res.json() }; };
+    check(u.ADMIN_IDLE_MESSAGE === 'You were signed out after 8 hours without activity. Sign in again to carry on.', 'the Admin idle message is plain');
+    beatAt('boss', 9 * 3600);
+    let x = await hit('/admin-login.html', boss); check(x.passed && x.status === 200, `an Admin idle 9 hours is sent on from the Admin sign-in instead of seeing it: ${x.loc}`);
+    x = await hit('/trainee-login.html', boss); check(x.passed, 'an Admin idle 9 hours is sent on from the Trainee sign-in');
+    x = await hit('/programs.html', boss); check(!x.passed && x.loc === '/admin-login.html?why=idle&next=%2Fprograms.html', `an Admin idle 9 hours opening LSH Academy Index is not sent to the Admin sign-in saying why: ${x.loc}`);
+    x = await hit('/core.html', boss); check(!x.passed && x.loc === '/admin-login.html?why=idle&next=%2Fcore.html', `an Admin idle 9 hours opening Master Control is not sent to the Admin sign-in saying why: ${x.loc}`);
+    x = await hit('/simulators.html', boss); check(!x.passed && x.loc === '/admin-login.html?why=idle&next=%2Fsimulators.html', `an Admin idle 9 hours opening a simulator page is not sent to the Admin sign-in saying why: ${x.loc}`);
+    let m = await meOf(boss); check(m.status === 401 && m.body.code === 'SESSION_EXPIRED' && m.body.idle === true && m.body.error === u.ADMIN_IDLE_MESSAGE, `/api/me answers an Admin idle 9 hours: ${m.status} ${JSON.stringify(m.body)}`);
+    check(seen('boss') > 8 * 3600, `opening pages and /api/me restarted an idle Admin's session (heartbeat ${Math.round(seen('boss'))} s old)`);
+    const rq = await u.requireSession(new Request('https://p/api/users', { headers: { cookie: boss } }), env, { adminOnly: true });
+    const rb = rq.ok ? {} : await rq.response.json();
+    check(!rq.ok && rb.idle === true && rb.error === u.ADMIN_IDLE_MESSAGE, `an idle Admin's API call does not say it was the 8-hour rule: ${JSON.stringify(rb)}`);
+    // ended another way (Log out, a new password, a Lock: no heartbeat at all): signed out, but not told it was the 8-hour rule
+    beatAt('boss', null);
+    x = await hit('/programs.html', boss); check(!x.passed && x.loc === '/admin-login.html?next=%2Fprograms.html', `an Admin whose session was ended is not sent to the Admin sign-in (without the idle note): ${x.loc}`);
+    m = await meOf(boss); check(m.status === 401 && !m.body.idle, `/api/me restarts an ended Admin session, or calls it idle: ${m.status} ${JSON.stringify(m.body)}`);
+    // in use (7 hours): carries on
+    beatAt('boss', 7 * 3600);
+    x = await hit('/programs.html', boss); check(x.passed, 'an Admin active 7 hours ago is signed out');
+    m = await meOf(boss); check(m.status === 200, `/api/me refuses an Admin active 7 hours ago: ${m.status}`);
+    // a trainee idle 9 hours is never signed out
+    beatAt('ann', 9 * 3600);
+    x = await hit('/programs.html', ann); check(x.passed, 'a trainee idle 9 hours is sent away from LSH Academy Index');
+    m = await meOf(ann); check(m.status === 200, `/api/me refuses a trainee idle 9 hours: ${m.status}`);
+    // the Admin sign-in says why, and drops the tab's old copy
+    const page = fs.readFileSync('admin-login.html', 'utf8');
+    check(/get\('why'\) !== 'idle'/.test(page) && page.includes(u.ADMIN_IDLE_MESSAGE) && /removeItem\('LSH_SESSION_V1'\)/.test(page), 'admin-login.html does not say why on ?why=idle');
+    for (const who of ['boss', 'ann']) beatAt(who, 30);
 }
 
 // 🔁 an old deployment's own address (a bookmarked frozen copy) goes to the live Portal, same page; ?preview=1 keeps a preview

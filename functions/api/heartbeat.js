@@ -1,4 +1,4 @@
-import { json, getCookie, verifySessionToken, requireSession, upsertSessionHeartbeat, HEARTBEAT_GRACE_SECONDS, SESSION_IDLE_SECONDS, idleLimitSeconds, STAFF_IDLE_MESSAGE, renewedSessionCookie, MASTER_USERNAME, sessionGoogleOk, googleNeededMessage, buildFullName, sessionPasswordStillCurrent, PASSWORD_CHANGED_MESSAGE } from '../_utils.js';
+import { json, getCookie, verifySessionToken, requireSession, upsertSessionHeartbeat, HEARTBEAT_GRACE_SECONDS, SESSION_IDLE_SECONDS, idleLimitSeconds, idleMessage, sessionIdle, renewedSessionCookie, MASTER_USERNAME, sessionGoogleOk, googleNeededMessage, buildFullName, sessionPasswordStillCurrent, PASSWORD_CHANGED_MESSAGE } from '../_utils.js';
 
 export async function onRequestGet({ request, env }) {
     // Who's currently online, their real name, and which case they're
@@ -59,7 +59,10 @@ export async function onRequestPost({ request, env }) {
     const row = await db.prepare(`SELECT 1 AS ok FROM heartbeats WHERE username = ? AND datetime(last_seen) >= datetime('now', ?)`)
         .bind(session.username, `-${idleLimitSeconds(session.userType, session.staffView === true)} seconds`).first().catch(() => null);
     const fresh = Number(session.iat) && (Date.now() / 1000 - Number(session.iat)) < SESSION_IDLE_SECONDS;
-    if (!row && !fresh) return json({ success: false, error: session.staffView === true ? STAFF_IDLE_MESSAGE : 'Session expired.', code: 'SESSION_EXPIRED' }, 401);
+    if (!row && !fresh) {
+        const idle = (await sessionIdle(db, session).catch(() => false)) === 'idle';   // (the 8-hour rule, said so: idle: true)
+        return json({ success: false, error: idle ? idleMessage(session) : 'Session expired.', code: 'SESSION_EXPIRED', ...(idle ? { idle: true } : {}) }, 401);
+    }
     let body;
     try { body = await request.json(); } catch (e) { return json({ success: false, error: 'Invalid request body.' }, 400); }
     const { currentCase } = body;
