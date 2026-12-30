@@ -23,7 +23,7 @@ const STAFF_PAGES = [/^\/(core|attendance|progress)(\.html)?\/?$/i];
 // page) is sent to the trainee sign-in, and comes back here once signed in. The main page itself stays public.
 const MEMBER_PAGES = [/^\/programs(\.html)?\/?$/i, /^\/flashcards(\.html)?\/?$/i, /^\/survey(\.html)?\/?$/i,   // 🃏 Flash Cards (Daily Digest) and 📝 the Training Survey too
     /^\/nexus-tour(\.html)?\/?$/i, /^\/tour\//i];   // 🎬 the Nexus Navigation Tour, and its video, captions and chapters
-const PROTECTED = [/^\/simulators(\.html)?\/?$/i, /^\/simulators\//i, /^\/devbox(\/|$)/i, /^\/client-matching(\/|$)/i, /^\/tracks(\/|$)/i];   // (and 🧪 LSH Devbox, 🎙 Client Matching Essentials with its slides, 🌐 Website and 📣 Social Media Management)
+const PROTECTED = [/^\/simulators(\.html)?\/?$/i, /^\/simulators\//i, /^\/devbox(\/|$)/i, /^\/client-matching(\/|$)/i, /^\/tracks(\/|$)/i, /^\/ai-proficiency(\/|$)/i];   // (and 🧪 LSH Devbox, 🎙 Client Matching Essentials with its slides, 🌐 Website and 📣 Social Media Management, 🤖 AI Proficiency Training)
 // The public Blueprint page (blueprint.html) draws its top bar with the simulators' shared stylesheet. It holds styling only
 // (no data, no links to anything gated), so it is served to everyone; nothing else under /simulators/ is.
 const PUBLIC_IN_PROTECTED = [/^\/simulators\/sim\.css$/i];
