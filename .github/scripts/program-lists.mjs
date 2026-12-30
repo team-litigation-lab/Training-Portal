@@ -31,7 +31,7 @@ if (JSON.stringify(want) !== JSON.stringify(have)) fail(`uptime.mjs watches ${ha
 for (const s of sites) if (s.label !== label[s.topic]) fail(`uptime.mjs names ${s.topic} "${s.label}", _programs.js "${label[s.topic]}"`);
 
 // 2. the server reads every program that keeps records in the course KV (the staff editions take no attendance)
-const BROWSER_ONLY = ['il', 'ilstaff'];   // Immigration Law: a static course, progress in the browser (move it out of here when it gets Worker records)
+const BROWSER_ONLY = ['il'];   // Immigration Law keeps a trainee's progress in the browser (its staff edition, ilstaff, has records)
 const serverList = (file) => [...fs.readFileSync(file, 'utf8').matchAll(/^\s*\{ id: '([a-z]+)', label: '([^']+)', prefix: '([^']*)',(?: days: \d+,(?: unit: '[a-z]+',)?(?: dayIds: \[[\d, ]+\],)? url: '([^']+)')?/gm)]
     .map((m) => ({ id: m[1], label: m[2], prefix: m[3], url: m[4] }));
 const progress = serverList('functions/api/program-progress.js'), attendance = serverList('functions/_attendance.js');
