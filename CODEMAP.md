@@ -228,6 +228,13 @@ Docket, e-filing, records, email simulators and their data.
 | `devbox/work-channels.js` | 75 | Nexus Channels, the team chat replica after Slack: channels, threads, reactions, Later with reminders, files from a matter. |
 | `devbox/skins-work.css` | 82 | The look of Nexus Cards, Grid and Pages. |
 | `devbox/skins-teams.css` | 61 | The look of Nexus Projects, Spaces and Channels. |
+| `devbox/phone-calls.js` | 118 | Phone systems: the practice callers with what they say and the answers to choose from, the voicemails and the text threads. |
+| `devbox/phone-tools.js` | 158 | The Phone systems start group and the practice line its ten phones share: ringing, talking, hold, transfer, park, conference, recording with consent, messages, history, voicemail, texts, contacts and settings. Each phone adds itself through window.CMS_PHONE; what it saves sits in `S.wk`. |
+| `devbox/phone-soft.js` | 69 | Nexus Ring (after RingCentral), Nexus Call (after Zoom Phone) and Nexus Octo (after 8x8 Work). |
+| `devbox/phone-front.js` | 65 | Nexus Line (after Quo) and Nexus Hop (after Grasshopper): shared inboxes, extensions and instant response. |
+| `devbox/phone-desk.js` | 78 | Nexus Voice (after Nextiva), Nexus Tone (after Vonage) and Nexus Office (after Ooma Office): schedules, Follow Me, virtual receptionist, fax. |
+| `devbox/phone-admin.js` | 78 | Nexus Dial (after Dialpad) and Nexus Route (after GoTo Connect), and the call flow with its test call, which Nexus Line uses too. |
+| `devbox/skins-phone.css` | 99 | The look of the ten phones. |
 | `devbox/mass-tort.js` | 72 | The Mass tort tools start group and what its three systems share: the claimants, their papers, the court orders and page pieces. Each system adds itself through window.CMS_MASS; what it saves sits in `S.mt`. |
 | `devbox/mass-qualify.js` | 124 | Nexus Qualify, the mass tort intake replica after SimplyConvert: cases, criteria, claimant profile, automations, workflows, Ask, website chat. |
 | `devbox/mass-track.js` | 114 | Nexus Track, the mass tort case management replica after CasePacer: parent and child cases, phases, activity log, tasks, liens, the settlement wizard, reports. |
@@ -413,6 +420,7 @@ The Checks suite (node + Playwright) and the Uptime monitor.
 | `.github/scripts/devbox-reach.cjs` | 99 | LSH Devbox, Business tools: every page at three widths, every button and panel, the five intake tasks with wrong entries refused, one score saved. |
 | `.github/scripts/devbox-ticket.cjs` | 110 | LSH Devbox, Client support: every page at three widths, every button and panel, the five help desk tasks with wrong entries refused, one score saved. |
 | `.github/scripts/devbox-work.cjs` | 174 | LSH Devbox, work tools: every page at three widths, every button and panel, five tasks in each tool with wrong entries refused, one score each saved. Name a tool (`cards`, `grid`, `pages`, `projects`, `spaces`, `channels`) to run it alone. |
+| `.github/scripts/devbox-phone.cjs` | 195 | LSH Devbox, phone systems: every page at three widths, every button while idle, ringing and on a call, five tasks on each phone with wrong answers refused, one score each saved. Name a phone (`ring`, `call`, `octo`, `line`, `hop`, `voice`, `tone`, `office`, `dial`, `route`) to run it alone. |
 | `.github/scripts/devbox-mass.cjs` | 106 | LSH Devbox, Mass tort tools: every page at three widths, the fifteen tasks through the screens with wrong entries refused, the website chat, three scores saved. |
 | `.github/scripts/devbox-cases.cjs` | 102 | LSH Devbox, Nexus Advance, Classic and Board: every page and view at three widths, every button and panel, the fifteen tasks with wrong entries refused, three scores saved. |
 | `.github/scripts/email-practice-sender.mjs` | 57 | Email Replies' "send it to my inbox" (POST /api/email-practice) names who asked for the practice email from their account, not from the request body. |
