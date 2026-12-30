@@ -142,7 +142,7 @@ async function load() {
     try {
         const res = await fetch(`/api/attendance?program=${encodeURIComponent(program)}&date=${date}`, { credentials: 'include' });
         const data = await res.json().catch(() => ({}));
-        if (res.status === 401 || res.status === 403) { window.location.replace(PortalNav.signInAfter(res.status, data.code)); return; }   // (👁 a staff-view tab: the Staff sign-in, saying why)
+        if (res.status === 401 || res.status === 403) { window.location.replace(PortalNav.signInAfter(res.status, data)); return; }   // (👁 a staff-view tab: the Staff sign-in, saying why)
         if (seq !== A.seq) return;
         if (!res.ok || !data.success) throw new Error(data.error || `Couldn’t load the attendance (${res.status}).`);
         (data.batches || []).forEach(b => {

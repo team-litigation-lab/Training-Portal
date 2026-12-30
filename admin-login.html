@@ -100,6 +100,16 @@
     // per page type.
     const AUTH_PAGE_TYPE = 'admin-login';
 </script>
+<script>
+    // 🔓 Sent back here by the 8-hour rule (?why=idle: _middleware.js idleSignIn, PortalNav.signInAfter): said plainly, and the tab's old
+    // copy of the session dropped so nothing on this page keeps acting on it.
+    (function () {
+        if (new URLSearchParams(location.search).get('why') !== 'idle') return;
+        try { sessionStorage.removeItem('LSH_SESSION_V1'); localStorage.removeItem('LSH_SESSION_V1'); } catch (e) { /* nothing kept */ }
+        const msg = document.getElementById('auth-login-msg');
+        if (msg) { msg.textContent = 'You were signed out after 8 hours without activity. Sign in again to carry on.'; msg.className = 'auth-msg info'; msg.style.display = ''; }
+    })();
+</script>
 <script src="/show-password.js?v=1"></script>
 </body>
 </html>

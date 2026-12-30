@@ -1,4 +1,4 @@
-import { requireSession, getCookie, verifySessionToken, getSiteState, upsertSessionHeartbeat, sessionGoogleOk, renewedSessionCookie, sessionPasswordStillCurrent, isStaffUser, staffViewIdle } from './_utils.js';
+import { requireSession, getCookie, verifySessionToken, getSiteState, upsertSessionHeartbeat, sessionGoogleOk, renewedSessionCookie, sessionPasswordStillCurrent, isStaffUser, sessionIdle } from './_utils.js';
 import { ticketSession } from './api/ticket-login.js';
 
 // The Simulators are for signed-in LSH people only (the Knowledge Base is its own site, opened through /api/launch?tool=kb). A Portal session is checked BEFORE
@@ -46,8 +46,8 @@ async function signedInPerson(request, env) {
         // 🔑 signed in with a password the account no longer has: the sign-in page (_utils.js passwordStamp)
         if (!(await sessionPasswordStillCurrent(env, session))) return null;
     }
-    // 👁 a staff-view session idle past the admins' 8 hours has ended (requireSession): not brought back by opening a page
-    if (await staffViewIdle(env.DB, session)) return null;
+    // an Admin's or a 👁 staff-view session idle past 8 hours has ended (requireSession): not brought back by opening a page
+    if (await sessionIdle(env.DB, session)) return null;
     await upsertSessionHeartbeat(env.DB, { username: session.username, fullName: session.fullName || session.username, batchId: session.batchId, userType: session.userType });
     return session;
 }
@@ -56,6 +56,7 @@ async function signedInPerson(request, env) {
 // sign-in, which says why (?why=idle: 8 hours without activity; ?why=notstaff: no longer ticked Staff) and returns them here;
 // anyone else to the Admin sign-in.
 async function adminPageRefused(request, env, path, refusal) {
+    const idle = await idleSignIn(request, env); if (idle) return idle;
     if (!STAFF_PAGES.some((re) => re.test(path))) return '/admin-login.html';
     const session = await verifySessionToken(getCookie(request, 'lsh_session'), env.SESSION_SECRET).catch(() => null);
     if (!session || session.staffView !== true || session.userType !== 'Trainee') return '/admin-login.html';
@@ -63,6 +64,17 @@ async function adminPageRefused(request, env, path, refusal) {
     const why = code === 'SESSION_EXPIRED' ? 'idle' : refusal.status === 403 ? 'notstaff' : '';
     const back = new URL(request.url);
     return '/staff-login.html?' + (why ? 'why=' + why + '&' : '') + 'next=' + encodeURIComponent(back.pathname + back.search);
+}
+
+// 🔓 A session the 8-hour rule ended (an Admin's, a 👁 staff view's: _utils.js sessionIdle): its own sign-in, which says so
+// (?why=idle) and brings them back to the page they opened; '' for anyone else (no cookie, a trainee, a session still in use).
+// (a session ended another way, Log out, a new password, a Lock: its sign-in without the idle note)
+async function idleSignIn(request, env) {
+    const session = await verifySessionToken(getCookie(request, 'lsh_session'), env.SESSION_SECRET).catch(() => null);
+    const ended = session ? await sessionIdle(env.DB, session).catch(() => false) : false;
+    if (!ended) return '';
+    const here = new URL(request.url), door = session.staffView === true ? '/staff-login.html' : '/admin-login.html';
+    return door + '?' + (ended === 'idle' ? 'why=idle&' : '') + 'next=' + encodeURIComponent(here.pathname + here.search);
 }
 
 // The path and query of `next` when it is an address on this site, else ''.
@@ -128,7 +140,7 @@ async function gate(context) {
     if (request.method === 'GET' && MEMBER_PAGES.some((re) => re.test(path))) {
         let who = null;
         try { who = await signedInPerson(request, env); } catch (e) { /* any trouble: show the page as usual */ }
-        if (!who) return new Response(null, { status: 302, headers: { Location: '/trainee-login.html?next=' + encodeURIComponent(path), 'Cache-Control': 'no-store' } });
+        if (!who) return new Response(null, { status: 302, headers: { Location: (await idleSignIn(request, env)) || '/trainee-login.html?next=' + encodeURIComponent(path), 'Cache-Control': 'no-store' } });
     }
     if (ADMIN_PAGES.some((re) => re.test(path))) {
         const admin = await requireSession(request, env, { adminOnly: true, allowStaffRead: STAFF_PAGES.some((re) => re.test(path)) });
@@ -173,5 +185,5 @@ async function gate(context) {
         return out;
     }
     // the sign-in brings them back to this simulator, not to LSH Academy Index
-    return new Response(null, { status: 302, headers: { Location: '/trainee-login.html?next=' + encodeURIComponent(url.pathname + url.search), 'Cache-Control': 'no-store' } });
+    return new Response(null, { status: 302, headers: { Location: (await idleSignIn(request, env)) || '/trainee-login.html?next=' + encodeURIComponent(url.pathname + url.search), 'Cache-Control': 'no-store' } });
 }

@@ -239,7 +239,7 @@ function startHeartbeat() {
             if (sessionDied) {
                 // 👁 a staff-view tab on one of its pages goes back to the Staff sign-in, which says why (PortalNav.signInAfter)
                 const staffBack = typeof PortalNav !== 'undefined' && PortalNav.staffSession && PortalNav.staffSession() && /^\/(core|progress|attendance)(\.html)?$/.test(location.pathname)
-                    ? PortalNav.signInAfter(failure.status, code) : '';
+                    ? PortalNav.signInAfter(failure.status, failure.data) : '';
                 stopHeartbeat();
                 // (the tab's copy is left for the Staff sign-in to drop: the page's own refused reads, still in flight, must also see
                 // a staff tab and go there, not to the Admin sign-in)
