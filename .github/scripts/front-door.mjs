@@ -59,6 +59,9 @@ tr = await hit(MODEL, boss); check(tr.passed, 'a trainer (admin) can');
 tr = await hit('/attendance-sync.gs', boss); check(tr.passed, 'an admin gets the attendance sheet script');
 tr = await hit('/attendance-sync.gs', ann); check(!tr.passed && tr.status === 302 && tr.loc === '/admin-login.html', 'a trainee does not get the attendance sheet script');
 tr = await hit('/attendance-sync.gs', null); check(!tr.passed && tr.status === 302, 'nor does a signed-out visitor');
+// ... and the Staff CLE report's email script (staff-report.html)
+tr = await hit('/staff-report-email.gs', boss); check(tr.passed, 'an admin gets the report email script');
+for (const who of [ann, null]) for (const p of ['/staff-report-email.gs', '/staff-report-email%2egs']) { tr = await hit(p, who); check(!tr.passed && tr.status === 302, `${who ? 'a trainee' : 'a visitor'} gets the report email script at ${p}`); }
 // ... in any spelling the host serves it under (security review 2026-11-19): percent-encoded, doubled slashes
 for (const alt of ['/%61ttendance-sync.gs', '/attendance-sync%2egs', '//attendance-sync.gs', '/%2Fattendance-sync.gs', '/ATTENDANCE-SYNC.GS', '//core.html', '/%63ore.html', '/progress%2Ehtml']) {
     tr = await hit(alt, null); check(!tr.passed && tr.status === 302, `a signed-out visitor gets nothing at ${alt}`);

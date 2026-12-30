@@ -32,6 +32,11 @@ const row = async (course, name) => (await ask('?courses=' + course)).body.rows.
 ck((await ask('', null)).status === 401 && (await ask('?courses=lvstaff', 'ana')).status === 403 && (await ask('?courses=lvstaff', 'ben')).status === 403, 'someone who is not an admin can read the report');
 const page = async (who) => { const r = await mw.onRequest({ request: req('/staff-report.html', who), env, next: async () => new Response('page') }); return r.status; };
 ck(await page('boss') === 200 && await page('ana') === 302 && await page(null) === 302 && await page('ben') === 302, 'the page is not admins only');
+// the Monday email's key: off until it's set, opens this report only, and a wrong one never falls back to the sign-in
+const keyed = async (key, who, q = '') => (await rep.onRequestGet({ request: new Request('https://x/api/staff-report' + q, { headers: { Authorization: 'Bearer ' + key, ...(who ? { cookie: cookie[who] } : {}) } }), env })).status;
+ck(await keyed('k'.repeat(64)) === 404 && await keyed('') === 404, 'a key works before STAFF_REPORT_KEY is set'); env.STAFF_REPORT_KEY = 'k'.repeat(64);
+ck(await keyed('k'.repeat(64)) === 200 && await keyed('k'.repeat(64), null, '?courses=lvstaff') === 200, 'the right key is refused');
+ck(await keyed('k'.repeat(63)) === 401 && await keyed('') === 401 && await keyed('wrong', 'boss') === 401 && (await ask('', null)).status === 401, 'a wrong, short or empty key gets the report');
 const base = (await ask('')).body.courses;
 ck(base.length === programs.COURSE_PROGRAMS.filter(p => p.staff).length && base.every(c => c.tracked && c.days), `every staff course should be listed and tracked: ${base.filter(c => !c.tracked).map(c => c.id)}`);
 ck((await ask('?courses=lv')).status === 400 && (await ask('?courses=lvstaff,nope')).status === 400, 'a trainee course or an unknown one is accepted');
