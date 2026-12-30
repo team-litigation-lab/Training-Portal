@@ -1,6 +1,6 @@
 // 📬 The Daily Digest is a floating button on the LSH Academy Index (programs.html, daily-digest-float.js), and its old card's slot
-// is 🤖 AI Proficiency Training, which opens its own site.
-// Checks: the Beyond-Legal Skills slot shows AI Proficiency Training with one link, to its own site, and nothing to request, and there is no Daily
+// is 🤖 AI Proficiency Training, which opens its deck (ai-proficiency/).
+// Checks: the Beyond-Legal Skills slot shows AI Proficiency Training with one link, to its deck, and nothing to request, and there is no Daily
 // Digest card (nor a Flash Cards one, even when the topics table still lists it); a signed-in trainee sees the floating button, bottom
 // right and clear of the holiday stocking; a click, and Enter, open today's card in the popup, Escape closes it and gives the button
 // its focus back; a mouse drag moves it without opening it, and the spot survives a reload; a drag past the edge stops at the edge;
@@ -53,7 +53,7 @@ const popOpen = (p) => p.evaluate(() => { const d = document.getElementById('dd-
     check(ai === 3, 'AI Proficiency Training should be in the Daily Digest card\'s old slot (4th in Beyond-Legal Skills): ' + beyond.join(' | '));
     check(ai >= 0 && !/Coming Soon/i.test(beyond[ai]), 'the AI Proficiency Training card should not say Coming Soon');
     const aiCard = p.locator('.tg-beyond .topic-card', { hasText: 'AI Proficiency Training' });
-    check(await aiCard.locator('button').count() === 0 && await aiCard.locator('a[href="/api/launch?tool=aitrack"]').count() === 1, 'AI Proficiency Training should open its own site, with nothing to request');
+    check(await aiCard.locator('button').count() === 0 && await aiCard.locator('a[href="/ai-proficiency/"]').count() === 1, 'AI Proficiency Training should open its deck, with nothing to request');
     check(await aiCard.locator('.tk-big img[src$="robot.svg"]').count() === 1, 'AI Proficiency Training should carry the robot emblem from img/tracks');
     check(await p.locator('#idx-topics .dd-open').count() === 0 && !(await p.textContent('#idx-topics')).includes('Daily Digest'), 'there should be no Daily Digest card on the Index');
     check(!(await p.textContent('#idx-topics')).includes('Flash Cards'), 'the Flash Cards card should not come back from the topics table');
