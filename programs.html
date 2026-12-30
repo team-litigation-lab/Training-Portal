@@ -753,13 +753,13 @@
         { key: 'SOCIAL MEDIA MANAGEMENT', name: 'Social Media Management Track', sort_order: 0 },
         { key: 'BOOKKEEPING', name: 'Bookkeeping Track', sort_order: 0 },
         { key: 'WEBSITE MANAGEMENT', name: 'Website Management Track', sort_order: 0 },
-        // 🤖 AI Proficiency Training: a page of this site (PORTAL_TRACKS), in the slot the 📬 Daily Digest card had
+        // 🤖 AI Proficiency Training: its own site, opened signed in (PORTAL_TRACKS below), in the slot the 📬 Daily Digest card had
         { key: 'AI PROFICIENCY TRAINING', name: 'AI Proficiency Training', sort_order: 0 }
     ];
     // A track that is a page of this site, not a program site of its own: any signed-in person opens it, with no access request.
     // 🎙 Client Matching Essentials: the "Preparing for a Client" deck (client-matching/).
-    // 🌐 Website Management and 📣 Social Media Management: the 3-day and 5-day courses, in the websitemanagementtrack and socialmediamanagementtrack repos. 🤖 AI Proficiency Training: the "AI Proficiency and Mastery" deck (ai-proficiency/).
-    const PORTAL_TRACKS = { 'CLIENT INTERVIEW PREP': '/client-matching/', 'WEBSITE MANAGEMENT': '/api/launch?tool=websitetrack', 'SOCIAL MEDIA MANAGEMENT': '/api/launch?tool=socialtrack', 'AI PROFICIENCY TRAINING': '/ai-proficiency/' };
+    // 🌐 Website Management and 📣 Social Media Management: the 3-day and 5-day courses, in the websitemanagementtrack and socialmediamanagementtrack repos. 🤖 AI Proficiency Training: the 10-day course, in the AI-Proficiencytrack repo.
+    const PORTAL_TRACKS = { 'CLIENT INTERVIEW PREP': '/client-matching/', 'WEBSITE MANAGEMENT': '/api/launch?tool=websitetrack', 'SOCIAL MEDIA MANAGEMENT': '/api/launch?tool=socialtrack', 'AI PROFICIENCY TRAINING': '/api/launch?tool=aitrack' };
     // 📬 Your Daily Digest (the floating 📬 button, daily-digest-float.js, opens it): a daily dose, not a stack. One card a day (flashcards-data.js one(): the same card for everyone
     // today, from the next deck in turn: Rules, Trivia, Terminologies, Process, FAQs), so trainees get familiar with the
     // legal industry a little at a time without leaving their training. A Terminologies card asks what its term means;
