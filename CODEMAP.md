@@ -86,7 +86,8 @@ Standalone data/deck modules and repo-level config.
 | `reports/nexus-tour-video/scenes.js` | 93 | The Nexus Navigation Tour's script: each sentence, its screen and what it points at. |
 | `reports/nexus-tour-video/capture.js` | 126 | Photographs the tour's screens with a made-up trainee (Playwright); not part of the site. |
 | `reports/nexus-tour-video/build.py` | 141 | Speaks, films and captions the tour into `tour/`; run by hand. |
-| `reports/nexus-tour-video/VOICEOVER_SCRIPT.md` | 118 | The tour's voice-over to record over the silent `tour/nexus-tour.mp4`: each line timed to its screen. |
+| `reports/nexus-tour-video/VOICEOVER_SCRIPT.md` | 118 | The tour's voice-over to record for `tour/nexus-tour.mp4`: each line timed to its screen. |
+| `reports/nexus-tour-video/align_voiceover.py` | 85 | Lays a trainer's recording of the voice-over on the tour, each line as its screen appears; run by hand. |
 | `reports/blueprint-video/build.js` | 158 | Builds the LSH Nexus blueprint video by hand (Playwright frames + ffmpeg); not part of the site. |
 | `reports/blueprint-video/scenes.js` | 234 | The blueprint video's scenes: title, points, mock screen and voice-over each. |
 
