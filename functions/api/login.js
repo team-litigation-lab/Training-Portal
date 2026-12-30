@@ -1,11 +1,4 @@
-import { googleRequired, verifyGoogleCredential, json, logActivity, verifyPassword, isLegacyPlaintext, upgradePasswordHash, createSessionToken, sessionCookie, upsertSessionHeartbeat, buildFullName, MASTER_USERNAME, verifyMasterCredentials, normalizePassword, loginBlocked, loginFailed, needsNewPassword, findUserByUsername, AMBIGUOUS_USERNAME_MESSAGE, SESSION_MAX_SECONDS, passwordStamp, isStaffUser } from '../_utils.js';
-
-// An approved account made without a password (the trainers' accounts): whatever was typed in the password box,
-// the sign-in page asks them to choose their password (portal.js -> POST /api/set-password).
-function choosePassword(user) {
-    if (user.status !== 'Approved') return json({ success: false, error: 'This account is not active. Please contact an administrator.' }, 403);
-    return json({ success: false, code: 'SET_PASSWORD', error: 'Welcome! Choose a password for your account to finish setting it up.' }, 409);
-}
+import { googleRequired, verifyGoogleCredential, json, logActivity, verifyPassword, isLegacyPlaintext, upgradePasswordHash, createSessionToken, sessionCookie, upsertSessionHeartbeat, buildFullName, MASTER_USERNAME, verifyMasterCredentials, normalizePassword, loginBlocked, loginFailed, findUserByUsername, AMBIGUOUS_USERNAME_MESSAGE, SESSION_MAX_SECONDS, passwordStamp, isStaffUser } from '../_utils.js';
 
 export async function onRequestPost({ request, env }) {
     const db = env.DB;
@@ -47,7 +40,6 @@ export async function onRequestPost({ request, env }) {
         // training program from LSH Academy Index (/api/launch hands them over).
         // A name alone isn't enough: it can be guessed, and two trainees can share one.
         const { username, password } = body;
-        // (an empty password is let through to the lookup: an account still waiting for its first password has none to type)
         if (!username) {
             return json({ success: false, error: 'Please enter both username and password.' }, 400);
         }
@@ -61,7 +53,6 @@ export async function onRequestPost({ request, env }) {
         const found = await findUserByUsername(db, username);
         if (found.ambiguous) { await loginFailed(db, request, attempted); return json({ success: false, code: 'AMBIGUOUS_USERNAME', error: AMBIGUOUS_USERNAME_MESSAGE }, 409); }
         user = found.user;
-        if (user && needsNewPassword(user.password) && (user.user_type || 'Trainee') === 'Trainee') return choosePassword(user);
         if (!password) return json({ success: false, error: 'Please enter both username and password.' }, 400);
         if (!user || !(await verifyPassword(password, user.password))) {
             return await wrong();
@@ -99,7 +90,6 @@ export async function onRequestPost({ request, env }) {
             const found = await findUserByUsername(db, username);
             if (found.ambiguous) { await loginFailed(db, request, attempted); return json({ success: false, code: 'AMBIGUOUS_USERNAME', error: AMBIGUOUS_USERNAME_MESSAGE }, 409); }
             user = found.user;
-            if (user && needsNewPassword(user.password) && user.user_type === 'Admin') return choosePassword(user);
             if (!password) return json({ success: false, error: 'Please enter both username and password.' }, 400);
             if (!user || !(await verifyPassword(password, user.password))) {
                 return await wrong();
