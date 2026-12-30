@@ -85,12 +85,14 @@ export const SSO_TOOLS = {
     websitetrack: 'https://websitemanagementtrack.legalsupporthelp.workers.dev/',
     socialtrack: 'https://socialmediamanagementtrack.legalsupporthelp.workers.dev/',
     // 🤖 AI Proficiency Training (the AI-Proficiencytrack repo): the same way
-    aitrack: 'https://ai-proficiencytrack.legalsupporthelp.workers.dev/'
+    aitrack: 'https://ai-proficiencytrack.legalsupporthelp.workers.dev/',
+    // 🎙 Client Matching Essentials (the clientmatrchingessentials repo): the same way; its Mock Interview's AI and scores go through /api/track
+    clienttrack: 'https://clientmatchingessentials.legalsupporthelp.workers.dev/'
 };
 // Administrators sign in once, here on the Portal, with their own admin account. Every training program and the
 // tools listed here open signed in as that trainer from a ticket { r: 'a', n: their name }, which each accepts only once
 // (the Master Account's ticket has no name: it opens as the Master Account there). No platform asks for a password again.
-export const ADMIN_TICKET_TOOLS = ['ringchannel', 'cms', 'kb', 'websitetrack', 'socialtrack', 'aitrack'];
+export const ADMIN_TICKET_TOOLS = ['ringchannel', 'cms', 'kb', 'websitetrack', 'socialtrack', 'aitrack', 'clienttrack'];
 const TICKET_TTL_MS = 5 * 60 * 1000;
 // Where inside a program or tool a link lands (?to=): a program's own Live Roleplay, the CMS Front Desk Drill, the CMS's
 // Ring Channel's 💬 Client Messaging (to=messages, messagesQuery) and its 💬 Automated Messaging (to=automessages,

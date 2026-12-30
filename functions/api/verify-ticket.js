@@ -1,4 +1,5 @@
 import { b64url } from '../_utils.js';
+import { TRACK_TOOLS, makePass } from '../_track-pass.js';
 
 // POST /api/verify-ticket { ticket }  → { ok:true, admin:true, name, p? } | { ok:true, first, last, batch, full?, p? } | { ok:false, code }
 // (code 'audience': the ticket was made for a training program, not for a tool or the Portal)
@@ -13,7 +14,7 @@ const MAX_AHEAD_MS = 10 * 60 * 1000;
 // tools' and the Portal's own audiences are good here: a ticket made for a program is that program's alone, so it can't be
 // turned into a Portal session or a CMS / KB / Ring Channel sign-in. A ticket with no p (made before the audience existed,
 // or by a course not yet updated) is still taken.
-export const TOOL_AUDIENCES = ['kb', 'cms', 'ringchannel', 'websitetrack', 'socialtrack', 'aitrack', 'portal', 'tool'];
+export const TOOL_AUDIENCES = ['kb', 'cms', 'ringchannel', 'websitetrack', 'socialtrack', 'aitrack', 'clienttrack', 'portal', 'tool'];
 const enc = new TextEncoder();
 const reply = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
@@ -58,6 +59,9 @@ export async function traineeAccount(env, t) {
     return user;
 }
 
+// 🎙 A track whose site calls the Portal back (its Mock Interview) gets this person's pass for /api/track too: _track-pass.js
+const withPass = async (env, out, u) => TRACK_TOOLS[out.p] ? { ...out, pass: await makePass(String(env.PORTAL_SSO_SECRET || '').trim(), { tool: out.p, admin: !!out.admin, u }) } : out;
+
 export async function onRequestPost({ request, env }) {
     let body;
     try { body = await request.json(); } catch (e) { return reply({ ok: false, code: 'format' }, 400); }
@@ -66,7 +70,9 @@ export async function onRequestPost({ request, env }) {
         const user = await traineeAccount(env, out);
         if (!user) return reply({ ok: false, code: 'account' }, 401);
         const full = [user.first_name, user.mi ? String(user.mi).replace(/\.$/, '') + '.' : '', user.last_name].filter(Boolean).join(' ') + (user.suffix ? ', ' + user.suffix : '');
-        return reply({ ok: true, first: String(user.first_name || '').trim(), last: String(user.last_name || '').trim(), batch: String(user.batch_id || '').trim(), full, u: String(user.id), ...(out.p ? { p: out.p } : {}) }, 200);
+        return reply(await withPass(env, { ok: true, first: String(user.first_name || '').trim(), last: String(user.last_name || '').trim(), batch: String(user.batch_id || '').trim(), full, u: String(user.id), ...(out.p ? { p: out.p } : {}) }, String(user.id)), 200);
     }
+    // (the Master Account's ticket carries no name and no account id; a named trainer's without an id gets no pass)
+    if (out.ok && out.admin && (out.u || !out.name)) return reply(await withPass(env, out, out.u || ''));
     return reply(out, out.ok ? 200 : (out.code === 'not-configured' ? 501 : 401));
 }

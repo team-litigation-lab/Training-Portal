@@ -22,8 +22,14 @@ export async function guardPublicSim(request, env) {
     try { originHost = origin ? new URL(origin).host : null; } catch (e) { originHost = null; }
     if (originHost !== host) return json({ success: false, error: 'LSH Elev8 can only be used from LSH Nexus.' }, 403);
 
-    const limit = Math.max(5, Number(env.SIM_RATE_LIMIT) || 400);
     const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'unknown';
+    if (await overRate(env, ip)) return json({ success: false, error: 'Too many simulator requests from this connection — wait a few minutes and try again.' }, 429);
+    return null;
+}
+
+// Counts one request for `key` (a connection's IP; a track's person) → true when it is past the limit for this window
+export async function overRate(env, key) {
+    const limit = Math.max(5, Number(env.SIM_RATE_LIMIT) || 400);
     const bucket = Math.floor(Date.now() / 1000 / WINDOW_SECONDS);
     const db = env.TRAINING_DB;
     try {
@@ -34,18 +40,16 @@ export async function guardPublicSim(request, env) {
             PRIMARY KEY (ip, bucket)
         )`).run();
         await db.prepare(`INSERT INTO simulator_rate (ip, bucket, hits) VALUES (?, ?, 1)
-            ON CONFLICT(ip, bucket) DO UPDATE SET hits = hits + 1`).bind(ip, bucket).run();
-        const row = await db.prepare(`SELECT hits FROM simulator_rate WHERE ip = ? AND bucket = ?`).bind(ip, bucket).first();
+            ON CONFLICT(ip, bucket) DO UPDATE SET hits = hits + 1`).bind(key, bucket).run();
+        const row = await db.prepare(`SELECT hits FROM simulator_rate WHERE ip = ? AND bucket = ?`).bind(key, bucket).first();
         // Old windows are useless — trim them now and then.
         if (Math.random() < 0.05) await db.prepare(`DELETE FROM simulator_rate WHERE bucket < ?`).bind(bucket - 1).run();
-        if (row && row.hits > limit) {
-            return json({ success: false, error: 'Too many simulator requests from this connection — wait a few minutes and try again.' }, 429);
-        }
+        return !!row && row.hits > limit;
     } catch (e) {
         // If the counter itself fails, don't take the simulators down with it.
-        console.error('guardPublicSim: rate counter failed', e);
+        console.error('overRate: rate counter failed', e);
+        return false;
     }
-    return null;
 }
 
 // A visitor's self-reported identity for saving results (no account here).
