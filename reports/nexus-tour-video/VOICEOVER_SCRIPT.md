@@ -34,7 +34,7 @@ Video: `tour/nexus-tour.mp4` (7:49 long; the voice on the site is a trainer's re
 
 - **1:45–1:54** _(Enter Program)_: Each card tells you where you stand. Approved means the program is open to you. Press Enter Program, and it opens in a new tab, already signed in.
 - **1:55–2:00** _(Request Access)_: If a card says Request Access, press it once. Your request goes to an administrator.
-- **2:01–2:08** _(Awaiting Admin Approval)_: The card then says Awaiting Admin Approval. Keep the page open, and it changes to Enter Program once you are approved.
+- **2:01–2:08** _(Awaiting Admin Approval)_: The card then says Awaiting Admin Approval.
 - **2:09–2:11** _(Coming Soon)_: Coming Soon means the track is still being built.
 - **2:12–2:14** _(Nexus Navigation Tour)_: And this card brings you back to this tour at any time.
 
@@ -103,7 +103,7 @@ Video: `tour/nexus-tour.mp4` (7:49 long; the voice on the site is a trainer's re
 ## Blueprint, evaluations, and survey
 
 - **6:49–6:56** _(Blueprint)_: Now, the top bar. Blueprint is a slide guide to the platform, for when you would rather read than watch.
-- **6:56–7:01** _(My Evaluations)_: My Evaluations lists the calendars you are working on, and the ones you have submitted.
+- **6:56–7:01** _(My Evaluations)_: My Evaluations tracks your real-time scores and feedback for the activities you have submitted.
 - **7:02–7:09** _(Your trainer’s report)_: When your trainer sends a report, open it here to see what you did well and what to improve. You can download it as a PDF.
 - **7:10–7:16** _(Training Survey)_: At the end of your training, tell us how it went in the Training Survey. Adding your name is optional.
 - **7:16–7:19** _(Logout)_: And always log out when you use a shared computer.
@@ -114,4 +114,4 @@ Video: `tour/nexus-tour.mp4` (7:49 long; the voice on the site is a trainer's re
 - **7:25–7:31** _(First steps)_: Two: open the Legal VA Foundational Track, or request the program your trainer gave you.
 - **7:31–7:34** _(First steps)_: Three: look around Atlas, and try one simulator.
 - **7:35–7:40** _(Need help?)_: If something is not working, message your trainer with your name, your Batch ID, and a screenshot.
-- **7:41–7:45**: That is LSH Nexus. Welcome aboard, and enjoy your training.
+- **7:41–7:45**: That is LSH Nexus.

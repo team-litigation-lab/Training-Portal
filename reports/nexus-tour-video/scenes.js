@@ -28,7 +28,7 @@ module.exports = [
 
 { ch: 'Track cards and access', on: '.topic-card:has-text("Legal VA Foundational")', label: 'Enter Program', say: 'Each card tells you where you stand. Approved means the program is open to you. Press Enter Program, and it opens in a new tab, already signed in.' },
 { on: '.topic-card:has-text("Health Subro")', label: 'Request Access', say: 'If a card says Request Access, press it once. Your request goes to an administrator.' },
-{ on: '.topic-card:has-text("Case Management Track")', label: 'Awaiting Admin Approval', say: 'The card then says Awaiting Admin Approval. Keep the page open, and it changes to Enter Program once you are approved.' },
+{ on: '.topic-card:has-text("Case Management Track")', label: 'Awaiting Admin Approval', say: 'The card then says Awaiting Admin Approval.' },
 { on: '.topic-card:has-text("Litigation Track")', label: 'Coming Soon', say: 'Coming Soon means the track is still being built.' },
 { on: '.topic-card:has-text("Nexus Navigation Tour")', label: 'Nexus Navigation Tour', say: 'And this card brings you back to this tour at any time.' },
 
@@ -81,7 +81,7 @@ module.exports = [
 { shot: 'digest', on: '.dd-box', label: 'Today’s card', say: 'It takes about a minute. Everyone gets the same card, so talk about it with your batch.' },
 
 { ch: 'Blueprint, evaluations, and survey', shot: 'blue', label: 'Blueprint', say: 'Now, the top bar. Blueprint is a slide guide to the platform, for when you would rather read than watch.' },
-{ shot: 'evals', label: 'My Evaluations', say: 'My Evaluations lists the calendars you are working on, and the ones you have submitted.' },
+{ shot: 'evals', label: 'My Evaluations', say: 'My Evaluations tracks your real-time scores and feedback for the activities you have submitted.' },
 { shot: 'report', label: 'Your trainer’s report', say: 'When your trainer sends a report, open it here to see what you did well and what to improve. You can download it as a PDF.' },
 { shot: 'survey', label: 'Training Survey', say: 'At the end of your training, tell us how it went in the Training Survey. Adding your name is optional.' },
 { shot: 'prog', on: '#idx-user button', label: 'Logout', say: 'And always log out when you use a shared computer.' },
@@ -90,5 +90,5 @@ module.exports = [
 { on: '#s2', label: 'First steps', say: 'Two: open the Legal VA Foundational Track, or request the program your trainer gave you.' },
 { on: '#s3', label: 'First steps', say: 'Three: look around Atlas, and try one simulator.' },
 { on: '#s4', label: 'Need help?', say: 'If something is not working, message your trainer with your name, your Batch ID, and a screenshot.' },
-{ shot: 'title', say: 'That is LSH Nexus. Welcome aboard, and enjoy your training.' },
+{ shot: 'title', say: 'That is LSH Nexus.' },
 ];
